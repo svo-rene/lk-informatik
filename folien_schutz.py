@@ -212,12 +212,26 @@ def folien_bauen(einstellungen_pfad, lehrer_ordner, site):
     ziel = os.path.join(site, cfg["ordner"])
     os.makedirs(ziel, exist_ok=True)
     zeilen = []
+    # Gleiche Dateinamen aus verschiedenen Lernbereichen (z. B. zeigen_<Datum>.html) würden sich
+    # im gemeinsamen Ordner überschreiben -> dann den Lernbereich anhängen.
+    stamm_anzahl = {}
+    for satz in cfg["saetze"]:
+        stamm = os.path.splitext(os.path.basename(satz["datei"]))[0]
+        stamm_anzahl[stamm] = stamm_anzahl.get(stamm, 0) + 1
     for satz in cfg["saetze"]:
         quelle = os.path.join(lehrer_ordner, satz["datei"])
         with open(quelle, encoding="utf-8") as f:
             text = bilder_einbetten(f.read(), os.path.dirname(quelle))
         iv, ct, mac = verschluesseln(text, schluessel)
-        name = os.path.splitext(os.path.basename(quelle))[0] + ".html"
+        stamm = os.path.splitext(os.path.basename(quelle))[0]
+        name = stamm + ".html"
+        if stamm_anzahl[stamm] > 1:
+            bereich = "satz"
+            for teil in satz["datei"].replace(chr(92), "/").split("/")[0].split("_"):
+                if teil.isalpha() and len(teil) > 3:
+                    bereich = teil.lower()
+                    break
+            name = stamm + "_" + bereich + ".html"
         daten = json.dumps({"salt": b64(salt), "iter": ITERATIONEN, "iv": b64(iv), "ct": b64(ct), "mac": b64(mac)})
         with open(os.path.join(ziel, name), "w", encoding="utf-8", newline="\n") as f:
             f.write(SEITE.format(titel=html.escape(satz["titel"]), daten=daten))
