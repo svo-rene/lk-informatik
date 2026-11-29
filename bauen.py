@@ -144,7 +144,7 @@ def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema
 <body class="{"mit-toc" if toc else ""}" data-root="{root}">
 <header class="kopf">
   <button class="menue-knopf" id="menue-knopf" aria-controls="leiste" aria-expanded="false">{SVG_MENUE}<span>Themen</span></button>
-  <a class="marke" href="{root}index.html" aria-label="{e(kurs["titel"])} – Startseite"><span class="marke-wort">LK Informatik<span class="cursor" aria-hidden="true">_</span></span></a>
+  <a class="marke" href="{root}index.html" aria-label="{e(kurs["titel"])} – Startseite"><span class="marke-wort">Informatik in Schule<span class="cursor" aria-hidden="true">_</span></span></a>
   <div class="kopf-rechts">
     {schnellzugriff()}
     <button class="knopf-rund" id="thema-knopf" title="Hell oder dunkel" aria-label="Hell oder dunkel umschalten">

@@ -594,7 +594,13 @@ html.vollseite .toc-mobil { display: none !important; }
 .schnell-titel { font-size: 0.8rem; color: var(--text-3); white-space: nowrap; margin-right: 4px; }
 .schnell-liste .schnell-titel { padding: 4px 10px 6px; margin: 0; }
 .schnell-menue { display: none; position: relative; }
-.schnell-menue summary { list-style: none; display: inline-flex; align-items: center; }
+.schnell-menue summary { list-style: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+/* Handy: „Themen“ nur als Symbol, damit „Informatik in Schule_“ ganz in die Kopfzeile passt */
+@media (max-width: 600px) {
+    .kopf { gap: 8px; padding: 0 12px; }
+    .menue-knopf span { display: none; }
+    .marke-wort { font-size: 1rem; }
+}
 .schnell-menue summary::marker { content: ""; }
 .schnell-menue summary::-webkit-details-marker { display: none; }
 .schnell-liste {
