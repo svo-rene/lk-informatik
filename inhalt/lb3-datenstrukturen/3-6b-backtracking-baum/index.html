@@ -28,56 +28,56 @@
 
 <h2 id="schritt-2">Schritt 2: Knoten und Baum – eine Klasse für den ganzen Baum</h2>
 
-<p>In 3.4 hast du einen Baum nur aus <code>Knoten</code>-Objekten gebaut und Funktionen wie <code>hoehe(knoten)</code> von außen aufgerufen. Wie bei der verketteten Liste (Klassen <code>Node</code> und <code>LinkedList</code>) kann man den ganzen Baum aber auch in eine eigene Klasse packen: Die Klasse <code>Baum</code> hält die Wurzel in einem privaten Attribut, von außen benutzt man nur ihre Methoden. Achte im Video darauf, warum es zu jeder rekursiven Methode <strong>zwei</strong> Methoden gibt.</p>
+<p>In 3.4 hast du einen Baum nur aus <code>Knoten</code>-Objekten gebaut und Funktionen wie <code>hoehe(knoten)</code> von außen aufgerufen. Wie bei der verketteten Liste (Klassen <code>Node</code> und <code>LinkedList</code>) kann man den ganzen Baum aber auch in eine eigene Klasse packen: Die Klasse <code>Baum</code> merkt sich die Wurzel im Attribut <code>wurzel</code>, und aus den Funktionen werden Methoden. Achte im Video darauf, welchen Knoten der <strong>erste</strong> Aufruf einer rekursiven Methode bekommt.</p>
 
 <figure>
             <div class="lp-video"><video controls preload="none" poster="../vid/3-6b-2_baum_klasse_vorschau.png" src="../vid/3-6b-2_baum_klasse.mp4"></video><a href="../vid/3-6b-2_baum_klasse.mp4">Video ansehen</a></div>
-            <figcaption>Video 2: Knoten und Baum – öffentliche Methode, private Hilfsmethode (ca. 2 min)</figcaption>
+            <figcaption>Video 2: Knoten und Baum – die Wurzel merken, an der Wurzel starten (ca. 2 min)</figcaption>
         </figure>
 
-<p class="git-datei mittippen"><strong>Jetzt du – mittippen:</strong> Lege <code>2_baeume/wanderwege.py</code> an und tippe den Code aus dem Video ab: die Klassen <code>Knoten</code> und <code>Baum</code> und die Methoden <code>hoehe</code> und <code>__hoehe</code>. Starte mit F5 und probiere in der Kommandozeile aus: <code>netz = Baum(&quot;Parkplatz&quot;)</code> · <code>netz.hoehe()</code>. Danach committen, z.&nbsp;B. <code>3.6b Schritt 2: Knoten, Baum, hoehe angelegt</code>.</p>
+<p class="git-datei mittippen"><strong>Jetzt du – mittippen:</strong> Lege <code>2_baeume/wanderwege.py</code> an und tippe den Code aus dem Video ab: die Klassen <code>Knoten</code> und <code>Baum</code> und die Methode <code>hoehe</code>. Starte mit F5 und probiere in der Kommandozeile aus: <code>netz = Baum(&quot;Parkplatz&quot;)</code> · <code>netz.hoehe(netz.wurzel)</code>. Danach committen, z.&nbsp;B. <code>3.6b Schritt 2: Knoten, Baum, hoehe angelegt</code>.</p>
 
 <div class="aufgabe">
             <details>
-                <summary>Kurz geprüft 2: Wer darf was? <span class="niveau">AFB I</span></summary>
-                <p>Es gilt <code>netz = Baum("Parkplatz")</code>, sonst ist noch nichts eingefügt. Was liefert <code>netz.hoehe()</code>? Was passiert bei <code>netz.__hoehe(netz.__wurzel)</code> in der Kommandozeile – und warum ist das so gewollt?</p>
+                <summary>Kurz geprüft 2: Wo fängt die Methode an? <span class="niveau">AFB I</span></summary>
+                <p>Es gilt <code>netz = Baum("Parkplatz")</code>, sonst ist noch nichts eingefügt. Was liefert <code>netz.hoehe(netz.wurzel)</code>? Was passiert bei <code>netz.hoehe()</code> in der Kommandozeile – und warum?</p>
                 <details class="loesung-details"><summary>Lösung zeigen</summary>
-                <p><code>netz.hoehe()</code> liefert 0: Die Wurzel ist ein Blatt. Der zweite Aufruf endet mit einem <code>AttributeError</code>, denn Attribute und Methoden mit <code>__</code> sind privat und von außen nicht erreichbar. So kann niemand von außen die Wurzel austauschen oder den Baum an der Klasse vorbei verändern – wer den Baum benutzt, braucht nur die öffentlichen Methoden.</p>
+                <p><code>netz.hoehe(netz.wurzel)</code> liefert 0: Die Wurzel ist ein Blatt. Der zweite Aufruf endet mit einem <code>TypeError</code> (es fehlt das Argument <code>knoten</code>): Die Methode weiß nicht, an welchem Knoten sie anfangen soll. Deshalb übergibt der erste Aufruf die Wurzel, und die rekursiven Aufrufe übergeben die Kinder.</p>
                 </details>
             </details>
         </div>
 
 <h2 id="schritt-3">Schritt 3: Einfügen – erst den Elternknoten suchen</h2>
 
-<p>Mit <code>netz.einfuegen("Mühle", "Wasserfall", 30)</code> soll der Wasserfall unter der Mühle eingehängt werden. Dazu muss die Methode den Knoten „Mühle“ erst finden. Die private Methode <code>__finde</code> sucht ihn im Baum: Sie fragt der Reihe nach die Teilbäume der Kinder. Findet ein Teilbaum nichts, meldet er <code>None</code> zurück, und das nächste Kind ist dran. Das ist schon Backtracking in seiner einfachsten Form. Achte im Video auf die Zeile, die einen Treffer nach oben durchreicht.</p>
+<p>Mit <code>netz.einfuegen("Mühle", "Wasserfall", 30)</code> soll der Wasserfall unter der Mühle eingehängt werden. Dazu muss die Methode den Knoten „Mühle“ erst finden. Die Methode <code>finde</code> sucht ihn im Baum: Sie fragt der Reihe nach die Teilbäume der Kinder. Findet ein Teilbaum nichts, meldet er <code>None</code> zurück, und das nächste Kind ist dran. Das ist schon Backtracking in seiner einfachsten Form. Achte im Video auf die Zeile, die einen Treffer nach oben durchreicht.</p>
 
 <figure>
             <div class="lp-video"><video controls preload="none" poster="../vid/3-6b-3_finde_vorschau.png" src="../vid/3-6b-3_finde.mp4"></video><a href="../vid/3-6b-3_finde.mp4">Video ansehen</a></div>
-            <figcaption>Video 3: Einfügen mit <code>__finde</code> – Treffer durchreichen oder <code>None</code> melden (ca. 2 min)</figcaption>
+            <figcaption>Video 3: Einfügen mit <code>finde</code> – Treffer durchreichen oder <code>None</code> melden (ca. 2 min)</figcaption>
         </figure>
 
-<p class="git-datei mittippen"><strong>Jetzt du – mittippen:</strong> Ergänze in <code>2_baeume/wanderwege.py</code> den Code aus dem Video: die Methoden <code>einfuegen</code> und <code>__finde</code>. Starte mit F5 und probiere in der Kommandozeile aus: <code>netz.einfuegen(&quot;Mühle&quot;, &quot;Wasserfall&quot;, 30)</code> · <code>netz.einfuegen(&quot;Turm&quot;, &quot;Aussicht&quot;, 5)</code>. Danach committen, z.&nbsp;B. <code>3.6b Schritt 3: einfuegen, __finde ergänzt</code>.</p>
+<p class="git-datei mittippen"><strong>Jetzt du – mittippen:</strong> Ergänze in <code>2_baeume/wanderwege.py</code> den Code aus dem Video: die Methoden <code>einfuegen</code> und <code>finde</code>. Starte mit F5 und probiere in der Kommandozeile aus: <code>netz.einfuegen(&quot;Mühle&quot;, &quot;Wasserfall&quot;, 30)</code> · <code>netz.einfuegen(&quot;Turm&quot;, &quot;Aussicht&quot;, 5)</code>. Danach committen, z.&nbsp;B. <code>3.6b Schritt 3: einfuegen, finde ergänzt</code>.</p>
 
 <div class="aufgabe">
             <details>
                 <summary>Kurz geprüft 3: Einen Punkt, den es nicht gibt <span class="niveau">AFB II</span></summary>
-                <p>Das ganze Wegenetz aus Abb. 1 ist eingefügt (10 Knoten). Was passiert bei <code>netz.einfuegen("Turm", "Aussicht", 5)</code>? Wie oft wird <code>__finde</code> dabei aufgerufen? Und wie oft bei <code>netz.einfuegen("Uferweg", "Badestelle", 5)</code>?</p>
+                <p>Das ganze Wegenetz aus Abb. 1 ist eingefügt (10 Knoten). Was passiert bei <code>netz.einfuegen("Turm", "Aussicht", 5)</code>? Wie oft wird <code>finde</code> dabei aufgerufen? Und wie oft bei <code>netz.einfuegen("Uferweg", "Badestelle", 5)</code>?</p>
                 <details class="loesung-details"><summary>Lösung zeigen</summary>
-                <p>„Turm“ gibt es nicht: Jeder Teilbaum meldet <code>None</code>, am Ende auch die Wurzel. <code>einfuegen</code> gibt <code>Turm gibt es nicht.</code> aus und fügt nichts ein. <code>__finde</code> wird für jeden der 10 Knoten einmal aufgerufen. Beim Uferweg: Parkplatz, Waldweg, Schlucht, Felsentor (alles <code>None</code>), dann Uferweg – Treffer nach 5 Aufrufen. Mühle, Bergpfad und die übrigen Knoten werden gar nicht mehr angesehen.</p>
+                <p>„Turm“ gibt es nicht: Jeder Teilbaum meldet <code>None</code>, am Ende auch die Wurzel. <code>einfuegen</code> gibt <code>Turm gibt es nicht.</code> aus und fügt nichts ein. <code>finde</code> wird für jeden der 10 Knoten einmal aufgerufen. Beim Uferweg: Parkplatz, Waldweg, Schlucht, Felsentor (alles <code>None</code>), dann Uferweg – Treffer nach 5 Aufrufen. Mühle, Bergpfad und die übrigen Knoten werden gar nicht mehr angesehen.</p>
                 </details>
             </details>
         </div>
 
 <h2 id="schritt-4">Schritt 4: Eine Tour mit Zeitlimit – prüfen, vorwärts, zurücknehmen</h2>
 
-<p>Jetzt die Frage vom Anfang: <code>netz.tour(40)</code> soll eine Tour vom Parkplatz zu einem Ziel liefern, die höchstens 40 Minuten dauert. Die Liste <code>weg</code> merkt sich, wo man gerade ist. Vor jedem Schritt wird <strong>geprüft</strong>, ob die Zeit noch reicht. Ist das so, kommt der Punkt in den Weg (<strong>vorwärts</strong>). Führt keiner seiner Wege zum Ziel, wird er mit <code>weg.pop()</code> wieder herausgenommen (<strong>zurück</strong>). Achte im Video darauf, was in <code>weg</code> steht, wenn die Suche zurückgeht.</p>
+<p>Jetzt die Frage vom Anfang: Die Methode <code>tour</code> soll eine Tour vom Parkplatz zu einem Ziel finden, die höchstens 40 Minuten dauert. Die Liste <code>weg</code> merkt sich, wo man gerade ist. Erreicht die Suche ein Ziel, meldet sie <code>True</code> – die Tour steht dann in <code>weg</code>. Vor jedem Schritt wird <strong>geprüft</strong>, ob die Zeit noch reicht. Ist das so, kommt der Punkt in den Weg (<strong>vorwärts</strong>). Führt keiner seiner Wege zum Ziel, wird er mit <code>weg.pop()</code> wieder herausgenommen (<strong>zurück</strong>). Achte im Video darauf, was in <code>weg</code> steht, wenn die Suche zurückgeht.</p>
 
 <figure>
             <div class="lp-video"><video controls preload="none" poster="../vid/3-6b-4_tour_vorschau.png" src="../vid/3-6b-4_tour.mp4"></video><a href="../vid/3-6b-4_tour.mp4">Video ansehen</a></div>
-            <figcaption>Video 4: <code>tour(40)</code> Schritt für Schritt – <code>weg.append</code> und <code>weg.pop</code> (ca. 2 min)</figcaption>
+            <figcaption>Video 4: <code>tour</code> mit 40 Minuten Schritt für Schritt – <code>weg.append</code> und <code>weg.pop</code> (ca. 2 min)</figcaption>
         </figure>
 
-<p class="git-datei mittippen"><strong>Jetzt du – mittippen:</strong> Ergänze in <code>2_baeume/wanderwege.py</code> den Code aus dem Video: die Methoden <code>tour</code> und <code>__tour</code>. Starte mit F5 und probiere in der Kommandozeile aus: <code>netz.tour(40)</code>. Danach committen, z.&nbsp;B. <code>3.6b Schritt 4: tour, __tour ergänzt</code>.</p>
+<p class="git-datei mittippen"><strong>Jetzt du – mittippen:</strong> Ergänze in <code>2_baeume/wanderwege.py</code> den Code aus dem Video: die Methode <code>tour</code>. Starte mit F5 und probiere in der Kommandozeile aus: <code>weg = []</code> · <code>netz.tour(netz.wurzel, 0, 40, weg)</code>. Danach committen, z.&nbsp;B. <code>3.6b Schritt 4: tour ergänzt</code>.</p>
 
 <p>Zum Nachlesen:</p>
 
@@ -93,44 +93,35 @@
 
 class Baum:
     def __init__(self, name):
-        self.__wurzel = Knoten(name, 0)
+        self.wurzel = Knoten(name, 0)
 
-    def hoehe(self):
-        return self.__hoehe(self.__wurzel)
-
-    def __hoehe(self, knoten):
+    def hoehe(self, knoten):
         if not knoten.kinder:           # Blatt: Höhe 0
             return 0
         groesste = 0
         for kind in knoten.kinder:
-            h = self.__hoehe(kind)
+            h = self.hoehe(kind)
             if h &gt; groesste:
                 groesste = h
         return 1 + groesste
 
     def einfuegen(self, eltern_name, name, minuten):
-        eltern = self.__finde(self.__wurzel, eltern_name)
+        eltern = self.finde(self.wurzel, eltern_name)
         if eltern is None:
             print(eltern_name, "gibt es nicht.")
         else:
             eltern.kinder.append(Knoten(name, minuten))
 
-    def __finde(self, knoten, name):
+    def finde(self, knoten, name):
         if knoten.name == name:
             return knoten               # gefunden
         for kind in knoten.kinder:
-            treffer = self.__finde(kind, name)
+            treffer = self.finde(kind, name)
             if treffer is not None:
                 return treffer          # Treffer nach oben durchreichen
         return None                     # hier nicht: zurück
 
-    def tour(self, limit):
-        weg = []
-        if self.__tour(self.__wurzel, 0, limit, weg):
-            return weg
-        return None
-
-    def __tour(self, knoten, zeit, limit, weg):
+    def tour(self, knoten, zeit, limit, weg):
         zeit = zeit + knoten.minuten
         if zeit &gt; limit:
             return False                # zu weit: Sackgasse
@@ -138,7 +129,7 @@ class Baum:
         if not knoten.kinder:
             return True                 # Ziel erreicht
         for kind in knoten.kinder:
-            if self.__tour(kind, zeit, limit, weg):
+            if self.tour(kind, zeit, limit, weg):
                 return True             # Erfolg nach oben melden
         weg.pop()                       # zurück: Punkt wieder heraus
         return False
@@ -155,9 +146,12 @@ netz.einfuegen("Mühle", "Wasserfall", 30)
 netz.einfuegen("Mühle", "Bootssteg", 10)
 netz.einfuegen("Bergpfad", "Gipfel", 20)
 
-print(netz.hoehe())        # 3
-print(netz.tour(40))       # ['Parkplatz', 'Uferweg', 'Mühle', 'Bootssteg']</code></pre>
-            <p><strong>Ablauf von <code>netz.tour(40)</code></strong> (Spalte „weg“: Inhalt nach dem Schritt):</p>
+print(netz.hoehe(netz.wurzel))              # 3
+
+weg = []
+print(netz.tour(netz.wurzel, 0, 40, weg))   # True
+print(weg)                                  # ['Parkplatz', 'Uferweg', 'Mühle', 'Bootssteg']</code></pre>
+            <p><strong>Ablauf von <code>netz.tour(netz.wurzel, 0, 40, weg)</code></strong> (Spalte „weg“: Inhalt nach dem Schritt):</p>
             <table>
                 <thead><tr><th>Aufruf</th><th>Punkt</th><th><code>zeit</code></th><th>Aktion</th><th><code>weg</code></th></tr></thead>
                 <tbody>
@@ -179,13 +173,13 @@ print(netz.tour(40))       # ['Parkplatz', 'Uferweg', 'Mühle', 'Bootssteg']</co
                 <li><em>Was:</em> Schlucht und Waldweg haben keine weiteren Kinder und werden mit <code>pop</code> aus dem Weg genommen. <em>Warum:</em> Ohne Rücknahme stünden sie später noch im Ergebnis, obwohl die Tour gar nicht über sie führt.</li>
                 <li><em>Was:</em> Über Uferweg und Mühle ist der Wasserfall zu weit, der Bootssteg nach 35 Minuten erreichbar. Er ist ein Blatt, also ein Ziel: <code>True</code> wird bis zur Wurzel durchgereicht, jeder wartende Aufruf hört sofort auf.</li>
             </ol>
-            <p><strong>Ergebnis:</strong> <code>['Parkplatz', 'Uferweg', 'Mühle', 'Bootssteg']</code> nach 8 Aufrufen und 2 Rücknahmen. <strong>Probe:</strong> 10 + 15 + 10 = 35 ≤ 40. Der Bergpfad wird nicht mehr probiert – die Suche liefert die <strong>erste</strong> passende Tour, nicht unbedingt die beste.</p>
+            <p><strong>Ergebnis:</strong> <code>True</code>, in <code>weg</code> steht <code>['Parkplatz', 'Uferweg', 'Mühle', 'Bootssteg']</code> – nach 8 Aufrufen und 2 Rücknahmen. <strong>Probe:</strong> 10 + 15 + 10 = 35 ≤ 40. Der Bergpfad wird nicht mehr probiert – die Suche liefert die <strong>erste</strong> passende Tour, nicht unbedingt die beste.</p>
             <table>
-                <thead><tr><th>Testfall</th><th>Eingabe</th><th>erwartete Ausgabe</th></tr></thead>
+                <thead><tr><th>Testfall</th><th>Eingabe (vorher <code>weg = []</code>)</th><th>erwartetes Ergebnis</th></tr></thead>
                 <tbody>
-                    <tr><td>Normalfall</td><td><code>netz.tour(40)</code></td><td><code>['Parkplatz', 'Uferweg', 'Mühle', 'Bootssteg']</code></td></tr>
-                    <tr><td>Grenze genau erreicht</td><td><code>netz.tour(60)</code></td><td><code>['Parkplatz', 'Waldweg', 'Schlucht', 'Felsentor']</code></td></tr>
-                    <tr><td>keine Tour möglich</td><td><code>netz.tour(30)</code></td><td><code>None</code></td></tr>
+                    <tr><td>Normalfall</td><td><code>netz.tour(netz.wurzel, 0, 40, weg)</code></td><td><code>True</code>, <code>weg</code>: <code>['Parkplatz', 'Uferweg', 'Mühle', 'Bootssteg']</code></td></tr>
+                    <tr><td>Grenze genau erreicht</td><td><code>netz.tour(netz.wurzel, 0, 60, weg)</code></td><td><code>True</code>, <code>weg</code>: <code>['Parkplatz', 'Waldweg', 'Schlucht', 'Felsentor']</code></td></tr>
+                    <tr><td>keine Tour möglich</td><td><code>netz.tour(netz.wurzel, 0, 30, weg)</code></td><td><code>False</code>, <code>weg</code>: <code>[]</code></td></tr>
                     <tr><td>Elternknoten fehlt</td><td><code>netz.einfuegen("Turm", "Aussicht", 5)</code></td><td><code>Turm gibt es nicht.</code></td></tr>
                 </tbody>
             </table>
@@ -195,7 +189,7 @@ print(netz.tour(40))       # ['Parkplatz', 'Uferweg', 'Mühle', 'Bootssteg']</co
 <div class="aufgabe">
             <details>
                 <summary>Kurz geprüft 4: Die vergessene Rücknahme <span class="niveau">AFB II</span></summary>
-                <p>In <code>__tour</code> fehlt die Zeile <code>weg.pop()</code>. Was liefert <code>netz.tour(40)</code> jetzt? Ist die Ausgabe eine Tour, die man gehen kann?</p>
+                <p>In <code>tour</code> fehlt die Zeile <code>weg.pop()</code>. Was steht nach der Suche mit 40 Minuten jetzt in <code>weg</code>? Ist das eine Tour, die man gehen kann?</p>
                 <details class="loesung-details"><summary>Lösung zeigen</summary>
                 <p><code>['Parkplatz', 'Waldweg', 'Schlucht', 'Uferweg', 'Mühle', 'Bootssteg']</code>. Die Suche selbst läuft genauso und findet den Bootssteg. Aber Waldweg und Schlucht bleiben nach der Sackgasse im Weg stehen. Diese „Tour“ kann man nicht gehen: Von der Schlucht führt kein Weg zum Uferweg. Erst die Rücknahme macht aus dem Inhalt von <code>weg</code> wieder den Weg von der Wurzel zum aktuellen Punkt.</p>
                 </details>
@@ -208,7 +202,7 @@ print(netz.tour(40))       # ['Parkplatz', 'Uferweg', 'Mühle', 'Bootssteg']</co
 
 <h2>Ausblick: Backtracking ohne gespeicherten Baum</h2>
 
-<p>Hier lagen alle Möglichkeiten schon als Baum im Speicher. Bei vielen Problemen ist das nicht so: Beim Klausurplan, beim Sudoku oder beim N-Damen-Problem (Kursseite 3.10) entsteht der Baum der Möglichkeiten erst beim Suchen – jede Entscheidung („Mathe am Montag“, „eine 5 in dieses Feld“) ist ein Schritt nach unten. Das Muster bleibt dasselbe wie in <code>__tour</code>: prüfen, ob die Entscheidung erlaubt ist, setzen, rekursiv weiter, bei einer Sackgasse zurücknehmen.</p>
+<p>Hier lagen alle Möglichkeiten schon als Baum im Speicher. Bei vielen Problemen ist das nicht so: Beim Klausurplan, beim Sudoku oder beim N-Damen-Problem (Kursseite 3.10) entsteht der Baum der Möglichkeiten erst beim Suchen – jede Entscheidung („Mathe am Montag“, „eine 5 in dieses Feld“) ist ein Schritt nach unten. Das Muster bleibt dasselbe wie in <code>tour</code>: prüfen, ob die Entscheidung erlaubt ist, setzen, rekursiv weiter, bei einer Sackgasse zurücknehmen.</p>
 
 <div class="praxisbezug">
             <details>
@@ -225,7 +219,7 @@ print(netz.tour(40))       # ['Parkplatz', 'Uferweg', 'Mühle', 'Bootssteg']</co
 <div class="merke">
 <p><strong>Backtracking:</strong> Systematische Suche: Man trifft eine Entscheidung und geht damit weiter (vorwärts). Führt das nicht zum Ziel (Sackgasse), nimmt man die letzte Entscheidung zurück und probiert die nächste Möglichkeit (zurück).</p>
 <p><strong>Backtracking im Baum:</strong> Eine Tiefensuche, die bei einer Sackgasse zum Elternknoten zurückkehrt.</p>
-<p><strong>Verwaltungsklasse für einen Baum:</strong> <code>Knoten</code> speichert die Daten und die Liste der Kinder, <code>Baum</code> speichert die Wurzel privat (<code>__wurzel</code>). Eine öffentliche Methode wie <code>hoehe()</code> ruft eine private rekursive Hilfsmethode mit der Wurzel auf: <code>__hoehe(self.__wurzel)</code>.</p>
+<p><strong>Klasse für einen Baum:</strong> <code>Knoten</code> speichert die Daten und die Liste der Kinder, <code>Baum</code> speichert die Wurzel (<code>wurzel</code>). Eine rekursive Methode bekommt den Knoten als Parameter, an dem sie arbeitet. Der erste Aufruf übergibt die Wurzel: <code>netz.hoehe(netz.wurzel)</code>.</p>
 </div>
 
 <h2 id="grundaufgaben">Grundaufgaben</h2>
@@ -234,9 +228,9 @@ print(netz.tour(40))       # ['Parkplatz', 'Uferweg', 'Mühle', 'Bootssteg']</co
             <details>
                 <summary>Aufgabe 3.6b.1: Eine Tour von Hand verfolgen <span class="niveau">AFB I–II</span></summary>
                 <ol>
-                    <li>Verfolge <code>netz.tour(55)</code> für das Wegenetz aus Abb. 1 in einer Tabelle wie in Beispiel 1 (Aufruf, Punkt, <code>zeit</code>, Aktion, <code>weg</code>). Markiere jede Rücknahme. Gib das Ergebnis und die Anzahl der Aufrufe an.</li>
-                    <li>Die Wege am Parkplatz werden in der Reihenfolge Bergpfad, Uferweg, Waldweg eingefügt, alles andere bleibt gleich. Gib an, welche Tour <code>netz.tour(55)</code> jetzt liefert, und begründe, warum sich das Ergebnis ändert.</li>
-                    <li>Gib einen Wert für <code>limit</code> an, bei dem <code>tour</code> den Gipfel liefert, obwohl die Wege wieder in der Reihenfolge aus Abb. 1 eingefügt sind – oder begründe, dass es keinen gibt.</li>
+                    <li>Verfolge <code>netz.tour(netz.wurzel, 0, 55, weg)</code> für das Wegenetz aus Abb. 1 in einer Tabelle wie in Beispiel 1 (Aufruf, Punkt, <code>zeit</code>, Aktion, <code>weg</code>). Markiere jede Rücknahme. Gib die gefundene Tour und die Anzahl der Aufrufe an.</li>
+                    <li>Die Wege am Parkplatz werden in der Reihenfolge Bergpfad, Uferweg, Waldweg eingefügt, alles andere bleibt gleich. Gib an, welche Tour die Suche mit 55 Minuten jetzt findet, und begründe, warum sich das Ergebnis ändert.</li>
+                    <li>Gib einen Wert für <code>limit</code> an, bei dem <code>tour</code> den Gipfel findet, obwohl die Wege wieder in der Reihenfolge aus Abb. 1 eingefügt sind – oder begründe, dass es keinen gibt.</li>
                 </ol>
             </details>
         </div>
@@ -245,13 +239,13 @@ print(netz.tour(40))       # ['Parkplatz', 'Uferweg', 'Mühle', 'Bootssteg']</co
             <details>
                 <summary>Aufgabe 3.6b.2: Die Klasse Baum ausbauen <span class="niveau">AFB II</span></summary>
                 <p class="git-datei"><strong>Datei:</strong> <code>2_baeume/wanderwege.py</code> – weiterführen<br><strong>Commits:</strong> nach Teil 1: <code>3.6b.2 Teil 1: anzahl_ziele ergänzt</code> · nach Teil 2: <code>3.6b.2 Teil 2: ausgeben eingerückt</code> · nach Teil 3: <code>3.6b.2 Teil 3: Tests ok</code></p>
-                <p>Ergänze die Klasse <code>Baum</code> nach dem Muster „öffentliche Methode ohne Knoten, private Hilfsmethode mit Knoten“.</p>
+                <p>Ergänze die Klasse <code>Baum</code> um zwei rekursive Methoden. Wie <code>hoehe</code> bekommen sie den Knoten als Parameter, an dem sie arbeiten.</p>
                 <ol>
-                    <li><code>anzahl_ziele()</code> liefert die Anzahl der Blätter, also der Ziele im Wegenetz.</li>
-                    <li><code>ausgeben()</code> gibt das Wegenetz eingerückt aus, je Ebene vier Leerzeichen mehr, mit den Minuten in Klammern, z.&nbsp;B.<br><code>Parkplatz (0)</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;Waldweg (15)</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Schlucht (20)</code></li>
+                    <li><code>anzahl_ziele(knoten)</code> liefert die Anzahl der Blätter unter diesem Knoten – für die Wurzel also die Anzahl der Ziele im Wegenetz.</li>
+                    <li><code>ausgeben(knoten, ebene)</code> gibt das Wegenetz eingerückt aus, je Ebene vier Leerzeichen mehr, mit den Minuten in Klammern, z.&nbsp;B.<br><code>Parkplatz (0)</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;Waldweg (15)</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Schlucht (20)</code></li>
                     <li>Teste beide Methoden mit dem Wegenetz aus Abb. 1 und mit einem Baum, der nur aus dem Parkplatz besteht. Trage Eingabe, erwartete und tatsächliche Ausgabe in eine Tabelle ein.</li>
-                    <li>Begründe, warum <code>anzahl_ziele</code> keinen Parameter <code>knoten</code> hat, die Hilfsmethode aber schon.</li>
+                    <li>Es gilt <code>muehle = netz.finde(netz.wurzel, "Mühle")</code>. Gib an, was <code>netz.anzahl_ziele(muehle)</code> liefert, und erkläre, wozu es nützlich ist, dass die Methode an jedem Knoten starten kann.</li>
                 </ol>
-                <p class="tipp">Die Hilfsmethode für <code>ausgeben</code> bekommt die aktuelle Tiefe als zweiten Parameter.</p>
+                <p class="tipp">Der erste Aufruf ist <code>netz.ausgeben(netz.wurzel, 0)</code>. Für die Kinder ist die Ebene um 1 größer.</p>
             </details>
         </div>

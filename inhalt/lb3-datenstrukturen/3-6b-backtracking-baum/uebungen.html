@@ -6,11 +6,11 @@
                 <p class="git-datei"><strong>Datei:</strong> <code>2_baeume/wanderwege.py</code> – weiterführen<br><strong>Commits:</strong> nach Teil 1: <code>3.6b.3 Teil 1: alle_touren ergänzt</code> · nach Teil 3: <code>3.6b.3 Teil 3: laengste_tour, Tests ok</code></p>
                 <p>Die erste passende Tour ist oft nicht die schönste. Wer 50 Minuten Zeit hat, möchte sie auch ausnutzen.</p>
                 <ol>
-                    <li>Schreibe eine Methode <code>alle_touren(limit)</code>, die <strong>alle</strong> Touren vom Parkplatz zu einem Ziel mit höchstens <code>limit</code> Minuten als Liste von Listen zurückgibt. Für das Wegenetz aus Abb. 1 und <code>limit</code> 50 sind es zwei Touren.</li>
+                    <li>Schreibe eine Methode <code>alle_touren(knoten, zeit, limit, weg, ergebnis)</code>, die <strong>alle</strong> Touren vom Parkplatz zu einem Ziel mit höchstens <code>limit</code> Minuten in der Liste <code>ergebnis</code> sammelt (eine Liste von Listen). Erster Aufruf: <code>netz.alle_touren(netz.wurzel, 0, 50, [], touren)</code> mit <code>touren = []</code>. Für das Wegenetz aus Abb. 1 und <code>limit</code> 50 sind es zwei Touren.</li>
                     <li>Erkläre, warum du eine gefundene Tour mit <code>weg.copy()</code> speichern musst und was ohne <code>copy()</code> am Ende in der Ergebnisliste stünde.</li>
-                    <li>Schreibe eine Methode <code>laengste_tour(limit)</code>, die unter allen passenden Touren die mit der größten Gesamtzeit zurückgibt, bzw. <code>None</code>, wenn es keine gibt. Teste mit den Werten 30, 50 und 60.</li>
-                    <li>Vergleiche <code>tour</code> und <code>alle_touren</code>: Welche Zeile aus <code>__tour</code> darf es in der neuen Hilfsmethode nicht mehr geben, und warum ist <code>alle_touren</code> im schlechtesten Fall nicht langsamer als <code>tour</code>?</li>
+                    <li>Schreibe eine Methode <code>laengste_tour(limit)</code>, die <code>alle_touren</code> aufruft und unter allen passenden Touren die mit der größten Gesamtzeit zurückgibt, bzw. <code>None</code>, wenn es keine gibt. Teste mit den Werten 30, 50 und 60.</li>
+                    <li>Vergleiche <code>tour</code> und <code>alle_touren</code>: Welche Zeile aus <code>tour</code> darf es in <code>alle_touren</code> nicht mehr geben, und warum ist <code>alle_touren</code> im schlechtesten Fall nicht langsamer als <code>tour</code>?</li>
                 </ol>
-                <p class="tipp">Die Hilfsmethode bekommt die Ergebnisliste als weiteren Parameter. Statt <code>return True</code> beim Ziel wird der Weg dort in die Ergebnisliste kopiert – und dann geht es zurück wie bei einer Sackgasse.</p>
+                <p class="tipp">Statt <code>return True</code> beim Ziel wird der Weg dort in die Ergebnisliste kopiert – und dann geht es zurück wie bei einer Sackgasse.</p>
             </details>
         </div>
