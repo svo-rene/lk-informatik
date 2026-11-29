@@ -559,6 +559,14 @@ def themenseite(kurs, bereiche, b, t, seite, vorher, nachher):
     return geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=b, aktiv_thema=t, toc=True)
 
 
+# Eigene Domain (DNS bei netcup zeigt auf GitHub Pages, seit 29.11.2026)
+DOMAIN = "informatikinschule.de"
+
+
+def kurs_url():
+    return f"https://{DOMAIN}/"
+
+
 def hinweisseite(kurs, bereiche):
     zeilen = "".join(f'<tr><td><code>{e(n["datei"])}</code></td><td>{e(n["urheber"])}</td><td>{e(n["lizenz"])}</td></tr>'
                      for n in kurs.get("nachweise", []))
@@ -570,7 +578,7 @@ sind – soweit unten nicht anders angegeben – selbst erstellt.</p>
 stehen unter <a href="https://creativecommons.org/licenses/by/4.0/deed.de">Creative Commons Namensnennung 4.0 (CC BY 4.0)</a>,
 der Programmcode der Webseite unter der <a href="https://github.com/svo-rene/lk-informatik/blob/main/LICENSE">MIT-Lizenz</a>.
 Du darfst alles kopieren, verändern und weitergeben, wenn du das Original und den Autor nennst, zum Beispiel:
-„Leistungskurs Informatik“ von René Richter, https://svo-rene.github.io/lk-informatik/, CC BY 4.0.</p>
+„Leistungskurs Informatik“ von René Richter, {kurs_url()}, CC BY 4.0.</p>
 <p>Ausgenommen sind das Fremdmaterial in der Tabelle unten, das die Lizenz seiner Urheber behält, und Bildschirmfotos fremder Programme.
 Einzelheiten: <a href="https://github.com/svo-rene/lk-informatik/blob/main/LIZENZEN.md">LIZENZEN.md</a>.</p>
 <h2>Fremdmaterial mit freier Lizenz</h2>
@@ -599,6 +607,8 @@ def bauen():
     os.makedirs(SITE)
     shutil.copytree(VORLAGE, os.path.join(SITE, "assets"))
     schreibe(os.path.join(SITE, ".nojekyll"), "")
+    # gh-pages wird per Force-Push ersetzt – ohne CNAME-Datei wäre die eigene Domain danach weg
+    schreibe(os.path.join(SITE, "CNAME"), DOMAIN + "\n")
     schreibe(os.path.join(SITE, "index.html"), startseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "hinweise.html"), hinweisseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "werkzeuge.html"), werkzeugseite(kurs, bereiche))
@@ -628,23 +638,13 @@ def bauen():
                 schreibe(os.path.join(ziel, t["slug"], s["datei"]), themenseite(kurs, bereiche, b, t, s, vorher, nachher))
                 anzahl += 1
     print(f"{anzahl} Seiten nach {SITE} geschrieben.")
-    # Foliensätze: nur verschlüsselt und nur, wenn die (nicht öffentliche) Einstellungsdatei da ist
-    lehrer = os.path.join(HIER, "..", "_Lehrer")
-    cfg = os.path.join(lehrer, "_werkzeuge", "webseite", "folien.json")
-    if os.path.isfile(cfg):
-        import folien_schutz
-        print(f"{folien_schutz.folien_bauen(cfg, lehrer, SITE)} Foliensätze verschlüsselt.")
+    # Foliensätze liegen seit 25.11.2026 nicht mehr hier, sondern in der verschlüsselten Unterrichtsmappe
+    # (OPAL\_unterrichtsmappe\mappe.py). folien_schutz.py bleibt, weil mappe.py bilder_einbetten daraus nutzt.
 
 
 def veroeffentlichen():
     """_site als eigenen Commit in den Branch gh-pages schieben (GitHub Pages: Branch gh-pages, Ordner /)."""
     import subprocess
-    # gh-pages wird komplett ersetzt: ohne Folien-Einstellungen (nur im OPAL-Ordner, nicht in anderen Kopien
-    # des Repos) wären die verschlüsselten Foliensätze danach online weg. Dann lieber gar nicht veröffentlichen.
-    if not os.path.isfile(os.path.join(HIER, "..", "_Lehrer", "_werkzeuge", "webseite", "folien.json")):
-        sys.exit("Abbruch: Folien-Einstellungen (_Lehrer/_werkzeuge/webseite/folien.json) nicht gefunden.\n"
-                 "Bitte aus INFO_LK\\_webseite im OPAL-Ordner veröffentlichen (vorher git pull), "
-                 "sonst verschwinden die Foliensätze von der Seite.")
     remote = subprocess.run(["git", "remote", "get-url", "origin"], cwd=HIER, capture_output=True, text=True,
                             check=True).stdout.strip()
     name = subprocess.run(["git", "config", "user.name"], cwd=HIER, capture_output=True, text=True).stdout.strip()
