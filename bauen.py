@@ -124,9 +124,9 @@ def schnellzugriff():
     """Links oben rechts: nebeneinander auf breiten Bildschirmen, sonst aufklappbar unter „Links“."""
     links = "".join(f'<a href="{e(url)}" target="_blank" rel="noopener" title="{e(tip)}">{e(text)}</a>'
                     for text, url, tip in SCHNELLZUGRIFF)
-    return (f'<nav class="schnell" aria-label="Schnellzugriff">{links}</nav>'
+    return (f'<nav class="schnell" aria-label="Oft benötigte Links"><span class="schnell-titel">Oft benötigte Links:</span>{links}</nav>'
             f'<details class="schnell-menue"><summary class="knopf-rund">Links</summary>'
-            f'<div class="schnell-liste">{links}</div></details>')
+            f'<div class="schnell-liste"><span class="schnell-titel">Oft benötigte Links</span>{links}</div></details>')
 
 
 def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema=None, toc=False):
