@@ -582,6 +582,30 @@ html.vollseite .toc-mobil { display: none !important; }
     animation: cursor-blinken 1.1s steps(1, end) infinite;
 }
 @keyframes cursor-blinken { 50% { opacity: 0; } }
+.marke-wort .cursor { cursor: default; padding: 0 2px; }
+
+/* ---------- Schnellzugriff oben rechts ---------- */
+.schnell { display: flex; gap: 2px; align-items: center; }
+.schnell a, .schnell-liste a {
+    padding: 6px 10px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    color: var(--text-2); text-decoration: none; white-space: nowrap;
+}
+.schnell a:hover, .schnell-liste a:hover { background: var(--bg-weich); color: var(--akzent-text); }
+.schnell-menue { display: none; position: relative; }
+.schnell-menue summary { list-style: none; display: inline-flex; align-items: center; }
+.schnell-menue summary::marker { content: ""; }
+.schnell-menue summary::-webkit-details-marker { display: none; }
+.schnell-liste {
+    position: absolute; right: 0; top: calc(100% + 6px); z-index: 60;
+    display: flex; flex-direction: column; min-width: 170px; padding: 6px;
+    background: var(--bg); border: 1px solid var(--linie); border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+@media (max-width: 1100px) {
+    .schnell { display: none; }
+    .schnell-menue { display: block; }
+}
+@media print { .schnell, .schnell-menue { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .marke-wort .cursor { animation: none; } }
 
 /* ---------- Lernprojekte: ein Abschnitt je Spiel ---------- */

@@ -24,6 +24,28 @@
         });
     }
 
+    /* ---------- Versteckter Zugang: dreimal auf den Cursor „_“ der Wortmarke ---------- */
+    var cursor = document.querySelector(".marke-wort .cursor");
+    if (cursor) {
+        var klicks = 0, uhr = null;
+        cursor.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            klicks++;
+            clearTimeout(uhr);
+            if (klicks >= 3) { klicks = 0; location.href = root + "mappe-7c3e91/"; return; }
+            uhr = setTimeout(function () { klicks = 0; }, 800);
+        });
+    }
+
+    /* ---------- Links-Menü schließt bei Klick daneben ---------- */
+    var schnellMenue = document.querySelector(".schnell-menue");
+    if (schnellMenue) {
+        document.addEventListener("click", function (ev) {
+            if (schnellMenue.open && !schnellMenue.contains(ev.target)) schnellMenue.open = false;
+        });
+    }
+
     /* ---------- Menü und Seitenleiste ---------- */
     var leiste = document.getElementById("leiste");
     var menue = document.getElementById("menue-knopf");

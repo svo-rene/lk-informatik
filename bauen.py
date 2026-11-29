@@ -23,6 +23,19 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 INHALT = os.path.join(HIER, "inhalt")
 VORLAGE = os.path.join(HIER, "vorlage")
 SITE = os.path.join(HIER, "_site")
+# Verschlüsselte Unterrichtsmappe (OPAL\_unterrichtsmappe, mappe.py) – wird beim Bauen als versteckter Unterordner
+# mitkopiert; Zugang: dreimal auf den Cursor „_“ der Wortmarke klicken (seite.js).
+MAPPE_SITE = os.path.join(HIER, "..", "..", "..", "_unterrichtsmappe", "_site")
+MAPPE_ORDNER = "mappe-7c3e91"
+
+# Schnellzugriff oben rechts in der Kopfzeile (Text, Adresse, Tooltip)
+SCHNELLZUGRIFF = [
+    ("inf7.eu", "https://inf7.eu", "inf7.eu"),
+    ("Git", "https://git.inf7.eu", "Git-Server (Forgejo)"),
+    ("Jupyter", "https://jupyterlite.inf7.eu", "JupyterLite im Browser"),
+    ("beste.schule", "https://beste.schule", "beste.schule"),
+    ("Schullogin", "https://www.schullogin.de", "Schullogin (OPAL, LernSax …)"),
+]
 
 
 def aufzaehlung(namen):
@@ -107,6 +120,15 @@ def seitenleiste(bereiche, root, aktiv_bereich=None, aktiv_thema=None):
     return "\n".join(z)
 
 
+def schnellzugriff():
+    """Links oben rechts: nebeneinander auf breiten Bildschirmen, sonst aufklappbar unter „Links“."""
+    links = "".join(f'<a href="{e(url)}" target="_blank" rel="noopener" title="{e(tip)}">{e(text)}</a>'
+                    for text, url, tip in SCHNELLZUGRIFF)
+    return (f'<nav class="schnell" aria-label="Schnellzugriff">{links}</nav>'
+            f'<details class="schnell-menue"><summary class="knopf-rund">Links</summary>'
+            f'<div class="schnell-liste">{links}</div></details>')
+
+
 def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema=None, toc=False):
     return f"""<!DOCTYPE html>
 <html lang="de">
@@ -124,6 +146,7 @@ def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema
   <button class="menue-knopf" id="menue-knopf" aria-controls="leiste" aria-expanded="false">{SVG_MENUE}<span>Themen</span></button>
   <a class="marke" href="{root}index.html" aria-label="{e(kurs["titel"])} – Startseite"><span class="marke-wort">LK Informatik<span class="cursor" aria-hidden="true">_</span></span></a>
   <div class="kopf-rechts">
+    {schnellzugriff()}
     <button class="knopf-rund" id="thema-knopf" title="Hell oder dunkel" aria-label="Hell oder dunkel umschalten">
       <span class="thema-dunkel">{SVG_MOND}</span><span class="thema-hell">{SVG_SONNE}</span>
     </button>
@@ -638,6 +661,11 @@ def bauen():
                 schreibe(os.path.join(ziel, t["slug"], s["datei"]), themenseite(kurs, bereiche, b, t, s, vorher, nachher))
                 anzahl += 1
     print(f"{anzahl} Seiten nach {SITE} geschrieben.")
+    if os.path.isfile(os.path.join(MAPPE_SITE, "index.html")):
+        shutil.copytree(MAPPE_SITE, os.path.join(SITE, MAPPE_ORDNER), ignore=shutil.ignore_patterns(".git", "robots.txt"))
+        print(f"Unterrichtsmappe nach {MAPPE_ORDNER}/ kopiert.")
+    else:
+        print("Hinweis: Unterrichtsmappe nicht gebaut (py mappe.py) – fehlt online unter", MAPPE_ORDNER)
     # Foliensätze liegen seit 25.11.2026 nicht mehr hier, sondern in der verschlüsselten Unterrichtsmappe
     # (OPAL\_unterrichtsmappe\mappe.py). folien_schutz.py bleibt, weil mappe.py bilder_einbetten daraus nutzt.
 
