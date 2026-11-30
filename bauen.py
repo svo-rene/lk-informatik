@@ -87,12 +87,40 @@ def laden():
                 themen.append(m)
                 b["alle_themen"].append(m)
             k["themen_meta"] = themen
+        kapitel_nummern(b)
         bereiche.append(b)
     return kurs, bereiche
 
 
 def themenname(t):
     return (t["nr"] + " " if t["nr"] else "") + t["titel"]
+
+
+def kapitel_nummern(b):
+    """Nummer vor jedem Kapitel: „nr“ aus bereich.json, sonst gemeinsamer Anfang der Themennummern
+    (2.1.2 … 2.1.8 → 2.1), wenn der je Kapitel verschieden ist, sonst erste–letzte Themennummer (3.4–3.6b)."""
+    def anfang(k):
+        teile = [t["nr"].split(".") for t in k["themen_meta"] if t.get("nr")]
+        if not teile:
+            return ""
+        n = min(len(x) for x in teile) - 1
+        gem = []
+        for i in range(n):
+            if all(x[i] == teile[0][i] for x in teile):
+                gem.append(teile[0][i])
+            else:
+                break
+        return ".".join(gem)
+    anf = [anfang(k) for k in b["kapitel"]]
+    eindeutig = all(anf) and len(set(anf)) == len(anf)
+    for k, a in zip(b["kapitel"], anf):
+        if k.get("nr"):
+            k["nr_anzeige"] = k["nr"]
+        elif eindeutig:
+            k["nr_anzeige"] = a
+        else:
+            nrs = [t["nr"] for t in k["themen_meta"] if t.get("nr")]
+            k["nr_anzeige"] = "" if not nrs else nrs[0] if len(nrs) == 1 else f"{nrs[0]}–{nrs[-1]}"
 
 
 # ---------------------------------------------------------------------------
@@ -109,8 +137,8 @@ def seitenleiste(bereiche, root, aktiv_bereich=None, aktiv_thema=None):
         z.append(f'<a class="lb-uebersicht{" aktiv" if aktiv_bereich is b and aktiv_thema is None else ""}" '
                  f'href="{root}{b["slug"]}/index.html">Überblick {e(b["titel"])}</a>')
         for i, k in enumerate(b["kapitel"]):
-            z.append(f'<details class="kap-gruppe" data-kap="{b["slug"]}:{i}" open>'
-                     f'<summary class="kap">{e(k["titel"])}</summary><ul>')
+            z.append(f'<details class="kap-gruppe" data-kap="{b["slug"]}:{i}"{" open" if aktiv_thema in k["themen_meta"] else ""}>'
+                     f'<summary class="kap"><span class="kap-nr">{e(k["nr_anzeige"])}</span> {e(k["titel"])}</summary><ul>')
             for t in k["themen_meta"]:
                 cls = ' class="aktiv" aria-current="page"' if t is aktiv_thema else ""
                 z.append(f'<li><a{cls} href="{root}{b["slug"]}/{t["slug"]}/index.html">'
@@ -345,8 +373,8 @@ def bereichseite(kurs, bereiche, b):
              f'<h1><span class="h1-nr">{e(b["nr"])}</span> {e(b["titel"])}</h1>',
              f'<p class="unterzeile">{e(b["text"])}</p>']
     for i, k in enumerate(b["kapitel"]):
-        teile.append(f'<details class="kap-block" data-kap="{b["slug"]}:{i}" open>'
-                     f'<summary><h2>{e(k["titel"])}</h2></summary><ul class="themenliste">')
+        teile.append(f'<details class="kap-block" data-kap="{b["slug"]}:{i}">'
+                     f'<summary><h2><span class="h2-nr">{e(k["nr_anzeige"])}</span> {e(k["titel"])}</h2></summary><ul class="themenliste">')
         for t in k["themen_meta"]:
             marken = "".join(f'<span class="marke-klein m-{"zusatz" if s.get("zusatz") else s["datei"][:-5]}">{e(s["titel"])}</span>'
                              for s in t["seiten"][1:])

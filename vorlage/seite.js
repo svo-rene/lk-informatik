@@ -95,12 +95,12 @@
     }
 
     /* ---------- Kapitel (Leiste und Lernbereichsseite) auf- und zuklappen ----------
-       Zugeklappte Kapitel merkt sich der Browser; das Kapitel der offenen Seite bleibt immer offen. */
-    function kapZu(k) { try { return localStorage.getItem("kap-zu:" + k) === "1"; } catch (e) { return false; } }
+       Anfangs zu; aufgeklappte Kapitel merkt sich der Browser; das Kapitel der offenen Seite ist immer offen. */
+    function kapAuf(k) { try { return localStorage.getItem("kap-auf:" + k) === "1"; } catch (e) { return false; } }
     function kapitelZustand() {
         var alle = document.querySelectorAll("details[data-kap]");
         for (var i = 0; i < alle.length; i++) {
-            alle[i].open = !kapZu(alle[i].getAttribute("data-kap")) || !!alle[i].querySelector("a.aktiv");
+            alle[i].open = kapAuf(alle[i].getAttribute("data-kap")) || !!alle[i].querySelector("a.aktiv");
         }
     }
     kapitelZustand();
@@ -110,7 +110,7 @@
             var d = this.parentNode, k = d.getAttribute("data-kap");
             if (filter && filter.value.trim()) return;
             try {
-                if (d.open) localStorage.setItem("kap-zu:" + k, "1"); else localStorage.removeItem("kap-zu:" + k);
+                if (d.open) localStorage.removeItem("kap-auf:" + k); else localStorage.setItem("kap-auf:" + k, "1");
             } catch (e) { /* privat */ }
             /* dasselbe Kapitel an anderer Stelle der Seite mitziehen (Leiste und Lernbereichsseite) */
             var gleiche = document.querySelectorAll('details[data-kap="' + k + '"]');

@@ -161,6 +161,11 @@ body { margin: 0; padding: 0; max-width: none; }
 .leiste .kap:hover { background: var(--bg-tief); color: var(--text-2); opacity: 1; }
 .leiste .kap::before { width: 0.42em; height: 0.42em; border-width: 0 1.5px 1.5px 0; margin: 0; }
 .leiste details.kap-gruppe[open] > summary { margin-bottom: 1px; }
+.leiste .kap { flex-wrap: nowrap; align-items: baseline; line-height: 1.35; }
+.leiste .kap::before { align-self: center; flex: none; }
+.kap-nr { flex: none; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; color: var(--akzent-text); }
+.kap-nr:empty, .h2-nr:empty { display: none; }
+.h2-nr { color: var(--text-3); font-variant-numeric: tabular-nums; margin-right: 0.2em; }
 .kap-block > summary { display: flex; align-items: center; gap: 0.6em; cursor: pointer; margin: 2.2em 0 0; }
 .kap-block > summary::before { width: 0.5em; height: 0.5em; color: var(--text-3); }
 .kap-block > summary h2 { margin: 0; }
