@@ -25,7 +25,7 @@
     }
 
     /* ---------- Versteckter Zugang zur Unterrichtsmappe ----------
-       „debug-modus“ ins Themensuchfeld + Enter, oder dreimal auf den Cursor „_“ der Wortmarke.
+       „debug-modus“ ins Themensuchfeld + Enter.
        Entschlüsseln geht nur über https (oder localhost) – sonst die Mappe auf github.io öffnen. */
     function mappeOeffnen() {
         location.href = window.isSecureContext ? root + "mappe-7c3e91/" : "https://svo-rene.github.io/mappe-7c3e91/";
@@ -38,22 +38,6 @@
                 suchfeld.value = "";
                 mappeOeffnen();
             }
-        });
-    }
-    var cursor = document.querySelector(".marke-wort .cursor");
-    if (cursor) {
-        var klicks = 0, uhr = null;
-        cursor.addEventListener("click", function (ev) {
-            ev.preventDefault();
-            ev.stopPropagation();
-            klicks++;
-            clearTimeout(uhr);
-            if (klicks >= 3) {
-                klicks = 0;
-                mappeOeffnen();
-                return;
-            }
-            uhr = setTimeout(function () { klicks = 0; }, 800);
         });
     }
 
