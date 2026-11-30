@@ -28,7 +28,8 @@
        „debug-modus“ ins Themensuchfeld + Enter.
        Entschlüsseln geht nur über https (oder localhost) – sonst die Mappe auf github.io öffnen. */
     function mappeOeffnen() {
-        location.href = window.isSecureContext ? root + "mappe-7c3e91/" : "https://svo-rene.github.io/mappe-7c3e91/";
+        var ziel = window.isSecureContext ? root + "mappe-7c3e91/" : "https://svo-rene.github.io/mappe-7c3e91/";
+        window.open(ziel, "_blank", "noopener");  // neuer Tab, die Kursseite bleibt offen
     }
     var suchfeld = document.getElementById("filter");
     if (suchfeld) {
