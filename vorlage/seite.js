@@ -33,7 +33,12 @@
             ev.stopPropagation();
             klicks++;
             clearTimeout(uhr);
-            if (klicks >= 3) { klicks = 0; location.href = root + "mappe-7c3e91/"; return; }
+            if (klicks >= 3) {
+                klicks = 0;
+                // Entschlüsseln geht nur über https (oder localhost) – sonst die Mappe auf github.io öffnen
+                location.href = window.isSecureContext ? root + "mappe-7c3e91/" : "https://svo-rene.github.io/mappe-7c3e91/";
+                return;
+            }
             uhr = setTimeout(function () { klicks = 0; }, 800);
         });
     }
