@@ -108,13 +108,14 @@ def seitenleiste(bereiche, root, aktiv_bereich=None, aktiv_thema=None):
                  '<div class="lb-inhalt">')
         z.append(f'<a class="lb-uebersicht{" aktiv" if aktiv_bereich is b and aktiv_thema is None else ""}" '
                  f'href="{root}{b["slug"]}/index.html">Überblick {e(b["titel"])}</a>')
-        for k in b["kapitel"]:
-            z.append(f'<p class="kap">{e(k["titel"])}</p><ul>')
+        for i, k in enumerate(b["kapitel"]):
+            z.append(f'<details class="kap-gruppe" data-kap="{b["slug"]}:{i}" open>'
+                     f'<summary class="kap">{e(k["titel"])}</summary><ul>')
             for t in k["themen_meta"]:
                 cls = ' class="aktiv" aria-current="page"' if t is aktiv_thema else ""
                 z.append(f'<li><a{cls} href="{root}{b["slug"]}/{t["slug"]}/index.html">'
                          f'<span class="t-nr">{e(t["nr"])}</span> {e(t["titel"])}</a></li>')
-            z.append("</ul>")
+            z.append("</ul></details>")
         z.append("</div></details>")
     z.append("</nav>")
     return "\n".join(z)
@@ -343,15 +344,16 @@ def bereichseite(kurs, bereiche, b):
     teile = [f'<p class="pfad"><a href="{root}index.html">Überblick</a> › {e(b["nr"])}</p>',
              f'<h1><span class="h1-nr">{e(b["nr"])}</span> {e(b["titel"])}</h1>',
              f'<p class="unterzeile">{e(b["text"])}</p>']
-    for k in b["kapitel"]:
-        teile.append(f'<h2>{e(k["titel"])}</h2><ul class="themenliste">')
+    for i, k in enumerate(b["kapitel"]):
+        teile.append(f'<details class="kap-block" data-kap="{b["slug"]}:{i}" open>'
+                     f'<summary><h2>{e(k["titel"])}</h2></summary><ul class="themenliste">')
         for t in k["themen_meta"]:
             marken = "".join(f'<span class="marke-klein m-{"zusatz" if s.get("zusatz") else s["datei"][:-5]}">{e(s["titel"])}</span>'
                              for s in t["seiten"][1:])
             schl = " ".join(k for _, eintraege in themen_ziele(b, t) for k, _ in eintraege)
             stand = f' data-ziele="{schl}"' if schl else ""
             teile.append(f'<li{stand}><a href="{t["slug"]}/index.html"><span class="t-nr">{e(t["nr"])}</span> {e(t["titel"])}</a>{marken}</li>')
-        teile.append("</ul>")
+        teile.append("</ul></details>")
     teile.append(lehrplan_uebersicht(b))
     return geruest(kurs, bereiche, root, f'{b["nr"]} {b["titel"]}', "\n".join(teile), aktiv_bereich=b)
 

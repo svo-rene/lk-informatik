@@ -81,14 +81,40 @@
                     eintraege[j].classList.toggle("versteckt", !passt);
                     if (passt) treffer++;
                 }
-                var kaps = b.querySelectorAll(".kap");
+                var kaps = b.querySelectorAll("details.kap-gruppe");
                 for (var k = 0; k < kaps.length; k++) {
-                    var ul = kaps[k].nextElementSibling;
-                    kaps[k].classList.toggle("versteckt", !!q && !(ul && ul.querySelector("li:not(.versteckt)")));
+                    var hat = !!kaps[k].querySelector("li:not(.versteckt)");
+                    kaps[k].classList.toggle("versteckt", !!q && !hat);
+                    if (q && hat) kaps[k].open = true;
                 }
                 b.classList.toggle("versteckt", !!q && treffer === 0);
                 if (q) b.open = treffer > 0;
             }
+            if (!q) kapitelZustand();
+        });
+    }
+
+    /* ---------- Kapitel (Leiste und Lernbereichsseite) auf- und zuklappen ----------
+       Zugeklappte Kapitel merkt sich der Browser; das Kapitel der offenen Seite bleibt immer offen. */
+    function kapZu(k) { try { return localStorage.getItem("kap-zu:" + k) === "1"; } catch (e) { return false; } }
+    function kapitelZustand() {
+        var alle = document.querySelectorAll("details[data-kap]");
+        for (var i = 0; i < alle.length; i++) {
+            alle[i].open = !kapZu(alle[i].getAttribute("data-kap")) || !!alle[i].querySelector("a.aktiv");
+        }
+    }
+    kapitelZustand();
+    var kapitel = document.querySelectorAll("details[data-kap]");
+    for (var ki = 0; ki < kapitel.length; ki++) {
+        kapitel[ki].querySelector("summary").addEventListener("click", function () {
+            var d = this.parentNode, k = d.getAttribute("data-kap");
+            if (filter && filter.value.trim()) return;
+            try {
+                if (d.open) localStorage.setItem("kap-zu:" + k, "1"); else localStorage.removeItem("kap-zu:" + k);
+            } catch (e) { /* privat */ }
+            /* dasselbe Kapitel an anderer Stelle der Seite mitziehen (Leiste und Lernbereichsseite) */
+            var gleiche = document.querySelectorAll('details[data-kap="' + k + '"]');
+            for (var g = 0; g < gleiche.length; g++) if (gleiche[g] !== d) gleiche[g].open = !d.open;
         });
     }
 
