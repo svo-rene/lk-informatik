@@ -24,7 +24,7 @@ INHALT = os.path.join(HIER, "inhalt")
 VORLAGE = os.path.join(HIER, "vorlage")
 SITE = os.path.join(HIER, "_site")
 # Verschlüsselte Unterrichtsmappe (OPAL\_unterrichtsmappe, mappe.py) – wird beim Bauen als versteckter Unterordner
-# mitkopiert; Zugang: dreimal auf den Cursor „_“ der Wortmarke klicken (seite.js).
+# mitkopiert; Zugang: „debug-modus“ ins Themensuchfeld + Enter oder dreimal auf den Cursor „_“ (seite.js).
 MAPPE_SITE = os.path.join(HIER, "..", "..", "..", "_unterrichtsmappe", "_site")
 MAPPE_ORDNER = "mappe-7c3e91"
 
