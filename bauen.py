@@ -661,7 +661,7 @@ def bauen():
     shutil.copytree(VORLAGE, os.path.join(SITE, "assets"))
     schreibe(os.path.join(SITE, ".nojekyll"), "")
     # gh-pages wird per Force-Push ersetzt – ohne CNAME-Datei wäre die eigene Domain danach weg
-    schreibe(os.path.join(SITE, "CNAME"), DOMAIN + "\n")
+    schreibe(os.path.join(SITE, "CNAME"), DOMAIN)  # nur der Name, ohne Zeilenumbruch (GitHub-Vorgabe)
     schreibe(os.path.join(SITE, "index.html"), startseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "hinweise.html"), hinweisseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "werkzeuge.html"), werkzeugseite(kurs, bereiche))
