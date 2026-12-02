@@ -191,7 +191,7 @@ def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema
 </div>
 </div>
 <footer class="fuss">
-  <span>© 2026 René Richter · Inhalte: CC BY 4.0</span>
+  <span>© 2026 René Richter und Anne Hermsdörfer · Inhalte: CC BY 4.0</span>
   <a href="{root}hinweise.html">Hinweise, Lizenzen und Bildnachweise</a>
 </footer>
 <script src="{root}assets/prism.js"></script>
@@ -627,11 +627,11 @@ def hinweisseite(kurs, bereiche):
 <p>Diese Seite enthält Unterrichtsmaterial für den Leistungskurs Informatik. Texte, Aufgaben, Grafiken, Videos und Programme
 sind – soweit unten nicht anders angegeben – selbst erstellt.</p>
 <h2>Lizenz</h2>
-<p>© 2026 René Richter. Die Inhalte (Texte, Aufgaben, Lösungen, Programmbeispiele, Notebooks, selbst erstellte Grafiken und Videos)
+<p>© 2026 René Richter und Anne Hermsdörfer. Die Inhalte (Texte, Aufgaben, Lösungen, Programmbeispiele, Notebooks, selbst erstellte Grafiken und Videos)
 stehen unter <a href="https://creativecommons.org/licenses/by/4.0/deed.de">Creative Commons Namensnennung 4.0 (CC BY 4.0)</a>,
 der Programmcode der Webseite unter der <a href="https://github.com/svo-rene/lk-informatik/blob/main/LICENSE">MIT-Lizenz</a>.
-Du darfst alles kopieren, verändern und weitergeben, wenn du das Original und den Autor nennst, zum Beispiel:
-„Leistungskurs Informatik“ von René Richter, {kurs_url()}, CC BY 4.0.</p>
+Du darfst alles kopieren, verändern und weitergeben, wenn du das Original und die Autoren nennst, zum Beispiel:
+„Leistungskurs Informatik“ von René Richter und Anne Hermsdörfer, {kurs_url()}, CC BY 4.0.</p>
 <p>Ausgenommen sind das Fremdmaterial in der Tabelle unten, das die Lizenz seiner Urheber behält, und Bildschirmfotos fremder Programme.
 Einzelheiten: <a href="https://github.com/svo-rene/lk-informatik/blob/main/LIZENZEN.md">LIZENZEN.md</a>.</p>
 <h2>Fremdmaterial mit freier Lizenz</h2>

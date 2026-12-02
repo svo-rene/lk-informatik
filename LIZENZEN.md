@@ -1,10 +1,10 @@
 # Lizenzen
 
-**Leistungskurs Informatik – Kurswebseite** · © 2026 René Richter · https://svo-rene.github.io/lk-informatik/
+**Leistungskurs Informatik – Kurswebseite** · © 2026 René Richter und Anne Hermsdörfer · https://svo-rene.github.io/lk-informatik/
 
 ## Was du darfst
 
-Du darfst das Material kopieren, verändern, weitergeben und im Unterricht einsetzen, auch in veränderter Form. Bedingung ist, dass du das Original und den Autor nennst.
+Du darfst das Material kopieren, verändern, weitergeben und im Unterricht einsetzen, auch in veränderter Form. Bedingung ist, dass du das Original und die Autoren nennst.
 
 | Teil | Lizenz |
 | --- | --- |
@@ -13,7 +13,7 @@ Du darfst das Material kopieren, verändern, weitergeben und im Unterricht einse
 
 **So nennst du das Original:**
 
-> „Leistungskurs Informatik“ von René Richter, https://svo-rene.github.io/lk-informatik/, Lizenz: CC BY 4.0. Geändert von …
+> „Leistungskurs Informatik“ von René Richter und Anne Hermsdörfer, https://svo-rene.github.io/lk-informatik/, Lizenz: CC BY 4.0. Geändert von …
 
 ## Ausgenommen
 
