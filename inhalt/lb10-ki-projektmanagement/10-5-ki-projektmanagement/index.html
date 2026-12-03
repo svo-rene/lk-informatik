@@ -38,6 +38,23 @@
             </details>
         </div>
 
+<div class="hinweis">
+            <details>
+                <summary>Hinweis: So muss eure CSV-Datei für Thema 5 aussehen</summary>
+                <pre class="darstellung"><code>laenge_cm,masse_g,dauer_s,klasse
+12.5,30.1,1.42,leicht
+12.7,58.4,1.40,schwer
+13.1,31.0,1.47,leicht</code></pre>
+                <ul>
+                    <li>Erste Zeile: Spaltennamen ohne Umlaute und Leerzeichen.</li>
+                    <li>Alle Spalten außer der Zielspalte enthalten nur Zahlen. Die Zielspalte enthält die Klasse (Wort oder Zahl).</li>
+                    <li>Mindestens 60 Zeilen und mindestens 10 Zeilen je Klasse, sonst lässt sich nicht sinnvoll aufteilen.</li>
+                    <li>Eine CSV aus Excel mit Semikolon und Dezimalkomma liest die Vorlage auch. In der Vorlage tragt ihr den Dateinamen und den Namen der Zielspalte ein.</li>
+                    <li>Die CSV-Datei kommt ins Repository und muss bei jeder Sitzung zusammen mit dem Notebook in JupyterLite hochgeladen werden.</li>
+                </ul>
+            </details>
+        </div>
+
 <h2>Notebook-Vorlage</h2>
 
 <p>Alle arbeiten mit derselben Vorlage: <a href="../notebooks/11-5_projektvorlage.ipynb" download>11-5_projektvorlage.ipynb herunterladen</a>. Speichere sie als <code>modell_&lt;vorname&gt;.ipynb</code>. Du trägst nur an den markierten Stellen ein:</p>
@@ -46,10 +63,21 @@
             <li><code>DATENSATZ</code>: euer Thema, z.&nbsp;B. <code>'wein'</code>,</li>
             <li><code>VERFAHREN</code>: <code>'baum'</code> oder <code>'knn'</code>,</li>
             <li>optional eine eigene Auswahl der <code>merkmale</code>,</li>
-            <li><code>MEIN_WERT</code>: deine gewählte Baumtiefe bzw. dein k.</li>
+            <li><code>MEIN_WERT</code>: deine gewählte Baumtiefe bzw. dein k,</li>
+            <li>bei Thema 5 zusätzlich <code>CSV_DATEI</code> und <code>ZIELSPALTE</code>.</li>
         </ul>
 
 <p>Der Code dafür ist fertig. Deine eigentliche Arbeit steckt in den Entscheidungen und in den Zellen „Deutung 1“ bis „Deutung 4“ und „Einordnen“. Dort erklärst du in eigenen Worten, was du siehst und warum du so entschieden hast. Wie die einzelnen Schritte funktionieren, hast du im Titanic-Notebook (10.4) und im k-NN-Notebook (10.5) geübt.</p>
+
+<h2>So startet ihr</h2>
+
+<ol>
+            <li><strong>Gruppe und Thema</strong> festlegen und der Lehrkraft nennen.</li>
+            <li><strong>Verfahren verteilen:</strong> Jede Person wählt Entscheidungsbaum oder k-NN. In einer Dreiergruppe nehmen zwei Personen dasselbe Verfahren und wählen unterschiedliche Merkmale.</li>
+            <li><strong>Repository einrichten</strong> (Aufgabe 11.3.1): Repo, Board, <code>README.md</code> mit Zuständigkeiten, jede Person lädt die Vorlage als <code>modell_&lt;vorname&gt;.ipynb</code> hoch.</li>
+            <li><strong>Grob planen</strong> (Aufgabe 11.5.1): Ziel in der <code>README.md</code>, Gantt-Diagramm in <code>plan.md</code>.</li>
+            <li><strong>Erste Issues anlegen</strong> (Aufgabe 11.5.2) und mit Sprint 1 beginnen.</li>
+        </ol>
 
 <h2>Ablauf</h2>
 
@@ -57,14 +85,14 @@
 
 <table>
             <tr><th>Phase</th><th>Was am Ende stehen soll</th><th>Projekt-Check zum Thema</th></tr>
-            <tr><td>Start</td><td>Gruppe und Thema stehen; Gruppenrepository mit <code>README.md</code> und <code>plan.md</code> (schlankes Gantt); erste User Stories als Issues auf dem Board</td><td>–</td></tr>
+            <tr><td>Start</td><td>Gruppe und Thema stehen; Gruppenrepository mit <code>README.md</code> (Ziel, Zuständigkeiten) und <code>plan.md</code> (schlankes Gantt); erste User Stories als Issues auf dem Board</td><td>–</td></tr>
             <tr><td>Sprint 1: Daten</td><td>Daten erkundet, Merkmale gewählt, aufgeteilt, Baseline bestimmt; Deutung 1 und 2 geschrieben</td><td><strong>Check 1: Daten</strong></td></tr>
             <tr><td>Sprint 2: Modell</td><td>Modell trainiert, Hyperparameter über die Validierung gewählt; Deutung 3 geschrieben</td><td><strong>Check 2: Modell</strong></td></tr>
-            <tr><td>Sprint 3: Test und Einordnen</td><td>einmal getestet, Fehler untersucht, Deutung 4 und Einordnen geschrieben; Vergleich und Fazit der Gruppe in der <code>README.md</code>; Gantt mit Ist-Werten</td><td><strong>Check 3: Test und Projektmanagement</strong></td></tr>
-            <tr><td>Abschluss</td><td>kurze Galerie: Jede Gruppe zeigt ihr Ergebnis und eine Erkenntnis; danach die Leistungskontrolle</td><td>–</td></tr>
+            <tr><td>Sprint 3: Test und Einordnen</td><td>einmal getestet, Fehler untersucht, Deutung 4 und Einordnen geschrieben; Vergleich, Fazit und Reflexion in der <code>README.md</code>; Gantt mit Ist-Werten</td><td><strong>Check 3: Test und Projektmanagement</strong></td></tr>
+            <tr><td>Abschluss</td><td>Leistungskontrolle zu den Projekten</td><td>–</td></tr>
         </table>
 
-<p>Am Ende jedes Sprints kommt ein Screenshot eures Boards in den Ordner <code>kanban/</code>.</p>
+<p>Am Ende jedes Sprints kommt ein Screenshot eures Boards in den Ordner <code>kanban/</code>, und die Person für <code>plan.md</code> trägt den Stand ins Gantt-Diagramm ein.</p>
 
 <h2>Arbeiten im Gruppenrepository</h2>
 
@@ -72,7 +100,7 @@
 
 <ul>
             <li>Jede Person arbeitet nur in ihrem eigenen Notebook <code>modell_&lt;vorname&gt;.ipynb</code>. So entstehen keine Konflikte, und die Historie zeigt, wer was gemacht hat.</li>
-            <li>Gemeinsame Dateien pflegt jeweils eine benannte Person: <code>README.md</code> (Ziel, Daten, Vorgehen, Vergleich, Fazit, KI-Nutzung der Gruppe) und <code>plan.md</code> (Gantt-Diagramm mit Soll und Ist).</li>
+            <li>Gemeinsame Dateien pflegt jeweils eine benannte Person: <code>README.md</code> (Ziel, Daten, Vorgehen, Vergleich, Fazit, Reflexion, KI-Nutzung der Gruppe; Vorlage auf Seite 11.6) und <code>plan.md</code> (Gantt-Diagramm mit Soll und Ist).</li>
             <li>Arbeitsweise mit JupyterLite: neueste Fassung herunterladen → in <a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener">jupyterlite.inf7.eu</a> bearbeiten → herunterladen → im Repository hochladen, mit aussagekräftiger Commit-Nachricht.</li>
             <li>User Stories und Aufgaben sind Issues auf eurem Board.</li>
         </ul>
@@ -148,12 +176,14 @@
 <div class="aufgabe">
             <details>
                 <summary>Aufgabe 11.5.1: Das Projekt schlank planen <span class="niveau">AFB II</span></summary>
-                <p>Haltet eure Grobplanung in <code>plan.md</code> fest:</p>
+                <p>Ihr habt Thema und Gruppe. Bevor ihr mit Sprint 1 beginnt, legt ihr fest, wohin ihr wollt und wer was macht.</p>
+                <p><strong>Erstellt</strong></p>
+                <p>eure Grobplanung:</p>
                 <ol>
-                    <li><strong>Ziel:</strong> Formuliert in ein bis zwei Sätzen, was eure Modelle am Ende können sollen und woran ihr erkennt, dass das Ziel erreicht ist (z.&nbsp;B. „deutlich besser als die Baseline“).</li>
-                    <li><strong>Gantt-Diagramm:</strong> Legt nach der Vorlage auf Seite 11.3, Abschnitt 7, ein Gantt-Diagramm mit je einer Zeile pro Sprint und Person an. Tragt die drei Checks und die Leistungskontrolle als Meilensteine ein. Mehr Zeilen braucht ihr nicht.</li>
-                    <li><strong>Zuständigkeiten:</strong> Legt fest, wer welches Verfahren bearbeitet und wer <code>README.md</code> und <code>plan.md</code> pflegt.</li>
-                    <li><strong>Risiken:</strong> Nennt zwei Risiken und eure Gegenmaßnahme, z.&nbsp;B. Krankheit vor einem Check oder ein Modell, das nicht besser ist als die Baseline.</li>
+                    <li><strong>Ziel</strong> (in <code>README.md</code>, Abschnitt 1): Formuliert in ein bis zwei Sätzen, was eure Modelle am Ende können sollen und woran ihr erkennt, dass das Ziel erreicht ist (z.&nbsp;B. „deutlich besser als die Baseline“).</li>
+                    <li><strong>Gantt-Diagramm</strong> (in <code>plan.md</code>): Legt nach der Vorlage auf Seite 11.3, Abschnitt 7, ein Gantt-Diagramm mit je einer Zeile pro Sprint und Person an. Tragt die drei Checks und die Leistungskontrolle als Meilensteine ein. Mehr Zeilen braucht ihr nicht.</li>
+                    <li><strong>Zuständigkeiten</strong> (in <code>plan.md</code>): Legt fest, wer welches Verfahren bearbeitet und wer <code>README.md</code> und <code>plan.md</code> pflegt.</li>
+                    <li><strong>Risiken</strong> (in <code>plan.md</code>): Nennt zwei Risiken und eure Gegenmaßnahme, z.&nbsp;B. Krankheit vor einem Check oder ein Modell, das nicht besser ist als die Baseline.</li>
                 </ol>
                 <p>Am Ende jedes Sprints setzt ihr den Status neu und tragt Abweichungen in die Tabelle „Abweichungen vom Plan“ ein.</p>
             </details>
@@ -162,9 +192,11 @@
 <div class="aufgabe">
             <details>
                 <summary>Aufgabe 11.5.2: Die Umsetzung agil organisieren <span class="niveau">AFB II</span></summary>
-                <p>Jeder Sprint beginnt mit einer kurzen Planung und endet mit einem Rückblick: Was ist fertig, was nehmen wir mit (vgl. 11.2)?</p>
+                <p>Ihr steuert die Arbeit mit einem Kanban-Board. Die Sprints sind feste Abschnitte bis zum nächsten Check: Zu Beginn wählt ihr die Issues für den Sprint aus, am Ende schaut ihr kurz zurück, was fertig ist und was ihr mitnehmt (vgl. 11.2).</p>
+                <p><strong>Erstellt</strong></p>
+                <p>für den ersten Sprint mindestens vier Issues, davon mindestens zwei als User Story. Jede Person hat mindestens ein Issue zu ihrem eigenen Modell. Damit ist auch Aufgabe 11.3.3 erledigt.</p>
                 <h3>1. User Stories schreiben</h3>
-                <p>Formuliert für euer Projekt User Stories nach dem Muster „Als … möchte ich …, damit …“. Beispiele:</p>
+                <p>Formuliert User Stories nach dem Muster „Als … möchte ich …, damit …“. Beispiele:</p>
                 <ul>
                     <li>„Als Data Scientist möchte ich wissen, wie die Klassen im Datensatz verteilt sind, damit ich eine sinnvolle Baseline festlegen kann.“</li>
                     <li>„Als Winzerin möchte ich anhand weniger Messwerte die Rebsorte erfahren, damit ich falsch etikettierte Proben finde.“</li>
@@ -177,11 +209,13 @@
                 <table>
                     <tbody>
                         <tr>
+                            <th>Backlog</th>
                             <th>To Do</th>
                             <th>In Progress</th>
                             <th>Done</th>
                         </tr>
                         <tr>
+                            <td>#8 „einmal testen und mit der Baseline vergleichen“ (Ella)</td>
                             <td>#6 „k-NN: k über Validierung wählen“ (Ben)</td>
                             <td>#4 „Entscheidungsbaum trainieren“ (Ella)</td>
                             <td>#2 „Klassenverteilung bestimmen“ (Finn)</td>

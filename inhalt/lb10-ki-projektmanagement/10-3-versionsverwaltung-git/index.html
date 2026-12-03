@@ -2,7 +2,7 @@
 
 <p>Stell dir vor, deine Gruppe arbeitet am KI-Projekt und am Ende liegen auf dem gemeinsamen Laufwerk <code>modell.ipynb</code>, <code>modell_neu.ipynb</code> und <code>modell_endgueltig_FINAL.ipynb</code>. Niemand weiß, welche Fassung gilt, wer was geschrieben hat und ob die Änderung von gestern noch drin ist.</p>
 
-<p>Eine <strong>Versionsverwaltung</strong> löst das: Sie speichert jeden Stand eures Projekts, zeigt, wer wann was geändert hat, und hält jeden früheren Stand bereit. Das verbreitetste Werkzeug dafür ist <strong>Git</strong>. Ihr nutzt es über die Weboberfläche von <a href="https://git.inf7.eu" target="_blank" rel="noopener">git.inf7.eu</a>, ganz ohne Installation. Dort liegen am Ende <em>alle</em> Projektdateien: Notebooks, Projektplan, Texte, Board und Folien. Jede Person der Gruppe hat dadurch jederzeit alles.</p>
+<p>Eine <strong>Versionsverwaltung</strong> löst das: Sie speichert jeden Stand eures Projekts, zeigt, wer wann was geändert hat, und hält jeden früheren Stand bereit. Das verbreitetste Werkzeug dafür ist <strong>Git</strong>. Ihr nutzt es über die Weboberfläche von <a href="https://git.inf7.eu" target="_blank" rel="noopener">git.inf7.eu</a>, ganz ohne Installation. Dort liegen am Ende <em>alle</em> Projektdateien: Notebooks, Projektplan, Texte und Board. Jede Person der Gruppe hat dadurch jederzeit alles.</p>
 
 <p>Auf dieser Seite steht nur, was ihr für das Projekt wirklich braucht. Die Bilder stammen aus dem Beispielprojekt <code>ki-projekt-weinsorten</code>.</p>
 
@@ -103,9 +103,9 @@
 
 <pre class="darstellung"><code>ki-projekt-weinsorten/
 ├── README.md                 Projektbeschreibung (eine verantwortliche Person)
-├── plan.md                   Ziel, Gantt-Diagramm, Abweichungen, Risiken (eine verantwortliche Person)
+├── plan.md                   Gantt-Diagramm, Abweichungen, Risiken, Zuständigkeiten (eine verantwortliche Person)
 ├── modell_&lt;vorname&gt;.ipynb    eigenes Modell, je Person
-├── dokumente/                gemeinsame Texte: Sprint-Protokolle, Quellen, Recherche
+├── dokumente/                gemeinsame Texte: Quellen, Recherche, Notizen
 └── kanban/                   je Sprint ein Bild des Boards</code></pre>
 
 <p>Die Person, die das Repo angelegt hat, schreibt die Zuständigkeiten gleich oben in die <code>README.md</code>. Sie öffnet dazu die Datei, klickt auf den <strong>Stift</strong> und ersetzt den Inhalt zum Beispiel so:</p>
@@ -120,9 +120,9 @@ Gruppe: Lena, Tom, Ali
 |-------|----------------|
 | README.md | Tom |
 | plan.md | Ali |
-| modell_lena.ipynb, titanic_lena.ipynb | Lena |
-| modell_tom.ipynb, titanic_tom.ipynb | Tom |
-| modell_ali.ipynb, titanic_ali.ipynb | Ali |</code></pre>
+| modell_lena.ipynb | Lena |
+| modell_tom.ipynb | Tom |
+| modell_ali.ipynb | Ali |</code></pre>
 
 <p>Für das ganze Projekt gelten vier Regeln:</p>
 
@@ -174,7 +174,7 @@ Fertig, wenn:
 <p>Öffnet das Board (Reiter „Projekte“). Wer mit einer Aufgabe anfängt, zieht ihre Karte mit der Maus nach <strong>„In Progress“</strong>. So sieht jeder, wer gerade woran arbeitet.</p>
 
 <figure>
-            <img src="../img/git_47_board_sprint.jpg" alt="Board Sprintboard KI-Projekt mit vier Spalten Backlog, To Do, In Progress und Done, je zwei Karten mit Nummer, Zähler der Kästchen und Bild der zuständigen Person" style="max-width:100%; border:1px solid #ccc">
+            <img src="../img/git_47_board_sprint.jpg" alt="Board Sprintboard KI-Projekt mit vier Spalten Backlog, To Do, In Progress und Done, je zwei Karten wie Daten erkunden und Baseline, Entscheidungsbaum für Weinsorten oder Grobplanung mit Gantt in plan.md, jeweils mit Nummer, Zähler der Kästchen und Bild der zuständigen Person" style="max-width:100%; border:1px solid #ccc">
             <figcaption>Bild 5: Das Board mitten im Projekt. Jede Karte zeigt, wie viele Kästchen schon abgehakt sind (z.&nbsp;B. 3 / 3), und unten rechts, wer zuständig ist.</figcaption>
         </figure>
 
@@ -220,24 +220,24 @@ Fertig, wenn:
 <ul>
             <li><strong>Board festhalten:</strong> Bildschirmfoto des Boards machen und in den Ordner <code>kanban/</code> hochladen, z.&nbsp;B. <code>kanban/sprint2.jpg</code>. Das Board zeigt immer nur den aktuellen Stand. Die Bilder zeigen euren Verlauf.</li>
             <li><strong>Plan prüfen:</strong> Die verantwortliche Person aktualisiert <code>plan.md</code> (Abschnitt 7).</li>
-            <li><strong>Kurz festhalten, was war:</strong> ein Sprint-Protokoll in <code>dokumente/</code> (Abschnitt 6).</li>
+            <li><strong>Kurz zurückschauen:</strong> Was ist fertig, was nehmen wir in den nächsten Sprint mit? Offene Punkte werden Issues für den nächsten Sprint.</li>
         </ul>
 
 <p class="tipp">Einen Ordner legst du beim Hochladen an: Auf der Seite „Datei hochladen“ steht oben neben dem Repo-Namen das Feld „Verzeichnis erstellen …“. Dort <code>kanban</code> eintippen, dann die Datei ablegen.</p>
 
 <h2>6. Gemeinsame Dokumente</h2>
 
-<p>Alles, was ihr schreibt, kommt ins Repo, damit jede Person alles hat: Protokolle, Quellen, Recherche, Folien.</p>
+<p>Alles, was ihr schreibt, kommt ins Repo, damit jede Person alles hat: Quellen, Recherche, Notizen.</p>
 
 <ul>
-            <li><strong>Texte als Markdown</strong> (<code>.md</code>) im Ordner <code>dokumente/</code>, z.&nbsp;B. <code>dokumente/sprint1_review.md</code> oder <code>dokumente/quellen.md</code>. Markdown-Dateien zeigt git.inf7.eu schön formatiert an. Ihr bearbeitet sie direkt im Browser: Datei öffnen → <strong>Stift</strong> → ändern → <strong>„Vorschau“</strong> prüfen → <strong>„Änderungen committen“</strong>.</li>
-            <li><strong>Word, PowerPoint und PDF</strong> könnt ihr ebenfalls hochladen. Git speichert jede Fassung, kann sie aber nicht anzeigen oder vergleichen. Bearbeiten sollte sie deshalb nur die verantwortliche Person.</li>
+            <li><strong>Texte als Markdown</strong> (<code>.md</code>) im Ordner <code>dokumente/</code>, z.&nbsp;B. <code>dokumente/quellen.md</code>. Markdown-Dateien zeigt git.inf7.eu schön formatiert an. Ihr bearbeitet sie direkt im Browser: Datei öffnen → <strong>Stift</strong> → ändern → <strong>„Vorschau“</strong> prüfen → <strong>„Änderungen committen“</strong>.</li>
+            <li><strong>Word und PDF</strong> könnt ihr ebenfalls hochladen. Git speichert jede Fassung, kann sie aber nicht anzeigen oder vergleichen. Bearbeiten sollte sie deshalb nur die verantwortliche Person.</li>
             <li><strong>Notebooks der anderen</strong> zeigt git.inf7.eu nur als langen Text (JSON) an. Zum Ansehen herunterladen und in JupyterLite öffnen.</li>
         </ul>
 
 <figure>
-            <img src="../img/git_41_repo_dateien.jpg" alt="Startseite des Repos ki-projekt-weinsorten mit 6 Commits, Ordnern dokumente und kanban, Dateien .gitignore, modell_richter.ipynb, plan.md, README.md, titanic.csv, titanic_richter.ipynb und neben jeder Datei die letzte Commit-Nachricht" style="max-width:100%; border:1px solid #ccc">
-            <figcaption>Bild 8: Die Startseite des Repos. Neben jeder Datei steht die letzte Commit-Nachricht, <code>#1</code> und <code>#5</code> führen zu den Issues.</figcaption>
+            <img src="../img/git_41_repo_dateien.jpg" alt="Startseite des Repos ki-projekt-weinsorten mit 6 Commits, Ordnern dokumente und kanban, Dateien .gitignore, modell_richter.ipynb, plan.md, README.md und neben jeder Datei die letzte Commit-Nachricht" style="max-width:100%; border:1px solid #ccc">
+            <figcaption>Bild 8: Die Startseite des Repos. Neben jeder Datei steht die letzte Commit-Nachricht, <code>#2</code> und <code>#5</code> führen zu den Issues.</figcaption>
         </figure>
 
 <h2>7. Das Gantt-Diagramm in plan.md</h2>
@@ -250,42 +250,46 @@ Fertig, wenn:
 gantt
     dateFormat YYYY-MM-DD
     axisFormat KW %V
+    tickInterval 1week
 
-    section Lena
-    Titanic-Notebook       :done, 2026-11-16, 7d
-    Entscheidungsbaum      :active, 2026-11-23, 14d
+    section Lena (Baum)
+    Sprint 1 Daten         :done, 2027-01-11, 7d
+    Sprint 2 Modell        :active, 2027-01-18, 7d
+    Sprint 3 Test          :2027-01-25, 7d
 
-    section Tom
-    Titanic-Notebook       :done, 2026-11-16, 7d
-    k-NN                   :2026-11-23, 14d
+    section Tom (k-NN)
+    Sprint 1 Daten         :done, 2027-01-11, 7d
+    Sprint 2 Modell        :active, 2027-01-18, 7d
+    Sprint 3 Test          :2027-01-25, 7d
 
-    section Gruppe
-    Vergleich und Fazit    :2026-12-07, 7d
-    Präsentation           :2027-01-04, 7d
-    Vorstellung            :milestone, 2027-01-11, 0d
+    section Meilensteine
+    Check 1                :milestone, 2027-01-18, 0d
+    Check 2                :milestone, 2027-01-25, 0d
+    Check 3                :milestone, 2027-02-01, 0d
+    Leistungskontrolle     :milestone, 2027-02-05, 0d
 ```</code></pre>
 
-<p>Die ersten vier Zeilen und die letzte Zeile übernehmt ihr unverändert. Ändern müsst ihr nur:</p>
+<p>Die Daten im Beispiel sind ausgedacht. Eure Termine für die Checks nennt euch eure Lehrkraft. Die ersten fünf Zeilen und die letzte Zeile übernehmt ihr unverändert. Ändern müsst ihr nur:</p>
 
 <table>
             <thead><tr><th>Zeile</th><th>Bedeutung</th></tr></thead>
             <tbody>
-                <tr><td><code>section Lena</code></td><td>ein Abschnitt je Person, dazu einer für die Gruppe</td></tr>
-                <tr><td><code>k-NN :2026-11-23, 14d</code></td><td>ein Arbeitspaket: Name, Doppelpunkt, <strong>Start</strong> (Jahr-Monat-Tag), <strong>Dauer</strong> in Tagen (<code>7d</code> = eine Woche)</td></tr>
+                <tr><td><code>section Lena</code></td><td>ein Abschnitt je Person mit ihrem Verfahren, dazu einer für die Meilensteine</td></tr>
+                <tr><td><code>Sprint 3 Test :2027-01-25, 7d</code></td><td>ein Arbeitspaket: Name, Doppelpunkt, <strong>Start</strong> (Jahr-Monat-Tag), <strong>Dauer</strong> in Tagen (<code>7d</code> = eine Woche)</td></tr>
                 <tr><td><code>done,</code> vor dem Datum</td><td>fertig (grauer Balken)</td></tr>
                 <tr><td><code>active,</code> vor dem Datum</td><td>läuft gerade (heller Balken)</td></tr>
                 <tr><td>nichts davor</td><td>geplant (dunkler Balken)</td></tr>
-                <tr><td><code>milestone, …, 0d</code></td><td>ein Meilenstein als Raute, z.&nbsp;B. die Vorstellung</td></tr>
+                <tr><td><code>milestone, …, 0d</code></td><td>ein Meilenstein als Raute, z.&nbsp;B. ein Projekt-Check</td></tr>
             </tbody>
         </table>
 
 <figure>
-            <img src="../img/git_45_gantt_code.jpg" alt="plan.md im Bearbeitungsmodus mit dem Mermaid-Gantt-Code: Abschnitte Richter, Hermsdörfer, Gruppe mit Arbeitspaketen, Status done oder active, Startdatum und Dauer" style="max-width:100%; border:1px solid #ccc">
+            <img src="../img/git_45_gantt_code.jpg" alt="plan.md im Bearbeitungsmodus mit dem Mermaid-Gantt-Code: Abschnitte Richter (Baum), Hermsdörfer (k-NN) mit je drei Sprints und Abschnitt Meilensteine mit Check 1 bis 3 und Leistungskontrolle" style="max-width:100%; border:1px solid #ccc">
             <figcaption>Bild 9: Der Gantt-Text in <code>plan.md</code>, bearbeitet im Browser mit dem Stift.</figcaption>
         </figure>
 
 <figure>
-            <img src="../img/git_44_gantt.jpg" alt="Gezeichnetes Gantt-Diagramm mit Zeilen für zwei Personen und die Gruppe, Kalenderwochen 47 bis 01 als Achse, grauen fertigen, hellen laufenden und dunklen geplanten Balken, roter Linie für heute und einer Raute für die Vorstellung; darunter Tabelle Ist: Abweichungen vom Plan" style="max-width:100%; border:1px solid #ccc">
+            <img src="../img/git_44_gantt.jpg" alt="Gezeichnetes Gantt-Diagramm mit je drei Sprint-Balken für zwei Personen, grauem fertigem, hellem laufendem und dunklem geplantem Balken, roter Linie für heute und Rauten für Check 1 bis 3 und die Leistungskontrolle; darunter Tabelle Ist: Abweichungen vom Plan" style="max-width:100%; border:1px solid #ccc">
             <figcaption>Bild 10: So zeichnet git.inf7.eu das Diagramm. Die rote Linie ist heute.</figcaption>
         </figure>
 
@@ -295,7 +299,7 @@ gantt
 
 | Woche | Was lief anders? | Was tun wir? |
 |-------|------------------|--------------|
-| KW 48 | Titanic-Notebook von Tom eine Woche später fertig | k-NN startet KW 49, Puffer in KW 51 |</code></pre>
+| Sprint 1 | Tom: Merkmalsauswahl dauerte länger als geplant | Tom wählt in Sprint 2 nur k über die Validierung, Lena hilft beim Test |</code></pre>
 
 <p class="tipp">Zeigt die Vorschau statt des Diagramms eine Fehlermeldung, liegt es fast immer an einem fehlenden Doppelpunkt, einem Komma oder einem Datum im falschen Format. Im Namen eines Arbeitspakets darf kein Doppelpunkt stehen.</p>
 
@@ -337,12 +341,13 @@ gantt
             <details>
                 <summary>Aufgabe 11.3.1: Das Gruppenrepository einrichten <span class="niveau">AFB I</span></summary>
                 <p>Für euer KI-Projekt braucht ihr ein gemeinsames Repository.</p>
-                <p><strong>Richtet</strong> es nach Abschnitt 3 <strong>ein</strong>:</p>
+                <p><strong>Erstellt</strong></p>
+                <p>euer Gruppenrepository nach Abschnitt 3:</p>
                 <ol>
                     <li>Alle melden sich auf git.inf7.eu an und tauschen ihre Benutzernamen aus.</li>
                     <li>Eine Person legt das private Repository an, lädt die anderen mit Schreibrechten ein und legt das Board mit der Vorlage „Einfaches Kanban“ an.</li>
                     <li>Die Person für <code>README.md</code> trägt Gruppe und Zuständigkeiten ein.</li>
-                    <li>Jede Person lädt die Projektvorlage als <code>modell_&lt;vorname&gt;.ipynb</code> mit einer aussagekräftigen Commit-Nachricht hoch.</li>
+                    <li>Jede Person lädt die <a href="../notebooks/11-5_projektvorlage.ipynb" download>Projektvorlage</a> herunter, benennt sie in <code>modell_&lt;vorname&gt;.ipynb</code> um und lädt sie mit einer aussagekräftigen Commit-Nachricht hoch.</li>
                 </ol>
                 <p>Alle prüfen am Ende, ob sie das Repo mit „Privat“ und „Datei hinzufügen“ sehen.</p>
             </details>
@@ -367,16 +372,3 @@ gantt
             </details>
         </div>
 
-<div class="aufgabe">
-            <details>
-                <summary>Aufgabe 11.3.8: Den Projektplan als Gantt-Diagramm anlegen <span class="niveau">AFB II</span></summary>
-                <p>Euer Projektstrukturplan steht (vgl. 11.2). Jetzt soll daraus der Zeitplan in <code>plan.md</code> werden.</p>
-                <p><strong>Erstelle</strong> mit der Vorlage aus Abschnitt 7 ein Gantt-Diagramm für eure Gruppe:</p>
-                <ol>
-                    <li>je Person ein Abschnitt mit ihren Arbeitspaketen, dazu ein Abschnitt „Gruppe“,</li>
-                    <li>für jedes Arbeitspaket Start und Dauer,</li>
-                    <li>die Vorstellung als Meilenstein.</li>
-                </ol>
-                <p>Prüft in der Vorschau, ob das Diagramm gezeichnet wird, und ergänzt darunter die Tabelle „Ist: Abweichungen vom Plan“.</p>
-            </details>
-        </div>
