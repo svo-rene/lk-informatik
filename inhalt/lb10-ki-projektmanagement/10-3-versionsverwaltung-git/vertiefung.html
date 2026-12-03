@@ -1,3 +1,97 @@
+<h2>Zum Weiterlesen</h2>
+
+<p>Für das Projekt reicht die Einführung. Hier steht, was Git darüber hinaus kann und wo seine Grenzen liegen.</p>
+
+<h3>Die Historie als Beleg der Einzelanteile</h3>
+
+<p>Im KI-Projekt muss sichtbar sein, was jede Person beigetragen hat. Die Historie liefert dafür Belege:</p>
+
+<ul>
+            <li><strong>Commit-Liste</strong> (Klick auf „… Commits“): Spalte „Autor“ zeigt für jeden Commit, wer ihn erzeugt hat, „Datum“ wann. Mit „Commits suchen …“ findet ihr Commits über Wörter aus der Nachricht, z.&nbsp;B. eine Issue-Nummer.</li>
+            <li><strong>Verlauf einer Datei</strong> (Dateiansicht → „Verlauf“): z.&nbsp;B. alle Commits an <code>modell_lena.ipynb</code> – der Weg von Lenas Modell.</li>
+            <li><strong>Blame</strong> (Dateiansicht → „Blame“): wer welche Zeile zuletzt geändert hat; bei Notebooks wegen des JSON-Formats mühsam, bei <code>README.md</code> und <code>plan.md</code> gut lesbar.</li>
+            <li><strong>Reiter „Aktivität“:</strong> ein Überblick, was in letzter Zeit im Repository passiert ist.</li>
+            <li><strong>Issues und Board:</strong> wer welche Aufgabe übernommen („Zuständige“) und abgeschlossen hat.</li>
+        </ul>
+
+<figure>
+            <img src="../img/git_23_commit_liste.jpg" alt="Commit-Liste mit 4 Commits, Spalten Autor, SHA1, Nachricht, Datum; oben Suchfeld Commits suchen mit Auswahl Dieser Branch" style="max-width:100%; border:1px solid #ccc">
+            <figcaption>Bild 1: Die Commit-Liste. In einem Gruppenrepository stehen in der Spalte „Autor“ verschiedene Benutzernamen.</figcaption>
+        </figure>
+
+<p>Die Historie zeigt allerdings nur, wer <em>hochgeladen</em> hat (siehe „Grenzen von Git“). Deshalb gilt: am Ende jeder Arbeitsphase hochladen (Regel 4), bei gemeinsamer Arbeit beide Namen in die Nachricht, und die Anteile zusätzlich in der Reflexion der <code>README.md</code> beschreiben.</p>
+
+<h3>Warum ein eigener Git-Server für den Unterricht?</h3>
+
+<p><strong>GitHub</strong> (ein US-amerikanisches Unternehmen, gehört zu Microsoft) ist die bekannteste Plattform für Repositories im Internet – in vielen Schulen aber aus Datenschutzgründen nicht einsetzbar: Jede Schülerin und jeder Schüler müsste einen eigenen Account mit E-Mail-Adresse anlegen, und die Daten lägen bei einem außereuropäischen Anbieter. Der Server <strong>git.inf7.eu</strong> löst das: Ihr meldet euch mit eurem Schulzugang über beste.schule an, übertragen werden nur die Angaben aus der Erlaubnisanfrage (Einführung, Abschnitt 3.1), und eure Projekte liegen auf einem Server, der eigens für den Informatikunterricht betrieben wird.</p>
+
+<p>Auch hier gilt: Ins Repository gehören keine Passwörter oder Zugangsdaten, keine personenbezogenen Daten anderer (z.&nbsp;B. Umfragen mit Namen) und keine fremden urheberrechtlich geschützten Dateien. Alles, was ihr einmal committet habt, bleibt in der Historie – auch wenn ihr die Datei später löscht. Und das Gruppenrepository ist immer <strong>privat</strong>.</p>
+
+<h3>Grenzen von Git</h3>
+
+<p>Wie jedes Werkzeug hat auch Git Vor- und Nachteile:</p>
+
+<table>
+            <tr>
+                <th>Vorteile</th>
+                <th>Grenzen</th>
+            </tr>
+            <tr>
+                <td>Nachvollziehbarkeit: Jede Änderung ist Person und Zeitpunkt zugeordnet</td>
+                <td>Die Historie zeigt, <em>wer hochgeladen</em> hat, nicht, wer nachgedacht hat (Arbeit zu zweit an einem Rechner, Absprachen, Recherche)</td>
+            </tr>
+            <tr>
+                <td>Gemeinsame Arbeit an einem Ort, ohne Dateien per Mail oder Stick zu verschicken</td>
+                <td>Bei Notebooks und Binärdateien (Bilder, PDF, Präsentationen) sind Vergleiche schwer lesbar und Zusammenführen kaum möglich</td>
+            </tr>
+            <tr>
+                <td>Alte Stände bleiben erhalten und sind wiederherstellbar</td>
+                <td>Ändern mehrere Personen dieselbe Datei, muss von Hand zusammengeführt werden – beim Hochladen ganzer Dateien bemerkt das niemand automatisch</td>
+            </tr>
+        </table>
+
+<h3>Ausblick: Branches und Pull-Requests</h3>
+
+<p>Im Kasten „Änderungen committen“ habt ihr die Option „Einen <strong>neuen Branch</strong> für diesen Commit erstellen und einen Pull-Request starten.“ gesehen, und das Repository hat die Reiter „Pull-Requests“ und die Anzeige „1 Branch“. Das steckt dahinter:</p>
+
+<ul>
+            <li>Ein <strong>Branch</strong> ist ein Nebenzweig der Historie. Man ändert dort, ohne <code>main</code> zu berühren.</li>
+            <li>Ein <strong>Pull-Request</strong> ist der Antrag, die Änderungen eines Branches nach <code>main</code> zu übernehmen. Andere sehen sich den Diff an, kommentieren und stimmen zu; erst dann wird zusammengeführt (Merge).</li>
+            <li>Ändern zwei Branches dieselben Zeilen, entsteht ein <strong>Merge-Konflikt</strong>, den man von Hand auflöst. Bei Textdateien wie <code>.py</code> und <code>.md</code> geht das gut, bei Notebooks kaum.</li>
+        </ul>
+
+<p>So arbeiten Softwarefirmen. Im KI-Projekt nutzt ihr das noch <strong>nicht</strong>: Alle committen direkt in <code>main</code>, und die Regeln aus der Einführung (Abschnitt 3.5) verhindern, dass zwei Personen dieselbe Datei ändern. Branches und Pull-Requests lernst du im Lernbereich Softwareentwicklung kennen.</p>
+
+<h3>Beispiel: eine verschwundene Änderung</h3>
+
+<div class="beispiel klappbar">
+            <details>
+                <summary>Beispiel <span class="beispiel-kopf">komplex</span></summary>
+            <p><strong>Ausgangssituation: eine verschwundene Änderung.</strong> Ali ist für <code>plan.md</code> verantwortlich. Am Montag lautet der Gantt-Teil der Datei:</p>
+            <pre class="darstellung"><code>| Arbeitspaket      | Soll  | Ist   |
+| Daten erkunden    | KW 48 |       |
+| Modell trainieren | KW 49 |       |
+## Risiken
+- Datensatz zu klein → zweiten Datensatz prüfen</code></pre>
+            <p>Am Dienstag lädt Ali die Datei um 10:00 Uhr herunter, trägt beim ersten Paket in der Ist-Spalte „KW 48“ ein und lädt sie um 10:10 Uhr wieder hoch. Tom hatte <code>plan.md</code> schon am Montag heruntergeladen, ergänzt darin ein Risiko und lädt seine Fassung um 10:20 Uhr hoch. Am Nachmittag fehlt Alis Ist-Eintrag.</p>
+            <ol>
+                <li><strong>Was:</strong> die Datei <code>plan.md</code> öffnen und auf „Verlauf“ klicken. Er zeigt drei Commits: Montag Ali „Gantt (Soll) angelegt“, Dienstag 10:10 Ali „Gantt: Abweichung KW 48 eingetragen“, Dienstag 10:20 Tom „Risiko Krankheit ergänzt“. – <em>warum:</em> Der Verlauf verrät, wann die Änderung zuletzt noch vorhanden war und wer danach hochgeladen hat.</li>
+                <li><strong>Was:</strong> auf die SHA von Toms Commit klicken. Forgejo vergleicht ihn mit dem vorherigen Stand („Ursprung“):
+                    <pre class="darstellung"><code>-| Daten erkunden    | KW 48 | KW 48 |
++| Daten erkunden    | KW 48 |       |
+ | Modell trainieren | KW 49 |       |
+ ## Risiken
+ - Datensatz zu klein → zweiten Datensatz prüfen
++- Krankheit eines Mitglieds → Notebooks täglich hochladen</code></pre>
+                    – <em>warum:</em> Der Vergleich zeigt zwei Änderungen: Tom hat eine Zeile hinzugefügt, und scheinbar hat er Alis Eintrag gelöscht. Tatsächlich hat er ihn nie gesehen. Seine Datei beruhte auf dem Stand vom Montag. Beim Hochladen wird die Datei vollständig durch die hochgeladene Fassung ersetzt, Git führt dabei nichts zusammen.</li>
+                <li><strong>Was:</strong> Ali lädt die aktuelle Fassung (mit Toms Risiko) herunter, trägt seinen Ist-Wert erneut ein und lädt sie mit der Nachricht <code>plan.md: Ist KW 48 wiederhergestellt (durch Upload überschrieben)</code> hoch. Gleichwertig: Er öffnet <code>plan.md</code> im Browser mit dem Stift, trägt den Wert ein und prüft unter „Vorschau der Änderungen“, dass nur diese eine Zeile geändert wird. – <em>warum:</em> Richtig ist nur die Kombination beider Änderungen. Würde Ali einfach seine Fassung von 10:10 Uhr erneut hochladen, verschwände jetzt Toms Risiko.</li>
+                <li><strong>Was:</strong> die Ursache abstellen: Tom hat Regel 2 verletzt. Künftig schreibt er Änderungswünsche als Kommentar in ein Issue, und nur Ali ändert <code>plan.md</code>. Außerdem lädt Ali vor jeder Bearbeitung die neueste Fassung herunter. – <em>warum:</em> Arbeiten mehrere Personen an derselben Datei und laden ganze Dateien hoch, gewinnt immer der letzte Upload.</li>
+            </ol>
+            <p><strong>Ergebnis:</strong> <code>plan.md</code> enthält beide Änderungen, und die Historie dokumentiert, was passiert ist.</p>
+            <p><strong>Kontrolle:</strong> Der Vergleich des neuen Commits mit Toms Commit zeigt nur eine geänderte Zeile (Ist-Wert ergänzt) und keine weiteren Löschungen. <strong>Falle:</strong> Git warnt beim Hochladen nicht und meldet keinen Konflikt. Verloren ist trotzdem nichts, denn jeder frühere Stand bleibt in der Historie abrufbar. Man muss ihn aber bemerken und gezielt zurückholen.</p>
+            </details>
+        </div>
+
 <h2 id="anspruchsvoll">Anspruchsvolle Aufgaben</h2>
 
 <div class="aufgabe">
@@ -17,7 +111,7 @@
                     <li>Beurteile Jonas’ Aussage „Git speichert ja sowieso alles“.</li>
                     <li>Beschreibe, wie Jonas’ Woche nach den Regeln dieser Seite hätte ablaufen sollen.</li>
                 </ol>
-                <p class="tipp">Prüfe jeden Schritt gegen die vier Regeln in Abschnitt 3.2 und gegen die Regeln für die KI-Nutzung im Projekt (Kursseite 11.0, Abschnitt 9).</p>
+                <p class="tipp">Prüfe jeden Schritt gegen die vier Regeln in der Einführung (Abschnitt 3.5) und gegen die Regeln für die KI-Nutzung im Projekt (Kursseite 11.0, Abschnitt 9).</p>
             </details>
         </div>
 
