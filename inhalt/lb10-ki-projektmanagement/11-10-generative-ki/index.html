@@ -1,4 +1,4 @@
-<p>Chatbots wie ChatGPT oder Claude und Bildgeneratoren wie Midjourney sind mittlerweile Alltag – die meisten von euch nutzen sie regelmäßig. Auf dieser Seite schaust du dir an, was technisch dahintersteckt, und ordnest das kritisch ein. Die technischen Grundlagen (Tokens, Embeddings, Attention, Softmax und Temperatur) kennst du aus dem KI-Kickstart (11.0); hier baust du darauf auf.</p>
+<p>Chatbots wie ChatGPT oder Claude und Bildgeneratoren wie Midjourney sind mittlerweile Alltag – die meisten von euch nutzen sie regelmäßig. Auf dieser Seite schaust du dir an, was technisch dahintersteckt, und ordnest das kritisch ein. Die technischen Grundlagen (Tokens, Embeddings, Attention, Softmax und Temperatur) kennst du aus dem KI-Kickstart (10.0); hier baust du darauf auf.</p>
 
 <h2>1. Was ist ein Sprachmodell?</h2>
 
@@ -24,7 +24,7 @@
 
 <h2>2. Bezug zu neuronalen Netzen</h2>
 
-<p>Moderne Sprachmodelle sind (sehr große) neuronale Netze (11.8), die nach der sogenannten <strong>Transformer-Architektur</strong> aufgebaut sind. Das Grundprinzip aus dem Kapitel zu neuronalen Netzen gilt auch hier: gewichtete Verbindungen, die durch Training auf riesigen Datenmengen angepasst werden. Der Unterschied ist vor allem die schiere Größe: Aktuelle Sprachmodelle bestehen aus Milliarden, teils (nach Schätzungen) über einer Billion trainierbarer Parameter (Gewichte) und werden auf Textmengen trainiert, die kein Mensch in einem Leben lesen könnte.</p>
+<p>Moderne Sprachmodelle sind (sehr große) neuronale Netze (10.8), die nach der sogenannten <strong>Transformer-Architektur</strong> aufgebaut sind. Das Grundprinzip aus dem Kapitel zu neuronalen Netzen gilt auch hier: gewichtete Verbindungen, die durch Training auf riesigen Datenmengen angepasst werden. Der Unterschied ist vor allem die schiere Größe: Aktuelle Sprachmodelle bestehen aus Milliarden, teils (nach Schätzungen) über einer Billion trainierbarer Parameter (Gewichte) und werden auf Textmengen trainiert, die kein Mensch in einem Leben lesen könnte.</p>
 
 <h2>3. Prompting: Wie man mit einem Sprachmodell „spricht“</h2>
 
@@ -35,7 +35,7 @@
 <ul>
             <li><strong>Halluzinationen:</strong> Das Modell erzeugt manchmal selbstsicher klingende, aber komplett erfundene oder falsche Aussagen – z.&nbsp;B. nicht existierende Quellenangaben oder falsche Fakten. Das passiert, weil das Modell immer eine möglichst wahrscheinliche Fortsetzung liefert, auch wenn es „eigentlich“ keine verlässliche Antwort kennt.</li>
             <li><strong>Wissensstand:</strong> Die Trainingsdaten haben einen Stichtag – Ereignisse danach kennt das Modell nicht, sofern es nicht zusätzlich auf aktuelle Quellen zugreifen kann.</li>
-            <li><strong>Bias:</strong> Vorurteile und Schieflagen, die in den Trainingstexten stecken, können vom Modell übernommen und wiedergegeben werden (siehe auch Seite 11.11 „KI und Gesellschaft“).</li>
+            <li><strong>Bias:</strong> Vorurteile und Schieflagen, die in den Trainingstexten stecken, können vom Modell übernommen und wiedergegeben werden (siehe auch Seite 10.11 „KI und Gesellschaft“).</li>
         </ul>
 
 <div class="hinweis">
@@ -113,14 +113,14 @@ print(wahrscheinlichstes_wort(korpus, "leipzig liegt an der"))  # elbe</code></p
 
 <ul>
             <li><strong>Fakten prüfen statt blind übernehmen:</strong> Besonders bei Quellenangaben, Zahlen und Daten lohnt sich ein Blick in eine echte Quelle, bevor du eine KI-Antwort verwendest.</li>
-            <li><strong>Transparent sein:</strong> In eurem Abschlussprojekt müsst ihr ohnehin dokumentieren, wo ihr KI-Werkzeuge genutzt habt (siehe Seite 10.6 „Projektdokumentation“) – das ist keine Ausnahme, sondern zunehmend gängige Praxis, auch im Berufsleben.</li>
+            <li><strong>Transparent sein:</strong> In eurem Abschlussprojekt müsst ihr ohnehin dokumentieren, wo ihr KI-Werkzeuge genutzt habt (siehe Seite 11.6 „Projektdokumentation“) – das ist keine Ausnahme, sondern zunehmend gängige Praxis, auch im Berufsleben.</li>
             <li><strong>Die Grenze zwischen Hilfsmittel und Täuschung kennen:</strong> Sich beim Verstehen eines Themas von einem Chatbot helfen zu lassen, ist etwas anderes, als unverstandenen Text als eigene Leistung auszugeben.</li>
         </ul>
 
 <div class="hinweis">
             <details>
                 <summary>Hinweis: Regulierung</summary>
-                <p>Generative KI unterliegt inzwischen auch gesetzlichen Regeln, allen voran dem EU AI Act (z.&nbsp;B. Pflichten für Anbieter von KI-Modellen mit allgemeinem Verwendungszweck und Transparenzpflichten für KI-generierte Inhalte). Mehr dazu, inklusive der gestaffelten Geltung, findest du auf der Seite 11.11 KI und Gesellschaft.</p>
+                <p>Generative KI unterliegt inzwischen auch gesetzlichen Regeln, allen voran dem EU AI Act (z.&nbsp;B. Pflichten für Anbieter von KI-Modellen mit allgemeinem Verwendungszweck und Transparenzpflichten für KI-generierte Inhalte). Mehr dazu, inklusive der gestaffelten Geltung, findest du auf der Seite 10.11 KI und Gesellschaft.</p>
             </details>
         </div>
 
@@ -138,7 +138,7 @@ print(wahrscheinlichstes_wort(korpus, "leipzig liegt an der"))  # elbe</code></p
 
 <p>Lade das folgende Notebook herunter: <a href="../notebooks/11-10_generative_ki_ngramm.ipynb" download="">Notebook „Generative KI“</a>.</p>
 
-<p><strong>Weiterführend (Projektthema „Eigenes Sprachmodell trainieren“):</strong> Im Notebook <a href="../notebooks/11-10b_eigenes_sprachmodell.ipynb" download>11-10b_eigenes_sprachmodell.ipynb herunterladen</a> trainierst du selbst ein Zeichen-Sprachmodell auf rund 400 sächsischen Ortsnamen – erst durch Zählen, dann als kleines neuronales Netz mit Gradientenabstieg – und lässt es neue, sächsisch klingende Ortsnamen erfinden. Es greift Softmax, Temperatur und Verlust aus dem KI-Kickstart (11.0) auf; die Erklärungen stehen vollständig im Notebook, Teile des Codes ergänzt du selbst und prüfst sie mit Testzellen.</p>
+<p><strong>Weiterführend (Projektthema „Eigenes Sprachmodell trainieren“):</strong> Im Notebook <a href="../notebooks/11-10b_eigenes_sprachmodell.ipynb" download>11-10b_eigenes_sprachmodell.ipynb herunterladen</a> trainierst du selbst ein Zeichen-Sprachmodell auf rund 400 sächsischen Ortsnamen – erst durch Zählen, dann als kleines neuronales Netz mit Gradientenabstieg – und lässt es neue, sächsisch klingende Ortsnamen erfinden. Es greift Softmax, Temperatur und Verlust aus dem KI-Kickstart (10.0) auf; die Erklärungen stehen vollständig im Notebook, Teile des Codes ergänzt du selbst und prüfst sie mit Testzellen.</p>
 
 <h2 id="das-wichtigste">Das Wichtigste</h2>
 
@@ -152,14 +152,14 @@ print(wahrscheinlichstes_wort(korpus, "leipzig liegt an der"))  # elbe</code></p
 
 <div class="aufgabe">
             <details>
-                <summary>Aufgabe 11.10.1: Quellenabgleich <span class="niveau">AFB II</span></summary>
+                <summary>Aufgabe 10.10.1: Quellenabgleich <span class="niveau">AFB II</span></summary>
                 <p>Stelle einem Chatbot deiner Wahl eine Sachfrage zu einem Thema, das du gut kennst oder gut recherchieren kannst. Gleiche die Antwort mit einer echten, zitierfähigen Quelle ab. Stimmen alle Details? Notiere Abweichungen, falls es welche gibt.</p>
             </details>
         </div>
 
 <div class="aufgabe">
             <details>
-                <summary>Aufgabe 11.10.3: Notebook bearbeiten <span class="niveau">AFB II</span></summary>
-                <p>Öffne das Notebook in JupyterLite (siehe Seite 10.4) und bearbeite alle enthaltenen Aufgaben. Vergleiche am Ende gezielt, was dein einfaches Modell mit einem echten LLM gemeinsam hat und was komplett anders ist.</p>
+                <summary>Aufgabe 10.10.3: Notebook bearbeiten <span class="niveau">AFB II</span></summary>
+                <p>Öffne das Notebook in JupyterLite (siehe Seite 11.4) und bearbeite alle enthaltenen Aufgaben. Vergleiche am Ende gezielt, was dein einfaches Modell mit einem echten LLM gemeinsam hat und was komplett anders ist.</p>
             </details>
         </div>

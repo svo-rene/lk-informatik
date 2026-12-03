@@ -16,182 +16,50 @@
 <div class="hinweis">
             <details>
                 <summary>Hinweis: Baumtiefe und Overfitting</summary>
-                <p>Die Tiefe eines Entscheidungsbaums beeinflusst seine Komplexität und Genauigkeit. Ein tiefer Baum kann sehr genaue Vorhersagen für Trainingsdaten machen, aber er neigt zu Overfitting, wenn er sich zu stark an die Trainingsdaten anpasst. Eine zu geringe Tiefe kann hingegen zu einer ungenauen oder zu allgemeinen Modellierung führen (Underfitting, vgl. 11.3). Die maximale Tiefe ist deshalb ein typischer Hyperparameter.</p>
+                <p>Die Tiefe eines Entscheidungsbaums beeinflusst seine Komplexität und Genauigkeit. Ein tiefer Baum kann sehr genaue Vorhersagen für Trainingsdaten machen, aber er neigt zu Overfitting, wenn er sich zu stark an die Trainingsdaten anpasst. Eine zu geringe Tiefe kann hingegen zu einer ungenauen oder zu allgemeinen Modellierung führen (Underfitting, vgl. 10.3). Die maximale Tiefe ist deshalb ein typischer Hyperparameter.</p>
             </details>
         </div>
 
-<h2>3. Konstruktion eines Entscheidungsbaums mithilfe der Entropie</h2>
+<h2>3. Einen Entscheidungsbaum aus Daten aufbauen</h2>
 
-<p>Du kannst Entscheidungsbäume mit verschiedenen Algorithmen erstellen. Einer der häufig verwendeten Ansätze basiert auf dem Konzept der Entropie und dem Informationsgewinn (z.&nbsp;B. in den Algorithmen ID3 und C4.5).</p>
+<p>Beim maschinellen Lernen baut der Algorithmus den Baum selbst aus Trainingsdaten. An jedem Knoten stellt er sich dieselbe Frage: <strong>Welches Merkmal trennt die Daten hier am besten?</strong></p>
 
-<h3>3.1 Ausgangsdaten</h3>
+<h3>3.1 Die Fehlerzahl</h3>
 
-<p>Betrachte folgende Daten, die Aufschluss darüber geben, ob Menschen bei verschiedenen Wetterbedingungen Fahrrad fahren:</p>
-
-<table>
-            <thead>
-                <tr>
-                    <th>Datensatz</th>
-                    <th>Bodenfrost</th>
-                    <th>Fahrrad fahren?</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr><td>1</td><td>Ja</td><td>Nein</td></tr>
-                <tr><td>2</td><td>Ja</td><td>Nein</td></tr>
-                <tr><td>3</td><td>Nein</td><td>Ja</td></tr>
-                <tr><td>4</td><td>Nein</td><td>Nein</td></tr>
-            </tbody>
-        </table>
-
-<h3>3.2 Berechnung der Entropie des Wurzelknotens</h3>
-
-<p>Die Entropie des Wurzelknotens beschreibt die Unsicherheit vor der Aufteilung. Die Formel lautet:</p>
-
-<p><code>H = −(p₁ · log₂(p₁) + p₂ · log₂(p₂))</code></p>
-
-<p>Dabei gilt:</p>
-
-<ul>
-            <li><code>p₁</code> ist der Anteil der Klasse „Ja“,</li>
-            <li><code>p₂</code> ist der Anteil der Klasse „Nein“.</li>
-        </ul>
-
-<div class="hinweis">
-            <details>
-                <summary>Hinweis: log₂ mit dem Taschenrechner</summary>
-                <p>Die meisten Taschenrechner haben keine eigene Taste für <code>log₂</code>. Du kannst den Logarithmus zur Basis 2 aber ganz einfach über die Formel <code>log₂(x) = log(x) / log(2)</code> (oder gleichwertig <code>ln(x) / ln(2)</code>) mit jedem Taschenrechner berechnen, der <code>log</code> oder <code>ln</code> anbietet. Das brauchst du z.&nbsp;B. für Aufgabe 11.5.1.</p>
-            </details>
-        </div>
-
-<div class="beispiel">
-            <p>Im Wurzelknoten haben wir:</p>
-            <ul>
-                <li>1 „Ja“ → <code>p₁ = 1/4 = 0,25</code></li>
-                <li>3 „Nein“ → <code>p₂ = 3/4 = 0,75</code></li>
-            </ul>
-            <p>Einsetzen in die Formel:</p>
-            <p><code>H = −(0,25 · log₂(0,25) + 0,75 · log₂(0,75))</code></p>
-            <p>Berechnung:</p>
-            <ul>
-                <li><code>log₂(0,25) = −2</code> → <code>0,25 · (−2) = −0,5</code></li>
-                <li><code>log₂(0,75) ≈ −0,415</code> → <code>0,75 · (−0,415) ≈ −0,311</code></li>
-            </ul>
-            <p>Entropie des Wurzelknotens: <code>H = −(−0,5 − 0,311) ≈ 0,811</code></p>
-        </div>
-
-<h3>3.3 Aufteilung nach „Bodenfrost“</h3>
-
-<p>Die Daten werden in zwei Teilmengen aufgeteilt:</p>
-
-<ul>
-            <li>linke Teilmenge: Bodenfrost = Ja</li>
-            <li>rechte Teilmenge: Bodenfrost = Nein</li>
-        </ul>
-
-<h4>3.3.1 Linke Teilmenge (Bodenfrost = Ja)</h4>
-
-<p>Enthält die Datensätze:</p>
-
-<table>
-            <thead>
-                <tr><th>Datensatz</th><th>Bodenfrost</th><th>Fahrrad fahren?</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>1</td><td>Ja</td><td>Nein</td></tr>
-                <tr><td>2</td><td>Ja</td><td>Nein</td></tr>
-            </tbody>
-        </table>
-
-<p>Klassenverteilung:</p>
-
-<ul>
-            <li>0 „Ja“ → <code>p₁ = 0</code></li>
-            <li>2 „Nein“ → <code>p₂ = 1</code></li>
-        </ul>
-
-<p>Entropie: <code>H = −(0 · log₂(0) + 1 · log₂(1)) = 0</code></p>
-
-<div class="hinweis">
-            <details>
-                <summary>Hinweis: Was ist mit log₂(0)?</summary>
-                <p>Mathematisch ist <code>log₂(0)</code> nicht definiert (der Wert strebt gegen minus unendlich). In der Entropie-Berechnung wird deshalb per Konvention festgelegt: <code>0 · log₂(0) := 0</code>. Das ist sinnvoll, denn eine Klasse, die in einer Teilmenge gar nicht vorkommt (Anteil 0), trägt auch keine Unsicherheit bei.</p>
-            </details>
-        </div>
-
-<h4>3.3.2 Rechte Teilmenge (Bodenfrost = Nein)</h4>
-
-<p>Enthält die Datensätze:</p>
-
-<table>
-            <thead>
-                <tr><th>Datensatz</th><th>Bodenfrost</th><th>Fahrrad fahren?</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>3</td><td>Nein</td><td>Ja</td></tr>
-                <tr><td>4</td><td>Nein</td><td>Nein</td></tr>
-            </tbody>
-        </table>
-
-<p>Klassenverteilung:</p>
-
-<ul>
-            <li>1 „Ja“ → <code>p₁ = 1/2 = 0,5</code></li>
-            <li>1 „Nein“ → <code>p₂ = 1/2 = 0,5</code></li>
-        </ul>
-
-<p>Entropie: <code>H = −(0,5 · log₂(0,5) + 0,5 · log₂(0,5)) = 1</code></p>
-
-<h3>3.4 Gesamtentropie nach der Aufteilung</h3>
-
-<p>Die Gesamtentropie setzt sich aus den gewichteten Entropien der Teilmengen zusammen:</p>
-
-<p><code>H_gesamt = (n_links / n_gesamt) · H_links + (n_rechts / n_gesamt) · H_rechts</code></p>
-
-<p>Einsetzen der Werte: <code>n_links = 2</code>, <code>n_rechts = 2</code>, <code>n_gesamt = 4</code>, <code>H_links = 0</code>, <code>H_rechts = 1</code>.</p>
-
-<p><code>H_gesamt = (2/4) · 0 + (2/4) · 1 = 0 + 0,5 = 0,5</code></p>
-
-<h3>3.5 Informationsgewinn</h3>
-
-<p>Der Informationsgewinn ergibt sich aus der Differenz zwischen der Entropie des Wurzelknotens und der Gesamtentropie nach der Aufteilung:</p>
-
-<p><code>IG = H_Wurzel − H_gesamt = 0,811 − 0,5 = 0,311</code></p>
-
-<div class="hinweis">
-            <details>
-                <summary>Hinweis: Wie groß muss der Informationsgewinn sein?</summary>
-                <p>Es gibt <strong>keinen allgemeingültigen Schwellenwert</strong>, ab dem ein Informationsgewinn „gut“ ist. Entscheidend ist der <strong>Vergleich</strong>: An jedem Knoten wird das Merkmal mit dem höchsten Informationsgewinn gewählt. Ein Mindest-Informationsgewinn kann als Stoppkriterium vorgegeben werden; er ist dann ein Hyperparameter, der – wie die maximale Tiefe – mithilfe von Validierungsdaten gewählt wird.</p>
-            </details>
-        </div>
-
-<h3>3.6 Alternative: der Gini-Index</h3>
-
-<p>Statt der Entropie wird häufig der <strong>Gini-Index</strong> (Gini-Unreinheit) verwendet – z.&nbsp;B. im CART-Algorithmus und standardmäßig in der Python-Bibliothek scikit-learn, die du im Titanic-Notebook nutzt. Er ist ohne Logarithmus schneller zu berechnen:</p>
-
-<p><code>G = 1 − (p₁² + p₂²)</code></p>
+<p>Ein einfaches Maß dafür ist die <strong>Fehlerzahl</strong>. Man teilt die Daten probeweise nach einem Merkmal auf. Jeder Zweig sagt dann die Klasse vorher, die in ihm am häufigsten vorkommt (Mehrheit). Gezählt wird, wie viele Datensätze dabei falsch vorhergesagt würden. Das Merkmal mit der <strong>kleinsten Fehlerzahl</strong> wird zum Knoten.</p>
 
 <div class="beispiel klappbar">
             <details>
                 <summary>Beispiel 1 <span class="beispiel-kopf">einfach</span></summary>
-            <p><strong>Ausgangssituation – Rechenbeispiel</strong> (dieselben vier Datensätze wie oben): Wie stark verringert die Aufteilung nach „Bodenfrost“ die Gini-Unreinheit?</p>
+            <p><strong>Ausgangssituation:</strong> Vier Beobachtungen, ob jemand mit dem Fahrrad zur Schule fährt:</p>
+            <table>
+                <thead>
+                    <tr><th>Nr.</th><th>Bodenfrost</th><th>Regen</th><th>Fahrrad?</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>ja</td><td>ja</td><td>nein</td></tr>
+                    <tr><td>2</td><td>ja</td><td>nein</td><td>ja</td></tr>
+                    <tr><td>3</td><td>nein</td><td>nein</td><td>ja</td></tr>
+                    <tr><td>4</td><td>nein</td><td>ja</td><td>nein</td></tr>
+                </tbody>
+            </table>
             <ol>
-                <li><strong>Wurzel:</strong> <code>G = 1 − (0,25² + 0,75²) = 1 − (0,0625 + 0,5625) = 0,375</code> – <em>warum:</em> Die Unreinheit vor der Aufteilung ist der Vergleichswert.</li>
-                <li><strong>Bodenfrost = Ja</strong> (2 × Nein): <code>G = 1 − (0² + 1²) = 0</code> – <em>warum:</em> Der Knoten ist rein, er enthält nur eine Klasse.</li>
-                <li><strong>Bodenfrost = Nein</strong> (1 × Ja, 1 × Nein): <code>G = 1 − (0,5² + 0,5²) = 0,5</code> – <em>warum:</em> Je 50&nbsp;% ist bei zwei Klassen die größtmögliche Unreinheit.</li>
-                <li><strong>gewichtet:</strong> <code>G_gesamt = (2/4) · 0 + (2/4) · 0,5 = 0,25</code> – <em>warum:</em> Jede Teilmenge zählt mit ihrem Anteil an den Datensätzen.</li>
-                <li><strong>Verringerung der Unreinheit:</strong> <code>0,375 − 0,25 = 0,125</code> – <em>warum:</em> Je größer die Verringerung, desto besser trennt das Merkmal.</li>
+                <li><strong>Aufteilen nach Bodenfrost:</strong> ja → {1: nein, 2: ja}, nein → {3: ja, 4: nein}. Jeder Zweig steht 1 : 1, also ist in jedem Zweig eine Vorhersage falsch. Fehlerzahl 1 + 1 = <strong>2</strong>. – <em>warum:</em> Die Mehrheit eines Zweigs ist seine Vorhersage, jede Abweichung davon ist ein Fehler.</li>
+                <li><strong>Aufteilen nach Regen:</strong> ja → {1: nein, 4: nein}, nein → {2: ja, 3: ja}. Beide Zweige sind rein. Fehlerzahl 0 + 0 = <strong>0</strong>.</li>
+                <li><strong>Wählen:</strong> Regen (0 &lt; 2). – <em>warum:</em> kleinste Fehlerzahl.</li>
             </ol>
-            <p><strong>Ergebnis:</strong> Die Aufteilung nach Bodenfrost senkt die Unreinheit von 0,375 auf 0,25. Entropie und Gini-Index führen in den allermeisten Fällen zur gleichen Wahl des Merkmals.</p>
+            <p><strong>Ergebnis:</strong> Der Baum besteht nur aus der Wurzel „Regen?“ mit den Blättern „ja → Fahrrad: nein“ und „nein → Fahrrad: ja“. Bodenfrost wird gar nicht gebraucht.</p>
+            <p><strong>Kontrolle:</strong> Alle vier Datensätze werden richtig vorhergesagt. Ob die Regel auch für neue Tage stimmt, zeigen erst Testdaten (10.3).</p>
             </details>
         </div>
 
-<h3>3.7 Schritte zur Konstruktion eines Entscheidungsbaums</h3>
+<h3>3.2 Schritte zur Konstruktion eines Entscheidungsbaums</h3>
 
 <ol>
-            <li>Berechne die Gesamtentropie (bzw. die gewichtete Gini-Unreinheit) für jede mögliche Aufteilung (Attribut) des Datensatzes.</li>
-            <li>Wähle das Attribut mit dem kleinsten Wert als Entscheidungsknoten.</li>
-            <li>Wiederhole den Prozess rekursiv für jeden Unterknoten, bis ein Stoppkriterium erreicht ist (z.&nbsp;B. Knoten ist rein, maximale Tiefe erreicht oder minimaler Informationsgewinn unterschritten).</li>
+            <li>Teile die Daten probeweise nach jedem Merkmal auf und bestimme jeweils die Fehlerzahl.</li>
+            <li>Wähle das Merkmal mit der kleinsten Fehlerzahl als Knoten.</li>
+            <li>Wiederhole das für jeden Zweig mit den Datensätzen, die dort ankommen (rekursiv), bis ein Stoppkriterium erreicht ist: Der Knoten ist rein, die maximale Tiefe ist erreicht oder es sind zu wenige Datensätze übrig.</li>
+            <li>Jedes Blatt sagt die Mehrheitsklasse seiner Datensätze vorher.</li>
         </ol>
 
 <div class="beispiel klappbar">
@@ -216,19 +84,24 @@
                 </tbody>
             </table>
             <ol>
-                <li><strong>Wurzel bewerten:</strong> 5 × ja, 5 × nein → <code>G = 1 − (0,5² + 0,5²) = 0,5</code> – <em>warum:</em> Vergleichswert vor jeder Aufteilung (maximale Unreinheit).</li>
-                <li><strong>Alle Attribute durchrechnen (gewichteter Gini-Index):</strong> – <em>warum:</em> Der Algorithmus vergleicht jede mögliche Aufteilung (Schritt 1 in 3.7).
-                    <ul>
-                        <li>Nachmittagsunterricht: ja → 4 ja, 1 nein → <code>G = 1 − (0,64 + 0,04) = 0,32</code>; nein → 1 ja, 4 nein → <code>G = 0,32</code>; gewichtet <code>5/10 · 0,32 + 5/10 · 0,32 = 0,32</code></li>
-                        <li>Wetter: Regen → 2 ja, 0 nein → <code>G = 0</code>; sonnig → 3 ja, 5 nein → <code>G = 1 − (9/64 + 25/64) = 30/64 ≈ 0,469</code>; gewichtet <code>2/10 · 0 + 8/10 · 0,469 = 0,375</code></li>
-                        <li>Stufe: Sek I → 4 ja, 2 nein → <code>G = 1 − (16/36 + 4/36) ≈ 0,444</code>; Sek II → 1 ja, 3 nein → <code>G = 0,375</code>; gewichtet <code>6/10 · 0,444 + 4/10 · 0,375 ≈ 0,417</code></li>
-                    </ul>
+                <li><strong>Ohne Aufteilung:</strong> 5 × ja, 5 × nein. Egal, was man vorhersagt: 5 Fehler. – <em>warum:</em> Das ist der Vergleichswert; eine Aufteilung muss weniger Fehler bringen.</li>
+                <li><strong>Alle Merkmale durchzählen:</strong> – <em>warum:</em> Schritt 1 aus 3.2.
+                    <table>
+                        <thead>
+                            <tr><th>Merkmal</th><th>Zweige (ja : nein)</th><th>Mehrheit je Zweig</th><th>Fehlerzahl</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Nachmittagsunterricht</td><td>ja 4 : 1, nein 1 : 4</td><td>ja, nein</td><td>1 + 1 = <strong>2</strong></td></tr>
+                            <tr><td>Wetter</td><td>Regen 2 : 0, sonnig 3 : 5</td><td>ja, nein</td><td>0 + 3 = 3</td></tr>
+                            <tr><td>Stufe</td><td>Sek I 4 : 2, Sek II 1 : 3</td><td>ja, nein</td><td>2 + 1 = 3</td></tr>
+                        </tbody>
+                    </table>
                 </li>
-                <li><strong>Falle erkennen:</strong> Nur „Wetter“ erzeugt einen reinen Zweig (Regen). Trotzdem ist es nicht die beste Wahl – <em>warum:</em> Der reine Zweig enthält nur 2 von 10 Datensätzen; der große Zweig „sonnig“ bleibt fast maximal unrein. Entscheidend ist der <em>gewichtete</em> Wert.</li>
-                <li><strong>Wurzel wählen:</strong> Nachmittagsunterricht (0,32 &lt; 0,375 &lt; 0,417) – <em>warum:</em> kleinste gewichtete Unreinheit. Mit der Entropie ergibt sich dieselbe Reihenfolge: 0,722 (Nachmittag) &lt; 0,764 (Wetter) &lt; 0,876 (Stufe).</li>
-                <li><strong>Rekursiv weiter im Zweig „Nachmittagsunterricht = ja“</strong> (Nr. 1–5; 4 ja, 1 nein): Wetter → Regen {2} rein, sonnig {1, 3, 4, 5} 3 : 1 → gewichtet <code>4/5 · 0,375 = 0,3</code>; Stufe → Sek I {1–4} rein „ja“, Sek II {5} rein „nein“ → <code>0</code>. Gewählt wird Stufe – <em>warum:</em> Sie trennt den Zweig vollständig.</li>
-                <li><strong>Rekursiv weiter im Zweig „Nachmittagsunterricht = nein“</strong> (Nr. 6–10; 1 ja, 4 nein): Wetter → Regen {6} rein „ja“, sonnig {7–10} rein „nein“ → <code>0</code>; Stufe → Sek I {7, 10} rein, Sek II {6, 8, 9} 1 : 2 → <code>3/5 · 0,444 ≈ 0,267</code>. Gewählt wird Wetter.</li>
-                <li><strong>Stoppen:</strong> Alle Blätter sind rein – <em>warum:</em> Stoppkriterium „Knoten ist rein“ aus 3.7.</li>
+                <li><strong>Falle erkennen:</strong> Nur „Wetter“ erzeugt einen reinen Zweig (Regen). Trotzdem ist es nicht die beste Wahl – <em>warum:</em> Der reine Zweig enthält nur 2 von 10 Datensätzen, im großen Zweig „sonnig“ bleiben 3 Fehler.</li>
+                <li><strong>Wurzel wählen:</strong> Nachmittagsunterricht (2 Fehler). – <em>warum:</em> kleinste Fehlerzahl.</li>
+                <li><strong>Rekursiv weiter im Zweig „Nachmittagsunterricht = ja“</strong> (Nr. 1–5): Wetter → Regen {2} rein, sonnig {1, 3, 4, 5} 3 : 1 → 1 Fehler; Stufe → Sek I {1–4} nur „ja“, Sek II {5} nur „nein“ → 0 Fehler. Gewählt wird Stufe.</li>
+                <li><strong>Rekursiv weiter im Zweig „Nachmittagsunterricht = nein“</strong> (Nr. 6–10): Wetter → Regen {6} nur „ja“, sonnig {7–10} nur „nein“ → 0 Fehler; Stufe → Sek I {7, 10} nur „nein“, Sek II {6, 8, 9} 1 : 2 → 1 Fehler. Gewählt wird Wetter.</li>
+                <li><strong>Stoppen:</strong> Alle Blätter sind rein. – <em>warum:</em> Stoppkriterium „Knoten ist rein“ aus 3.2.</li>
             </ol>
             <p><strong>Ergebnis:</strong></p>
             <pre class="darstellung"><code>Nachmittagsunterricht?
@@ -243,6 +116,12 @@
             </details>
         </div>
 
+<div class="hinweis">
+            <details>
+                <summary>Hinweis: Wie rechnet die Bibliothek im Notebook?</summary>
+                <p>Die Fehlerzahl ist ein grobes Maß. Bei Gleichstand (in Beispiel 2: Wetter und Stufe mit je 3 Fehlern) kann sie nicht entscheiden. Programme wie scikit-learn verwenden deshalb feinere Maße für die „Unreinheit“ eines Knotens, den <strong>Gini-Index</strong> oder die <strong>Entropie</strong>. Das Prinzip bleibt dasselbe: Gewählt wird die Aufteilung, nach der die Zweige möglichst rein sind. Wie man diese Maße berechnet, steht in der Vertiefung.</p>
+            </details>
+        </div>
 <h2>4. Vor- und Nachteile von Entscheidungsbäumen</h2>
 
 <h3>4.1 Vorteile</h3>
@@ -277,7 +156,7 @@
             <li>Kundenservicestrategien</li>
         </ul>
 
-<p>Im Titanic-Notebook (10.4) trainierst du selbst einen Entscheidungsbaum und wählst seine Tiefe mit einer Kreuzvalidierung.</p>
+<p>Im Titanic-Notebook (11.4) trainierst du selbst einen Entscheidungsbaum und wählst seine Tiefe mit einer Kreuzvalidierung.</p>
 
 <div class="praxisbezug">
             <details>
@@ -292,23 +171,17 @@
 <div class="merke">
 <p><strong>Entscheidungsbaum:</strong> stellt eine Entscheidung als Folge von Tests auf Merkmalen dar. Von der Wurzel führt jeder Pfad über die Testergebnisse zu einem Blatt mit der Vorhersage.</p>
 <p><strong>Wissens- oder datenbasiert:</strong> Ein Entscheidungsbaum kann von Experten von Hand erstellt oder von einem Algorithmus automatisch aus Daten erzeugt werden.</p>
-<p><strong>Aufbau aus Daten:</strong> Der Algorithmus wählt als nächsten Knoten immer das Attribut mit dem höchsten Informationsgewinn, also der geringsten Gesamtentropie.</p>
-<p><strong>Gini-Index:</strong> Maß für die Unreinheit eines Knotens; 0 bedeutet, dass der Knoten nur eine Klasse enthält. Gewählt wird die Aufteilung mit der kleinsten gewichteten Gini-Unreinheit.</p>
-</div>
-
-<div class="hinweis">
-<details>
-<summary>Zum Nachlesen: Gini-Index genau</summary>
-<p><strong>Gini-Index</strong> – Maß für die Unreinheit eines Knotens: die Wahrscheinlichkeit, dass zwei zufällig (mit Zurücklegen) gezogene Datensätze des Knotens zu verschiedenen Klassen gehören. G = 0 bedeutet ein reiner Knoten (nur eine Klasse); bei zwei Klassen ist G höchstens 0,5 (je 50&nbsp;%). Gewählt wird die Aufteilung mit der kleinsten gewichteten Gini-Unreinheit.</p>
-</details>
+<p><strong>Aufbau aus Daten:</strong> An jedem Knoten wird das Merkmal gewählt, das die Daten am besten trennt, z.&nbsp;B. mit der kleinsten Fehlerzahl. Danach geht es in jedem Zweig rekursiv weiter, bis ein Stoppkriterium erreicht ist.</p>
+<p><strong>Blatt:</strong> sagt die Mehrheitsklasse der Trainingsdatensätze vorher, die dort ankommen.</p>
+<p><strong>Maximale Tiefe:</strong> Hyperparameter gegen Overfitting; ein zu tiefer Baum lernt Einzelfälle auswendig.</p>
 </div>
 
 <h2 id="grundaufgaben">Grundaufgaben</h2>
 
 <div class="aufgabe">
             <details>
-                <summary>Aufgabe 11.5.1: Wurzelknoten mit Entropie bestimmen <span class="niveau">AFB II</span></summary>
-                <p>Gegeben sei folgender Datensatz:</p>
+                <summary>Aufgabe 10.4.1: Wurzelknoten mit der Fehlerzahl bestimmen <span class="niveau">AFB II</span></summary>
+                <p>Gegeben ist folgender Datensatz:</p>
                 <table>
                     <tr><th>Datensatz</th><th>Wind</th><th>Regen</th><th>Bodenfrost</th><th>Radfahren?</th></tr>
                     <tr><td>d1</td><td>nein</td><td>ja</td><td>nein</td><td>ja</td></tr>
@@ -319,8 +192,9 @@
                     <tr><td>d6</td><td>ja</td><td>ja</td><td>nein</td><td>nein</td></tr>
                 </table>
                 <ol>
-                    <li>Berechne die Gesamtentropie der Attribute Wind, Regen und Bodenfrost.</li>
-                    <li>Erkläre, welches Attribut als Wurzelknoten gewählt wird.</li>
+                    <li>Bestimme für die Merkmale Wind, Regen und Bodenfrost jeweils die Fehlerzahl.</li>
+                    <li>Begründe, welches Merkmal als Wurzelknoten gewählt wird.</li>
+                    <li>Gib den Baum mit der maximalen Tiefe 1 an und sage für einen neuen Tag (Wind ja, Regen nein, Bodenfrost nein) voraus, ob Rad gefahren wird.</li>
                     <li>Beschreibe, warum es sich hierbei um eine datenbasierte KI handelt.</li>
                 </ol>
             </details>
@@ -328,7 +202,12 @@
 
 <div class="aufgabe">
             <details>
-                <summary>Aufgabe 11.5.2: Gini-Index anwenden <span class="niveau">AFB II</span></summary>
-                <p>Berechne für den Datensatz aus Aufgabe 11.5.1 die gewichtete Gini-Unreinheit der drei Attribute. Führt der Gini-Index zum selben Wurzelknoten wie die Entropie?</p>
+                <summary>Aufgabe 10.4.2: Einen Baum anwenden und beurteilen <span class="niveau">AFB II</span></summary>
+                <p>Verwende den Mensa-Baum aus Beispiel 2.</p>
+                <ol>
+                    <li>Sage für drei neue Personen voraus, ob sie in die Mensa kommen: (Nachmittagsunterricht ja, sonnig, Sek II), (nein, sonnig, Sek I), (ja, Regen, Sek I).</li>
+                    <li>Gib an, auf wie vielen Trainingsdatensätzen jedes Blatt beruht.</li>
+                    <li>Beurteile, ob man für den Einsatz eher die maximale Tiefe 1 oder 2 wählen sollte, und beschreibe, wie man das mit Daten entscheiden kann.</li>
+                </ol>
             </details>
         </div>

@@ -267,7 +267,7 @@ print(round(-math.log(p[1]), 3))                    # 1.804     Verlust, wenn "L
 
 <ol>
             <li><strong>Vortraining:</strong> Das Modell liest riesige Textmengen (Webseiten, Bücher, Code; insgesamt Billionen Tokens). An jeder Stelle sagt es das nächste Token voraus und vergleicht mit dem Token, das tatsächlich folgt. Man braucht dafür keine von Menschen beschrifteten Daten, denn der Text liefert die richtige Antwort selbst (<em>selbstüberwachtes Lernen</em>).</li>
-            <li><strong>Verlust und Anpassung:</strong> Der Fehler wird mit dem <strong>Verlust</strong> L = −ln(p<sub>richtig</sub>) gemessen. Ein Optimierungsverfahren (Gradientenabstieg, siehe Seite 11.8 Neuronale Netze) verändert alle Parameter ein kleines Stück so, dass L sinkt. Das wird Milliarden Male wiederholt.</li>
+            <li><strong>Verlust und Anpassung:</strong> Der Fehler wird mit dem <strong>Verlust</strong> L = −ln(p<sub>richtig</sub>) gemessen. Ein Optimierungsverfahren (Gradientenabstieg, siehe Seite 10.8 Neuronale Netze) verändert alle Parameter ein kleines Stück so, dass L sinkt. Das wird Milliarden Male wiederholt.</li>
             <li><strong>Feinabstimmung:</strong> Danach wird das Modell mit Beispiel-Dialogen weitertrainiert, damit es Fragen beantwortet, statt einfach Text fortzusetzen. Häufig bewerten Menschen zusätzlich Antworten, und das Modell wird auf die bevorzugten Antworten hin trainiert (Reinforcement Learning from Human Feedback, <strong>RLHF</strong>).</li>
             <li><strong>Systemprompt:</strong> Im Betrieb setzt der Anbieter vor deinen Prompt meist unsichtbare Anweisungen, zum Beispiel zu Tonfall und Grenzen. Auch die Plattform deiner Schule kann so eingestellt sein.</li>
         </ol>
@@ -296,7 +296,7 @@ print(round(-math.log(p[1]), 3))                    # 1.804     Verlust, wenn "L
             </tbody>
         </table>
 
-<p>Auf Seite 11.10 baust du später selbst ein kleines Sprachmodell und siehst, wie eine Halluzination aus reinen Häufigkeiten entsteht.</p>
+<p>Auf Seite 10.10 baust du später selbst ein kleines Sprachmodell und siehst, wie eine Halluzination aus reinen Häufigkeiten entsteht.</p>
 
 <h2>8. Datenschutz: Was gehört in einen Prompt?</h2>
 
@@ -346,7 +346,7 @@ print(round(-math.log(p[1]), 3))                    # 1.804     Verlust, wenn "L
 
 <p>In schulKI lässt sich das technisch umsetzen: Eine Lehrkraft kann einen eigenen <strong>Assistenten</strong> anlegen, dessen Systemprompt (Abschnitt 6) z.&nbsp;B. festlegt „Erkläre und gib Hinweise, aber schreibe keinen fertigen Code“, und genau diesen Assistenten per Freigabeschlüssel teilen. Auch ein Systemprompt ist aber nur ein Text, den das Modell meistens befolgt, nicht immer. Die Regel gilt deshalb auch dann, wenn das Modell sich nicht daran hält.</p>
 
-<p>Für diesen Kurs gibt es sechs solcher Assistenten (Projekt-Coach, Git-Helfer, Notebook-Tutor, Rechenweg-Prüfer ML, KI-Begriffe-Quiz, Streitgespräch KI und Gesellschaft). Wie sie aufgebaut sind, warum sie bestimmte Dinge absichtlich nicht tun und wie du ChatGPT, Gemini, Claude oder Mistral selbst als Lernhilfe einstellst, lernst du auf der nächsten Seite, <strong>11.0b KI als Lernpartner</strong>. Den Link zum jeweiligen Assistenten bekommst du in der Stunde.</p>
+<p>Für diesen Kurs gibt es sechs solcher Assistenten (Projekt-Coach, Git-Helfer, Notebook-Tutor, Rechenweg-Prüfer ML, KI-Begriffe-Quiz, Streitgespräch KI und Gesellschaft). Wie sie aufgebaut sind, warum sie bestimmte Dinge absichtlich nicht tun und wie du ChatGPT, Gemini, Claude oder Mistral selbst als Lernhilfe einstellst, lernst du auf der nächsten Seite, <strong>10.0b KI als Lernpartner</strong>. Den Link zum jeweiligen Assistenten bekommst du in der Stunde.</p>
 
 <p><strong>Kennzeichnung:</strong> Wo KI eingesetzt werden darf, wird sie angegeben, z.&nbsp;B. am Ende einer Abgabe:</p>
 
@@ -389,7 +389,7 @@ Wichtigster Prompt: "Erkläre mir, was diese Fehlermeldung bedeutet,
 
 <div class="aufgabe">
             <details>
-                <summary>Aufgabe 11.0.1: Tokenisieren von Hand <span class="niveau">AFB I/II</span></summary>
+                <summary>Aufgabe 10.0.1: Tokenisieren von Hand <span class="niveau">AFB I/II</span></summary>
                 <p>Verwende das Vokabular und die Regel aus Beispiel 1 (an jeder Stelle das längste passende Stück; a&nbsp;=&nbsp;8, b&nbsp;=&nbsp;9, …).</p>
                 <ol>
                     <li>Tokenisiere die Wörter „informatik“, „formatierung“ und „informatikerinnen“ und gib jeweils die Token-IDs an.</li>
@@ -401,7 +401,7 @@ Wichtigster Prompt: "Erkläre mir, was diese Fehlermeldung bedeutet,
 
 <div class="aufgabe">
             <details>
-                <summary>Aufgabe 11.0.2: Softmax und Temperatur <span class="niveau">AFB II</span></summary>
+                <summary>Aufgabe 10.0.2: Softmax und Temperatur <span class="niveau">AFB II</span></summary>
                 <p>Ein Modell bewertet die Fortsetzung von „Ich trinke morgens gern eine Tasse“ mit diesen Logits: Kaffee 2,0 · Tee 1,0 · Kakao 0,5 · Suppe −1,0.</p>
                 <ol>
                     <li>Berechne die Wahrscheinlichkeiten für T = 1 (drei Nachkommastellen).</li>

@@ -24,7 +24,7 @@
 
 <h3>3.1 Der euklidische Abstand</h3>
 
-<p>Am häufigsten wird bei k-NN der <strong>euklidische Abstand</strong> verwendet – dieselbe Formel begegnet dir auch im Kapitel 11.7 k-Means-Clustering. Er entspricht der „Luftlinie“ zwischen zwei Punkten. Hat jeder Datenpunkt zwei Merkmale x und y, lautet die Formel:</p>
+<p>Am häufigsten wird bei k-NN der <strong>euklidische Abstand</strong> verwendet – dieselbe Formel begegnet dir auch im Kapitel 10.7 k-Means-Clustering. Er entspricht der „Luftlinie“ zwischen zwei Punkten. Hat jeder Datenpunkt zwei Merkmale x und y, lautet die Formel:</p>
 
 <p><code>d = √((x₂ − x₁)² + (y₂ − y₁)²)</code></p>
 
@@ -102,7 +102,7 @@
                 <li><strong>Min-Max-Skalierung</strong> auf den Bereich 0 bis 1: <code>x' = (x − min) / (max − min)</code>. Mit Alter 20–60 und Einkommen 30.000–40.000 wird A = (0; 0), B = (1; 0,1), C = (0,05; 1). Jetzt ist d(A, B) ≈ 1,005 und d(A, C) ≈ 1,001 – beide Merkmale gehen gleichwertig ein. – <em>warum:</em> Minimum und Maximum stammen aus den Trainingsdaten; die neue Kundin wird mit denselben Werten skaliert.</li>
                 <li><strong>Neue Kundin skalieren:</strong> Alter (22 − 20) / 40 = 0,05; Einkommen (31.000 − 30.000) / 10.000 = 0,1 → N = (0,05; 0,1) – <em>warum:</em> Abstände sind nur sinnvoll, wenn alle Punkte im selben Maßstab vorliegen.</li>
                 <li><strong>Skaliert einordnen:</strong> d(N, A) = √(0,05² + 0,1²) ≈ 0,112; d(N, B) = √(0,95² + 0²) = 0,95; d(N, C) = √(0² + 0,9²) = 0,9. Nächster Nachbar ist jetzt A → Empfehlung „Gaming-Paket“.</li>
-                <li><strong>Gegenprobe mit dem Manhattan-Abstand</strong> (Summe der Koordinatendifferenzen, siehe Seite 11.7, Abschnitt 2.2): d(N, A) = 0,05 + 0,1 = 0,15; d(N, B) = 0,95 + 0 = 0,95; d(N, C) = 0 + 0,9 = 0,9 → ebenfalls A – <em>warum:</em> So siehst du, dass das Ergebnis hier an der Skalierung hängt, nicht an der Wahl des Abstandsmaßes.</li>
+                <li><strong>Gegenprobe mit dem Manhattan-Abstand</strong> (Summe der Koordinatendifferenzen, siehe Seite 10.7, Abschnitt 2.2): d(N, A) = 0,05 + 0,1 = 0,15; d(N, B) = 0,95 + 0 = 0,95; d(N, C) = 0 + 0,9 = 0,9 → ebenfalls A – <em>warum:</em> So siehst du, dass das Ergebnis hier an der Skalierung hängt, nicht an der Wahl des Abstandsmaßes.</li>
             </ol>
             <p><strong>Ergebnis:</strong> Ohne Skalierung „Hörbuch-Paket“, mit Skalierung „Gaming-Paket“. Erst nach der Skalierung bestimmen beide Merkmale die Nachbarschaft.</p>
             <p><strong>Kontrolle:</strong> Plausibilitätsprüfung – N ist gleich alt wie C und fast gleich alt wie A und verdient fast so viel wie A und B. Dass A der nächste Nachbar ist, passt zu dieser Einschätzung.</p>
@@ -142,7 +142,7 @@
 <div class="hinweis">
             <details>
                 <summary>Hinweis: Die Wahl von k</summary>
-                <p>Die Wahl von k ist entscheidend. Ein zu kleines k kann zu Overfitting führen (einzelne Ausreißer bestimmen das Ergebnis), während ein zu großes k zu Underfitting führen kann (es wird fast immer die häufigste Klasse vorhergesagt). Ein gutes k wird mithilfe von Validierungsdaten gewählt (vgl. 11.3).</p>
+                <p>Die Wahl von k ist entscheidend. Ein zu kleines k kann zu Overfitting führen (einzelne Ausreißer bestimmen das Ergebnis), während ein zu großes k zu Underfitting führen kann (es wird fast immer die häufigste Klasse vorhergesagt). Ein gutes k wird mithilfe von Validierungsdaten gewählt (vgl. 10.3).</p>
             </details>
         </div>
 
@@ -173,7 +173,7 @@
 
 <div class="aufgabe">
             <details>
-                <summary>Aufgabe 11.6.1: Abstände von Hand berechnen <span class="niveau">AFB I–II</span></summary>
+                <summary>Aufgabe 10.5.1: Abstände von Hand berechnen <span class="niveau">AFB I–II</span></summary>
                 <p>Ein kleines Klassifikationssystem soll Früchte anhand von zwei Merkmalen unterscheiden: <strong>Süße</strong> (x-Achse, Skala 0–10) und <strong>Säure</strong> (y-Achse, Skala 0–10). Bekannt sind bereits folgende Früchte:</p>
                 <table>
                     <thead>
@@ -201,9 +201,9 @@
 
 <div class="aufgabe">
             <details>
-                <summary>Aufgabe 11.6.2: Skalierung und Gleichstand <span class="niveau">AFB II</span></summary>
+                <summary>Aufgabe 10.5.2: Skalierung und Gleichstand <span class="niveau">AFB II</span></summary>
                 <ol>
-                    <li>Bestimme für die Früchte aus Aufgabe 11.6.1 die Klassifikation für k = 4. Welches Problem tritt auf, und wie könntest du es lösen?</li>
+                    <li>Bestimme für die Früchte aus Aufgabe 10.5.1 die Klassifikation für k = 4. Welches Problem tritt auf, und wie könntest du es lösen?</li>
                     <li>Angenommen, die Säure würde statt auf einer Skala von 0–10 als pH-Wert-Differenz in Tausendstel gemessen (Werte zwischen 0 und 10.000). Was würde sich an der Klassifikation ändern, und was ist zu tun?</li>
                 </ol>
             </details>

@@ -1,8 +1,196 @@
+<h2 id="entropie-gini">1. Genauer: Entropie und Gini-Index</h2>
+
+<p>In der Einführung wird die beste Aufteilung mit der Fehlerzahl gesucht. Algorithmen wie ID3 und C4.5 verwenden stattdessen die <strong>Entropie</strong> und den <strong>Informationsgewinn</strong>, scikit-learn standardmäßig den <strong>Gini-Index</strong>. Beide messen, wie „gemischt“ ein Knoten ist.</p>
+
+<h3>1.1 Ausgangsdaten</h3>
+
+<p>Betrachte folgende Daten, die Aufschluss darüber geben, ob Menschen bei verschiedenen Wetterbedingungen Fahrrad fahren:</p>
+
+<table>
+            <thead>
+                <tr>
+                    <th>Datensatz</th>
+                    <th>Bodenfrost</th>
+                    <th>Fahrrad fahren?</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>Ja</td><td>Nein</td></tr>
+                <tr><td>2</td><td>Ja</td><td>Nein</td></tr>
+                <tr><td>3</td><td>Nein</td><td>Ja</td></tr>
+                <tr><td>4</td><td>Nein</td><td>Nein</td></tr>
+            </tbody>
+        </table>
+
+<h3>1.2 Berechnung der Entropie des Wurzelknotens</h3>
+
+<p>Die Entropie des Wurzelknotens beschreibt die Unsicherheit vor der Aufteilung. Die Formel lautet:</p>
+
+<p><code>H = −(p₁ · log₂(p₁) + p₂ · log₂(p₂))</code></p>
+
+<p>Dabei gilt:</p>
+
+<ul>
+            <li><code>p₁</code> ist der Anteil der Klasse „Ja“,</li>
+            <li><code>p₂</code> ist der Anteil der Klasse „Nein“.</li>
+        </ul>
+
+<div class="hinweis">
+            <details>
+                <summary>Hinweis: log₂ mit dem Taschenrechner</summary>
+                <p>Die meisten Taschenrechner haben keine eigene Taste für <code>log₂</code>. Du kannst den Logarithmus zur Basis 2 aber ganz einfach über die Formel <code>log₂(x) = log(x) / log(2)</code> (oder gleichwertig <code>ln(x) / ln(2)</code>) mit jedem Taschenrechner berechnen, der <code>log</code> oder <code>ln</code> anbietet. Das brauchst du z.&nbsp;B. für Aufgabe 10.4.8.</p>
+            </details>
+        </div>
+
+<div class="beispiel">
+            <p>Im Wurzelknoten haben wir:</p>
+            <ul>
+                <li>1 „Ja“ → <code>p₁ = 1/4 = 0,25</code></li>
+                <li>3 „Nein“ → <code>p₂ = 3/4 = 0,75</code></li>
+            </ul>
+            <p>Einsetzen in die Formel:</p>
+            <p><code>H = −(0,25 · log₂(0,25) + 0,75 · log₂(0,75))</code></p>
+            <p>Berechnung:</p>
+            <ul>
+                <li><code>log₂(0,25) = −2</code> → <code>0,25 · (−2) = −0,5</code></li>
+                <li><code>log₂(0,75) ≈ −0,415</code> → <code>0,75 · (−0,415) ≈ −0,311</code></li>
+            </ul>
+            <p>Entropie des Wurzelknotens: <code>H = −(−0,5 − 0,311) ≈ 0,811</code></p>
+        </div>
+
+<h3>1.3 Aufteilung nach „Bodenfrost“</h3>
+
+<p>Die Daten werden in zwei Teilmengen aufgeteilt:</p>
+
+<ul>
+            <li>linke Teilmenge: Bodenfrost = Ja</li>
+            <li>rechte Teilmenge: Bodenfrost = Nein</li>
+        </ul>
+
+<h4>1.3.1 Linke Teilmenge (Bodenfrost = Ja)</h4>
+
+<p>Enthält die Datensätze:</p>
+
+<table>
+            <thead>
+                <tr><th>Datensatz</th><th>Bodenfrost</th><th>Fahrrad fahren?</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>Ja</td><td>Nein</td></tr>
+                <tr><td>2</td><td>Ja</td><td>Nein</td></tr>
+            </tbody>
+        </table>
+
+<p>Klassenverteilung:</p>
+
+<ul>
+            <li>0 „Ja“ → <code>p₁ = 0</code></li>
+            <li>2 „Nein“ → <code>p₂ = 1</code></li>
+        </ul>
+
+<p>Entropie: <code>H = −(0 · log₂(0) + 1 · log₂(1)) = 0</code></p>
+
+<div class="hinweis">
+            <details>
+                <summary>Hinweis: Was ist mit log₂(0)?</summary>
+                <p>Mathematisch ist <code>log₂(0)</code> nicht definiert (der Wert strebt gegen minus unendlich). In der Entropie-Berechnung wird deshalb per Konvention festgelegt: <code>0 · log₂(0) := 0</code>. Das ist sinnvoll, denn eine Klasse, die in einer Teilmenge gar nicht vorkommt (Anteil 0), trägt auch keine Unsicherheit bei.</p>
+            </details>
+        </div>
+
+<h4>1.3.2 Rechte Teilmenge (Bodenfrost = Nein)</h4>
+
+<p>Enthält die Datensätze:</p>
+
+<table>
+            <thead>
+                <tr><th>Datensatz</th><th>Bodenfrost</th><th>Fahrrad fahren?</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>3</td><td>Nein</td><td>Ja</td></tr>
+                <tr><td>4</td><td>Nein</td><td>Nein</td></tr>
+            </tbody>
+        </table>
+
+<p>Klassenverteilung:</p>
+
+<ul>
+            <li>1 „Ja“ → <code>p₁ = 1/2 = 0,5</code></li>
+            <li>1 „Nein“ → <code>p₂ = 1/2 = 0,5</code></li>
+        </ul>
+
+<p>Entropie: <code>H = −(0,5 · log₂(0,5) + 0,5 · log₂(0,5)) = 1</code></p>
+
+<h3>1.4 Gesamtentropie nach der Aufteilung</h3>
+
+<p>Die Gesamtentropie setzt sich aus den gewichteten Entropien der Teilmengen zusammen:</p>
+
+<p><code>H_gesamt = (n_links / n_gesamt) · H_links + (n_rechts / n_gesamt) · H_rechts</code></p>
+
+<p>Einsetzen der Werte: <code>n_links = 2</code>, <code>n_rechts = 2</code>, <code>n_gesamt = 4</code>, <code>H_links = 0</code>, <code>H_rechts = 1</code>.</p>
+
+<p><code>H_gesamt = (2/4) · 0 + (2/4) · 1 = 0 + 0,5 = 0,5</code></p>
+
+<h3>1.5 Informationsgewinn</h3>
+
+<p>Der Informationsgewinn ergibt sich aus der Differenz zwischen der Entropie des Wurzelknotens und der Gesamtentropie nach der Aufteilung:</p>
+
+<p><code>IG = H_Wurzel − H_gesamt = 0,811 − 0,5 = 0,311</code></p>
+
+<div class="hinweis">
+            <details>
+                <summary>Hinweis: Wie groß muss der Informationsgewinn sein?</summary>
+                <p>Es gibt <strong>keinen allgemeingültigen Schwellenwert</strong>, ab dem ein Informationsgewinn „gut“ ist. Entscheidend ist der <strong>Vergleich</strong>: An jedem Knoten wird das Merkmal mit dem höchsten Informationsgewinn gewählt. Ein Mindest-Informationsgewinn kann als Stoppkriterium vorgegeben werden; er ist dann ein Hyperparameter, der – wie die maximale Tiefe – mithilfe von Validierungsdaten gewählt wird.</p>
+            </details>
+        </div>
+
+<h3>1.6 Alternative: der Gini-Index</h3>
+
+<p>Statt der Entropie wird häufig der <strong>Gini-Index</strong> (Gini-Unreinheit) verwendet – z.&nbsp;B. im CART-Algorithmus und standardmäßig in der Python-Bibliothek scikit-learn, die du im Titanic-Notebook nutzt. Er ist ohne Logarithmus schneller zu berechnen:</p>
+
+<p><code>G = 1 − (p₁² + p₂²)</code></p>
+
+<div class="beispiel klappbar">
+            <details>
+                <summary>Beispiel: Gini-Index für Bodenfrost</summary>
+            <p><strong>Ausgangssituation – Rechenbeispiel</strong> (dieselben vier Datensätze wie oben): Wie stark verringert die Aufteilung nach „Bodenfrost“ die Gini-Unreinheit?</p>
+            <ol>
+                <li><strong>Wurzel:</strong> <code>G = 1 − (0,25² + 0,75²) = 1 − (0,0625 + 0,5625) = 0,375</code> – <em>warum:</em> Die Unreinheit vor der Aufteilung ist der Vergleichswert.</li>
+                <li><strong>Bodenfrost = Ja</strong> (2 × Nein): <code>G = 1 − (0² + 1²) = 0</code> – <em>warum:</em> Der Knoten ist rein, er enthält nur eine Klasse.</li>
+                <li><strong>Bodenfrost = Nein</strong> (1 × Ja, 1 × Nein): <code>G = 1 − (0,5² + 0,5²) = 0,5</code> – <em>warum:</em> Je 50&nbsp;% ist bei zwei Klassen die größtmögliche Unreinheit.</li>
+                <li><strong>gewichtet:</strong> <code>G_gesamt = (2/4) · 0 + (2/4) · 0,5 = 0,25</code> – <em>warum:</em> Jede Teilmenge zählt mit ihrem Anteil an den Datensätzen.</li>
+                <li><strong>Verringerung der Unreinheit:</strong> <code>0,375 − 0,25 = 0,125</code> – <em>warum:</em> Je größer die Verringerung, desto besser trennt das Merkmal.</li>
+            </ol>
+            <p><strong>Ergebnis:</strong> Die Aufteilung nach Bodenfrost senkt die Unreinheit von 0,375 auf 0,25. Entropie und Gini-Index führen in den allermeisten Fällen zur gleichen Wahl des Merkmals.</p>
+            </details>
+        </div>
+
+<p>Für den Mensa-Datensatz (Beispiel 2 der Einführung) ergibt der gewichtete Gini-Index: Nachmittagsunterricht 0,32, Wetter 0,375, Stufe 0,417. Mit der Entropie: 0,722, 0,764, 0,876. Beide Maße wählen also dieselbe Wurzel wie die Fehlerzahl und lösen zusätzlich den Gleichstand zwischen Wetter und Stufe auf.</p>
+
+<h3>1.7 Aufgaben zu Entropie und Gini-Index</h3>
+<div class="aufgabe">
+            <details>
+                <summary>Aufgabe 10.4.8: Wurzelknoten mit Entropie bestimmen <span class="niveau">AFB II</span></summary>
+                <p>Verwende den Datensatz aus Aufgabe 10.4.1.</p>
+                <ol>
+                    <li>Berechne die Gesamtentropie der Attribute Wind, Regen und Bodenfrost.</li>
+                    <li>Erkläre, welches Attribut als Wurzelknoten gewählt wird.</li>
+                    <li>Beschreibe, warum es sich hierbei um eine datenbasierte KI handelt.</li>
+                </ol>
+            </details>
+        </div>
+
+<div class="aufgabe">
+            <details>
+                <summary>Aufgabe 10.4.9: Gini-Index anwenden <span class="niveau">AFB II</span></summary>
+                <p>Berechne für den Datensatz aus Aufgabe 10.4.8 die gewichtete Gini-Unreinheit der drei Attribute. Führt der Gini-Index zum selben Wurzelknoten wie die Entropie?</p>
+            </details>
+        </div>
+
 <h2 id="anspruchsvoll">Anspruchsvolle Aufgaben</h2>
 
 <div class="aufgabe">
             <details>
-                <summary>Aufgabe 11.5.5: Fehler finden – Paulas Wurzelwahl <span class="niveau">AFB III</span></summary>
+                <summary>Aufgabe 10.4.5: Fehler finden – Paulas Wurzelwahl <span class="niveau">AFB III</span></summary>
                 <p>Die Schulbibliothek will vorhersagen, wer sich E-Books ausleiht (8 Datensätze, 4 × ja, 4 × nein). Paula hat für zwei Attribute ausgezählt und gerechnet:</p>
                 <table>
                     <thead>
@@ -28,7 +216,7 @@ Leseclub:  G_ja = 0,375,   G_nein = 0,375
 
 <div class="aufgabe">
             <details>
-                <summary>Aufgabe 11.5.6: Ein perfekter Baum? <span class="niveau">AFB III</span></summary>
+                <summary>Aufgabe 10.4.6: Ein perfekter Baum? <span class="niveau">AFB III</span></summary>
                 <p>Ein Mitglied der Mensa-Schülerfirma (Beispiel 2) schlägt vor, zusätzlich die <strong>Schülernummer</strong> als Attribut aufzunehmen, denn: „Damit ist die gewichtete Gini-Unreinheit sofort 0 – besser geht es nicht.“</p>
                 <ol>
                     <li>Prüfe die Behauptung zur Gini-Unreinheit.</li>
