@@ -418,6 +418,15 @@ def lehrplan_laden(bereiche):
                     LEHRPLAN_JE_THEMA.setdefault(t, []).append(punkt)
 
 
+def nr_schluessel(t):
+    """Themennummer wie "10.2" oder "3.6b" zum Sortieren: (10, 2, ""), (3, 6, "b")."""
+    teile = []
+    for stueck in str(t["nr"]).split("."):
+        m = re.match(r"(\d*)(.*)", stueck)
+        teile.append((int(m.group(1)) if m.group(1) else 0, m.group(2)))
+    return teile
+
+
 def lehrplan_liste(punkte, links_von=None):
     """Punkte nach Lehrplan-Lernziel gruppiert; links_von = Bereich, dessen Themen verlinkt werden."""
     gruppen = []
@@ -439,7 +448,9 @@ def lehrplan_liste(punkte, links_von=None):
             links = ""
             if links_von is not None:
                 eigene = [THEMEN[t][1] for t in p["themen"] if THEMEN[t][0] is links_von]
-                links = "".join(f' <a class="ziel-thema" href="{t["slug"]}/index.html">{e(t["nr"])}</a>' for t in eigene)
+                eigene.sort(key=nr_schluessel)
+                chips = "".join(f'<a class="ziel-thema" href="{t["slug"]}/index.html">{e(t["nr"])}</a>' for t in eigene)
+                links = f'<span class="ziel-themen">{chips}</span>'
             punkte_html.append(f'<li><label><input type="checkbox" data-ziel="{p["schluessel"]}"><span>{text}</span></label>{links}</li>')
         teile.append(f'<ul class="ziele-liste">{"".join(punkte_html)}</ul>')
     return "".join(teile)

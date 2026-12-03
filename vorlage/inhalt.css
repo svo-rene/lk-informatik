@@ -580,15 +580,31 @@ pre .token.deleted { color: #ff5370 !important; }
     vertical-align: 0.1em;
 }
 .ziele-liste + .ziele-liste { margin-top: 0.2em; }
-.ziele-liste li { display: flex; align-items: flex-start; gap: 0.6em; }
-.ziele-liste li label { flex: 1; }
+.ziele-liste li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1em; align-items: start; }
+.ziele-liste li label { grid-column: 1; }
+/* Themen-Nummern: feste rechte Spalte, oben bündig mit der ersten Textzeile */
+.ziel-themen {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.3em;
+    width: 11.5em;
+    padding-top: 0.6em;
+}
+@media (max-width: 560px) {
+    .ziele-liste li { grid-template-columns: minmax(0, 1fr); }
+    .ziel-themen { grid-column: 1; width: auto; justify-content: flex-start; padding: 0 0 0.55em 1.85em; margin-top: -0.3em; }
+}
 .ziel-thema {
     flex: none;
-    align-self: center;
     font-size: 0.78rem;
     font-weight: 600;
+    line-height: 1.5;
     text-decoration: none;
-    padding: 0.1em 0.5em;
+    min-width: 2.6em;
+    text-align: center;
+    padding: 0.05em 0.45em;
     border-radius: 999px;
     border: 1px solid var(--linie-stark);
     color: var(--akzent-text);
