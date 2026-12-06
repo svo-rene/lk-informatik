@@ -42,12 +42,13 @@ class Baum:
     #            Eine Tour führt vom Parkplatz bis zu einem Ziel (einem
     #            Punkt, von dem kein Weg mehr weiterführt).
     # ------------------------------------------------------------------
-    def touren(self, knoten, zeit, limit, weg):
+    def touren(self, knoten, bisher, limit, weg):
         # knoten: der Punkt, an dem du gerade ankommst
-        # zeit:   die Minuten bis zum vorigen Punkt. Die Gehzeit zu diesem
-        #         Punkt (knoten.minuten) kommt noch dazu.
+        # bisher: die Minuten bis zum vorigen Punkt.
+        #         Bis zu diesem Punkt sind es bisher + knoten.minuten.
         # weg:    Liste der Namen vom Parkplatz bis zum vorigen Punkt
         # Zum Ausgeben einer Tour: zeige_tour(weg, zeit)
+        #         zeit: die Minuten vom Parkplatz bis zum Ziel
         pass
 
     # ------------------------------------------------------------------

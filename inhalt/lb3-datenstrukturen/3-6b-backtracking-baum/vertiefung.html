@@ -4,8 +4,8 @@
             <details>
                 <summary>Aufgabe 3.6b.4: Fehler finden – geprüft wird zu spät <span class="niveau">AFB III</span></summary>
                 <p>Lisa hat <code>tour</code> umgestellt, „weil man den Punkt ja sowieso erst einmal betreten muss“:</p>
-                <pre><code class="language-python">    def tour(self, knoten, zeit, limit, weg):
-        zeit = zeit + knoten.minuten
+                <pre><code class="language-python">    def tour(self, knoten, bisher, limit, weg):
+        zeit = bisher + knoten.minuten
         weg.append(knoten.name)
         if zeit &gt; limit:
             return False
@@ -46,7 +46,7 @@
                 <p class="git-datei"><strong>Datei:</strong> <code>wanderwege.py</code> – weiterführen<br><strong>Commit:</strong> <code>3.6b.6: touren_zwischen ergänzt</code></p>
                 <p>Eine Wandergruppe möchte mindestens 40 Minuten unterwegs sein, aber höchstens 55.</p>
                 <ol>
-                    <li>Implementiere die Methode <code>touren_zwischen(knoten, zeit, minimum, limit, weg)</code>. Sie gibt alle Touren vom Parkplatz zu einem Ziel aus, die mindestens <code>minimum</code> und höchstens <code>limit</code> Minuten dauern. Für 40 und 55 sind es zwei Touren.</li>
+                    <li>Implementiere die Methode <code>touren_zwischen(knoten, bisher, minimum, limit, weg)</code>. Sie gibt alle Touren vom Parkplatz zu einem Ziel aus, die mindestens <code>minimum</code> und höchstens <code>limit</code> Minuten dauern. Für 40 und 55 sind es zwei Touren.</li>
                     <li>Tim will die Suche beschleunigen: Er bricht einen Weg auch dann ab, wenn <code>zeit &lt; minimum</code> ist. Erkläre am Wegenetz, was seine Fassung für 40 und 55 ausgibt.</li>
                     <li>Begründe, warum die Suche bei <code>zeit &gt; limit</code> abbrechen darf, bei <code>zeit &lt; minimum</code> aber nicht. Gib an, was für die Gehzeiten gelten muss, damit das Abbrechen am Limit richtig ist.</li>
                 </ol>
