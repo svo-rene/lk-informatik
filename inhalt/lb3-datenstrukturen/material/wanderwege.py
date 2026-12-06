@@ -1,4 +1,4 @@
-# Wanderwege: Welche Tour nutzt die Zeit am besten?
+# Wanderwege: Welche Touren passen in die Zeit?
 #
 # Das Programm liest das Wegenetz aus wanderwege.csv ein und gibt es aus.
 # Deine Aufgaben stehen weiter unten: "Aufgabe a" bis "Aufgabe c".
