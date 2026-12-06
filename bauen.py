@@ -28,6 +28,16 @@ SITE = os.path.join(HIER, "_site")
 MAPPE_SITE = os.path.join(HIER, "..", "..", "..", "_unterrichtsmappe", "_site")
 MAPPE_ORDNER = "mappe-7c3e91"
 
+# Kurzadressen für den Unterricht: informatikinschule.de/<name> leitet auf eine Datei weiter.
+# Für Stunden, in denen der Fundort noch nichts über das Thema verraten soll.
+KURZLINKS = {
+    "wanderwege": "lb3-datenstrukturen/material/wanderwege.html",
+    "labyrinth": "pythonia/?welt=labyrinth",
+}
+# Lernspiel Pythonia (eigenes Repo) wird als Kopie unter /pythonia/ mit ausgeliefert,
+# damit im Unterricht nur die Schuladresse zu sehen ist.
+PYTHONIA = os.path.join(HIER, "..", "..", "..", "..", "pythonia")
+
 # Schnellzugriff oben rechts in der Kopfzeile (Text, Adresse, Tooltip)
 SCHNELLZUGRIFF = [
     ("inf7.eu", "https://inf7.eu", "inf7.eu"),
@@ -677,6 +687,17 @@ def bauen():
     schreibe(os.path.join(SITE, "hinweise.html"), hinweisseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "werkzeuge.html"), werkzeugseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "projekte.html"), projekteseite(kurs, bereiche))
+    if os.path.isfile(os.path.join(PYTHONIA, "index.html")):
+        shutil.copytree(PYTHONIA, os.path.join(SITE, "pythonia"),
+                        ignore=shutil.ignore_patterns(".git", ".claude", "tools", "README.md", "node_modules"))
+        print("Pythonia nach pythonia/ kopiert.")
+    else:
+        print("Hinweis: Pythonia nicht gefunden –", PYTHONIA)
+    for name, ziel_seite in KURZLINKS.items():
+        schreibe(os.path.join(SITE, name, "index.html"),
+                 '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">'
+                 f'<meta http-equiv="refresh" content="0; url=../{ziel_seite}"><meta name="robots" content="noindex">'
+                 f'<title>Weiterleitung</title></head><body><p><a href="../{ziel_seite}">Weiter</a></p></body></html>')
     anzahl = 5
     for b in bereiche:
         quelle = os.path.join(INHALT, b["slug"])

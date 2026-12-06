@@ -17,9 +17,38 @@
         weg.pop()
         return False</code></pre>
                 <ol>
-                    <li>Gib an, was nach <code>netz.tour(netz.wurzel, 0, 40, weg)</code> mit Lisas Fassung in <code>weg</code> steht. Verfolge dazu <code>weg</code> in einer Tabelle.</li>
+                    <li>Gib an, was nach <code>baum.tour(baum.wurzel, 0, 40, weg)</code> mit Lisas Fassung in <code>weg</code> steht. Verfolge dazu <code>weg</code> in einer Tabelle.</li>
                     <li>Gib einen Wert für <code>limit</code> an, bei dem auch mit Lisas Fassung die richtige Tour in <code>weg</code> steht, und begründe.</li>
-                    <li>Korrigiere den Fehler auf zwei verschiedene Arten. Beurteile, welche Fassung besser zum Backtracking-Muster „prüfen, dann vorwärts“ passt.</li>
+                    <li>Korrigiere den Fehler auf zwei verschiedene Arten. Beurteile, welche Fassung besser zum Backtracking-Muster „prüfen, dann hingehen“ passt.</li>
+                </ol>
+            </details>
+        </div>
+
+<h2 id="schon-fertig">Schon fertig?</h2>
+
+<div class="aufgabe" id="a-3-6b-5">
+            <details>
+                <summary>Aufgabe 3.6b.5: Aufrufe zählen <span class="niveau">AFB II–III</span></summary>
+                <p class="git-datei"><strong>Datei:</strong> <code>wanderwege.py</code> – weiterführen<br><strong>Commit:</strong> <code>3.6b.5: Aufrufe gezählt</code></p>
+                <p><code>tour</code> hört bei der ersten passenden Tour auf, <code>touren</code> sucht alle. Wie viel Arbeit spart das wirklich?</p>
+                <ol>
+                    <li>Ergänze im Konstruktor von <code>Baum</code> das Attribut <code>aufrufe</code> mit dem Wert 0. Erhöhe es in der ersten Zeile von <code>tour</code> und in der ersten Zeile von <code>touren</code> um 1.</li>
+                    <li>Setze vor jeder Suche <code>baum.aufrufe = 0</code>. Ermittle für die Limits 30, 40, 55 und 60, wie viele Aufrufe <code>tour</code> und <code>touren</code> brauchen, und stelle die Werte in einer Tabelle dar.</li>
+                    <li>Erkläre an zwei Zeilen deiner Tabelle, wann <code>tour</code> Aufrufe spart und wann nicht.</li>
+                    <li>Das Wegenetz hat 10 Punkte. Begründe, warum <code>touren</code> mit dem Limit 30 trotzdem weniger als 10 Aufrufe braucht. Gib das kleinste Limit an, bei dem <code>touren</code> für alle 10 Punkte aufgerufen wird.</li>
+                </ol>
+            </details>
+        </div>
+
+<div class="aufgabe" id="a-3-6b-6">
+            <details>
+                <summary>Aufgabe 3.6b.6: Nicht zu kurz, nicht zu lang <span class="niveau">AFB III</span></summary>
+                <p class="git-datei"><strong>Datei:</strong> <code>wanderwege.py</code> – weiterführen<br><strong>Commit:</strong> <code>3.6b.6: touren_zwischen ergänzt</code></p>
+                <p>Eine Wandergruppe möchte mindestens 40 Minuten unterwegs sein, aber höchstens 55.</p>
+                <ol>
+                    <li>Implementiere die Methode <code>touren_zwischen(knoten, zeit, minimum, limit, weg)</code>. Sie gibt alle Touren vom Parkplatz zu einem Ziel aus, die mindestens <code>minimum</code> und höchstens <code>limit</code> Minuten dauern. Für 40 und 55 sind es zwei Touren.</li>
+                    <li>Tim will die Suche beschleunigen: Er bricht einen Weg auch dann ab, wenn <code>zeit &lt; minimum</code> ist. Erkläre am Wegenetz, was seine Fassung für 40 und 55 ausgibt.</li>
+                    <li>Begründe, warum die Suche bei <code>zeit &gt; limit</code> abbrechen darf, bei <code>zeit &lt; minimum</code> aber nicht. Gib an, was für die Gehzeiten gelten muss, damit das Abbrechen am Limit richtig ist.</li>
                 </ol>
             </details>
         </div>

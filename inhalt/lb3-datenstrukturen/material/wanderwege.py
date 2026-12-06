@@ -1,7 +1,7 @@
 # Wanderwege: Welche Tour nutzt die Zeit am besten?
 #
 # Das Programm liest das Wegenetz aus wanderwege.csv ein und gibt es aus.
-# Deine Aufgabe steht weiter unten bei "Aufgabe a" und "Aufgabe b".
+# Deine Aufgaben stehen weiter unten: "Aufgabe a" bis "Aufgabe c".
 # Lege wanderwege.csv in denselben Ordner wie diese Datei.
 
 
@@ -44,7 +44,8 @@ class Baum:
     # ------------------------------------------------------------------
     def touren(self, knoten, zeit, limit, weg):
         # knoten: der Punkt, an dem du gerade ankommst
-        # zeit:   die Minuten bis zum vorigen Punkt
+        # zeit:   die Minuten bis zum vorigen Punkt. Die Gehzeit zu diesem
+        #         Punkt (knoten.minuten) kommt noch dazu.
         # weg:    Liste der Namen vom Parkplatz bis zum vorigen Punkt
         # Zum Ausgeben einer Tour: zeige_tour(weg, zeit)
         pass
@@ -52,6 +53,10 @@ class Baum:
     # ------------------------------------------------------------------
     # Aufgabe b (schon fertig?): Finde die längste Tour, die höchstens
     #            limit Minuten dauert, und gib nur diese aus.
+    #            Teste auch mit dem Limit 50.
+    # Aufgabe c (schon fertig?): Gib jede Tour mit den Zeiten zwischen
+    #            den Stationen aus, zum Beispiel
+    #            Parkplatz -> Uferweg (10 min) -> Mühle (15 min) -> Wasserfall (30 min): 55 min
     # ------------------------------------------------------------------
 
 
@@ -83,3 +88,8 @@ baum = lade_datei("wanderwege.csv")
 baum.ausgeben(baum.wurzel, 0)
 print()
 baum.touren(baum.wurzel, 0, 55, [])        # Start am Parkplatz, 0 Minuten, leerer Weg
+
+# So sieht die richtige Ausgabe von touren mit dem Limit 55 aus:
+# Parkplatz -> Uferweg -> Mühle -> Wasserfall: 55 min
+# Parkplatz -> Uferweg -> Mühle -> Bootssteg: 35 min
+# Parkplatz -> Bergpfad -> Gipfel: 45 min
