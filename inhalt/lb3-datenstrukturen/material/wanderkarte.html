@@ -97,8 +97,8 @@ pre span.hl{background:#fff1a8}
 </head>
 <body>
 <header>
-  <h1>Wanderkarte: Welches Ziel schaffst du?</h1>
-  <p>Vom Parkplatz aus führen Wege zu vier Zielen. Nutze deine Zeit möglichst gut aus – aber überzieh nicht.</p>
+  <h1>Wanderkarte: Welche Touren passen in die Zeit?</h1>
+  <p>Vom Parkplatz aus führen Wege zu vier Zielen. Finde alle Touren, die in deine Zeit passen.</p>
 </header>
 <main>
   <div class="leiste">
@@ -143,10 +143,10 @@ pre span.hl{background:#fff1a8}
           <button id="schritt">Schritt ▶</button>
           <button id="abspielen">Abspielen ▶▶</button>
           <label>Tempo <input type="range" id="tempo" min="200" max="1800" step="100" value="900" aria-label="Tempo"></label>
-          <label>Gesucht: <select id="suchart"><option value="beste" selected>die längste Tour</option><option value="erste">irgendeine passende Tour</option></select></label>
+          <label>Gesucht: <select id="suchart"><option value="beste" selected>alle Touren, die in die Zeit passen</option><option value="erste">eine passende Tour</option></select></label>
         </div>
         <div class="meldung" id="meldung"></div>
-        <div class="zahlen"><span>geprüft: <b id="nGeprueft">0</b></span><span>zurückgegangen: <b id="nZurueck">0</b></span><span>beste Tour bisher: <b id="beste">–</b></span></div>
+        <div class="zahlen"><span>geprüft: <b id="nGeprueft">0</b></span><span>zurückgegangen: <b id="nZurueck">0</b></span><span>Touren gefunden: <b id="beste">–</b></span></div>
       </div>
 
       <div class="kasten">
@@ -158,7 +158,7 @@ pre span.hl{background:#fff1a8}
       <div class="kasten versteckt" id="denktKasten">
         <details id="denkt" open>
           <summary>Wie denkt der Computer?</summary>
-          <pre id="code"><span data-z="1">wandere(punkt):</span><span data-z="2" id="zeile2">    wenn punkt ein Ziel ist: merken, falls länger als die beste</span><span data-z="3">    für jeden Weg ab punkt:</span><span data-z="4">        wenn Zeit + Gehzeit ≤ Limit:      # prüfen</span><span data-z="5">            nächsten Punkt auf den Weg   # hingehen</span><span data-z="6">            wandere(nächster Punkt)      # weitergehen</span><span data-z="7">            Punkt wieder vom Weg nehmen  # zurückgehen</span></pre>
+          <pre id="code"><span data-z="1">wandere(punkt):</span><span data-z="2" id="zeile2">    wenn punkt ein Ziel ist: Tour notieren</span><span data-z="3">    für jeden Weg ab punkt:</span><span data-z="4">        wenn Zeit + Gehzeit ≤ Limit:      # prüfen</span><span data-z="5">            nächsten Punkt auf den Weg   # hingehen</span><span data-z="6">            wandere(nächster Punkt)      # weitergehen</span><span data-z="7">            Punkt wieder vom Weg nehmen  # zurückgehen</span></pre>
         </details>
       </div>
     </div>
@@ -218,9 +218,9 @@ function aufbauen(){
 }
 
 // ---------------------------------------------------------------- Zustand
-let weg = ["P"], zeit = 0, geprueft = 0, zurueck = 0, zuweit = new Set(), besucht = new Set(), fertig = false, beste = null;
+let weg = ["P"], zeit = 0, geprueft = 0, zurueck = 0, zuweit = new Set(), besucht = new Set(), fertig = false, beste = null, touren = [];
 function zuruecksetzen(){
-  weg = ["P"]; zeit = 0; geprueft = 0; zurueck = 0; zuweit = new Set(); besucht = new Set(); fertig = false; beste = null;
+  weg = ["P"]; zeit = 0; geprueft = 0; zurueck = 0; zuweit = new Set(); besucht = new Set(); fertig = false; beste = null; touren = [];
   spurLeeren();
 }
 function summe(liste){ let s=0; for(let i=1;i<liste.length;i++) s += ELTERN[liste[i]][1]; return s; }
@@ -248,7 +248,7 @@ function anzeigen(){
   $("zeittext").textContent = zeit+" von "+limit+" min";
   $("stapel").innerHTML = weg.map((id,i) => '<div><span>'+PUNKTE[id].name+'</span><span class="s">'+(i? "+"+ELTERN[id][1]+" min":"Start")+'</span></div>').join("");
   $("nGeprueft").textContent = geprueft; $("nZurueck").textContent = zurueck;
-  $("beste").textContent = beste ? PUNKTE[beste.pfad[beste.pfad.length-1]].name+" ("+beste.t+" min)" : "–";
+  $("beste").textContent = touren.length ? touren.length+" – "+touren.map(x => PUNKTE[x.id].name+" ("+x.t+" min)").join(", ") : "–";
   $("zurueck").disabled = weg.length<2;
   spurZeichnen();
 }
@@ -313,8 +313,8 @@ function spurZeichnen(){
   const hier = spurPfad[spurPfad.length-1];
   chips.forEach((c, i) => {
     let k = "chip "+c.art;
-    if (c.art!=="nein" && c.art!=="start" && !spurPfad.includes(i)) k += " alt";
-    if (i===besteChip) k += " beste";
+    if (c.art!=="nein" && c.art!=="start" && c.art!=="ziel" && !spurPfad.includes(i)) k += " alt";
+    if (c.art==="ziel") k += " beste";
     else if (i===hier && chips.length>1) k += " hier";
     const x = cx(c), y = cy(c);
     o += '<g class="'+k+'"><rect x="'+x+'" y="'+(y-CH/2)+'" width="'+CW+'" height="'+CH+'" rx="8"/>'
@@ -341,14 +341,12 @@ function klick(id){
     spurVor(id, zeit, "ok");
     if (PUNKTE[id].ziel){
       fertig = true;
-      const besser = !beste || zeit > beste.t;
-      if (besser) beste = {pfad: weg.slice(), t: zeit};
-      spurZiel(besser);
-      const rest = limit - zeit;
-      melden("Ziel erreicht: <b>"+weg.map(x=>PUNKTE[x].name).join(" → ")+"</b> in "+zeit+" min"
-        + (rest>0 ? " – "+rest+" min bleiben ungenutzt." : " – genau ausgenutzt!")
-        + (besser ? "" : " Deine beste Tour bisher ist länger.")
-        + (rest>0 ? " Geht es noch besser? Geh zurück und probier andere Wege." : ""), "ok");
+      const neuTour = !touren.some(x => x.id===id);
+      if (neuTour) touren.push({id, t: zeit});
+      spurZiel(false);
+      melden("Ziel erreicht: <b>"+weg.map(x=>PUNKTE[x].name).join(" → ")+"</b> in "+zeit+" min. "
+        + (neuTour ? "Das ist deine "+touren.length+". Tour." : "Diese Tour hast du schon.")
+        + " Gibt es noch weitere? Geh zurück und probier andere Wege.", "ok");
     } else {
       melden("Du bist am Punkt <b>"+PUNKTE[id].name+"</b> ("+zeit+" min). Wähle den nächsten Weg – die gestrichelten Punkte kannst du anklicken.");
     }
@@ -416,16 +414,17 @@ function schrittAusfuehren(){
     else melden("<b>zurückgehen:</b> Von "+n+" aus gibt es keinen weiteren Weg. "+n+" kommt wieder vom Weg.", "nein");
   } else if (s.typ==="ziel"){
     fertig = true;
-    if (s.besser) beste = {pfad: s.pfad.slice(), t: s.t};
-    spurZiel(s.besser);
+    touren.push({id: s.id, t: s.t});
+    spurZiel(false);
     melden("<b>Ziel gefunden:</b> "+s.pfad.map(x=>PUNKTE[x].name).join(" → ")+" ("+s.t+" min)"
-      + (alleZiele() ? (s.besser ? " – das ist die beste Tour bisher. Weiter suchen …" : " – die beste bisher ist länger. Weiter suchen …") : ""), "ok");
+      + (alleZiele() ? " – Tour "+touren.length+" notiert. Weiter suchen …" : ""), "ok");
   } else if (s.typ==="ende"){
     fertig = s.gefunden;
     if (!s.gefunden){ melden("Alle Wege sind geprüft – mit "+limit+" min ist kein Ziel erreichbar.", "nein"); weg=["P"]; zeit=0; }
     else if (alleZiele()){
-      melden("Alle Wege sind geprüft. <b>Beste Tour:</b> "+s.beste.pfad.map(x=>PUNKTE[x].name).join(" → ")+" ("+s.beste.t+" min).", "ok");
-      weg = s.beste.pfad.slice(); zeit = s.beste.t; fertig = true; spurBesteZeigen();
+      melden("Alle Wege sind geprüft. <b>"+(touren.length===1 ? "Eine Tour passt" : touren.length+" Touren passen")+" in die Zeit:</b> "
+        + touren.map(x => PUNKTE[x.id].name+" ("+x.t+" min)").join(", ")+".", "ok");
+      weg = ["P"]; zeit = 0; fertig = true;
     }
     anhalten();
   }
@@ -450,12 +449,12 @@ function start(){
   anhalten(); zuruecksetzen(); limit = +$("limit").value; codeMarkieren(0);
   if (modus==="selbst"){
     $("meldungTitel").textContent = "Was passiert gerade?";
-    melden("Du stehst am <b>Parkplatz</b> und hast "+limit+" min. Finde eine Tour, die die Zeit möglichst gut ausnutzt. Klicke einen gestrichelten Punkt an, um loszugehen.");
+    melden("Du stehst am <b>Parkplatz</b> und hast "+limit+" min. Finde alle Touren, die in die Zeit passen. Klicke einen gestrichelten Punkt an, um loszugehen.");
   } else {
     sucheVorbereiten();
     $("meldungTitel").textContent = "Was macht der Computer?";
     melden("Der Computer geht die Wege der Reihe nach durch – immer den <b>linken</b> zuerst"
-      + (alleZiele() ? " – und merkt sich die längste Tour." : " – bis er eine passende Tour findet.")
+      + (alleZiele() ? " – und notiert jede Tour, die in die Zeit passt." : " – bis er eine passende Tour findet.")
       + " Klicke auf <b>Schritt</b> oder <b>Abspielen</b>.");
     $("schritt").disabled = false; $("abspielen").disabled = false;
   }
@@ -475,7 +474,7 @@ $("tabComputer").onclick = () => modusSetzen("computer");
 $("neu").onclick = start;
 $("limit").onchange = start;
 $("suchart").onchange = () => {
-  $("zeile2").textContent = alleZiele() ? "    wenn punkt ein Ziel ist: merken, falls länger als die beste" : "    wenn punkt ein Ziel ist: fertig";
+  $("zeile2").textContent = alleZiele() ? "    wenn punkt ein Ziel ist: Tour notieren" : "    wenn punkt ein Ziel ist: fertig";
   if (modus==="computer") start();
 };
 $("zurueck").onclick = schrittZurueck;
