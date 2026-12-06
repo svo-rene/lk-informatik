@@ -158,7 +158,7 @@ pre span.hl{background:#fff1a8}
       <div class="kasten versteckt" id="denktKasten">
         <details id="denkt" open>
           <summary>Wie denkt der Computer?</summary>
-          <pre id="code"><span data-z="1">wandere(punkt):</span><span data-z="2" id="zeile2">    wenn punkt ein Ziel ist: merken, falls länger als die beste</span><span data-z="3">    für jeden Weg ab punkt:</span><span data-z="4">        wenn Zeit + Gehzeit ≤ Limit:      # prüfen</span><span data-z="5">            nächsten Punkt auf den Weg   # setzen</span><span data-z="6">            wandere(nächster Punkt)      # weiter</span><span data-z="7">            Punkt wieder vom Weg nehmen  # zurücknehmen</span></pre>
+          <pre id="code"><span data-z="1">wandere(punkt):</span><span data-z="2" id="zeile2">    wenn punkt ein Ziel ist: merken, falls länger als die beste</span><span data-z="3">    für jeden Weg ab punkt:</span><span data-z="4">        wenn Zeit + Gehzeit ≤ Limit:      # prüfen</span><span data-z="5">            nächsten Punkt auf den Weg   # hingehen</span><span data-z="6">            wandere(nächster Punkt)      # weitergehen</span><span data-z="7">            Punkt wieder vom Weg nehmen  # zurückgehen</span></pre>
         </details>
       </div>
     </div>
@@ -409,11 +409,11 @@ function schrittAusfuehren(){
     else { zuweit.add(s.id); spurVor(s.id, s.t, "nein"); melden("<b>prüfen:</b> "+n+" – "+s.t+" min, zu weit. Nicht hingehen.", "nein"); }
   } else if (s.typ==="setzen"){
     for (const id of [...zuweit]) if (unter(id, s.id)) zuweit.delete(id);
-    spurVor(s.id, s.t, "ok"); melden("<b>setzen:</b> "+n+" kommt auf den Weg ("+s.t+" min) – <b>weiter</b> von dort.");
+    spurVor(s.id, s.t, "ok"); melden("<b>hingehen:</b> "+n+" kommt auf den Weg ("+s.t+" min) – <b>weitergehen</b> von dort.");
   } else if (s.typ==="zuruecknehmen"){
     zurueck++; spurZurueck();
-    if (PUNKTE[s.id].ziel) melden("<b>zurücknehmen:</b> "+n+" kommt wieder vom Weg. Der Computer geht zurück und sucht weitere Wege.");
-    else melden("<b>zurücknehmen:</b> Von "+n+" aus gibt es keinen weiteren Weg. "+n+" kommt wieder vom Weg.", "nein");
+    if (PUNKTE[s.id].ziel) melden("<b>zurückgehen:</b> "+n+" kommt wieder vom Weg. Der Computer geht zurück und sucht weitere Wege.");
+    else melden("<b>zurückgehen:</b> Von "+n+" aus gibt es keinen weiteren Weg. "+n+" kommt wieder vom Weg.", "nein");
   } else if (s.typ==="ziel"){
     fertig = true;
     if (s.besser) beste = {pfad: s.pfad.slice(), t: s.t};
