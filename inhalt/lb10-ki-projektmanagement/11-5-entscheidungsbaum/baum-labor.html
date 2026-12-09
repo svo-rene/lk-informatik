@@ -1,0 +1,242 @@
+<style>
+    /* nur für das Baum-Labor auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; margin: 0.5em 0; }
+    .klab button, .klab select, .klab input { font: inherit; font-size: 0.95rem; }
+    .klab button { padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.haupt { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button:disabled { opacity: 0.4; cursor: default; }
+    .klab table { margin: 0.5rem 0; }
+    .klab table th, .klab table td { padding: 0.3em 0.6em; text-align: center; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.6em; }
+    .klab-knoten { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 0.6em 0.8em; margin: 0.5em 0; background: var(--bg, #fff); }
+    .klab-knoten.blatt { border-left: 5px solid #2e7d32; }
+    .klab-knoten.offen { border-left: 5px solid #b45309; }
+    .klab-kinder { margin-left: 1.4em; border-left: 2px dashed var(--linie-stark, #c9ced8); padding-left: 0.9em; }
+    .klab-zweig { font-weight: 600; margin-top: 0.5em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .klab svg { display: block; width: 100%; height: auto; background: var(--bg, #fff); border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; margin: 0.6em 0; }
+    .klab svg text { fill: var(--text, #222); font-size: 13px; }
+    .klab-kaesten { display: flex; flex-wrap: wrap; gap: 0.8em; }
+    .klab-kasten { flex: 1 1 13em; border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 0.5em 0.8em; background: var(--bg, #fff); font-family: var(--schrift-code, Consolas, monospace); font-size: 0.92rem; white-space: pre; }
+    .klab-kasten b { font-family: var(--schrift, sans-serif); }
+    .klab input[type=range] { flex: 1 1 14em; }
+</style>
+
+<p>Auf dieser Seite baust du einen Entscheidungsbaum selbst auf und siehst bei jedem Schritt, was die Fehlerzahl dazu sagt. Im zweiten Teil probierst du aus, wie ein Baum mit <strong>Zahlen</strong> umgeht. Das brauchst du, um den Baum im Notebook zu lesen.</p>
+
+<h2>1. Einen Baum Schritt für Schritt aufbauen</h2>
+
+<p>Die Daten sind die aus Beispiel 1 und Beispiel 2 der Einführung. Jeder Kasten ist ein Knoten. Er zeigt, welche Datensätze dort ankommen und wie viele Fehler man macht, wenn man hier aufhört und die Mehrheit vorhersagt.</p>
+<ol>
+    <li>Überlege zuerst selbst, welches Merkmal die Daten am besten trennt.</li>
+    <li>Klicke bei einem Merkmal auf „probeweise aufteilen“ und vergleiche die Fehlerzahlen.</li>
+    <li>Klicke auf „als Knoten wählen“. Danach geht es in jedem Zweig genauso weiter.</li>
+</ol>
+
+<div class="klab" id="bl-baum">
+    <div class="klab-zeile">
+        <label>Daten: <select id="bl-daten">
+            <option value="mensa">Beispiel 2: Mensa (10 Datensätze)</option>
+            <option value="rad">Beispiel 1: Fahrrad (4 Datensätze)</option>
+        </select></label>
+        <button type="button" id="bl-neu">von vorn</button>
+        <span id="bl-stand" class="klab-klein"></span>
+    </div>
+    <div id="bl-tabelle"></div>
+    <div class="klab-meldung" id="bl-meldung">Wähle im obersten Knoten ein Merkmal.</div>
+    <div id="bl-wurzel"></div>
+</div>
+
+<p>Probiere auch einmal absichtlich ein schlechteres Merkmal als Wurzel. Vergleiche, wie viele Knoten der Baum dann braucht, bis alle Blätter rein sind.</p>
+
+<h2>2. Zahlen als Merkmal: der Schwellenwert</h2>
+
+<p>Bei „Regen: ja oder nein“ gibt es zwei Zweige. Ein Merkmal wie die Temperatur hat aber viele verschiedene Werte. Der Baum stellt dann eine Frage mit einem <strong>Schwellenwert</strong>, zum Beispiel „Temperatur ≤ 11?“. Alle Datensätze, für die das stimmt, gehen nach links, alle anderen nach rechts. Der Algorithmus probiert alle sinnvollen Schwellen durch und nimmt die beste.</p>
+
+<p>Zwölf Tage, an denen jemand notiert hat, wie warm es morgens war und ob er mit dem Fahrrad gefahren ist. Verschiebe die Schwelle und suche die Stelle mit den wenigsten Fehlern.</p>
+
+<div class="klab" id="bl-schwelle">
+    <div class="klab-zeile">
+        <label for="bl-regler">Schwelle:</label>
+        <input type="range" id="bl-regler" min="0" max="10" step="1" value="2">
+        <strong id="bl-wert"></strong>
+    </div>
+    <svg id="bl-strahl" viewBox="0 0 700 150" role="img" aria-label="Zahlenstrahl mit zwölf Tagen und verschiebbarer Schwelle"></svg>
+    <div class="klab-kaesten">
+        <div class="klab-kasten" id="bl-k-oben"></div>
+        <div class="klab-kasten" id="bl-k-links"></div>
+        <div class="klab-kasten" id="bl-k-rechts"></div>
+    </div>
+    <div class="klab-meldung" id="bl-s-meldung"></div>
+</div>
+
+<h3>So liest du einen Knoten im Notebook</h3>
+
+<p>Die drei Kästen oben sehen so aus wie die Knoten, die das Notebook zeichnet. Jede Zeile hat eine feste Bedeutung:</p>
+<table>
+    <thead><tr><th>Zeile im Knoten</th><th>Bedeutung</th></tr></thead>
+    <tbody>
+        <tr><td><code>Temperatur &lt;= 11.0</code></td><td>der Test. Stimmt er, geht es nach <strong>links</strong>, sonst nach rechts. Ein Blatt hat diese Zeile nicht.</td></tr>
+        <tr><td><code>gini = 0.5</code></td><td>wie gemischt die Klassen hier sind: 0 heißt rein, je größer, desto gemischter. Die Bibliothek benutzt diesen Wert statt der Fehlerzahl.</td></tr>
+        <tr><td><code>samples = 12</code></td><td>so viele Trainingsdatensätze kommen in diesem Knoten an.</td></tr>
+        <tr><td><code>value = [6, 6]</code></td><td>wie viele davon zu jeder Klasse gehören, in der Reihenfolge der Klassen (hier: ja, nein).</td></tr>
+        <tr><td><code>class = ja</code></td><td>die Mehrheitsklasse. Das wäre die Vorhersage, wenn der Baum hier aufhört. Bei Gleichstand steht hier die erste Klasse.</td></tr>
+    </tbody>
+</table>
+<p>Die Fehlerzahl eines Knotens liest du aus <code>value</code> ab: alle Datensätze, die nicht zur Mehrheit gehören.</p>
+
+<script>
+(function () {
+    'use strict';
+    var DATEN = {
+        mensa: { ziel: 'Mensa?', merkmale: ['Nachmittagsunterricht', 'Wetter', 'Stufe'], zeilen: [
+            ['ja', 'sonnig', 'Sek I', 'ja'], ['ja', 'Regen', 'Sek I', 'ja'], ['ja', 'sonnig', 'Sek I', 'ja'], ['ja', 'sonnig', 'Sek I', 'ja'], ['ja', 'sonnig', 'Sek II', 'nein'],
+            ['nein', 'Regen', 'Sek II', 'ja'], ['nein', 'sonnig', 'Sek I', 'nein'], ['nein', 'sonnig', 'Sek II', 'nein'], ['nein', 'sonnig', 'Sek II', 'nein'], ['nein', 'sonnig', 'Sek I', 'nein']] },
+        rad: { ziel: 'Fahrrad?', merkmale: ['Bodenfrost', 'Regen'], zeilen: [
+            ['ja', 'ja', 'nein'], ['ja', 'nein', 'ja'], ['nein', 'nein', 'ja'], ['nein', 'ja', 'nein']] }
+    };
+    var satz, wurzel, zaehler;
+    function el(id) { return document.getElementById(id); }
+    function klasse(i) { return satz.zeilen[i][satz.merkmale.length]; }
+    function zaehle(nummern) {
+        var ja = 0, nein = 0, i;
+        for (i = 0; i < nummern.length; i++) { if (klasse(nummern[i]) === 'ja') { ja++; } else { nein++; } }
+        return { ja: ja, nein: nein, fehler: Math.min(ja, nein), mehrheit: ja === nein ? 'Gleichstand' : (ja > nein ? 'ja' : 'nein') };
+    }
+    function teile(nummern, m) {
+        var zweige = [], namen = [], i, wert, pos;
+        for (i = 0; i < nummern.length; i++) {
+            wert = satz.zeilen[nummern[i]][m];
+            pos = namen.indexOf(wert);
+            if (pos < 0) { namen.push(wert); zweige.push([]); pos = namen.length - 1; }
+            zweige[pos].push(nummern[i]);
+        }
+        var fehler = 0;
+        for (i = 0; i < zweige.length; i++) { fehler += zaehle(zweige[i]).fehler; }
+        return { namen: namen, zweige: zweige, fehler: fehler };
+    }
+    function neuerKnoten(nummern, benutzt) { return { id: zaehler++, nummern: nummern, benutzt: benutzt, merkmal: -1, kinder: [], namen: [], gezeigt: [] }; }
+    function start() {
+        satz = DATEN[el('bl-daten').value]; zaehler = 0;
+        var alle = [], i; for (i = 0; i < satz.zeilen.length; i++) { alle.push(i); }
+        wurzel = neuerKnoten(alle, []);
+        var h = '<table><thead><tr><th>Nr.</th>';
+        for (i = 0; i < satz.merkmale.length; i++) { h += '<th>' + satz.merkmale[i] + '</th>'; }
+        h += '<th>' + satz.ziel + '</th></tr></thead><tbody>';
+        for (i = 0; i < satz.zeilen.length; i++) { h += '<tr><td>' + (i + 1) + '</td><td>' + satz.zeilen[i].join('</td><td>') + '</td></tr>'; }
+        el('bl-tabelle').innerHTML = h + '</tbody></table>';
+        el('bl-meldung').textContent = 'Wähle im obersten Knoten ein Merkmal.';
+        zeichne();
+    }
+    function finde(k, id) {
+        if (k.id === id) { return k; }
+        for (var i = 0; i < k.kinder.length; i++) { var f = finde(k.kinder[i], id); if (f) { return f; } }
+        return null;
+    }
+    function nummernText(nummern) { var t = [], i; for (i = 0; i < nummern.length; i++) { t.push(nummern[i] + 1); } return t.join(', '); }
+    function knotenHtml(k) {
+        var z = zaehle(k.nummern), frei = [], i, m, h;
+        for (i = 0; i < satz.merkmale.length; i++) { if (k.benutzt.indexOf(i) < 0) { frei.push(i); } }
+        var rein = z.fehler === 0;
+        if (k.merkmal >= 0) {
+            h = '<div class="klab-knoten"><strong>Test: ' + satz.merkmale[k.merkmal] + '?</strong> <span class="klab-klein">Datensätze ' + nummernText(k.nummern) + ' | ja : nein = ' + z.ja + ' : ' + z.nein + '</span></div><div class="klab-kinder">';
+            for (i = 0; i < k.kinder.length; i++) { h += '<div class="klab-zweig">' + satz.merkmale[k.merkmal] + ' = ' + k.namen[i] + '</div>' + knotenHtml(k.kinder[i]); }
+            return h + '</div>';
+        }
+        h = '<div class="klab-knoten ' + (rein || frei.length === 0 ? 'blatt' : 'offen') + '">';
+        h += 'Datensätze ' + nummernText(k.nummern) + ' | ja : nein = <strong>' + z.ja + ' : ' + z.nein + '</strong> | ';
+        if (rein) { h += 'rein. <strong>Blatt: ' + satz.ziel.replace('?', '') + ' ' + z.mehrheit + '</strong></div>'; return h; }
+        h += 'Vorhersage hier: ' + z.mehrheit + ', Fehler: <strong>' + z.fehler + '</strong>';
+        if (frei.length === 0) { return h + '<br><span class="klab-klein">Kein Merkmal mehr übrig. Dieser Knoten bleibt ein Blatt mit Fehlern.</span></div>'; }
+        h += '<table><thead><tr><th>Merkmal</th><th>Zweige (ja : nein)</th><th>Fehlerzahl</th><th></th></tr></thead><tbody>';
+        for (i = 0; i < frei.length; i++) {
+            m = frei[i];
+            h += '<tr><td>' + satz.merkmale[m] + '</td>';
+            if (k.gezeigt.indexOf(m) >= 0) {
+                var t = teile(k.nummern, m), teile_ = [], summe = [], j, zz;
+                for (j = 0; j < t.zweige.length; j++) { zz = zaehle(t.zweige[j]); teile_.push(t.namen[j] + ' ' + zz.ja + ' : ' + zz.nein); summe.push(zz.fehler); }
+                h += '<td>' + teile_.join(', ') + '</td><td>' + summe.join(' + ') + ' = <strong>' + t.fehler + '</strong></td>';
+                h += '<td><button type="button" class="haupt" data-wahl="' + k.id + '-' + m + '">als Knoten wählen</button></td></tr>';
+            } else {
+                h += '<td>?</td><td>?</td><td><button type="button" data-probe="' + k.id + '-' + m + '">probeweise aufteilen</button></td></tr>';
+            }
+        }
+        return h + '</tbody></table></div>';
+    }
+    function blattFehler(k) {
+        if (k.merkmal < 0) { return zaehle(k.nummern).fehler; }
+        var s = 0, i; for (i = 0; i < k.kinder.length; i++) { s += blattFehler(k.kinder[i]); } return s;
+    }
+    function anzahl(k) { var s = k.merkmal >= 0 ? 1 : 0, i; for (i = 0; i < k.kinder.length; i++) { s += anzahl(k.kinder[i]); } return s; }
+    function zeichne() {
+        el('bl-wurzel').innerHTML = knotenHtml(wurzel);
+        el('bl-stand').textContent = 'Tests im Baum: ' + anzahl(wurzel) + ' | Fehler auf den Trainingsdaten: ' + blattFehler(wurzel) + ' von ' + satz.zeilen.length;
+    }
+    el('bl-wurzel').addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        var teil, k, m;
+        if (b.dataset.probe) {
+            teil = b.dataset.probe.split('-'); k = finde(wurzel, Number(teil[0])); m = Number(teil[1]);
+            k.gezeigt.push(m);
+            el('bl-meldung').textContent = 'Jeder Zweig sagt seine Mehrheit vorher. Alle anderen Datensätze im Zweig sind Fehler.';
+        } else if (b.dataset.wahl) {
+            teil = b.dataset.wahl.split('-'); k = finde(wurzel, Number(teil[0])); m = Number(teil[1]);
+            var t = teile(k.nummern, m), beste = t.fehler, name = '', i, t2;
+            for (i = 0; i < satz.merkmale.length; i++) {
+                if (k.benutzt.indexOf(i) < 0) { t2 = teile(k.nummern, i); if (t2.fehler < beste) { beste = t2.fehler; name = satz.merkmale[i]; } }
+            }
+            var vorher = zaehle(k.nummern).fehler;
+            if (name !== '') { el('bl-meldung').textContent = 'Gewählt: ' + satz.merkmale[m] + ' mit ' + t.fehler + ' Fehlern. ' + name + ' hätte nur ' + beste + ' Fehler. Der Algorithmus nimmt immer die kleinste Fehlerzahl. Baue trotzdem weiter und vergleiche am Ende.'; }
+            else if (t.fehler >= vorher) { el('bl-meldung').textContent = 'Gewählt: ' + satz.merkmale[m] + '. Die Fehlerzahl bleibt aber bei ' + t.fehler + ', die Aufteilung verbessert hier nichts.'; }
+            else { el('bl-meldung').textContent = 'Gewählt: ' + satz.merkmale[m] + ' mit der kleinsten Fehlerzahl (' + t.fehler + ' statt ' + vorher + ' ohne Aufteilung). Weiter in den Zweigen, die noch nicht rein sind.'; }
+            k.merkmal = m; k.namen = t.namen;
+            for (i = 0; i < t.zweige.length; i++) { k.kinder.push(neuerKnoten(t.zweige[i], k.benutzt.concat([m]))); }
+        }
+        zeichne();
+        if (blattFehler(wurzel) === 0 && anzahl(wurzel) > 0) { el('bl-meldung').textContent += ' Alle Blätter sind rein: Der Baum ist fertig. Vergleiche ihn mit dem Ergebnis des Beispiels in der Einführung.'; }
+    });
+    el('bl-daten').addEventListener('change', start);
+    el('bl-neu').addEventListener('click', start);
+    start();
+
+    /* Teil 2: Schwellenwert */
+    var TAGE = [[2, 'nein'], [4, 'nein'], [5, 'nein'], [7, 'ja'], [8, 'nein'], [10, 'nein'], [12, 'ja'], [14, 'ja'], [15, 'nein'], [17, 'ja'], [19, 'ja'], [22, 'ja']];
+    var FARBE = { ja: '#1f77b4', nein: '#d9480f' };
+    function gini(ja, nein) { var n = ja + nein; if (n === 0) { return 0; } return 1 - (ja / n) * (ja / n) - (nein / n) * (nein / n); }
+    function kasten(titel, test, ja, nein) {
+        var t = '<b>' + titel + '</b>\n';
+        if (test) { t += test + '\n'; }
+        t += 'gini = ' + gini(ja, nein).toFixed(3) + '\nsamples = ' + (ja + nein) + '\nvalue = [' + ja + ', ' + nein + ']\nclass = ' + (nein > ja ? 'nein' : 'ja');
+        return t;
+    }
+    function schwelle() {
+        var i = Number(el('bl-regler').value);
+        var s = (TAGE[i][0] + TAGE[i + 1][0]) / 2;
+        el('bl-wert').textContent = 'Temperatur ≤ ' + String(s).replace('.', ',') + ' °C';
+        var lj = 0, ln = 0, rj = 0, rn = 0, j, x, h = '';
+        function px(t) { return 40 + (t / 24) * 620; }
+        h += '<line x1="40" y1="100" x2="660" y2="100" stroke="currentColor" stroke-width="1.5"/>';
+        for (j = 0; j <= 24; j += 4) { h += '<line x1="' + px(j) + '" y1="96" x2="' + px(j) + '" y2="104" stroke="currentColor"/><text x="' + px(j) + '" y="122" text-anchor="middle">' + j + ' °C</text>'; }
+        h += '<rect x="40" y="20" width="' + (px(s) - 40) + '" height="70" fill="#888" opacity="0.10"/>';
+        h += '<line x1="' + px(s) + '" y1="14" x2="' + px(s) + '" y2="108" stroke="#b45309" stroke-width="3" stroke-dasharray="6 4"/>';
+        h += '<text x="' + (px(s) - 6) + '" y="16" text-anchor="end">≤ wahr: links</text><text x="' + (px(s) + 6) + '" y="16">falsch: rechts</text>';
+        for (j = 0; j < TAGE.length; j++) {
+            x = px(TAGE[j][0]);
+            if (TAGE[j][1] === 'ja') { h += '<circle cx="' + x + '" cy="62" r="9" fill="' + FARBE.ja + '"/>'; } else { h += '<rect x="' + (x - 8) + '" y="54" width="16" height="16" fill="' + FARBE.nein + '"/>'; }
+            if (TAGE[j][0] <= s) { if (TAGE[j][1] === 'ja') { lj++; } else { ln++; } } else { if (TAGE[j][1] === 'ja') { rj++; } else { rn++; } }
+        }
+        h += '<circle cx="50" cy="140" r="6" fill="' + FARBE.ja + '"/><text x="62" y="144">Fahrrad: ja</text><rect x="150" y="134" width="12" height="12" fill="' + FARBE.nein + '"/><text x="168" y="144">Fahrrad: nein</text>';
+        el('bl-strahl').innerHTML = h;
+        el('bl-k-oben').innerHTML = kasten('Knoten', 'Temperatur <= ' + s.toFixed(1), lj + rj, ln + rn);
+        el('bl-k-links').innerHTML = kasten('links (Test wahr)', '', lj, ln);
+        el('bl-k-rechts').innerHTML = kasten('rechts (Test falsch)', '', rj, rn);
+        var fl = Math.min(lj, ln), fr = Math.min(rj, rn);
+        var text = 'Fehlerzahl: links ' + fl + ' + rechts ' + fr + ' = ' + (fl + fr) + '. Ohne Aufteilung wären es 6.';
+        if (fl + fr === 2) { text += ' Besser geht es mit einer einzigen Schwelle nicht: Zwei Tage passen nicht ins Muster.'; }
+        el('bl-s-meldung').textContent = text;
+    }
+    el('bl-regler').addEventListener('input', schwelle);
+    schwelle();
+})();
+</script>

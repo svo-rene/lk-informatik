@@ -1,0 +1,127 @@
+<style>
+    /* nur für das Matrix-Labor auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1em; align-items: center; margin: 0.5em 0; }
+    .klab button, .klab select { font: inherit; font-size: 0.95rem; }
+    .klab button { padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 4.2em; }
+    .ml-matrix { border-collapse: collapse; margin: 0.6em 0; }
+    .ml-matrix th, .ml-matrix td { border: 1px solid var(--linie-stark, #c9ced8); padding: 0.55em 0.9em; text-align: center; }
+    .ml-matrix td.feld { cursor: pointer; font-size: 1.15rem; font-weight: 600; min-width: 4.5em; background: var(--bg, #fff); }
+    .ml-matrix td.feld:hover, .ml-matrix td.feld:focus { outline: 3px solid var(--akzent, #1d4ed8); outline-offset: -3px; }
+    .ml-matrix td.richtig { background: rgba(46, 125, 50, 0.22); }
+    .ml-matrix td.nenner { box-shadow: inset 0 0 0 3px #b45309; }
+    .ml-matrix td.zaehler { background: rgba(180, 83, 9, 0.30); }
+    .ml-matrix td.gewaehlt { outline: 3px solid var(--akzent, #1d4ed8); outline-offset: -3px; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+</style>
+
+<p>Eine Konfusionsmatrix liest man Feld für Feld: Die <strong>Zeile</strong> nennt die tatsächliche Klasse, die <strong>Spalte</strong> die Vorhersage des Modells. Klicke ein Feld an und lies, was die Zahl bedeutet. Mit den Knöpfen darunter siehst du, welche Felder in eine Kennzahl eingehen.</p>
+
+<div class="klab">
+    <div class="klab-zeile">
+        <label>Beispiel: <select id="ml-wahl">
+            <option value="spam">Beispiel 1: Spam (2 Klassen)</option>
+            <option value="roentgen">Beispiel 2: seltene Krankheit (2 Klassen)</option>
+            <option value="tiere">Beispiel 3: Tierfotos (3 Klassen)</option>
+        </select></label>
+    </div>
+    <div id="ml-tabelle"></div>
+    <div class="klab-zeile" id="ml-knoepfe"></div>
+    <div class="klab-meldung" id="ml-meldung"></div>
+    <p class="klab-klein">Grün: richtige Vorhersagen (Diagonale). Orange gefüllt: Zähler der Kennzahl. Orange umrandet: alle Felder im Nenner.</p>
+</div>
+
+<h3>Zum Ausprobieren</h3>
+<ol>
+    <li>Wähle Beispiel 2 und vergleiche Genauigkeit und Präzision. Erkläre dir selbst, warum beide so weit auseinanderliegen.</li>
+    <li>Wähle Beispiel 3 und klicke nacheinander die Kennzahlen für „Katze“ an. Welche Felder gehören jeweils dazu?</li>
+    <li>Suche in Beispiel 3 das Feld, das die häufigste Verwechslung zeigt.</li>
+</ol>
+
+<script>
+(function () {
+    'use strict';
+    var BEISPIELE = {
+        spam: { was: 'E-Mails', klassen: ['Spam', 'kein Spam'], m: [[300, 100], [50, 550]] },
+        roentgen: { was: 'Personen', klassen: ['erkrankt', 'gesund'], m: [[15, 5], [45, 935]] },
+        tiere: { was: 'Fotos', klassen: ['Hund', 'Katze', 'Vogel'], m: [[18, 2, 0], [3, 15, 2], [0, 1, 19]] }
+    };
+    var b, modus = '', bezug = 0, gewaehlt = null;
+    function el(id) { return document.getElementById(id); }
+    function komma(x) { return x.toFixed(3).replace('.', ','); }
+    function summe() { var s = 0, i, j; for (i = 0; i < b.m.length; i++) { for (j = 0; j < b.m.length; j++) { s += b.m[i][j]; } } return s; }
+    function zeichne() {
+        var n = b.klassen.length, i, j, h = '<table class="ml-matrix"><thead><tr><th></th>';
+        for (j = 0; j < n; j++) { h += '<th>Vorhergesagt:<br>' + b.klassen[j] + '</th>'; }
+        h += '<th>Summe</th></tr></thead><tbody>';
+        for (i = 0; i < n; i++) {
+            var zs = 0;
+            h += '<tr><th>Tatsächlich:<br>' + b.klassen[i] + '</th>';
+            for (j = 0; j < n; j++) {
+                zs += b.m[i][j];
+                var kl = 'feld';
+                if (i === j) { kl += ' richtig'; }
+                if (modus === 'gen') { kl += ' nenner'; if (i === j) { kl += ' zaehler'; } }
+                if (modus === 'prae' && j === bezug) { kl += ' nenner'; if (i === j) { kl += ' zaehler'; } }
+                if (modus === 'sens' && i === bezug) { kl += ' nenner'; if (i === j) { kl += ' zaehler'; } }
+                if (gewaehlt && gewaehlt[0] === i && gewaehlt[1] === j) { kl += ' gewaehlt'; }
+                h += '<td class="' + kl + '" tabindex="0" data-i="' + i + '" data-j="' + j + '">' + b.m[i][j] + '</td>';
+            }
+            h += '<td>' + zs + '</td></tr>';
+        }
+        h += '<tr><th>Summe</th>';
+        for (j = 0; j < n; j++) { var ss = 0; for (i = 0; i < n; i++) { ss += b.m[i][j]; } h += '<td>' + ss + '</td>'; }
+        el('ml-tabelle').innerHTML = h + '<td>' + summe() + '</td></tr></tbody></table>';
+        var k = '<button type="button" data-m="gen" class="' + (modus === 'gen' ? 'an' : '') + '">Genauigkeit</button>';
+        var grenze = n === 2 ? 1 : n;
+        for (i = 0; i < grenze; i++) {
+            k += '<button type="button" data-m="prae" data-b="' + i + '" class="' + (modus === 'prae' && bezug === i ? 'an' : '') + '">Präzision für „' + b.klassen[i] + '“</button>';
+            k += '<button type="button" data-m="sens" data-b="' + i + '" class="' + (modus === 'sens' && bezug === i ? 'an' : '') + '">Sensitivität für „' + b.klassen[i] + '“</button>';
+        }
+        el('ml-knoepfe').innerHTML = k;
+    }
+    function feldText(i, j) {
+        var z = b.m[i][j], t;
+        if (i === j) { t = z + ' ' + b.was + ' sind tatsächlich „' + b.klassen[i] + '“ und wurden auch so vorhergesagt. Das Feld liegt auf der Diagonale: richtig.'; }
+        else { t = z + ' ' + b.was + ' sind tatsächlich „' + b.klassen[i] + '“, das Modell hat aber „' + b.klassen[j] + '“ vorhergesagt: falsch.'; }
+        if (b.klassen.length === 2) {
+            var name = i === 0 ? (j === 0 ? 'TP (True Positive)' : 'FN (False Negative)') : (j === 0 ? 'FP (False Positive)' : 'TN (True Negative)');
+            t += ' Bei zwei Klassen heißt dieses Feld ' + name + ', wenn „' + b.klassen[0] + '“ die positive Klasse ist.';
+        }
+        return t;
+    }
+    function kennzahlText() {
+        var n = b.klassen.length, i, z = 0, nn = 0, teile = [];
+        if (modus === 'gen') {
+            for (i = 0; i < n; i++) { z += b.m[i][i]; teile.push(b.m[i][i]); }
+            nn = summe();
+            return 'Genauigkeit = richtige Vorhersagen / alle = (' + teile.join(' + ') + ') / ' + nn + ' = ' + z + ' / ' + nn + ' ≈ ' + komma(z / nn) + '. Frage: Wie viele Vorhersagen stimmen insgesamt?';
+        }
+        z = b.m[bezug][bezug];
+        if (modus === 'prae') {
+            for (i = 0; i < n; i++) { nn += b.m[i][bezug]; teile.push(b.m[i][bezug]); }
+            return 'Präzision für „' + b.klassen[bezug] + '“ = ' + z + ' / (' + teile.join(' + ') + ') = ' + z + ' / ' + nn + ' ≈ ' + komma(z / nn) + '. Nenner ist die Spalte. Frage: Wenn das Modell „' + b.klassen[bezug] + '“ sagt, wie oft stimmt das?';
+        }
+        for (i = 0; i < n; i++) { nn += b.m[bezug][i]; teile.push(b.m[bezug][i]); }
+        return 'Sensitivität für „' + b.klassen[bezug] + '“ = ' + z + ' / (' + teile.join(' + ') + ') = ' + z + ' / ' + nn + ' ≈ ' + komma(z / nn) + '. Nenner ist die Zeile. Frage: Wie viele der tatsächlichen „' + b.klassen[bezug] + '“ findet das Modell?';
+    }
+    function neu() { b = BEISPIELE[el('ml-wahl').value]; modus = ''; gewaehlt = null; zeichne(); el('ml-meldung').textContent = 'Klicke ein Feld oder eine Kennzahl an.'; }
+    function feldKlick(e) {
+        var td = e.target.closest('td.feld'); if (!td) { return; }
+        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') { return; }
+        gewaehlt = [Number(td.dataset.i), Number(td.dataset.j)]; modus = '';
+        zeichne(); el('ml-meldung').textContent = feldText(gewaehlt[0], gewaehlt[1]);
+    }
+    el('ml-tabelle').addEventListener('click', feldKlick);
+    el('ml-tabelle').addEventListener('keydown', feldKlick);
+    el('ml-knoepfe').addEventListener('click', function (e) {
+        var k = e.target.closest('button'); if (!k) { return; }
+        modus = k.dataset.m; bezug = Number(k.dataset.b || 0); gewaehlt = null;
+        zeichne(); el('ml-meldung').textContent = kennzahlText();
+    });
+    el('ml-wahl').addEventListener('change', neu);
+    neu();
+})();
+</script>

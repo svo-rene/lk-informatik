@@ -1,0 +1,182 @@
+<style>
+    /* nur für das k-NN-Labor auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; margin: 0.5em 0; }
+    .klab button, .klab input { font: inherit; font-size: 0.95rem; }
+    .klab button { padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
+    .klab-spalten > div { flex: 1 1 19em; min-width: 0; }
+    .klab svg { display: block; width: 100%; height: auto; background: var(--bg, #fff); border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; touch-action: none; user-select: none; }
+    .klab svg text { fill: var(--text, #222); font-size: 13px; }
+    .klab svg .gitter { stroke: var(--linie, #ddd); stroke-width: 1; }
+    .klab table { margin: 0.2rem 0; width: 100%; }
+    .klab table th, .klab table td { padding: 0.25em 0.5em; text-align: center; }
+    .klab tr.nachbar td { background: rgba(180, 83, 9, 0.22); font-weight: 600; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.8em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .klab input[type=range] { flex: 1 1 10em; max-width: 16em; }
+</style>
+
+<p>Hier probierst du aus, was in der Einführung gerechnet wird: Abstände bestimmen, sortieren, die k nächsten Nachbarn abstimmen lassen. Im zweiten Teil siehst du, was die Skalierung der Merkmale bewirkt.</p>
+
+<h2>1. Nachbarn finden und abstimmen</h2>
+
+<p>Die sieben Trainingspunkte sind die aus Beispiel 1 der Einführung. Der neue Punkt (grün) steht bei (5 | 5). <strong>Ziehe ihn mit der Maus oder dem Finger</strong> an eine andere Stelle und verändere k.</p>
+
+<div class="klab">
+    <div class="klab-zeile">
+        <label for="kl-k">k =</label>
+        <input type="range" id="kl-k" min="1" max="7" step="1" value="3">
+        <strong id="kl-kwert">3</strong>
+        <button type="button" id="kl-zurueck">neuer Punkt zurück auf (5 | 5)</button>
+    </div>
+    <div class="klab-spalten">
+        <div><svg id="kl-bild" viewBox="0 0 440 440" role="img" aria-label="Koordinatensystem mit sieben Trainingspunkten und einem verschiebbaren neuen Punkt"></svg></div>
+        <div>
+            <div id="kl-tabelle"></div>
+            <div class="klab-meldung" id="kl-meldung"></div>
+        </div>
+    </div>
+    <p class="klab-klein">Der gestrichelte Kreis geht durch den k-ten Nachbarn. Alles innerhalb stimmt ab. Die markierten Zeilen der Tabelle sind die k nächsten Nachbarn.</p>
+</div>
+
+<h3>Zum Ausprobieren</h3>
+<ol>
+    <li>Lass den Punkt bei (5 | 5) und stelle k von 1 bis 7. Bei welchen k ändert sich die Vorhersage?</li>
+    <li>Stelle k = 4. Was passiert bei der Abstimmung? Lies dazu Abschnitt 3.4 der Einführung.</li>
+    <li>Stelle k = 7. Verschiebe den Punkt überallhin. Warum ändert sich die Vorhersage nie?</li>
+    <li>Stelle k = 1 und fahre mit dem Punkt die Grenze zwischen Rot und Blau ab. Wiederhole das mit k = 3.</li>
+</ol>
+
+<h2>2. Mit und ohne Skalierung</h2>
+
+<p>Die Daten sind die aus Beispiel 2 der Einführung: Alter in Jahren und Jahreseinkommen in Euro. Gesucht ist der nächste Nachbar (k = 1) der neuen Kundin N. Schalte die Skalierung um und beobachte, wohin die Verbindungslinie springt.</p>
+
+<div class="klab">
+    <div class="klab-zeile">
+        <button type="button" id="ks-aus" class="an">ohne Skalierung</button>
+        <button type="button" id="ks-an">mit Min-Max-Skalierung</button>
+    </div>
+    <div class="klab-spalten">
+        <div><svg id="ks-bild" viewBox="0 0 440 440" role="img" aria-label="Kundinnen A, B, C und N im Koordinatensystem, mit oder ohne Skalierung"></svg></div>
+        <div>
+            <div id="ks-tabelle"></div>
+            <div class="klab-meldung" id="ks-meldung"></div>
+        </div>
+    </div>
+    <p class="klab-klein">Beide Achsen haben im Bild denselben Maßstab: Ein Schritt nach rechts ist genauso lang wie ein Schritt nach oben. Nur dann zeigt das Bild die Abstände so, wie der Algorithmus sie berechnet.</p>
+</div>
+
+<p>Skalierung nennt man auch <strong>Normierung</strong>. Im Notebook bedeutet „normieren“ genau diese Min-Max-Skalierung.</p>
+
+<script>
+(function () {
+    'use strict';
+    function el(id) { return document.getElementById(id); }
+    function komma(x, n) { return x.toFixed(n).replace('.', ','); }
+    var FARBE = { Rot: '#d9480f', Blau: '#1f77b4' };
+
+    /* Teil 1 */
+    var PUNKTE = [['P1', 1, 1, 'Rot'], ['P2', 2, 4, 'Rot'], ['P3', 3, 6, 'Rot'], ['P4', 6, 5, 'Blau'], ['P5', 7, 3, 'Blau'], ['P6', 8, 8, 'Blau'], ['P7', 4, 1, 'Rot']];
+    var neu = [5, 5], zieht = false;
+    function px(x) { return 40 + x * 38; }
+    function py(y) { return 400 - y * 38; }
+    function zeichne1() {
+        var k = Number(el('kl-k').value), i, liste = [], h = '';
+        el('kl-kwert').textContent = k;
+        for (i = 0; i < PUNKTE.length; i++) {
+            var dx = neu[0] - PUNKTE[i][1], dy = neu[1] - PUNKTE[i][2];
+            liste.push([Math.sqrt(dx * dx + dy * dy), PUNKTE[i][0], PUNKTE[i][3], i]);
+        }
+        liste.sort(function (a, b) { return a[0] - b[0]; });
+        for (i = 0; i <= 10; i++) {
+            h += '<line class="gitter" x1="' + px(i) + '" y1="' + py(0) + '" x2="' + px(i) + '" y2="' + py(10) + '"/><line class="gitter" x1="' + px(0) + '" y1="' + py(i) + '" x2="' + px(10) + '" y2="' + py(i) + '"/>';
+            if (i % 2 === 0) { h += '<text x="' + px(i) + '" y="420" text-anchor="middle">' + i + '</text><text x="30" y="' + (py(i) + 4) + '" text-anchor="end">' + i + '</text>'; }
+        }
+        h += '<text x="425" y="420" text-anchor="end">x</text><text x="48" y="16">y</text>';
+        h += '<circle cx="' + px(neu[0]) + '" cy="' + py(neu[1]) + '" r="' + (liste[k - 1][0] * 38) + '" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>';
+        for (i = 0; i < k; i++) { var p = PUNKTE[liste[i][3]]; h += '<line x1="' + px(neu[0]) + '" y1="' + py(neu[1]) + '" x2="' + px(p[1]) + '" y2="' + py(p[2]) + '" stroke="#b45309" stroke-width="1.5"/>'; }
+        for (i = 0; i < PUNKTE.length; i++) {
+            var q = PUNKTE[i];
+            if (q[3] === 'Blau') { h += '<circle cx="' + px(q[1]) + '" cy="' + py(q[2]) + '" r="9" fill="' + FARBE.Blau + '"/>'; }
+            else { h += '<rect x="' + (px(q[1]) - 8) + '" y="' + (py(q[2]) - 8) + '" width="16" height="16" fill="' + FARBE.Rot + '"/>'; }
+            h += '<text x="' + (px(q[1]) + 12) + '" y="' + (py(q[2]) - 10) + '">' + q[0] + '</text>';
+        }
+        h += '<path d="M' + px(neu[0]) + ' ' + (py(neu[1]) - 12) + ' l11 12 l-11 12 l-11 -12 z" fill="#2e7d32" stroke="#fff" stroke-width="1.5" style="cursor:grab"/>';
+        h += '<rect x="262" y="6" width="12" height="12" fill="' + FARBE.Rot + '"/><text x="279" y="17">Rot</text><circle cx="322" cy="12" r="6" fill="' + FARBE.Blau + '"/><text x="333" y="17">Blau</text><path d="M384 5 l7 7 l-7 7 l-7 -7 z" fill="#2e7d32"/><text x="395" y="17">neu</text>';
+        el('kl-bild').innerHTML = h;
+        var t = '<table><thead><tr><th>Rang</th><th>Punkt</th><th>Abstand</th><th>Klasse</th></tr></thead><tbody>', blau = 0, rot = 0;
+        for (i = 0; i < liste.length; i++) {
+            if (i < k) { if (liste[i][2] === 'Blau') { blau++; } else { rot++; } }
+            t += '<tr class="' + (i < k ? 'nachbar' : '') + '"><td>' + (i + 1) + '</td><td>' + liste[i][1] + '</td><td>' + komma(liste[i][0], 3) + '</td><td>' + liste[i][2] + '</td></tr>';
+        }
+        el('kl-tabelle').innerHTML = t + '</tbody></table>';
+        var m = 'Neuer Punkt (' + komma(neu[0], 1) + ' | ' + komma(neu[1], 1) + '), k = ' + k + ': ' + blau + ' × Blau, ' + rot + ' × Rot. ';
+        if (blau === rot) { m += 'Gleichstand! Ohne zusätzliche Regel gibt es keine Vorhersage.'; }
+        else { m += 'Vorhersage: ' + (blau > rot ? 'Blau' : 'Rot') + '.'; }
+        if (k < liste.length && Math.abs(liste[k - 1][0] - liste[k][0]) < 0.0005) { m += ' Achtung: Der Nachbar auf Rang ' + (k + 1) + ' ist genauso weit entfernt wie der auf Rang ' + k + '.'; }
+        el('kl-meldung').textContent = m;
+    }
+    function bewege(e) {
+        if (!zieht) { return; }
+        var r = el('kl-bild').getBoundingClientRect();
+        var x = ((e.clientX - r.left) / r.width * 440 - 40) / 38, y = (400 - (e.clientY - r.top) / r.height * 440) / 38;
+        neu = [Math.max(0, Math.min(10, Math.round(x * 2) / 2)), Math.max(0, Math.min(10, Math.round(y * 2) / 2))];
+        zeichne1();
+    }
+    el('kl-bild').addEventListener('pointerdown', function (e) { zieht = true; el('kl-bild').setPointerCapture(e.pointerId); bewege(e); });
+    el('kl-bild').addEventListener('pointermove', bewege);
+    el('kl-bild').addEventListener('pointerup', function () { zieht = false; });
+    el('kl-bild').addEventListener('pointercancel', function () { zieht = false; });
+    el('kl-k').addEventListener('input', zeichne1);
+    el('kl-zurueck').addEventListener('click', function () { neu = [5, 5]; zeichne1(); });
+    zeichne1();
+
+    /* Teil 2 */
+    var KUND = [['A', 20, 30000, 'Gaming'], ['B', 60, 31000, 'Hörbuch'], ['C', 22, 40000, 'Gaming']], N = [22, 31000];
+    function zeichne2(skaliert) {
+        el('ks-an').className = skaliert ? 'an' : ''; el('ks-aus').className = skaliert ? '' : 'an';
+        function sx(a) { return skaliert ? (a - 20) / 40 : a; }
+        function sy(e) { return skaliert ? (e - 30000) / 10000 : e; }
+        var x0 = skaliert ? 0 : 0, breite = skaliert ? 1.1 : 11000, y0 = skaliert ? 0 : 29500;
+        function bx(v) { return 60 + (v - x0) / breite * 350; }
+        function by(v) { return 390 - (v - y0) / breite * 350; }
+        var h = '<line x1="60" y1="390" x2="425" y2="390" stroke="currentColor"/><line x1="60" y1="390" x2="60" y2="25" stroke="currentColor"/>';
+        h += '<text x="425" y="425" text-anchor="end">' + (skaliert ? 'Alter (skaliert, 0 bis 1)' : 'Alter in Jahren') + '</text><text x="8" y="16">' + (skaliert ? 'Einkommen (skaliert, 0 bis 1)' : 'Einkommen in €') + '</text>';
+        var i, marken = skaliert ? [0, 0.5, 1] : [0, 5000, 10000];
+        for (i = 0; i < marken.length; i++) {
+            h += '<line x1="' + bx(marken[i]) + '" y1="386" x2="' + bx(marken[i]) + '" y2="394" stroke="currentColor"/><text x="' + bx(marken[i]) + '" y="408" text-anchor="middle">' + String(marken[i]).replace('.', ',') + '</text>';
+            var yw = skaliert ? marken[i] : 30000 + marken[i];
+            h += '<line x1="56" y1="' + by(yw) + '" x2="64" y2="' + by(yw) + '" stroke="currentColor"/><text x="52" y="' + (by(yw) + 4) + '" text-anchor="end">' + String(yw).replace('.', ',') + '</text>';
+        }
+        var liste = [], nx = sx(N[0]), ny = sy(N[1]);
+        for (i = 0; i < KUND.length; i++) { var dx = nx - sx(KUND[i][1]), dy = ny - sy(KUND[i][2]); liste.push([Math.sqrt(dx * dx + dy * dy), i]); }
+        liste.sort(function (a, b) { return a[0] - b[0]; });
+        var nah = KUND[liste[0][1]];
+        h += '<line x1="' + bx(nx) + '" y1="' + by(ny) + '" x2="' + bx(sx(nah[1])) + '" y2="' + by(sy(nah[2])) + '" stroke="#b45309" stroke-width="3"/>';
+        for (i = 0; i < KUND.length; i++) {
+            var q = KUND[i], cx = bx(sx(q[1])), cy = by(sy(q[2]));
+            if (q[3] === 'Gaming') { h += '<circle cx="' + cx + '" cy="' + cy + '" r="9" fill="' + FARBE.Blau + '"/>'; } else { h += '<rect x="' + (cx - 8) + '" y="' + (cy - 8) + '" width="16" height="16" fill="' + FARBE.Rot + '"/>'; }
+            h += '<text x="' + (cx + 13) + '" y="' + (cy - 9) + '">' + q[0] + '</text>';
+        }
+        h += '<path d="M' + bx(nx) + ' ' + (by(ny) - 11) + ' l10 11 l-10 11 l-10 -11 z" fill="#2e7d32" stroke="#fff" stroke-width="1.5"/><text x="' + (bx(nx) + 13) + '" y="' + (by(ny) + 20) + '">N</text>';
+        h += '<circle cx="250" cy="12" r="6" fill="' + FARBE.Blau + '"/><text x="261" y="17">Gaming</text><rect x="330" y="6" width="12" height="12" fill="' + FARBE.Rot + '"/><text x="347" y="17">Hörbuch</text>';
+        el('ks-bild').innerHTML = h;
+        var t = '<table><thead><tr><th>Kundin</th><th>Alter</th><th>Einkommen</th><th>Abstand zu N</th></tr></thead><tbody>';
+        for (i = 0; i < KUND.length; i++) {
+            var z = KUND[i], d = 0, j;
+            for (j = 0; j < liste.length; j++) { if (liste[j][1] === i) { d = liste[j][0]; } }
+            t += '<tr class="' + (liste[0][1] === i ? 'nachbar' : '') + '"><td>' + z[0] + ' (' + z[3] + ')</td><td>' + (skaliert ? komma(sx(z[1]), 2) : z[1]) + '</td><td>' + (skaliert ? komma(sy(z[2]), 2) : z[2]) + '</td><td>' + (skaliert ? komma(d, 3) : komma(d, 1)) + '</td></tr>';
+        }
+        t += '<tr><td>N (neu)</td><td>' + (skaliert ? komma(nx, 2) : N[0]) + '</td><td>' + (skaliert ? komma(ny, 2) : N[1]) + '</td><td></td></tr>';
+        el('ks-tabelle').innerHTML = t + '</tbody></table>';
+        el('ks-meldung').textContent = skaliert
+            ? 'Mit Skalierung liegen beide Merkmale zwischen 0 und 1. Nächste Nachbarin ist A: gleich alt, fast gleiches Einkommen. Empfehlung: Gaming-Paket.'
+            : 'Ohne Skalierung liegen alle vier Punkte fast auf einer senkrechten Linie: 40 Jahre Unterschied sind neben 10.000 € winzig. Nächste Nachbarin ist B, die 38 Jahre älter ist. Empfehlung: Hörbuch-Paket.';
+    }
+    el('ks-aus').addEventListener('click', function () { zeichne2(false); });
+    el('ks-an').addEventListener('click', function () { zeichne2(true); });
+    zeichne2(false);
+})();
+</script>

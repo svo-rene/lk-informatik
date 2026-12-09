@@ -20,7 +20,7 @@
 <div class="hinweis">
             <details>
                 <summary>Hinweis: Was ihr im Projekt nicht braucht</summary>
-                <p>Forgejo, die Software hinter git.inf7.eu, kann viel mehr. Diese Dinge lasst ihr einfach weg: <strong>Branches</strong> und <strong>Pull-Requests</strong> (alle arbeiten direkt in <code>main</code>), <strong>Push</strong> und <strong>Pull</strong> (die braucht man nur mit Git auf dem eigenen Rechner), <strong>Labels</strong>, <strong>Meilensteine</strong>, <strong>Wiki</strong>, <strong>Releases</strong> und <strong>Aktionen</strong>. Wer neugierig ist, findet einen Ausblick in der Vertiefung.</p>
+                <p>git.inf7.eu kann viel mehr. Diese Dinge lasst ihr einfach weg: <strong>Branches</strong> und <strong>Pull-Requests</strong> (alle arbeiten direkt in <code>main</code>), <strong>Push</strong> und <strong>Pull</strong> (die braucht man nur mit Git auf dem eigenen Rechner), <strong>Labels</strong>, den Reiter <strong>„Meilensteine“</strong> (eure Meilensteine stehen im Gantt-Diagramm), <strong>Wiki</strong>, <strong>Releases</strong> und <strong>Aktionen</strong>. Wer neugierig ist, findet einen Ausblick in der Vertiefung.</p>
             </details>
         </div>
 
@@ -41,7 +41,7 @@
             <details>
                 <summary>Bilder zur Anmeldung</summary>
                 <figure>
-                    <img src="../img/git_02_forgejo_anmelden.jpg" alt="Anmeldeseite von Forgejo mit Feldern Benutzername und Passwort und unten der Schaltfläche Anmelden mit inf7.eu" style="max-width:100%; border:1px solid #ccc">
+                    <img src="../img/git_02_forgejo_anmelden.jpg" alt="Anmeldeseite von git.inf7.eu mit Feldern Benutzername und Passwort und unten der Schaltfläche Anmelden mit inf7.eu" style="max-width:100%; border:1px solid #ccc">
                     <figcaption>Anmeldeseite von git.inf7.eu: richtig ist „Anmelden mit inf7.eu“, die Felder darüber bleiben leer.</figcaption>
                 </figure>
                 <figure>
@@ -75,7 +75,7 @@
             <li>Im Repo rechts <strong>„Einstellungen“</strong> → links <strong>„Mitarbeiter“</strong>.</li>
             <li>Benutzernamen eintippen (der Nachname reicht meist), Person aus der Liste wählen, <strong>„Mitarbeiter hinzufügen“</strong>.</li>
             <li>Für jedes Gruppenmitglied wiederholen. Neben dem Namen muss <strong>„Schreibrechte“</strong> stehen.</li>
-            <li>Auf dieselbe Weise eure Lehrkräfte hinzufügen. Für sie genügen <strong>„Leserechte“</strong>.</li>
+            <li>Auf dieselbe Weise eure Lehrkräfte hinzufügen: Nachnamen eintippen, Person wählen, hinzufügen. Stellt bei ihnen die Auswahl neben dem Namen von „Schreibrechte“ auf <strong>„Leserechte“</strong>.</li>
         </ol>
 
 <figure>
@@ -90,7 +90,7 @@
 <ol>
             <li>Reiter <strong>„Projekte“</strong> → <strong>„Neues Projekt“</strong>.</li>
             <li>Titel eintragen, z.&nbsp;B. „Board KI-Projekt“.</li>
-            <li>Bei <strong>„Vorlage“</strong> <strong>„Einfaches Kanban“</strong> wählen → <strong>„Projekt erstellen“</strong>. Das Board hat dann die Spalten Backlog, To Do, In Progress und Done.</li>
+            <li>Bei <strong>„Vorlage“</strong> <strong>„Einfaches Kanban“</strong> wählen → <strong>„Projekt erstellen“</strong>. Das Board hat dann vier Spalten: <strong>Backlog</strong> (alles, was noch offen ist), <strong>To Do</strong> (was ihr als Nächstes schaffen wollt), <strong>In Progress</strong> (woran gerade jemand arbeitet) und <strong>Done</strong> (erledigt).</li>
         </ol>
 
 <figure>
@@ -124,6 +124,10 @@ Gruppe: Lena, Tom, Ali
 | notebook_lena.ipynb | Lena |
 | notebook_tom.ipynb | Tom |
 | notebook_ali.ipynb | Ali |</code></pre>
+
+<p><strong>Neue Datei anlegen:</strong> <code>plan.md</code> gibt es am Anfang noch nicht. Die verantwortliche Person klickt auf der Startseite des Repos auf <strong>„Datei hinzufügen“</strong> → <strong>„Neue Datei“</strong>, tippt oben als Namen <code>plan.md</code> ein, fügt die Vorlage aus Abschnitt 7 ein und klickt unten auf <strong>„Änderungen committen“</strong>.</p>
+
+<p><strong>Ordner anlegen:</strong> Einen leeren Ordner gibt es in Git nicht. Er entsteht, sobald eine Datei darin liegt. Beim Hochladen oder Anlegen tippt ihr den Ordnernamen mit Schrägstrich vor den Dateinamen, z.&nbsp;B. <code>kanban/check1.jpg</code> oder <code>dokumente/quellen.md</code>.</p>
 
 <p>Für das ganze Projekt gelten vier Regeln:</p>
 
@@ -245,7 +249,7 @@ Erledigt, wenn: Tiefe gewählt, Deutung zu Paket 5 geschrieben.
 
 <p>Euer Gantt-Diagramm schreibt ihr als Text in <code>plan.md</code>, git.inf7.eu zeichnet es dann. Ihr braucht dafür kein weiteres Programm.</p>
 
-<p><strong>So geht's:</strong> <code>plan.md</code> öffnen → <strong>Stift</strong> → die Vorlage einfügen → eure Arbeitspakete eintragen → <strong>„Vorschau“</strong> → <strong>„Änderungen committen“</strong>.</p>
+<p><strong>So geht's:</strong> <code>plan.md</code> anlegen (Abschnitt 3.5) oder öffnen → <strong>Stift</strong> → die Vorlage einfügen → eure Arbeitspakete eintragen → <strong>„Vorschau“</strong> → <strong>„Änderungen committen“</strong>.</p>
 
 <pre class="darstellung"><code>```mermaid
 gantt
@@ -280,7 +284,9 @@ gantt
             </tbody>
         </table>
 
-<p class="tipp">Die Dauer zählt Kalendertage, nicht Unterrichtsstunden. Rechnet eure Richtzeiten deshalb erst in Unterrichtstage um: Was schafft ihr in der Doppelstunde am Montag, was in den drei Stunden am Freitag?</p>
+<p>Ein <strong>Meilenstein</strong> ist ein fester Termin, an dem ein bestimmter Stand erreicht sein muss, z.&nbsp;B. ein Projekt-Check. Er hat keine Dauer und erscheint im Diagramm als Raute.</p>
+
+<p class="tipp">Die Dauer zählt Kalendertage, nicht Unterrichtsstunden, und Wochenenden zählen mit. Rechnet eure Richtzeiten deshalb erst in Unterrichtstage um: Was schafft ihr in der Doppelstunde am Montag, was in den drei Stunden am Freitag? Beispiel: Ein Paket mit 2 Stunden Richtzeit, das ihr am Freitag beginnt, ist am selben Tag fertig: <code>1d</code>. Ein Paket mit 4 Stunden, das ihr am Montag beginnt, wird erst am Freitag fertig: Montag bis Freitag sind <code>5d</code>.</p>
 
 <figure>
             <img src="../img/git_45_gantt_code.jpg" alt="plan.md im Bearbeitungsmodus mit dem Mermaid-Gantt-Code: Abschnitte Start, Entscheidungsbaum und Meilensteine mit den Paketen 1 bis 5, Kurztest, Check 1 und Check 2" style="max-width:100%; border:1px solid #ccc">
@@ -298,7 +304,25 @@ gantt
 
 | Woche | Was lief anders? | Was tun wir? |
 |-------|------------------|--------------|
-| KW 50 | Paket 4 dauerte zwei Stunden länger als geplant | Paket 5 beginnt später; Paket 7 schieben wir hinter den Kurztest |</code></pre>
+| KW 50 | Paket 4 dauerte zwei Stunden länger als geplant | Paket 5 beginnt später; Paket 7 schieben wir hinter den Kurztest |
+
+## Zuständigkeiten
+
+| Aufgabe | Person |
+|---------|--------|
+| Paket 11 | … |
+| Paket 12 | … |
+| README.md pflegen | … |
+| plan.md pflegen | … |
+
+## Risiken
+
+| Risiko | Was tun wir dann? |
+|--------|-------------------|
+| … | … |
+| … | … |</code></pre>
+
+<p>Gantt-Diagramm, Abweichungen, Zuständigkeiten und Risiken zusammen sind eure vollständige <code>plan.md</code>.</p>
 
 <p class="tipp">Zeigt die Vorschau statt des Diagramms eine Fehlermeldung, liegt es fast immer an einem fehlenden Doppelpunkt, einem Komma oder einem Datum im falschen Format. Im Namen eines Arbeitspakets darf kein Doppelpunkt stehen.</p>
 
@@ -331,7 +355,7 @@ gantt
 <p><strong>Repository:</strong> der Projektordner, in dem Git alle Dateien und die gesamte Historie speichert.</p>
 <p><strong>Commit:</strong> ein gespeicherter Änderungsstand mit Commit-Nachricht, Autor, Zeitpunkt und Kennung. Die Nachricht beschreibt aussagekräftig, was geändert wurde.</p>
 <p><strong>Historie:</strong> die Liste aller Commits, die neuesten oben.</p>
-<p><strong>Git und GitHub:</strong> Git ist die Versionsverwaltung selbst, GitHub ein Anbieter, der Repositories im Internet bereitstellt. Mit der freien Software Forgejo kann man einen solchen Dienst selbst betreiben.</p>
+<p><strong>Git und GitHub:</strong> Git ist die Versionsverwaltung selbst, GitHub ein Anbieter, der Repositories im Internet bereitstellt. Mit freier Software kann man einen solchen Dienst auch selbst betreiben, so wie git.inf7.eu.</p>
 </div>
 
 <h2 id="grundaufgaben">Grundaufgaben</h2>

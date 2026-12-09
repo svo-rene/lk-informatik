@@ -25,7 +25,7 @@
 
 <h3>2.2 Datenaufteilung</h3>
 
-<p>Die vorhandenen Datensätze werden zufällig auf drei Gruppen verteilt:</p>
+<p>Die vorhandenen Datensätze werden zufällig auf drei Gruppen verteilt. Üblich sind etwa 60 bis 80&nbsp;% für das Training und je 10 bis 20&nbsp;% für Validierung und Test:</p>
 
 <ul>
             <li><strong>Trainingsdaten:</strong> der größte Anteil, verwendet zum Training des Systems</li>
@@ -36,7 +36,7 @@
 <div class="hinweis">
             <details>
                 <summary>Hinweis: Wozu die Aufteilung?</summary>
-                <p>Die Aufteilung der Daten hilft, Overfitting zu erkennen und die tatsächliche Leistung des Systems auf unbekannten Daten ehrlich zu beurteilen. Bei kleinen Datensätzen ersetzt man die feste Validierungsmenge oft durch eine <strong>Kreuzvalidierung</strong>: Die Trainingsdaten werden z.&nbsp;B. in 5 Teile zerlegt, und jeder Teil dient einmal als Validierungsmenge (siehe Titanic-Notebook in 11.4).</p>
+                <p>Die Aufteilung der Daten hilft, Overfitting zu erkennen und die tatsächliche Leistung des Systems auf unbekannten Daten ehrlich zu beurteilen. Bei kleinen Datensätzen ersetzt man die feste Validierungsmenge oft durch eine <strong>Kreuzvalidierung</strong>: Die Trainingsdaten werden z.&nbsp;B. in 5 Teile zerlegt, und jeder Teil dient einmal als Validierungsmenge (siehe Titanic-Notebook auf Seite 10.4, Reiter „Übungen“).</p>
             </details>
         </div>
 
@@ -80,6 +80,32 @@
             <li>Anpassung der Hyperparameter basierend auf den Validierungsergebnissen</li>
             <li>Wiederholung des Prozesses mit verschiedenen Hyperparameterwerten</li>
         </ol>
+
+<div class="beispiel klappbar">
+            <details>
+                <summary>Beispiel: Einen Hyperparameter mit den Validierungsdaten wählen</summary>
+                <p><strong>Ausgangssituation:</strong> Ein Modell soll erkennen, ob eine Pflanze im Schulgarten gegossen werden muss. Sein Hyperparameter ist die Modellgröße (Stufe 1 bis 6). Für jede Stufe wurde das Modell neu trainiert und danach die Genauigkeit gemessen:</p>
+                <table>
+                    <thead><tr><th>Stufe</th><th>Genauigkeit Training</th><th>Genauigkeit Validierung</th><th>Einordnung</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>0,70</td><td>0,68</td><td>beide niedrig: Underfitting</td></tr>
+                        <tr><td>2</td><td>0,82</td><td>0,80</td><td></td></tr>
+                        <tr><td>3</td><td>0,90</td><td>0,86</td><td>höchste Validierung</td></tr>
+                        <tr><td>4</td><td>0,95</td><td>0,86</td><td>gleich gut, aber größer</td></tr>
+                        <tr><td>5</td><td>0,99</td><td>0,81</td><td>Abstand wächst: Overfitting</td></tr>
+                        <tr><td>6</td><td>1,00</td><td>0,78</td><td>Overfitting</td></tr>
+                    </tbody>
+                </table>
+                <ol>
+                    <li><strong>Nur die Spalte „Validierung“ entscheidet.</strong> – warum: Die Trainingsgenauigkeit steigt immer weiter, auch wenn das Modell nur noch auswendig lernt.</li>
+                    <li><strong>Höchsten Wert suchen:</strong> 0,86 bei Stufe 3 und Stufe 4.</li>
+                    <li><strong>Bei Gleichstand das einfachere Modell nehmen:</strong> Stufe 3. – warum: Das kleinere Modell hat weniger Spielraum für Overfitting.</li>
+                </ol>
+                <p><strong>Ergebnis:</strong> Stufe 3. Erst dieses eine Modell wird am Ende mit den Testdaten geprüft.</p>
+                <p><strong>Kontrolle:</strong> Bei Stufe 3 liegen Training und Validierung nah beieinander (0,90 und 0,86), bei Stufe 6 weit auseinander (1,00 und 0,78).</p>
+                <p>Nicht jede Messreihe zeigt Overfitting so deutlich. Bleiben beide Werte bis zur größten Stufe dicht beieinander, gibt es keins. Auch dann gilt: der kleinste Wert des Hyperparameters, der die höchste Validierungsgenauigkeit erreicht.</p>
+            </details>
+        </div>
 
 <h2>4. Overfitting und Underfitting</h2>
 
@@ -228,9 +254,33 @@
             </details>
         </div>
 
+<div class="beispiel klappbar">
+            <details>
+                <summary>Beispiel 3: mehr als zwei Klassen</summary>
+                <p><strong>Ausgangssituation:</strong> Ein Modell ordnet Tierfotos den Klassen Hund, Katze und Vogel zu. Getestet wurde mit 60 Fotos, 20 je Klasse. Bei drei Klassen hat die Konfusionsmatrix drei Zeilen und drei Spalten:</p>
+                <table>
+                    <thead><tr><th></th><th>Vorhergesagt: Hund</th><th>Vorhergesagt: Katze</th><th>Vorhergesagt: Vogel</th><th>Summe</th></tr></thead>
+                    <tbody>
+                        <tr><th>Tatsächlich: Hund</th><td><strong>18</strong></td><td>2</td><td>0</td><td>20</td></tr>
+                        <tr><th>Tatsächlich: Katze</th><td>3</td><td><strong>15</strong></td><td>2</td><td>20</td></tr>
+                        <tr><th>Tatsächlich: Vogel</th><td>0</td><td>1</td><td><strong>19</strong></td><td>20</td></tr>
+                    </tbody>
+                </table>
+                <ol>
+                    <li><strong>Ein Feld lesen:</strong> Zeile „Katze“, Spalte „Hund“ = 3. In Worten: Drei Katzenfotos wurden für Hunde gehalten. – warum: Die Zeile nennt immer die tatsächliche Klasse, die Spalte die Vorhersage.</li>
+                    <li><strong>Diagonale lesen:</strong> 18, 15 und 19 sind die richtigen Vorhersagen. – warum: Dort stimmen Zeile und Spalte überein.</li>
+                    <li><strong>Genauigkeit berechnen:</strong> (18 + 15 + 19) / 60 = 52 / 60 ≈ 0,87. – warum: Summe der Diagonale durch die Gesamtzahl.</li>
+                    <li><strong>Verwechslungen suchen:</strong> Die größten Zahlen neben der Diagonale sind 3 (Katze als Hund) und 2 (Hund als Katze, Katze als Vogel). Hund und Vogel werden nie verwechselt.</li>
+                </ol>
+                <p><strong>Ergebnis:</strong> Das Modell liegt bei 87&nbsp;% der Fotos richtig. Am schwersten fallen ihm Katzen: Nur 15 von 20 werden erkannt.</p>
+                <p><strong>Kontrolle:</strong> Jede Zeilensumme ergibt die Anzahl der Fotos dieser Klasse (20). TP, FP, FN und TN gibt es hier nicht für die ganze Matrix. Man kann sie aber für eine einzelne Klasse angeben, z.&nbsp;B. für „Katze“: TP = 15, FN = 3 + 2 = 5, FP = 2 + 1 = 3.</p>
+                <p>Eine Bibliothek beschriftet die Achsen meist englisch: <em>True label</em> ist die tatsächliche Klasse (Zeilen), <em>Predicted label</em> die Vorhersage (Spalten). Im <a href="matrix-labor.html">Matrix-Labor</a> kannst du jedes Feld anklicken und dir in Worten anzeigen lassen.</p>
+            </details>
+        </div>
+
 <h3>5.2 Vergleich mit einer Baseline</h3>
 
-<p>Ob ein Testergebnis gut ist, sieht man erst im Vergleich. Die <strong>Baseline</strong> ist ein absichtlich dummes Modell, das gar nichts aus den Merkmalen lernt. Meist sagt es einfach immer die häufigste Klasse aus den Trainingsdaten vorher. Dein eigenes Modell ist nur dann etwas wert, wenn es im Test <strong>deutlich besser</strong> ist als diese Baseline.</p>
+<p>Ob ein Testergebnis gut ist, sieht man erst im Vergleich. Die <strong>Baseline</strong> (deutsch: Vergleichswert) ist ein absichtlich dummes Modell, das gar nichts aus den Merkmalen lernt. Meist sagt es einfach immer die häufigste Klasse aus den Trainingsdaten vorher. Dein eigenes Modell ist nur dann etwas wert, wenn es auf denselben Daten <strong>deutlich besser</strong> ist als diese Baseline. Vergleiche also Validierung mit Validierung und Test mit Test.</p>
 
 <table>
             <thead>
@@ -260,7 +310,7 @@
 <p><strong>Underfitting und Overfitting:</strong> Underfitting: Trainings-, Validierungs- und Testgenauigkeit sind alle niedrig. Overfitting: Die Trainingsgenauigkeit ist hoch, die anderen deutlich niedriger. Ziel ist ein Modell mit hohen, nah beieinanderliegenden Werten.</p>
 <p><strong>Konfusionsmatrix:</strong> Tabelle, die für jede Kombination aus tatsächlicher und vorhergesagter Klasse die Anzahl der Fälle angibt; bei zwei Klassen TP, FP, FN und TN.</p>
 <p><strong>Genauigkeit, Präzision, Sensitivität:</strong> Genauigkeit misst, wie viele Vorhersagen insgesamt stimmen. Hohe Präzision: Eine positive Vorhersage stimmt meist. Hohe Sensitivität: Ein großer Teil der tatsächlich positiven Fälle wird erkannt.</p>
-<p><strong>Baseline:</strong> Vergleichsmodell, das ohne Lernen immer die häufigste Klasse vorhersagt. Ein Modell ist nur brauchbar, wenn es im Test deutlich besser ist als die Baseline.</p>
+<p><strong>Baseline (Vergleichswert):</strong> Vergleichsmodell, das ohne Lernen immer die häufigste Klasse vorhersagt. Ein Modell ist nur brauchbar, wenn es im Test deutlich besser ist als die Baseline.</p>
 </div>
 
 <h2 id="grundaufgaben">Grundaufgaben</h2>

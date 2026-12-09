@@ -31,7 +31,16 @@ def vorhersage(training, neu, k):
     # Gibt die Klasse zurück ("ruhig" oder "tanzbar"), die unter den
     # k nächsten Nachbarn von neu am häufigsten vorkommt.
     # training: Liste von Liedern [tempo, lautstaerke, klasse]
-    # neu:      ein Lied [tempo, lautstaerke]
+    # neu:      ein Lied, von dem nur Tempo und Lautstärke benutzt werden
+    #
+    # Gehe vor wie in Beispiel 1 der Einführung: Abstand zu jedem
+    # Trainingslied bestimmen, nach Abstand ordnen, bei den k nächsten
+    # die Klassen zählen. k ist in den Tests immer ungerade, bei zwei
+    # Klassen gibt es deshalb keinen Gleichstand.
+    #
+    # Kontrolle für Test 1, neues Lied (5, 5), nach Abstand geordnet:
+    #     1.41 tanzbar | 2.0 ruhig | 2.0 ruhig | 2.24 tanzbar | 3.16 ruhig | ...
+    # Gib deine geordnete Liste zum Vergleich mit print aus.
     #
     # Hilfe: Eine Liste aus Listen lässt sich mit sort() nach dem
     # ersten Eintrag ordnen:

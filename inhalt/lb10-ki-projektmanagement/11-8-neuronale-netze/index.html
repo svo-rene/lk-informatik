@@ -75,6 +75,8 @@
 
 <p>In einem vollständig verbundenen Netz ist jedes Neuron mit allen Neuronen der vorherigen Schicht verbunden. Statt eines einfachen Schwellenwerts verwenden moderne Netze meist weichere <strong>Aktivierungsfunktionen</strong> wie die <strong>Sigmoid-Funktion</strong> (gibt Werte zwischen 0 und 1 aus) oder <strong>ReLU</strong> (Rectified Linear Unit, gibt negative Werte als 0 aus, positive Werte unverändert). Die genaue Formel ist an dieser Stelle nicht wichtig – entscheidend ist, dass diese Funktionen dem Netz erlauben, auch komplexe, nichtlineare Zusammenhänge abzubilden.</p>
 
+<p>Ein Beispiel für ReLU: Ist die gewichtete Summe −0,4, gibt das Neuron 0 aus. Ist sie 0,7, gibt es 0,7 aus. Einen Schwellenwert gibt es dabei nicht, und die Ausgabe ist nicht nur 0 oder 1. Rechnet man ein Netz Schicht für Schicht von den Eingaben bis zur Ausgabe durch, heißt das <strong>Vorwärtsdurchlauf</strong>.</p>
+
 <figure>
             <img src="../img/mlp-svg.svg" width="550" alt="Aufbau eines mehrschichtigen neuronalen Netzes mit Eingabe-, versteckter und Ausgabeschicht">
             <figcaption>Abb. 1: Multi-Layer-Perceptron</figcaption>
@@ -135,6 +137,30 @@ for x1 in [0, 1]:
 
 <p>Beim Training bekommt das Netz zunächst zufällige Gewichte. Für jedes Trainingsbeispiel berechnet es eine Ausgabe und vergleicht diese mit dem tatsächlich gewünschten Ergebnis – der Unterschied wird als <strong>Fehler</strong> gemessen. Über ein Verfahren namens <strong>Backpropagation</strong> wird dieser Fehler rückwärts durch das Netz „zurückgereicht“, um zu bestimmen, wie jedes einzelne Gewicht angepasst werden muss, damit der Fehler kleiner wird. Diese schrittweise Anpassung nennt man <strong>Gradientenabstieg</strong>.</p>
 
+<p>Für ein einzelnes Perzeptron lässt sich das Lernen von Hand nachrechnen. Nach jedem Trainingsbeispiel gilt die <strong>Lernregel</strong>:</p>
+<p><code>Fehler = Soll − Ist</code> &nbsp; und &nbsp; <code>w neu = w + Lernrate · Fehler · x</code></p>
+
+<div class="beispiel klappbar">
+            <details>
+                <summary>Beispiel 3: ein Lernschritt zum Nachrechnen</summary>
+                <p><strong>Ausgangssituation:</strong> Eine Lüftung soll das Fenster nur kippen, wenn die Luft schlecht ist (x₁ = 1) <em>und</em> es draußen warm ist (x₂ = 1). Das Perzeptron startet mit w₁ = 0,2 und w₂ = 0,3. Der Schwellenwert Θ = 0,7 bleibt fest, die Lernrate ist 0,2.</p>
+                <ol>
+                    <li><strong>Was:</strong> Trainingsbeispiel (1 | 1) mit Soll = 1 durchrechnen: Summe = 1 · 0,2 + 1 · 0,3 = 0,5. Wegen 0,5 &lt; 0,7 ist Ist = 0. – <em>warum:</em> Erst die Ausgabe berechnen, dann mit dem Soll vergleichen.</li>
+                    <li><strong>Was:</strong> Fehler = Soll − Ist = 1 − 0 = 1. – <em>warum:</em> Ein positiver Fehler heißt: Die Summe war zu klein, die Gewichte müssen wachsen.</li>
+                    <li><strong>Was:</strong> Gewichte anpassen: w₁ = 0,2 + 0,2 · 1 · 1 = 0,4 und w₂ = 0,3 + 0,2 · 1 · 1 = 0,5. – <em>warum:</em> Jedes Gewicht ändert sich nur so stark, wie seine Eingabe beteiligt war. Bei x = 0 bliebe es gleich.</li>
+                    <li><strong>Was:</strong> Dasselbe Beispiel noch einmal rechnen: Summe = 0,4 + 0,5 = 0,9 ≥ 0,7, also Ist = 1. – <em>warum:</em> So sieht man, ob der Schritt geholfen hat.</li>
+                    <li><strong>Was:</strong> Die anderen drei Beispiele prüfen: (1 | 0) → 0,4 &lt; 0,7 → 0; (0 | 1) → 0,5 &lt; 0,7 → 0; (0 | 0) → 0 &lt; 0,7 → 0. Alle drei sollen 0 sein. – <em>warum:</em> Gelernt ist erst, wenn ein ganzer Durchlauf durch alle Beispiele ohne Fehler bleibt.</li>
+                </ol>
+                <p><strong>Ergebnis:</strong> Nach einem einzigen Lernschritt berechnet das Perzeptron das gewünschte UND.</p>
+                <p><strong>Gegenfall:</strong> Wäre w₂ = 0,8, dann ergäbe (0 | 1) die Summe 0,8 ≥ 0,7, also Ist = 1 bei Soll = 0. Der Fehler ist dann 0 − 1 = −1 und das Gewicht sinkt: w₂ = 0,8 + 0,2 · (−1) · 1 = 0,6. w₁ bleibt gleich, weil x₁ = 0 ist.</p>
+                <p><strong>Lernrate:</strong> Sie bestimmt die Schrittweite. Mit 0,05 hätte Schritt 3 nur w₁ = 0,25 und w₂ = 0,35 ergeben, und das Beispiel wäre danach immer noch falsch.</p>
+            </details>
+        </div>
+
+<p>In einem mehrschichtigen Netz gilt dieselbe Idee: Jedes Gewicht wird ein kleines Stück in die Richtung verändert, die den Fehler verkleinert. Diese Richtung heißt <strong>Gradient</strong>. Backpropagation ist das Rechenverfahren, das sie für alle Gewichte aller Schichten bestimmt.</p>
+
+<p>Im <a href="nn-labor.html">Neuronen-Labor</a> siehst du einem Perzeptron Schritt für Schritt beim Lernen zu.</p>
+
 <p>Eine anschauliche Analogie: Stell dir vor, du stehst nachts im dichten Nebel an einem Berghang und möchtest den tiefsten Punkt (das Tal) finden. Du siehst nur wenige Schritte weit, also tastest du dich vor: An jeder Stelle prüfst du, in welche Richtung es am steilsten bergab geht, und machst einen kleinen Schritt in diese Richtung. Schritt für Schritt näherst du dich so dem tiefsten Punkt an – auch wenn du die gesamte Landschaft nie auf einmal siehst. Genau so „tastet“ sich ein neuronales Netz beim Training Schritt für Schritt zu Gewichten vor, die den Fehler minimieren.</p>
 
 <h2>6. Deep Learning</h2>
@@ -191,14 +217,14 @@ for x1 in [0, 1]:
 
 <h2>10. Vor- und Nachteile neuronaler Netze</h2>
 
-<h3>11.1 Vorteile</h3>
+<h3>10.1 Vorteile</h3>
 
 <ul>
             <li>sehr leistungsfähig und flexibel, auch bei komplexen, nichtlinearen Zusammenhängen</li>
             <li>können mit sehr unterschiedlichen Datenarten arbeiten (Bilder, Text, Ton, Zahlen)</li>
         </ul>
 
-<h3>11.2 Nachteile</h3>
+<h3>10.2 Nachteile</h3>
 
 <ul>
             <li>benötigen in der Regel sehr viele Trainingsdaten</li>
@@ -216,9 +242,9 @@ for x1 in [0, 1]:
 
 <h2>11. Praktische Umsetzung: handgeschriebene Ziffern erkennen</h2>
 
-<p>Eine User Story könnte so lauten: <em>„Als angehende Entwicklerin möchte ich ein Modell trainieren, das handgeschriebene Zahlen erkennen und zuordnen kann.“</em> Genau das setzen wir jetzt praktisch um: Mit einem kleinen neuronalen Netz trainierst du ein Modell, das handgeschriebene Ziffern erkennt.</p>
+<p>Mit einem kleinen neuronalen Netz trainierst du jetzt selbst ein Modell, das handgeschriebene Ziffern erkennt.</p>
 
-<p>Lade das folgende Notebook herunter: <a href="../notebooks/11-8_neuronale_netze.ipynb" download="">Notebook „Neuronale Netze“</a>.</p>
+<p>Lade das folgende Notebook herunter: <a href="../notebooks/11-8_neuronale_netze.ipynb" download="">Notebook „Neuronale Netze“</a>. Du kannst es auch direkt <a href="https://jupyterlite.inf7.eu/lab/index.html?fromURL=https://informatikinschule.de/lb10-ki-projektmanagement/notebooks/11-8_neuronale_netze.ipynb" target="_blank" rel="noopener">in JupyterLite öffnen</a>. Wie du Zellen ausführst und das Notebook am Ende speicherst, steht auf Seite 11.4.</p>
 
 <h2 id="das-wichtigste">Das Wichtigste</h2>
 

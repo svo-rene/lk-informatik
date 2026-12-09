@@ -1,0 +1,205 @@
+<style>
+    /* nur für das Neuronen-Labor auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1em; align-items: center; margin: 0.5em 0; }
+    .klab button, .klab select, .klab input { font: inherit; font-size: 0.95rem; }
+    .klab button { padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.haupt, .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button:disabled { opacity: 0.4; cursor: default; }
+    .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
+    .klab-spalten > div { flex: 1 1 19em; min-width: 0; }
+    .klab svg { display: block; width: 100%; height: auto; background: var(--bg, #fff); border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; }
+    .klab svg text { fill: var(--text, #222); font-size: 13px; }
+    .klab table { margin: 0.2rem 0; width: 100%; }
+    .klab table th, .klab table td { padding: 0.25em 0.45em; text-align: center; }
+    .klab tr.dran td { background: rgba(180, 83, 9, 0.22); font-weight: 600; }
+    .klab td.falsch { color: #c62828; font-weight: 700; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 4.4em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .nl-regler { display: grid; grid-template-columns: auto auto 1fr 3.2em 6.5em; gap: 0.35em 0.7em; align-items: center; }
+    .nl-regler input[type=range] { width: 100%; min-width: 6em; }
+    .nl-gross { font-size: 1.15rem; }
+</style>
+
+<p>Im ersten Teil stellst du Eingaben, Gewichte und Schwellenwert eines einzelnen Neurons selbst ein. Im zweiten Teil siehst du zu, wie ein Perzeptron seine Gewichte aus Beispielen lernt, und wo es scheitert.</p>
+
+<h2>1. Ein Neuron zum Einstellen</h2>
+
+<p>Voreingestellt sind die Werte aus Beispiel 1 der Einführung. Schalte die Eingaben um und verschiebe die Regler.</p>
+
+<div class="klab">
+    <div class="nl-regler" id="nl-regler"></div>
+    <div class="klab-zeile">
+        <label for="nl-theta">Schwellenwert Θ</label>
+        <input type="range" id="nl-theta" min="-1" max="2" step="0.1" value="0.6" style="flex:1 1 12em; max-width:20em">
+        <strong id="nl-thetawert"></strong>
+        <button type="button" id="nl-zurueck">Werte aus Beispiel 1</button>
+    </div>
+    <div class="klab-meldung nl-gross" id="nl-rechnung"></div>
+</div>
+
+<h3>Zum Ausprobieren</h3>
+<ol>
+    <li>Stelle x₁ auf 0. Vergleiche mit der „Kontrolle“ in Beispiel 1.</li>
+    <li>Stelle alle Eingaben auf 1 und alle Gewichte auf 0,5. Bei welchen Schwellenwerten feuert das Neuron?</li>
+    <li>Gib einem Gewicht einen negativen Wert. Was bewirkt diese Eingabe jetzt?</li>
+    <li>Stelle zwei Gewichte auf 1, das dritte auf 0. Finde ein Θ, bei dem das Neuron ein ODER der ersten beiden Eingaben berechnet, und eins für ein UND.</li>
+</ol>
+
+<h2>2. Einem Perzeptron beim Lernen zusehen</h2>
+
+<p>Das Perzeptron hat zwei Eingaben und soll eine logische Funktion lernen. Es bekommt die vier Beispiele immer wieder der Reihe nach gezeigt. Nach jedem Beispiel gilt die Lernregel aus Abschnitt 5 der Einführung:</p>
+<p><code>Fehler = Soll − Ist</code> &nbsp; und &nbsp; <code>w neu = w + Lernrate · Fehler · x</code></p>
+<p>Ist die Ausgabe richtig, ist der Fehler 0 und nichts ändert sich. Der Schwellenwert bleibt hier fest bei Θ = 0,7.</p>
+
+<div class="klab">
+    <div class="klab-zeile">
+        <label>Lernziel: <select id="pl-ziel">
+            <option value="und">UND</option>
+            <option value="oder">ODER</option>
+            <option value="xor">XOR</option>
+        </select></label>
+        <label for="pl-rate">Lernrate</label>
+        <input type="range" id="pl-rate" min="0.05" max="0.5" step="0.05" value="0.2" style="max-width:10em">
+        <strong id="pl-ratewert"></strong>
+        <button type="button" id="pl-neu">von vorn</button>
+    </div>
+    <div class="klab-zeile">
+        <button type="button" class="haupt" id="pl-schritt">ein Beispiel</button>
+        <button type="button" class="haupt" id="pl-epoche">ein ganzer Durchlauf (Epoche)</button>
+        <span id="pl-stand" class="klab-klein"></span>
+    </div>
+    <div class="klab-spalten">
+        <div><svg id="pl-bild" viewBox="0 0 440 400" role="img" aria-label="Die vier Eingabekombinationen als Punkte und die Trenngerade des Perzeptrons"></svg></div>
+        <div>
+            <div id="pl-tabelle"></div>
+            <div class="klab-meldung" id="pl-meldung"></div>
+        </div>
+    </div>
+    <p class="klab-klein">Kreis: Soll = 1, Quadrat: Soll = 0. Die orange Gerade trennt die Punkte, bei denen das Neuron feuert (schraffierte Seite), von den anderen. Das Lernen verschiebt diese Gerade.</p>
+</div>
+
+<h3>Zum Ausprobieren</h3>
+<ol>
+    <li>Lernziel UND, Lernrate 0,2: Klicke „ein Beispiel“, bis ein ganzer Durchlauf ohne Fehler bleibt. Rechne den ersten Schritt, bei dem sich etwas ändert, von Hand nach.</li>
+    <li>Wiederhole das mit ODER. Wie liegt die Gerade am Ende im Vergleich zu UND?</li>
+    <li>Stelle bei UND die Lernrate auf 0,05 und dann auf 0,5. Zähle jeweils die Durchläufe. Was passiert bei 0,5?</li>
+    <li>Wähle XOR und klicke zwanzigmal „ein ganzer Durchlauf“. Erkläre mit dem Bild, warum das Perzeptron nie fertig wird (Abschnitt 3 der Einführung).</li>
+</ol>
+
+<script>
+(function () {
+    'use strict';
+    function el(id) { return document.getElementById(id); }
+    function komma(x, n) { var t = (Math.round(x * 1000) / 1000).toFixed(n === undefined ? 2 : n).replace('.', ','); return t.replace('-', '−'); }
+    function rund(x) { return Math.round(x * 1000) / 1000; }
+
+    /* Teil 1 */
+    var X = [1, 0, 1], W = [0.5, 0.8, 0.3];
+    function bau1() {
+        var h = '', i;
+        for (i = 0; i < 3; i++) {
+            h += '<span>x' + '₁₂₃'[i] + '</span><button type="button" data-x="' + i + '" class="' + (X[i] === 1 ? 'an' : '') + '">' + X[i] + '</button>';
+            h += '<input type="range" data-w="' + i + '" min="-1" max="1" step="0.1" value="' + W[i] + '" aria-label="Gewicht w' + (i + 1) + '">';
+            h += '<strong>' + komma(W[i], 1) + '</strong><span class="klab-klein">x · w = ' + komma(X[i] * W[i], 1) + '</span>';
+        }
+        el('nl-regler').innerHTML = h;
+        var th = Number(el('nl-theta').value), s = rund(X[0] * W[0] + X[1] * W[1] + X[2] * W[2]);
+        el('nl-thetawert').textContent = komma(th, 1);
+        var teile = [];
+        for (i = 0; i < 3; i++) { teile.push(X[i] + ' · ' + (W[i] < 0 ? '(' + komma(W[i], 1) + ')' : komma(W[i], 1))); }
+        el('nl-rechnung').innerHTML = 'Summe = ' + teile.join(' + ') + ' = <strong>' + komma(s, 1) + '</strong><br>' + komma(s, 1) + (s >= th ? ' ≥ ' : ' < ') + komma(th, 1) + ' (Θ) → Ausgabe <strong>' + (s >= th ? '1 (feuert)' : '0 (feuert nicht)') + '</strong>';
+    }
+    el('nl-regler').addEventListener('click', function (e) { var b = e.target.closest('[data-x]'); if (b) { var i = Number(b.dataset.x); X[i] = 1 - X[i]; bau1(); } });
+    el('nl-regler').addEventListener('input', function (e) {
+        var r = e.target.closest('[data-w]'); if (!r) { return; }
+        var i = Number(r.dataset.w); W[i] = Number(r.value);
+        r.nextElementSibling.textContent = komma(W[i], 1); r.nextElementSibling.nextElementSibling.textContent = 'x · w = ' + komma(X[i] * W[i], 1);
+        var th = Number(el('nl-theta').value), s = rund(X[0] * W[0] + X[1] * W[1] + X[2] * W[2]), teile = [], j;
+        for (j = 0; j < 3; j++) { teile.push(X[j] + ' · ' + (W[j] < 0 ? '(' + komma(W[j], 1) + ')' : komma(W[j], 1))); }
+        el('nl-rechnung').innerHTML = 'Summe = ' + teile.join(' + ') + ' = <strong>' + komma(s, 1) + '</strong><br>' + komma(s, 1) + (s >= th ? ' ≥ ' : ' < ') + komma(th, 1) + ' (Θ) → Ausgabe <strong>' + (s >= th ? '1 (feuert)' : '0 (feuert nicht)') + '</strong>';
+    });
+    el('nl-theta').addEventListener('input', bau1);
+    el('nl-zurueck').addEventListener('click', function () { X = [1, 0, 1]; W = [0.5, 0.8, 0.3]; el('nl-theta').value = 0.6; bau1(); });
+    bau1();
+
+    /* Teil 2 */
+    var BSP = [[0, 0], [0, 1], [1, 0], [1, 1]];
+    var SOLL = { und: [0, 0, 0, 1], oder: [0, 1, 1, 1], xor: [0, 1, 1, 0] };
+    var THETA = 0.7, w, pos, epoche, fehlerInEpoche, letzteFehler, fertig, verlauf;
+    function ist(i) { return rund(w[0] * BSP[i][0] + w[1] * BSP[i][1]) >= THETA ? 1 : 0; }
+    function start2() {
+        w = [0.2, 0.3]; pos = 0; epoche = 1; fehlerInEpoche = 0; letzteFehler = -1; fertig = false; verlauf = [];
+        el('pl-meldung').textContent = 'Startgewichte: w₁ = 0,2 und w₂ = 0,3. Klicke auf „ein Beispiel“.';
+        zeichne2();
+    }
+    function zeichne2() {
+        var soll = SOLL[el('pl-ziel').value], i, h = '';
+        el('pl-ratewert').textContent = komma(Number(el('pl-rate').value));
+        function px(x) { return 110 + x * 130; }
+        function py(y) { return 300 - y * 130; }
+        h += '<defs><pattern id="pl-schraff" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#b45309" stroke-width="2" opacity="0.35"/></pattern><clipPath id="pl-clip"><rect x="20" y="20" width="400" height="360"/></clipPath></defs>';
+        h += '<rect x="20" y="20" width="400" height="360" fill="none" stroke="currentColor" opacity="0.25"/>';
+        if (Math.abs(w[0]) > 0.0001 || Math.abs(w[1]) > 0.0001) {
+            /* Gerade w1*x + w2*y = THETA; schraffiert die Seite, auf der das Neuron feuert */
+            var n = Math.sqrt(w[0] * w[0] + w[1] * w[1]), nx = w[0] / n, ny = w[1] / n, d0 = THETA / n;
+            var mx = nx * d0, my = ny * d0, tx = -ny, ty = nx, L = 5;
+            var a = [mx + tx * L, my + ty * L], b = [mx - tx * L, my - ty * L], c = [b[0] + nx * L, b[1] + ny * L], e = [a[0] + nx * L, a[1] + ny * L];
+            h += '<g clip-path="url(#pl-clip)"><polygon points="' + px(a[0]) + ',' + py(a[1]) + ' ' + px(b[0]) + ',' + py(b[1]) + ' ' + px(c[0]) + ',' + py(c[1]) + ' ' + px(e[0]) + ',' + py(e[1]) + '" fill="url(#pl-schraff)"/>';
+            h += '<line x1="' + px(a[0]) + '" y1="' + py(a[1]) + '" x2="' + px(b[0]) + '" y2="' + py(b[1]) + '" stroke="#b45309" stroke-width="3"/></g>';
+        }
+        h += '<text x="' + px(0.5) + '" y="350" text-anchor="middle">x₁</text><text x="60" y="' + py(0.5) + '">x₂</text>';
+        for (i = 0; i < 4; i++) {
+            var cx = px(BSP[i][0]), cy = py(BSP[i][1]), richtig = ist(i) === soll[i];
+            var rand = richtig ? '#2e7d32' : '#c62828';
+            if (soll[i] === 1) { h += '<circle cx="' + cx + '" cy="' + cy + '" r="13" fill="#1f77b4" stroke="' + rand + '" stroke-width="4"/>'; }
+            else { h += '<rect x="' + (cx - 12) + '" y="' + (cy - 12) + '" width="24" height="24" fill="#888" stroke="' + rand + '" stroke-width="4"/>'; }
+            h += '<text x="' + (cx + 18) + '" y="' + (cy - 14) + '">(' + BSP[i][0] + ' | ' + BSP[i][1] + ')' + (richtig ? '' : ' falsch') + '</text>';
+        }
+        el('pl-bild').innerHTML = h;
+        var t = '<table><thead><tr><th>x₁</th><th>x₂</th><th>Summe</th><th>Ist</th><th>Soll</th><th>Fehler</th></tr></thead><tbody>';
+        for (i = 0; i < 4; i++) {
+            var s = rund(w[0] * BSP[i][0] + w[1] * BSP[i][1]), f = soll[i] - ist(i);
+            t += '<tr class="' + (i === pos && !fertig ? 'dran' : '') + '"><td>' + BSP[i][0] + '</td><td>' + BSP[i][1] + '</td><td>' + komma(s) + '</td><td>' + ist(i) + '</td><td>' + soll[i] + '</td><td class="' + (f !== 0 ? 'falsch' : '') + '">' + String(f).replace('-', '−') + '</td></tr>';
+        }
+        el('pl-tabelle').innerHTML = t + '</tbody></table>';
+        var st = 'Durchlauf ' + epoche + ' | w₁ = ' + komma(w[0]) + ', w₂ = ' + komma(w[1]) + ', Θ = 0,7';
+        if (verlauf.length > 0) { st += ' | Fehler je Durchlauf: ' + verlauf.slice(-12).join(', '); }
+        el('pl-stand').textContent = st;
+        el('pl-schritt').disabled = fertig; el('pl-epoche').disabled = fertig;
+    }
+    function schritt() {
+        var soll = SOLL[el('pl-ziel').value], rate = Number(el('pl-rate').value);
+        var x = BSP[pos], s = rund(w[0] * x[0] + w[1] * x[1]), a = s >= THETA ? 1 : 0, f = soll[pos] - a;
+        var m = 'Beispiel (' + x[0] + ' | ' + x[1] + '): Summe = ' + komma(s) + (a === 1 ? ' ≥ ' : ' < ') + '0,7 → Ist = ' + a + ', Soll = ' + soll[pos] + ', Fehler = ' + String(f).replace('-', '−') + '. ';
+        if (f === 0) { m += 'Richtig, die Gewichte bleiben.'; }
+        else {
+            var alt = [w[0], w[1]];
+            w[0] = rund(w[0] + rate * f * x[0]); w[1] = rund(w[1] + rate * f * x[1]);
+            fehlerInEpoche++;
+            m += 'w₁ = ' + komma(alt[0]) + ' + ' + komma(rate) + ' · (' + String(f).replace('-', '−') + ') · ' + x[0] + ' = ' + komma(w[0]) + '; w₂ = ' + komma(alt[1]) + ' + ' + komma(rate) + ' · (' + String(f).replace('-', '−') + ') · ' + x[1] + ' = ' + komma(w[1]) + '.';
+            if (x[0] === 0 && x[1] === 0) { m += ' Beide Eingaben sind 0, deshalb ändert sich trotz Fehler nichts.'; }
+        }
+        pos++;
+        if (pos === 4) {
+            verlauf.push(fehlerInEpoche);
+            if (fehlerInEpoche === 0) { fertig = true; m += ' Ein ganzer Durchlauf ohne Fehler: Das Perzeptron hat die Funktion gelernt.'; }
+            else if (verlauf.length >= 12) { m += ' Schon ' + verlauf.length + ' Durchläufe, und es bleiben Fehler. Sieh dir die Fehlerzahlen an: Sie werden nicht kleiner.'; }
+            pos = 0; epoche++; fehlerInEpoche = 0;
+        }
+        return m;
+    }
+    el('pl-schritt').addEventListener('click', function () { el('pl-meldung').textContent = schritt(); zeichne2(); });
+    el('pl-epoche').addEventListener('click', function () {
+        var m = '', i, n = 4 - pos;
+        for (i = 0; i < n; i++) { m = schritt(); if (fertig) { break; } }
+        var letzter = verlauf[verlauf.length - 1];
+        el('pl-meldung').textContent = 'Durchlauf ' + verlauf.length + ' beendet: ' + letzter + (letzter === 1 ? ' Beispiel' : ' Beispiele') + ' falsch, Gewichte jetzt w₁ = ' + komma(w[0]) + ', w₂ = ' + komma(w[1]) + '.' + (fertig ? ' Kein Fehler mehr: gelernt.' : (verlauf.length >= 12 ? ' Die Fehlerzahl wird nicht kleiner.' : ''));
+        zeichne2();
+    });
+    el('pl-ziel').addEventListener('change', start2);
+    el('pl-neu').addEventListener('click', start2);
+    el('pl-rate').addEventListener('input', function () { el('pl-ratewert').textContent = komma(Number(el('pl-rate').value)); });
+    start2();
+})();
+</script>

@@ -1,0 +1,168 @@
+<style>
+    /* nur für das k-Means-Labor auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1em; align-items: center; margin: 0.5em 0; }
+    .klab button, .klab select { font: inherit; font-size: 0.95rem; }
+    .klab button { padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.haupt { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button:disabled { opacity: 0.4; cursor: default; }
+    .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
+    .klab-spalten > div { flex: 1 1 19em; min-width: 0; }
+    .klab svg { display: block; width: 100%; height: auto; background: var(--bg, #fff); border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; touch-action: none; user-select: none; }
+    .klab svg text { fill: var(--text, #222); font-size: 13px; }
+    .klab svg .gitter { stroke: var(--linie, #ddd); stroke-width: 1; }
+    .klab table { margin: 0.2rem 0; width: 100%; }
+    .klab table th, .klab table td { padding: 0.25em 0.45em; text-align: center; }
+    .klab td.nah { font-weight: 700; background: rgba(180, 83, 9, 0.20); }
+    .klab td.wechsel { outline: 2px solid #b45309; outline-offset: -2px; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 3.6em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+</style>
+
+<p>k-Means wiederholt zwei Schritte: <strong>zuordnen</strong> (jeder Punkt kommt zum nächsten Zentrum) und <strong>Zentren verschieben</strong> (jedes Zentrum rückt in die Mitte seiner Punkte). Hier führst du beide Schritte einzeln aus und siehst die Abstände und die SSE dazu.</p>
+
+<div class="klab">
+    <div class="klab-zeile">
+        <label>Daten: <select id="km-daten">
+            <option value="b2">Beispiel 2: Abholstationen (A bis F)</option>
+            <option value="b1">Beispiel 1: vier Punkte</option>
+        </select></label>
+        <button type="button" id="km-neu">von vorn</button>
+    </div>
+    <div class="klab-zeile">
+        <button type="button" class="haupt" id="km-zu">1. Zuordnen</button>
+        <button type="button" class="haupt" id="km-ver">2. Zentren verschieben</button>
+        <span id="km-stand" class="klab-klein"></span>
+    </div>
+    <div class="klab-spalten">
+        <div><svg id="km-bild" viewBox="0 0 440 400" role="img" aria-label="Datenpunkte und zwei Cluster-Zentren im Koordinatensystem"></svg></div>
+        <div>
+            <div id="km-tabelle"></div>
+            <div class="klab-meldung" id="km-meldung"></div>
+        </div>
+    </div>
+    <p class="klab-klein">Die Sterne sind die Zentren Z₁ und Z₂. Vor dem ersten Zuordnen kannst du sie <strong>mit der Maus oder dem Finger verschieben</strong> und so einen anderen Start wählen.</p>
+</div>
+
+<h3>Zum Ausprobieren</h3>
+<ol>
+    <li>Führe Beispiel 2 mit den voreingestellten Startzentren aus. Vergleiche jede Zeile mit der Rechnung in der Einführung. Bei welchem Schritt wechselt B das Cluster?</li>
+    <li>Beobachte die SSE nach jedem Schritt. Steigt sie irgendwann?</li>
+    <li>Klicke „von vorn“ und ziehe beide Zentren nach rechts oben, z.&nbsp;B. auf (6 | 6) und (6 | 5). Was passiert beim Zuordnen, und warum ist das ein Problem?</li>
+    <li>Probiere drei weitere Starts aus, z.&nbsp;B. eins unten und eins oben. Bei diesen Daten kommt fast immer dieselbe Einteilung heraus. Woran liegt das? Wie müssten Punkte liegen, damit der Start mehr Einfluss hat?</li>
+</ol>
+
+<script>
+(function () {
+    'use strict';
+    function el(id) { return document.getElementById(id); }
+    function komma(x, n) { return x.toFixed(n).replace('.', ','); }
+    var DATEN = {
+        b2: { p: [['A', 1, 1], ['B', 2, 1], ['C', 1, 3], ['D', 5, 4], ['E', 6, 5], ['F', 6, 3]], z: [[1, 1], [2, 1]] },
+        b1: { p: [['P1', 1, 1], ['P2', 2, 1], ['P3', 4, 3], ['P4', 5, 4]], z: [[1, 1], [5, 4]] }
+    };
+    var FARBE = ['#1f77b4', '#d9480f'];
+    var p, z, zu, alt, phase, runde, zieht = -1, fertig;
+    function px(x) { return 40 + x * 52; }
+    function py(y) { return 370 - y * 52; }
+    function d(a, b) { return Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])); }
+    function sse() {
+        var s = 0, i;
+        for (i = 0; i < p.length; i++) { if (zu[i] >= 0) { var a = d([p[i][1], p[i][2]], z[zu[i]]); s += a * a; } }
+        return s;
+    }
+    function start() {
+        var satz = DATEN[el('km-daten').value], i;
+        p = satz.p; z = [[satz.z[0][0], satz.z[0][1]], [satz.z[1][0], satz.z[1][1]]];
+        zu = []; alt = []; for (i = 0; i < p.length; i++) { zu.push(-1); alt.push(-1); }
+        phase = 'zu'; runde = 1; fertig = false;
+        el('km-meldung').textContent = 'Startzentren: Z₁ (' + komma(z[0][0], 2) + ' | ' + komma(z[0][1], 2) + ') und Z₂ (' + komma(z[1][0], 2) + ' | ' + komma(z[1][1], 2) + '). Klicke auf „1. Zuordnen“.';
+        zeichne();
+    }
+    function zeichne() {
+        var h = '', i;
+        for (i = 0; i <= 7; i++) {
+            h += '<line class="gitter" x1="' + px(i) + '" y1="' + py(0) + '" x2="' + px(i) + '" y2="' + py(7) + '"/><line class="gitter" x1="' + px(0) + '" y1="' + py(i) + '" x2="' + px(7) + '" y2="' + py(i) + '"/>';
+            h += '<text x="' + px(i) + '" y="390" text-anchor="middle">' + i + '</text><text x="30" y="' + (py(i) + 4) + '" text-anchor="end">' + i + '</text>';
+        }
+        for (i = 0; i < p.length; i++) {
+            if (zu[i] >= 0) { h += '<line x1="' + px(p[i][1]) + '" y1="' + py(p[i][2]) + '" x2="' + px(z[zu[i]][0]) + '" y2="' + py(z[zu[i]][1]) + '" stroke="' + FARBE[zu[i]] + '" stroke-width="1.5" opacity="0.6"/>'; }
+        }
+        for (i = 0; i < p.length; i++) {
+            var f = zu[i] >= 0 ? FARBE[zu[i]] : '#888';
+            if (zu[i] === 1) { h += '<rect x="' + (px(p[i][1]) - 8) + '" y="' + (py(p[i][2]) - 8) + '" width="16" height="16" fill="' + f + '"/>'; }
+            else { h += '<circle cx="' + px(p[i][1]) + '" cy="' + py(p[i][2]) + '" r="9" fill="' + f + '"/>'; }
+            h += '<text x="' + (px(p[i][1]) + 12) + '" y="' + (py(p[i][2]) - 10) + '">' + p[i][0] + '</text>';
+        }
+        for (i = 0; i < 2; i++) {
+            var cx = px(z[i][0]), cy = py(z[i][1]);
+            h += '<path data-z="' + i + '" d="M' + cx + ' ' + (cy - 15) + ' l4 10 l11 1 l-8 7 l3 11 l-10 -6 l-10 6 l3 -11 l-8 -7 l11 -1 z" fill="' + FARBE[i] + '" stroke="#fff" stroke-width="2" style="cursor:' + (runde === 1 && phase === 'zu' ? 'grab' : 'default') + '"/>';
+            h += '<text x="' + (cx - 12) + '" y="' + (cy + 28) + '" text-anchor="end">Z' + (i === 0 ? '₁' : '₂') + '</text>';
+        }
+        el('km-bild').innerHTML = h;
+        var t = '<table><thead><tr><th>Punkt</th><th>Abstand zu Z₁</th><th>Abstand zu Z₂</th><th>Cluster</th></tr></thead><tbody>';
+        for (i = 0; i < p.length; i++) {
+            var a = d([p[i][1], p[i][2]], z[0]), b = d([p[i][1], p[i][2]], z[1]);
+            var gezeigt = zu[i] >= 0;
+            t += '<tr><td>' + p[i][0] + ' (' + p[i][1] + ' | ' + p[i][2] + ')</td><td class="' + (gezeigt && zu[i] === 0 ? 'nah' : '') + '">' + komma(a, 2) + '</td><td class="' + (gezeigt && zu[i] === 1 ? 'nah' : '') + '">' + komma(b, 2) + '</td>';
+            t += '<td class="' + (gezeigt && alt[i] >= 0 && alt[i] !== zu[i] ? 'wechsel' : '') + '">' + (gezeigt ? (zu[i] + 1) : '?') + '</td></tr>';
+        }
+        el('km-tabelle').innerHTML = t + '</tbody></table>';
+        el('km-zu').disabled = phase !== 'zu' || fertig;
+        el('km-ver').disabled = phase !== 'ver' || fertig;
+        var s = 'Iteration ' + runde + ' | Z₁ (' + komma(z[0][0], 2) + ' | ' + komma(z[0][1], 2) + '), Z₂ (' + komma(z[1][0], 2) + ' | ' + komma(z[1][1], 2) + ')';
+        if (zu[0] >= 0) { s += ' | SSE = ' + komma(sse(), 2); }
+        el('km-stand').textContent = s;
+    }
+    el('km-zu').addEventListener('click', function () {
+        var i, wechsel = [], gleich = true;
+        for (i = 0; i < p.length; i++) {
+            alt[i] = zu[i];
+            zu[i] = d([p[i][1], p[i][2]], z[0]) <= d([p[i][1], p[i][2]], z[1]) ? 0 : 1;
+            if (alt[i] !== zu[i]) { gleich = false; if (alt[i] >= 0) { wechsel.push(p[i][0]); } }
+        }
+        var m = 'Iteration ' + runde + ', Zuordnung: Jeder Punkt kommt zum näheren Zentrum (fett in der Tabelle). ';
+        if (gleich) { fertig = true; m += 'Kein Punkt wechselt das Cluster. Damit ändern sich auch die Zentren nicht mehr: Konvergenz. SSE am Ende: ' + komma(sse(), 2) + '.'; }
+        else {
+            if (wechsel.length > 0) { m += 'Gewechselt: ' + wechsel.join(', ') + '. '; }
+            m += 'SSE mit dieser Zuordnung: ' + komma(sse(), 2) + '. Weiter mit „2. Zentren verschieben“.';
+            phase = 'ver';
+        }
+        var leer = [0, 0]; for (i = 0; i < p.length; i++) { leer[zu[i]]++; }
+        if (leer[0] === 0 || leer[1] === 0) { fertig = true; m = 'Ein Zentrum hat keinen einzigen Punkt bekommen. Für ein leeres Cluster gibt es keinen Mittelwert. Der Start war ungünstig: Klicke „von vorn“ und wähle andere Startzentren.'; }
+        el('km-meldung').textContent = m;
+        zeichne();
+    });
+    el('km-ver').addEventListener('click', function () {
+        var i, c, vorher = sse(), text = [];
+        for (c = 0; c < 2; c++) {
+            var sx = 0, sy = 0, n = 0, namen = [];
+            for (i = 0; i < p.length; i++) { if (zu[i] === c) { sx += p[i][1]; sy += p[i][2]; n++; namen.push(p[i][0]); } }
+            z[c] = [sx / n, sy / n];
+            text.push('Z' + (c === 0 ? '₁' : '₂') + ' = Mittelwert von ' + namen.join(', ') + ' = (' + komma(z[c][0], 2) + ' | ' + komma(z[c][1], 2) + ')');
+        }
+        el('km-meldung').textContent = 'Iteration ' + runde + ', Aktualisierung: ' + text.join('; ') + '. Die SSE sinkt von ' + komma(vorher, 2) + ' auf ' + komma(sse(), 2) + '. Weiter mit „1. Zuordnen“.';
+        phase = 'zu'; runde++;
+        zeichne();
+    });
+    function bewege(e) {
+        if (zieht < 0) { return; }
+        var r = el('km-bild').getBoundingClientRect();
+        var x = ((e.clientX - r.left) / r.width * 440 - 40) / 52, y = (370 - (e.clientY - r.top) / r.height * 400) / 52;
+        z[zieht] = [Math.max(0, Math.min(7, Math.round(x * 2) / 2)), Math.max(0, Math.min(7, Math.round(y * 2) / 2))];
+        el('km-meldung').textContent = 'Startzentren: Z₁ (' + komma(z[0][0], 2) + ' | ' + komma(z[0][1], 2) + ') und Z₂ (' + komma(z[1][0], 2) + ' | ' + komma(z[1][1], 2) + '). Klicke auf „1. Zuordnen“.';
+        zeichne();
+    }
+    el('km-bild').addEventListener('pointerdown', function (e) {
+        var ziel = e.target.closest('[data-z]');
+        if (!ziel || runde !== 1 || phase !== 'zu' || fertig) { return; }
+        zieht = Number(ziel.dataset.z); el('km-bild').setPointerCapture(e.pointerId);
+    });
+    el('km-bild').addEventListener('pointermove', bewege);
+    el('km-bild').addEventListener('pointerup', function () { zieht = -1; });
+    el('km-bild').addEventListener('pointercancel', function () { zieht = -1; });
+    el('km-daten').addEventListener('change', start);
+    el('km-neu').addEventListener('click', start);
+    start();
+})();
+</script>

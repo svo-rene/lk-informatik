@@ -59,7 +59,7 @@
             <li>Teile die Daten probeweise nach jedem Merkmal auf und bestimme jeweils die Fehlerzahl.</li>
             <li>Wähle das Merkmal mit der kleinsten Fehlerzahl als Knoten.</li>
             <li>Wiederhole das für jeden Zweig mit den Datensätzen, die dort ankommen (rekursiv), bis ein Stoppkriterium erreicht ist: Der Knoten ist rein, die maximale Tiefe ist erreicht oder es sind zu wenige Datensätze übrig.</li>
-            <li>Jedes Blatt sagt die Mehrheitsklasse seiner Datensätze vorher.</li>
+            <li>Jedes Blatt sagt die Mehrheitsklasse seiner Datensätze vorher. Steht es in einem Blatt unentschieden, gilt die Mehrheit des Knotens darüber.</li>
         </ol>
 
 <div class="beispiel klappbar">
@@ -122,6 +122,16 @@
                 <p>Die Fehlerzahl ist ein grobes Maß. Bei Gleichstand (in Beispiel 2: Wetter und Stufe mit je 3 Fehlern) kann sie nicht entscheiden. Programme wie scikit-learn verwenden deshalb feinere Maße für die „Unreinheit“ eines Knotens, den <strong>Gini-Index</strong> oder die <strong>Entropie</strong>. Das Prinzip bleibt dasselbe: Gewählt wird die Aufteilung, nach der die Zweige möglichst rein sind. Wie man diese Maße berechnet, steht in der Vertiefung.</p>
             </details>
         </div>
+<p>Im <a href="baum-labor.html">Baum-Labor</a> baust du beide Beispiele selbst Schritt für Schritt auf.</p>
+
+<h3>3.3 Merkmale mit Zahlen</h3>
+
+<p>Ein Merkmal wie „Regen“ hat zwei Werte, also zwei Zweige. Ein Merkmal wie die Temperatur hat sehr viele Werte. Der Baum stellt dann eine Ja-Nein-Frage mit einem <strong>Schwellenwert</strong>, z.&nbsp;B. „Temperatur ≤ 11?“. Alle Datensätze, für die das stimmt, gehen in den einen Zweig, alle anderen in den anderen. Die Fehlerzahl wird genauso gezählt wie bisher.</p>
+
+<p>Der Algorithmus probiert dazu alle Schwellen durch, die zwischen zwei benachbarten Werten liegen, und nimmt die mit dem besten Ergebnis. Dasselbe Merkmal darf weiter unten im Baum noch einmal mit einer anderen Schwelle vorkommen.</p>
+
+<p>So sehen auch die Bäume aus, die eine Bibliothek aus Messwerten baut. Im <a href="baum-labor.html">Baum-Labor</a> (Teil 2) verschiebst du eine Schwelle selbst und lernst, wie man einen solchen Knoten liest.</p>
+
 <h2>4. Vor- und Nachteile von Entscheidungsbäumen</h2>
 
 <h3>4.1 Vorteile</h3>
@@ -173,7 +183,8 @@
 <p><strong>Wissens- oder datenbasiert:</strong> Ein Entscheidungsbaum kann von Experten von Hand erstellt oder von einem Algorithmus automatisch aus Daten erzeugt werden.</p>
 <p><strong>Aufbau aus Daten:</strong> An jedem Knoten wird das Merkmal gewählt, das die Daten am besten trennt, z.&nbsp;B. mit der kleinsten Fehlerzahl. Danach geht es in jedem Zweig rekursiv weiter, bis ein Stoppkriterium erreicht ist.</p>
 <p><strong>Blatt:</strong> sagt die Mehrheitsklasse der Trainingsdatensätze vorher, die dort ankommen.</p>
-<p><strong>Maximale Tiefe:</strong> Hyperparameter gegen Overfitting; ein zu tiefer Baum lernt Einzelfälle auswendig.</p>
+<p><strong>Schwellenwert:</strong> Bei einem Merkmal mit Zahlen lautet der Test „Wert ≤ Schwelle?“.</p>
+<p><strong>Maximale Tiefe:</strong> größte Anzahl von Tests auf einem Weg von der Wurzel zu einem Blatt. Sie ist ein Hyperparameter gegen Overfitting; ein zu tiefer Baum lernt Einzelfälle auswendig.</p>
 </div>
 
 <h2 id="grundaufgaben">Grundaufgaben</h2>

@@ -30,10 +30,17 @@
 <p>Ein Jupyter Notebook besteht aus einzelnen <strong>Zellen</strong>, die untereinander angeordnet sind. Es gibt zwei Arten: <strong>Code-Zellen</strong> (grauer Hintergrund, enthalten ausführbaren Python-Code) und <strong>Text-Zellen</strong> (Markdown; enthalten Erklärungen und Aufgabenstellungen, teils mit Formeln oder Bildern).</p>
 
 <ol>
-            <li><strong>Notebook öffnen:</strong> Lade die <code>.ipynb</code>-Datei des jeweiligen Tutorials herunter (Links weiter unten bei den einzelnen Themen). Öffne anschließend JupyterLite (Link oben) und lade die heruntergeladene Datei über das Upload-Symbol (Pfeil nach oben) in der Dateiliste am linken Rand hoch. Ein Doppelklick auf den Dateinamen öffnet das Notebook.</li>
+            <li><strong>Notebook öffnen:</strong> Lade die <code>.ipynb</code>-Datei herunter (die Links stehen in den Aufgaben weiter unten und auf den Themenseiten). Öffne anschließend JupyterLite (Link oben) und lade die heruntergeladene Datei über das Upload-Symbol (Pfeil nach oben) in der Dateiliste am linken Rand hoch. Ein Doppelklick auf den Dateinamen öffnet das Notebook.</li>
             <li><strong>Zelle ausführen:</strong> Klicke in eine Zelle und drücke <code>Umschalt</code> + <code>Enter</code> (Shift+Enter), oder klicke oben in der Werkzeugleiste auf das Play-Symbol (▶). Der Code wird ausgeführt, das Ergebnis erscheint direkt unter der Zelle, und der Cursor springt automatisch zur nächsten Zelle.</li>
             <li><strong>Reihenfolge beachten:</strong> Arbeite die Zellen immer von oben nach unten ab. Viele Zellen greifen auf Variablen oder Ergebnisse vorheriger Zellen zurück – überspringst du eine Zelle oder führst sie in falscher Reihenfolge aus, kann es zu Fehlermeldungen oder falschen Ergebnissen kommen.</li>
+            <li><strong>Text-Zelle bearbeiten:</strong> Deine Antworten und Deutungen schreibst du in Text-Zellen. Ein <strong>Doppelklick</strong> auf die Zelle öffnet sie zum Bearbeiten. Mit <code>Umschalt</code> + <code>Enter</code> wird sie wieder normal angezeigt. Eine Tabelle besteht dort aus Zeilen mit senkrechten Strichen: <code>| links | rechts |</code>.</li>
+            <li><strong>Speichern:</strong> Drücke <code>Strg</code> + <code>S</code>, bevor du das Notebook herunterlädst. Solange oben im Reiter neben dem Dateinamen ein Punkt steht, ist die letzte Änderung noch nicht gespeichert. Sonst lädst du eine alte Fassung herunter.</li>
+            <li><strong>Gleicher Dateiname:</strong> Liegt in JupyterLite schon eine Datei mit demselben Namen, fragt das Hochladen, ob sie überschrieben werden soll. Antworte nur dann mit Ja, wenn die Datei aus dem Repository die neuere ist.</li>
+            <li><strong>Fehlermeldung:</strong> Lies die <strong>letzte Zeile</strong> der Meldung, dort steht die Ursache. <code>NameError</code> heißt fast immer, dass eine Zelle weiter oben noch nicht ausgeführt wurde. <code>FileNotFoundError</code> heißt, dass eine Datei (z.&nbsp;B. eine CSV-Datei) noch nicht hochgeladen ist.</li>
+            <li><strong>Neu starten:</strong> Hilft nichts mehr, wähle oben im Menü <strong>„Kernel“</strong> → <strong>„Kernel neu starten und alle Zellen ausführen“</strong>. Dein Text und dein Code bleiben erhalten, nur die berechneten Werte werden neu erzeugt.</li>
         </ol>
+
+<p class="tipp">Schneller geht das Öffnen mit einem direkten Link: <a href="https://jupyterlite.inf7.eu/lab/index.html?fromURL=https://informatikinschule.de/lb10-ki-projektmanagement/notebooks/11-5_projektvorlage.ipynb" target="_blank" rel="noopener">Projektvorlage in JupyterLite öffnen</a>. Benenne die Datei danach um (Rechtsklick auf den Dateinamen links → „Umbenennen“), damit sie deinen Namen trägt.</p>
 
 <div class="hinweis">
             <details>
@@ -119,7 +126,7 @@
 <ul>
             <li><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener">jupyterlite.inf7.eu</a>: JupyterLite auf dem Server der Schule – deine Standardumgebung für alle Notebooks dieses Kurses.</li>
             <li><a href="https://docs.jupyter.org/en/latest/start/index.html" target="_blank" rel="noopener">Jupyter Documentation – Try Jupyter</a>: die offizielle Jupyter-Dokumentation mit einer kurzen Einführung, wie du Jupyter direkt im Browser ausprobieren kannst.</li>
-            <li><a href="https://colab.research.google.com/" target="_blank" rel="noopener">Google Colab</a>: eine kostenlose, cloudbasierte Alternative von Google. Achtung: Colab setzt ein Google-Konto voraus und speichert die Notebooks bei Google – nutze es im Unterricht nur nach Rücksprache mit deiner Lehrkraft (vgl. die Datenschutzhinweise in 11.3).</li>
+            <li><a href="https://colab.research.google.com/" target="_blank" rel="noopener">Google Colab</a>: eine kostenlose, cloudbasierte Alternative von Google. Achtung: Colab setzt ein Google-Konto voraus und speichert die Notebooks bei Google – nutze es im Unterricht nur nach Rücksprache mit deiner Lehrkraft (deine Arbeit liegt dann auf Servern außerhalb der Schule).</li>
             <li><a href="https://www.dataquest.io/blog/jupyter-notebook-tutorial/" target="_blank" rel="noopener">How to Use Jupyter Notebook: A Beginner's Tutorial (Dataquest)</a>: ein ausführlicher Einsteiger-Artikel, der Zellen, Ausführung und den typischen Arbeitsablauf in Jupyter Notebooks anschaulich erklärt.</li>
         </ul>
 
@@ -151,8 +158,8 @@
                     <li>Lade das <a href="../notebooks/11-5_titanic.ipynb" download="">Notebook „Titanic“</a> und den <a href="../notebooks/titanic.csv" download="">Titanic-Datensatz</a> herunter, lade beide in JupyterLite hoch und öffne das Notebook.</li>
                     <li>Führe den Code aus und beantworte die Fragen im Notebook.</li>
                     <li>Experimentiere mit verschiedenen Baumtiefen und analysiere die Auswirkungen auf Trainings- und Validierungsgenauigkeit.</li>
-                    <li>Dieses Notebook bearbeitest du vor dem KI-Projekt im Unterricht (Seite 10.4).</li>
-                    <li>Danach folgt das <a href="../notebooks/10-5_knn_titanic.ipynb" download="">Notebook „k-NN“</a> (Seite 10.5) mit demselben Datensatz. Die Projektvorlage auf Seite 11.5 folgt genau seinem Ablauf: Baseline, Hyperparameter über die Validierung wählen, einmal testen.</li>
+                    <li>Dieses Notebook gehört zu Seite 10.4 und zeigt den ganzen Ablauf einmal an einem fertigen Beispiel.</li>
+                    <li>Danach folgt das <a href="../notebooks/10-5_knn_titanic.ipynb" download="">Notebook „k-NN“</a> (Seite 10.5) mit demselben Datensatz. Die Projektvorlage auf Seite 11.5 folgt genau seinem Ablauf: Vergleichswert (Baseline), Hyperparameter über die Validierung wählen, einmal testen.</li>
                 </ul>
             </details>
         </div>

@@ -20,6 +20,10 @@
 
 <p><strong>Konvergenz:</strong> Der Algorithmus erreicht Konvergenz, wenn die Positionen der Cluster-Zentren zwischen zwei Iterationen kaum oder gar nicht mehr variieren. Dies bedeutet, dass sich die Cluster stabilisiert haben.</p>
 
+<p><strong>Güte:</strong> Wie gut eine Einteilung ist, misst die <strong>SSE</strong> (Summe der quadrierten Abstände, englisch <em>sum of squared errors</em>). Man berechnet für jeden Punkt den Abstand zu seinem Zentrum, quadriert ihn und addiert alles. Je kleiner die SSE, desto dichter liegen die Punkte an ihren Zentren. Ein Rechenbeispiel steht im Hinweis „Wie bestimmt man eigentlich k?“ weiter unten.</p>
+
+<p>Im <a href="kmeans-labor.html">k-Means-Labor</a> führst du die Schritte 3 und 4 einzeln aus und wählst die Startzentren selbst.</p>
+
 <div class="gallery">
             <img src="../img/k-means-initial.svg" alt="k-Means: Initialzustand">
             <img src="../img/k-means-iteration1.svg" alt="k-Means: erste Iteration">
@@ -60,7 +64,7 @@
                 <li><strong>2. Iteration, Zuweisung:</strong> A 1 | 4,37 → Z₁; B 1,41 | 3,55 → Z₁ (B wechselt!); C 1 | 3,76 → Z₁; D 4,47 | 0,79 → Z₂; E 5,83 | 2,15 → Z₂; F 5,10 | 1,27 → Z₂. Cluster 1 = {A, B, C}, Cluster 2 = {D, E, F}. – <em>warum:</em> Nach dem Verschieben ist Z₁ für B näher; genau dieses Umsortieren macht k-Means aus.</li>
                 <li><strong>2. Iteration, Aktualisierung:</strong> Z₁ = (4/3 | 5/3) ≈ (1,33|1,67); Z₂ = (17/3 | 4) ≈ (5,67|4).</li>
                 <li><strong>3. Iteration:</strong> A 0,75 | 5,55; B 0,94 | 4,74; C 1,37 | 4,77 → Z₁; D 4,35 | 0,67; E 5,74 | 1,05; F 4,85 | 1,05 → Z₂. Die Zuordnung ändert sich nicht → Zentren bleiben gleich → <strong>Konvergenz</strong>. – <em>warum:</em> Abbruchkriterium aus Schritt 5.</li>
-                <li><strong>Güte verfolgen:</strong> SSE mit den Zentren nach Iteration 1: 21,5; nach Iteration 2: 6. – <em>warum:</em> Die SSE sinkt bei k-Means mit jeder Iteration oder bleibt gleich. Das ist eine gute Kontrolle für Handrechnungen.</li>
+                <li><strong>Güte verfolgen:</strong> SSE am Ende von Iteration 1 (Cluster {A, C} und {B, D, E, F} mit ihren neuen Zentren): 21,5; am Ende von Iteration 2: 6. – <em>warum:</em> Die SSE sinkt bei k-Means mit jeder Iteration oder bleibt gleich. Das ist eine gute Kontrolle für Handrechnungen.</li>
             </ol>
             <p><strong>Ergebnis:</strong> Station 1 bei etwa (1,33|1,67) für A, B, C; Station 2 bei etwa (5,67|4) für D, E, F; SSE = 6.</p>
             <p><strong>Kontrolle:</strong> SSE von Hand: Cluster 1: (1/9 + 4/9) + (4/9 + 4/9) + (1/9 + 16/9) = 30/9 ≈ 3,33; Cluster 2: (4/9 + 0) + (1/9 + 1) + (1/9 + 1) = 24/9 ≈ 2,67; zusammen 54/9 = 6 ✓. Trotz des ungünstigen Starts wurde hier die naheliegende Einteilung gefunden. Das ist aber nicht garantiert: Deshalb startet man k-Means mehrfach mit verschiedenen Startzentren und behält das Ergebnis mit der kleinsten SSE (vgl. Abschnitt 3).</p>

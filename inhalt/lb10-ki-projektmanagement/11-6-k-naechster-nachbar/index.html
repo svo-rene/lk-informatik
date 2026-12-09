@@ -18,6 +18,8 @@
 
 <p>In diesem Beispiel siehst du einen neuen Datenpunkt (grün) und seine 3 nächsten Nachbarn innerhalb des gestrichelten Kreises. Basierend auf der Mehrheit dieser Nachbarn würde der neue Punkt als „blau“ klassifiziert werden. Wenn du k auf 5 änderst, würde der neue Punkt als „rot“ klassifiziert werden.</p>
 
+<p>Im <a href="knn-labor.html">k-NN-Labor</a> kannst du den neuen Punkt selbst verschieben und k verändern.</p>
+
 <h2>3. Wie wird der Abstand zwischen zwei Datenpunkten berechnet?</h2>
 
 <p>Im vorherigen Abschnitt stand: „Berechne den Abstand zwischen dem neuen Datenpunkt und allen Trainingsdatenpunkten.“ Aber wie macht man das konkret? Damit k-NN überhaupt entscheiden kann, welche Punkte „nah“ beieinander liegen, braucht der Algorithmus eine mathematische Formel für den Abstand zwischen zwei Punkten.</p>
@@ -35,7 +37,7 @@
 <div class="beispiel klappbar">
             <details>
                 <summary>Beispiel 1 <span class="beispiel-kopf">einfach</span></summary>
-            <p><strong>Ausgangssituation:</strong> Zurück zum Beispiel aus Abschnitt 2: Jeder Punkt wird durch zwei Merkmale x und y beschrieben. Folgende sieben Trainingspunkte mit bekannter Klasse liegen vor:</p>
+            <p><strong>Ausgangssituation:</strong> Jeder Punkt wird durch zwei Merkmale x und y beschrieben. Folgende sieben Trainingspunkte mit bekannter Klasse liegen vor:</p>
             <table>
                 <thead>
                     <tr><th>Punkt</th><th>x</th><th>y</th><th>Klasse</th></tr>
@@ -84,13 +86,13 @@
             <p><strong>Für k = 5:</strong> Die 5 nächsten Nachbarn sind P4 (Blau), P3 (Rot), P5 (Blau), P2 (Rot) und P7 (Rot) → 2 × Blau, 3 × Rot → Mehrheit: <strong>Rot</strong>.</p>
                 </li>
             </ol>
-            <p><strong>Ergebnis:</strong> Das bestätigt genau, was die Grafik in Abschnitt 2 zeigt: Mit k = 3 wird der neue Punkt als „Blau“ klassifiziert, mit k = 5 dagegen als „Rot“. An diesem durchgerechneten Beispiel siehst du sehr konkret, warum die Wahl von k das Ergebnis so stark beeinflussen kann.</p>
+            <p><strong>Ergebnis:</strong> Wie in der Abbildung in Abschnitt 2 kippt auch hier die Vorhersage: Mit k = 3 wird der neue Punkt als „Blau“ klassifiziert, mit k = 5 dagegen als „Rot“. An diesem durchgerechneten Beispiel siehst du sehr konkret, warum die Wahl von k das Ergebnis so stark beeinflussen kann.</p>
             </details>
         </div>
 
 <h3>3.3 Merkmale skalieren</h3>
 
-<p>Der Abstand hängt von den Maßeinheiten ab. Haben Merkmale sehr unterschiedliche Wertebereiche, bestimmt das Merkmal mit den größten Zahlen fast allein den Abstand.</p>
+<p>Der Abstand hängt von den Maßeinheiten ab. Deshalb bringt man die Merkmale vorher auf vergleichbare Wertebereiche. Das heißt <strong>Skalierung</strong> oder <strong>Normierung</strong>. Haben Merkmale sehr unterschiedliche Wertebereiche, bestimmt das Merkmal mit den größten Zahlen fast allein den Abstand.</p>
 
 <div class="beispiel klappbar">
             <details>
@@ -99,13 +101,13 @@
             <ol>
                 <li><strong>Unskaliert:</strong> d(A, B) = √(40² + 1000²) ≈ 1000,8 und d(A, C) = √(2² + 10000²) ≈ 10000,0. B gilt als viel „ähnlicher“ zu A als C, obwohl B 40 Jahre älter ist – das Alter spielt praktisch keine Rolle. – <em>warum dieser Schritt:</em> Er zeigt die Falle, bevor wir klassifizieren.</li>
                 <li><strong>Neue Kundin unskaliert einordnen:</strong> d(N, A) = √(2² + 1000²) ≈ 1000,0; d(N, B) = √(38² + 0²) = 38; d(N, C) = √(0² + 9000²) = 9000. Nächster Nachbar ist B → Empfehlung „Hörbuch-Paket“ – <em>warum fragwürdig:</em> Die 22-Jährige wird der 60-Jährigen zugeordnet, nur weil das Einkommen fast gleich ist.</li>
-                <li><strong>Min-Max-Skalierung</strong> auf den Bereich 0 bis 1: <code>x' = (x − min) / (max − min)</code>. Mit Alter 20–60 und Einkommen 30.000–40.000 wird A = (0; 0), B = (1; 0,1), C = (0,05; 1). Jetzt ist d(A, B) ≈ 1,005 und d(A, C) ≈ 1,001 – beide Merkmale gehen gleichwertig ein. – <em>warum:</em> Minimum und Maximum stammen aus den Trainingsdaten; die neue Kundin wird mit denselben Werten skaliert.</li>
+                <li><strong>Min-Max-Skalierung</strong> auf den Bereich 0 bis 1: <code>x' = (x − min) / (max − min)</code>. Mit Alter 20–60 und Einkommen 30.000–40.000 wird A = (0; 0), B = (1; 0,1), C = (0,05; 1). Jetzt ist d(A, B) ≈ 1,005 und d(A, C) ≈ 1,001 – beide Merkmale gehen gleichwertig ein. – <em>warum:</em> Minimum und Maximum stammen aus den Trainingsdaten; die neue Kundin wird mit denselben Werten skaliert. Nur so liegen alle Punkte im selben Maßstab, und neue Daten verändern das Modell nicht nachträglich.</li>
                 <li><strong>Neue Kundin skalieren:</strong> Alter (22 − 20) / 40 = 0,05; Einkommen (31.000 − 30.000) / 10.000 = 0,1 → N = (0,05; 0,1) – <em>warum:</em> Abstände sind nur sinnvoll, wenn alle Punkte im selben Maßstab vorliegen.</li>
                 <li><strong>Skaliert einordnen:</strong> d(N, A) = √(0,05² + 0,1²) ≈ 0,112; d(N, B) = √(0,95² + 0²) = 0,95; d(N, C) = √(0² + 0,9²) = 0,9. Nächster Nachbar ist jetzt A → Empfehlung „Gaming-Paket“.</li>
                 <li><strong>Gegenprobe mit dem Manhattan-Abstand</strong> (Summe der Koordinatendifferenzen, siehe Seite 10.7, Abschnitt 2.2): d(N, A) = 0,05 + 0,1 = 0,15; d(N, B) = 0,95 + 0 = 0,95; d(N, C) = 0 + 0,9 = 0,9 → ebenfalls A – <em>warum:</em> So siehst du, dass das Ergebnis hier an der Skalierung hängt, nicht an der Wahl des Abstandsmaßes.</li>
             </ol>
             <p><strong>Ergebnis:</strong> Ohne Skalierung „Hörbuch-Paket“, mit Skalierung „Gaming-Paket“. Erst nach der Skalierung bestimmen beide Merkmale die Nachbarschaft.</p>
-            <p><strong>Kontrolle:</strong> Plausibilitätsprüfung – N ist gleich alt wie C und fast gleich alt wie A und verdient fast so viel wie A und B. Dass A der nächste Nachbar ist, passt zu dieser Einschätzung.</p>
+            <p><strong>Kontrolle:</strong> Plausibilitätsprüfung – N ist gleich alt wie C und fast gleich alt wie A und verdient so viel wie B und fast so viel wie A. Dass A der nächste Nachbar ist, passt zu dieser Einschätzung.</p>
             </details>
         </div>
 
