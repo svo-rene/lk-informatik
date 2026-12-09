@@ -105,7 +105,7 @@
 <pre class="darstellung"><code>ki-projekt-weinsorten/
 ├── README.md                 Projektbeschreibung (eine verantwortliche Person)
 ├── plan.md                   Gantt-Diagramm, Abweichungen, Risiken, Zuständigkeiten (eine verantwortliche Person)
-├── modell_&lt;vorname&gt;.ipynb    eigenes Notebook, je Person
+├── notebook_&lt;vorname&gt;.ipynb    eigenes Notebook, je Person
 ├── dokumente/                gemeinsame Texte: Quellen, Recherche, Notizen
 └── kanban/                   vor jedem Check ein Bild des Boards</code></pre>
 
@@ -121,14 +121,14 @@ Gruppe: Lena, Tom, Ali
 |-------|----------------|
 | README.md | Tom |
 | plan.md | Ali |
-| modell_lena.ipynb | Lena |
-| modell_tom.ipynb | Tom |
-| modell_ali.ipynb | Ali |</code></pre>
+| notebook_lena.ipynb | Lena |
+| notebook_tom.ipynb | Tom |
+| notebook_ali.ipynb | Ali |</code></pre>
 
 <p>Für das ganze Projekt gelten vier Regeln:</p>
 
 <ol>
-            <li><strong>Jede Person arbeitet in ihrem eigenen Notebook</strong> (<code>modell_lena.ipynb</code>). Nur Lena lädt diese Datei hoch.</li>
+            <li><strong>Jede Person arbeitet in ihrem eigenen Notebook</strong> (<code>notebook_lena.ipynb</code>). Nur Lena lädt diese Datei hoch.</li>
             <li><strong>Jede gemeinsame Datei hat eine verantwortliche Person.</strong> Wer dort etwas geändert haben möchte, schreibt es als Kommentar in ein Issue.</li>
             <li><strong>Jeder Commit bekommt eine Nachricht, die sagt, was passiert ist</strong> (Abschnitt 5.2).</li>
             <li><strong>Am Ende jeder Arbeitsphase hochladen.</strong> JupyterLite speichert nur im Browser, und die Historie zeigt euren Weg.</li>
@@ -137,7 +137,7 @@ Gruppe: Lena, Tom, Ali
 <div class="hinweis">
             <details>
                 <summary>Hinweis: Warum eigene Notebooks?</summary>
-                <p>Lädt jemand eine Datei hoch, die es schon gibt, wird sie <strong>vollständig ersetzt</strong>. Git führt dabei nichts zusammen und warnt auch nicht. Arbeiten zwei Personen an derselben Datei, verschwindet also die Arbeit von einer der beiden. Mit eigenen Notebooks kann das nicht passieren, und die Historie zeigt eindeutig, wer welches Modell trainiert hat.</p>
+                <p>Lädt jemand eine Datei hoch, die es schon gibt, wird sie <strong>vollständig ersetzt</strong>. Git führt dabei nichts zusammen und warnt auch nicht. Arbeiten zwei Personen an derselben Datei, verschwindet also die Arbeit von einer der beiden. Mit eigenen Notebooks kann das nicht passieren, und die Historie zeigt eindeutig, wer was gemacht hat.</p>
             </details>
         </div>
 
@@ -162,7 +162,7 @@ Erledigt, wenn: Tiefe gewählt, Deutung zu Paket 5 geschrieben.
         </ol>
 
 <figure>
-            <img src="../img/git_42_issue_neu.jpg" alt="Formular Neues Issue in der Vorschau mit Titel Vergleich und gemeinsames Fazit, User Story und zwei Kästchen; rechts Projekte Sprintboard KI-Projekt und zwei Zuständige" style="max-width:100%; border:1px solid #ccc">
+            <img src="../img/git_42_issue_neu.jpg" alt="Formular Neues Issue in der Vorschau mit Titel Paket 7: k-NN in Thonny programmieren, Beschreibung mit Erledigt, wenn und je einem Kästchen für zwei Personen; rechts Projekte Board KI-Projekt und zwei Zuständige" style="max-width:100%; border:1px solid #ccc">
             <figcaption>Bild 4: Ein neues Issue. Rechts sind das Board („Projekte“) und die zuständigen Personen gewählt.</figcaption>
         </figure>
 
@@ -175,8 +175,8 @@ Erledigt, wenn: Tiefe gewählt, Deutung zu Paket 5 geschrieben.
 <p>Öffnet das Board (Reiter „Projekte“). Sobald jemand aus der Gruppe mit einem Paket anfängt, zieht ihr die Karte mit der Maus nach <strong>„In Progress“</strong>. So sieht jeder, woran gerade gearbeitet wird.</p>
 
 <figure>
-            <img src="../img/git_47_board_sprint.jpg" alt="Board Sprintboard KI-Projekt mit vier Spalten Backlog, To Do, In Progress und Done, je zwei Karten wie Daten erkunden und Baseline, Entscheidungsbaum für Weinsorten oder Grobplanung mit Gantt in plan.md, jeweils mit Nummer, Zähler der Kästchen und Bild der zuständigen Person" style="max-width:100%; border:1px solid #ccc">
-            <figcaption>Bild 5: Das Board mitten im Projekt. Jede Karte zeigt, wie viele Kästchen schon abgehakt sind (z.&nbsp;B. 3 / 3), und unten rechts, wer zuständig ist.</figcaption>
+            <img src="../img/git_47_board_sprint.jpg" alt="Board KI-Projekt mit vier Spalten: Backlog mit den Paketen 7 bis 12, To Do mit den Paketen 5 und 6, In Progress mit Paket 4 und Zähler 1 / 2, Done mit den erledigten Paketen; jede Karte mit Nummer, Zähler der Kästchen und Bildern der zuständigen Personen" style="max-width:100%; border:1px solid #ccc">
+            <figcaption>Bild 5: Das Board mitten im Projekt. Jede Karte zeigt, wie viele Kästchen schon abgehakt sind (z.&nbsp;B. 1 / 2), und unten rechts, wer zuständig ist.</figcaption>
         </figure>
 
 <h3>5.2 Am Notebook arbeiten und hochladen</h3>
@@ -184,7 +184,7 @@ Erledigt, wenn: Tiefe gewählt, Deutung zu Paket 5 geschrieben.
 <ol>
             <li><strong>Neueste Fassung holen:</strong> im Repo dein Notebook anklicken und mit dem Pfeil <strong>herunterladen</strong>.</li>
             <li><strong>Bearbeiten:</strong> in <a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener">jupyterlite.inf7.eu</a> hochladen und darin arbeiten (vgl. 11.4).</li>
-            <li><strong>Sichern:</strong> in JupyterLite Rechtsklick auf die Datei → <em>Download</em>. Hat der Browser eine Zahl angehängt (<code>modell_lena(1).ipynb</code>), die Datei zurückbenennen.</li>
+            <li><strong>Sichern:</strong> in JupyterLite Rechtsklick auf die Datei → <em>Download</em>. Hat der Browser eine Zahl angehängt (<code>notebook_lena(1).ipynb</code>), die Datei zurückbenennen.</li>
             <li><strong>Hochladen:</strong> im Repo <strong>„Datei hinzufügen“</strong> → <strong>„Datei hochladen“</strong>, Datei in das Feld ziehen.</li>
             <li><strong>Commit-Nachricht</strong> in die erste Zeile schreiben, alles andere so lassen und <strong>„Änderungen committen“</strong> klicken.</li>
         </ol>
@@ -237,8 +237,8 @@ Erledigt, wenn: Tiefe gewählt, Deutung zu Paket 5 geschrieben.
         </ul>
 
 <figure>
-            <img src="../img/git_41_repo_dateien.jpg" alt="Startseite des Repos ki-projekt-weinsorten mit 6 Commits, Ordnern dokumente und kanban, Dateien .gitignore, modell_richter.ipynb, plan.md, README.md und neben jeder Datei die letzte Commit-Nachricht" style="max-width:100%; border:1px solid #ccc">
-            <figcaption>Bild 8: Die Startseite des Repos. Neben jeder Datei steht die letzte Commit-Nachricht, <code>#2</code> und <code>#5</code> führen zu den Issues.</figcaption>
+            <img src="../img/git_41_repo_dateien.jpg" alt="Startseite des Repos ki-projekt-weinsorten mit 16 Commits, Ordnern dokumente und kanban, Dateien .gitignore, notebook_richter.ipynb, plan.md, README.md und neben jeder Datei die letzte Commit-Nachricht" style="max-width:100%; border:1px solid #ccc">
+            <figcaption>Bild 8: Die Startseite des Repos. Neben jeder Datei steht die letzte Commit-Nachricht, <code>#2</code> führt zum Issue.</figcaption>
         </figure>
 
 <h2>7. Das Gantt-Diagramm in plan.md</h2>
@@ -310,7 +310,7 @@ gantt
                 <tr><td>Jemand sieht das Repo nicht.</td><td>Noch nicht als Mitarbeiter eingetragen (3.3) oder noch nie angemeldet.</td></tr>
                 <tr><td>Jemand sieht kein „Datei hinzufügen“.</td><td>Nur Leserechte: in der Mitarbeiter-Liste auf „Schreibrechte“ stellen.</td></tr>
                 <tr><td>Eine Änderung ist verschwunden.</td><td>Jemand hat eine ältere Fassung derselben Datei hochgeladen. In der Datei auf „Verlauf“ klicken, den alten Stand ansehen und die fehlende Änderung neu eintragen. Verloren ist nichts.</td></tr>
-                <tr><td>Es gibt plötzlich <code>modell_lena(1).ipynb</code>.</td><td>Falsche Datei löschen (Mülleimer in der Dateiansicht), Datei mit richtigem Namen hochladen.</td></tr>
+                <tr><td>Es gibt plötzlich <code>notebook_lena(1).ipynb</code>.</td><td>Falsche Datei löschen (Mülleimer in der Dateiansicht), Datei mit richtigem Namen hochladen.</td></tr>
                 <tr><td>Das Issue ist nicht auf dem Board.</td><td>Im Issue rechts bei „Projekte“ auf das Zahnrad klicken und das Board wählen.</td></tr>
                 <tr><td>Versehentlich „neuen Branch … Pull-Request“ gewählt.</td><td>Pull-Request schließen und die Datei noch einmal mit „Direkt in den Branch ‚main‘ einchecken“ hochladen.</td></tr>
             </tbody>
@@ -346,7 +346,7 @@ gantt
                     <li>Alle melden sich auf git.inf7.eu an und tauschen ihre Benutzernamen aus.</li>
                     <li>Eine Person legt das private Repository an, lädt die anderen mit Schreibrechten und die Lehrkräfte mit Leserechten ein und legt das Board mit der Vorlage „Einfaches Kanban“ an.</li>
                     <li>Die Person für <code>README.md</code> trägt Gruppe und Zuständigkeiten ein.</li>
-                    <li>Jede Person lädt die <a href="../notebooks/11-5_projektvorlage.ipynb" download>Projektvorlage</a> herunter, benennt sie in <code>modell_&lt;vorname&gt;.ipynb</code> um und lädt sie mit einer aussagekräftigen Commit-Nachricht hoch.</li>
+                    <li>Jede Person lädt die <a href="../notebooks/11-5_projektvorlage.ipynb" download>Projektvorlage</a> herunter, benennt sie in <code>notebook_&lt;vorname&gt;.ipynb</code> um und lädt sie mit einer aussagekräftigen Commit-Nachricht hoch.</li>
                 </ol>
                 <p>Alle prüfen am Ende, ob sie das Repo mit „Privat“ und „Datei hinzufügen“ sehen.</p>
             </details>
@@ -358,11 +358,11 @@ gantt
                 <p>In einem Gruppenrepository stehen diese Commits. Daneben steht, was tatsächlich geändert wurde:</p>
                 <table>
                     <tr><th>Nachricht</th><th>tatsächliche Änderung</th></tr>
-                    <tr><td><code>Update modell_tom.ipynb</code></td><td>Tom hat k bei k-NN von 3 auf 5 geändert, weil die Validierungsgenauigkeit damit von 0,87 auf 0,91 stieg.</td></tr>
+                    <tr><td><code>Update notebook_tom.ipynb</code></td><td>Tom hat k bei k-NN von 3 auf 5 geändert, weil die Validierungsgenauigkeit damit von 0,87 auf 0,91 stieg.</td></tr>
                     <tr><td><code>fertig</code></td><td>Ali hat die Konfusionsmatrix der Testdaten ergänzt. Das war Issue #7.</td></tr>
                     <tr><td><code>asdf</code></td><td>Mia hat in <code>plan.md</code> die Abweichungen für KW 49 eingetragen.</td></tr>
                     <tr><td><code>Änderungen</code></td><td>Lena hat in ihrem Notebook eine Skalierung eingebaut und im Abschnitt „Tests“ drei Testfälle ergänzt.</td></tr>
-                    <tr><td><code>Alle Dateien hochgeladen</code></td><td>Ben hat <code>modell_ben.ipynb</code>, die <code>README.md</code> und ein Bild des Boards in einem Upload hochgeladen.</td></tr>
+                    <tr><td><code>Alle Dateien hochgeladen</code></td><td>Ben hat <code>notebook_ben.ipynb</code>, die <code>README.md</code> und ein Bild des Boards in einem Upload hochgeladen.</td></tr>
                 </table>
                 <ol type="a">
                     <li><strong>Formuliere</strong> für jede Zeile eine bessere Commit-Nachricht.</li>
