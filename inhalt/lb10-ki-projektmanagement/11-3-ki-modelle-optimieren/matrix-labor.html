@@ -51,6 +51,7 @@
     var b, modus = '', bezug = 0, gewaehlt = null;
     function el(id) { return document.getElementById(id); }
     function komma(x) { return x.toFixed(3).replace('.', ','); }
+    function gleich(z, nn) { return (z * 1000) % nn === 0 ? ' = ' : ' ≈ '; }
     function summe() { var s = 0, i, j; for (i = 0; i < b.m.length; i++) { for (j = 0; j < b.m.length; j++) { s += b.m[i][j]; } } return s; }
     function zeichne() {
         var n = b.klassen.length, i, j, h = '<table class="ml-matrix"><thead><tr><th></th>';
@@ -97,15 +98,15 @@
         if (modus === 'gen') {
             for (i = 0; i < n; i++) { z += b.m[i][i]; teile.push(b.m[i][i]); }
             nn = summe();
-            return 'Genauigkeit = richtige Vorhersagen / alle = (' + teile.join(' + ') + ') / ' + nn + ' = ' + z + ' / ' + nn + ' ≈ ' + komma(z / nn) + '. Frage: Wie viele Vorhersagen stimmen insgesamt?';
+            return 'Genauigkeit = richtige Vorhersagen / alle = (' + teile.join(' + ') + ') / ' + nn + ' = ' + z + ' / ' + nn + gleich(z, nn) + komma(z / nn) + '. Frage: Wie viele Vorhersagen stimmen insgesamt?';
         }
         z = b.m[bezug][bezug];
         if (modus === 'prae') {
             for (i = 0; i < n; i++) { nn += b.m[i][bezug]; teile.push(b.m[i][bezug]); }
-            return 'Präzision für „' + b.klassen[bezug] + '“ = ' + z + ' / (' + teile.join(' + ') + ') = ' + z + ' / ' + nn + ' ≈ ' + komma(z / nn) + '. Nenner ist die Spalte. Frage: Wenn das Modell „' + b.klassen[bezug] + '“ sagt, wie oft stimmt das?';
+            return 'Präzision für „' + b.klassen[bezug] + '“ = ' + z + ' / (' + teile.join(' + ') + ') = ' + z + ' / ' + nn + gleich(z, nn) + komma(z / nn) + '. Nenner ist die Spalte. Frage: Wenn das Modell „' + b.klassen[bezug] + '“ sagt, wie oft stimmt das?';
         }
         for (i = 0; i < n; i++) { nn += b.m[bezug][i]; teile.push(b.m[bezug][i]); }
-        return 'Sensitivität für „' + b.klassen[bezug] + '“ = ' + z + ' / (' + teile.join(' + ') + ') = ' + z + ' / ' + nn + ' ≈ ' + komma(z / nn) + '. Nenner ist die Zeile. Frage: Wie viele der tatsächlichen „' + b.klassen[bezug] + '“ findet das Modell?';
+        return 'Sensitivität für „' + b.klassen[bezug] + '“ = ' + z + ' / (' + teile.join(' + ') + ') = ' + z + ' / ' + nn + gleich(z, nn) + komma(z / nn) + '. Nenner ist die Zeile. Frage: Wie viele der tatsächlichen „' + b.klassen[bezug] + '“ findet das Modell?';
     }
     function neu() { b = BEISPIELE[el('ml-wahl').value]; modus = ''; gewaehlt = null; zeichne(); el('ml-meldung').textContent = 'Klicke ein Feld oder eine Kennzahl an.'; }
     function feldKlick(e) {

@@ -103,7 +103,7 @@
                 </ol>
                 <p><strong>Ergebnis:</strong> Stufe 3. Erst dieses eine Modell wird am Ende mit den Testdaten geprüft.</p>
                 <p><strong>Kontrolle:</strong> Bei Stufe 3 liegen Training und Validierung nah beieinander (0,90 und 0,86), bei Stufe 6 weit auseinander (1,00 und 0,78).</p>
-                <p>Nicht jede Messreihe zeigt Overfitting so deutlich. Bleiben beide Werte bis zur größten Stufe dicht beieinander, gibt es keins. Auch dann gilt: der kleinste Wert des Hyperparameters, der die höchste Validierungsgenauigkeit erreicht.</p>
+                <p>Nicht jede Messreihe zeigt Overfitting so deutlich. Bleiben beide Werte bis zur größten Stufe dicht beieinander, gibt es keins. Auch dann gilt: Unter den Werten mit der höchsten Validierungsgenauigkeit wählt man das einfachste Modell, hier also die kleinste Stufe.</p>
             </details>
         </div>
 
@@ -280,7 +280,7 @@
 
 <h3>5.2 Vergleich mit einer Baseline</h3>
 
-<p>Ob ein Testergebnis gut ist, sieht man erst im Vergleich. Die <strong>Baseline</strong> (deutsch: Vergleichswert) ist ein absichtlich dummes Modell, das gar nichts aus den Merkmalen lernt. Meist sagt es einfach immer die häufigste Klasse aus den Trainingsdaten vorher. Dein eigenes Modell ist nur dann etwas wert, wenn es auf denselben Daten <strong>deutlich besser</strong> ist als diese Baseline. Vergleiche also Validierung mit Validierung und Test mit Test.</p>
+<p>Ob ein Testergebnis gut ist, sieht man erst im Vergleich. Die <strong>Baseline</strong> (deutsch: Vergleichswert) ist die Genauigkeit eines absichtlich dummen Modells, das gar nichts aus den Merkmalen lernt. Meist sagt es einfach immer die häufigste Klasse aus den Trainingsdaten vorher. Dein eigenes Modell ist nur dann etwas wert, wenn es auf denselben Daten <strong>deutlich besser</strong> ist als diese Baseline. Vergleiche also Validierung mit Validierung und Test mit Test.</p>
 
 <table>
             <thead>

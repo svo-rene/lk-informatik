@@ -76,15 +76,16 @@
             <div class="klab-meldung" id="pl-meldung"></div>
         </div>
     </div>
-    <p class="klab-klein">Kreis: Soll = 1, Quadrat: Soll = 0. Die orange Gerade trennt die Punkte, bei denen das Neuron feuert (schraffierte Seite), von den anderen. Das Lernen verschiebt diese Gerade.</p>
+    <p class="klab-klein">Kreis: Soll = 1, Quadrat: Soll = 0. Die orange Gerade trennt die Punkte, bei denen das Neuron feuert (schraffierte Seite), von den anderen. Punkte genau auf der Geraden gehören zur schraffierten Seite. Das Lernen verschiebt diese Gerade.</p>
 </div>
 
 <h3>Zum Ausprobieren</h3>
 <ol>
     <li>Lernziel UND, Lernrate 0,2: Klicke „ein Beispiel“, bis ein ganzer Durchlauf ohne Fehler bleibt. Rechne den ersten Schritt, bei dem sich etwas ändert, von Hand nach.</li>
     <li>Wiederhole das mit ODER. Wie liegt die Gerade am Ende im Vergleich zu UND?</li>
-    <li>Stelle bei UND die Lernrate auf 0,05 und dann auf 0,5. Zähle jeweils die Durchläufe. Was passiert bei 0,5?</li>
-    <li>Wähle XOR und klicke zwanzigmal „ein ganzer Durchlauf“. Erkläre mit dem Bild, warum das Perzeptron nie fertig wird (Abschnitt 3 der Einführung).</li>
+    <li>Stelle bei ODER die Lernrate auf 0,05 und dann auf 0,5. Zähle jeweils die Durchläufe, bis das Perzeptron fertig ist.</li>
+    <li>Stelle bei UND die Lernrate auf 0,5 und beobachte die Gewichte über mehrere Durchläufe. Beschreibe, was passiert. Hinweis: UND ist lernbar. Weil Θ in diesem Labor fest bleibt, springen die Gewichte mit so großen Schritten aber jedes Mal über den passenden Bereich hinweg.</li>
+    <li>Wähle XOR und klicke dich mit „ein Beispiel“ durch drei Durchläufe. Beobachte, wie die Gerade hin- und herspringt. Erkläre mit dem Bild, warum das Perzeptron nie fertig wird (Abschnitt 3 der Einführung).</li>
 </ol>
 
 <script>
@@ -164,7 +165,7 @@
         }
         el('pl-tabelle').innerHTML = t + '</tbody></table>';
         var st = 'Durchlauf ' + epoche + ' | w₁ = ' + komma(w[0]) + ', w₂ = ' + komma(w[1]) + ', Θ = 0,7';
-        if (verlauf.length > 0) { st += ' | Fehler je Durchlauf: ' + verlauf.slice(-12).join(', '); }
+        if (verlauf.length > 0) { st += ' | Korrekturen je Durchlauf: ' + verlauf.slice(-12).join(', '); }
         el('pl-stand').textContent = st;
         el('pl-schritt').disabled = fertig; el('pl-epoche').disabled = fertig;
     }
@@ -185,7 +186,7 @@
             verlauf.push(fehlerInEpoche);
             if (fehlerInEpoche === 0) { fertig = true; m += ' Ein ganzer Durchlauf ohne Fehler: Das Perzeptron hat die Funktion gelernt.'; }
             else if (verlauf.length >= 12) { m += ' Schon ' + verlauf.length + ' Durchläufe, und es bleiben Fehler. Sieh dir die Fehlerzahlen an: Sie werden nicht kleiner.'; }
-            pos = 0; epoche++; fehlerInEpoche = 0;
+            pos = 0; if (!fertig) { epoche++; } fehlerInEpoche = 0;
         }
         return m;
     }
@@ -193,8 +194,9 @@
     el('pl-epoche').addEventListener('click', function () {
         var m = '', i, n = 4 - pos;
         for (i = 0; i < n; i++) { m = schritt(); if (fertig) { break; } }
-        var letzter = verlauf[verlauf.length - 1];
-        el('pl-meldung').textContent = 'Durchlauf ' + verlauf.length + ' beendet: ' + letzter + (letzter === 1 ? ' Beispiel' : ' Beispiele') + ' falsch, Gewichte jetzt w₁ = ' + komma(w[0]) + ', w₂ = ' + komma(w[1]) + '.' + (fertig ? ' Kein Fehler mehr: gelernt.' : (verlauf.length >= 12 ? ' Die Fehlerzahl wird nicht kleiner.' : ''));
+        var letzter = verlauf[verlauf.length - 1], sollJetzt = SOLL[el('pl-ziel').value], nochFalsch = 0, j;
+        for (j = 0; j < 4; j++) { if ((rund(w[0] * BSP[j][0] + w[1] * BSP[j][1]) >= THETA ? 1 : 0) !== sollJetzt[j]) { nochFalsch++; } }
+        el('pl-meldung').textContent = 'Durchlauf ' + verlauf.length + ' beendet: ' + letzter + (letzter === 1 ? ' Korrektur' : ' Korrekturen') + ' in diesem Durchlauf. Gewichte jetzt w₁ = ' + komma(w[0]) + ', w₂ = ' + komma(w[1]) + '. Mit diesen Gewichten ' + (nochFalsch === 1 ? 'ist noch 1 Beispiel' : 'sind noch ' + nochFalsch + ' Beispiele') + ' falsch.' + (fertig ? ' Kein Fehler mehr: gelernt.' : (verlauf.length >= 12 ? ' Die Fehlerzahl wird nicht kleiner.' : ''));
         zeichne2();
     });
     el('pl-ziel').addEventListener('change', start2);
