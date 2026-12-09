@@ -13,7 +13,7 @@
             <li><strong>Commit:</strong> ein gespeicherter Stand, wie ein Speicherpunkt im Spiel. Jeder Commit hat eine <strong>Commit-Nachricht</strong>, eine Person und einen Zeitpunkt. Ein Commit entsteht bei euch jedes Mal, wenn ihr eine Datei hochladet oder im Browser speichert.</li>
             <li><strong>Historie:</strong> die Liste aller Commits, die neuesten oben („… Commits“).</li>
             <li><strong>Mitarbeiter:</strong> die Personen, die im Repo mitarbeiten dürfen.</li>
-            <li><strong>Issue:</strong> eine Aufgabe, bei euch eine User Story (vgl. 11.2). Sie hat eine Nummer, z.&nbsp;B. <code>#5</code>, und eine zuständige Person.</li>
+            <li><strong>Issue:</strong> eine Aufgabe, bei euch ein Arbeitspaket (vgl. 11.5). Sie hat eine Nummer, z.&nbsp;B. <code>#5</code>, und eine zuständige Person.</li>
             <li><strong>Board:</strong> euer Kanban-Board im Repo. Jede Karte ist ein Issue.</li>
         </ul>
 
@@ -89,7 +89,7 @@
 
 <ol>
             <li>Reiter <strong>„Projekte“</strong> → <strong>„Neues Projekt“</strong>.</li>
-            <li>Titel eintragen, z.&nbsp;B. „Sprintboard KI-Projekt“.</li>
+            <li>Titel eintragen, z.&nbsp;B. „Board KI-Projekt“.</li>
             <li>Bei <strong>„Vorlage“</strong> <strong>„Einfaches Kanban“</strong> wählen → <strong>„Projekt erstellen“</strong>. Das Board hat dann die Spalten Backlog, To Do, In Progress und Done.</li>
         </ol>
 
@@ -105,9 +105,9 @@
 <pre class="darstellung"><code>ki-projekt-weinsorten/
 ├── README.md                 Projektbeschreibung (eine verantwortliche Person)
 ├── plan.md                   Gantt-Diagramm, Abweichungen, Risiken, Zuständigkeiten (eine verantwortliche Person)
-├── modell_&lt;vorname&gt;.ipynb    eigenes Modell, je Person
+├── modell_&lt;vorname&gt;.ipynb    eigenes Notebook, je Person
 ├── dokumente/                gemeinsame Texte: Quellen, Recherche, Notizen
-└── kanban/                   je Sprint ein Bild des Boards</code></pre>
+└── kanban/                   vor jedem Check ein Bild des Boards</code></pre>
 
 <p>Die Person, die das Repo angelegt hat, schreibt die Zuständigkeiten gleich oben in die <code>README.md</code>. Sie öffnet dazu die Datei, klickt auf den <strong>Stift</strong> und ersetzt den Inhalt zum Beispiel so:</p>
 
@@ -141,23 +141,23 @@ Gruppe: Lena, Tom, Ali
             </details>
         </div>
 
-<h2>4. User Stories als Issues anlegen</h2>
+<h2>4. Arbeitspakete als Issues anlegen</h2>
 
-<p>Jede Aufgabe aus eurer Planung wird ein Issue und damit eine Karte auf dem Board.</p>
+<p>Jedes Arbeitspaket eures Projekts (Tabelle auf Seite 11.5) wird ein Issue und damit eine Karte auf dem Board.</p>
 
 <ol>
             <li>Reiter <strong>„Issues“</strong> → <strong>„Neues Issue“</strong>.</li>
-            <li><strong>Titel:</strong> die Aufgabe in wenigen Wörtern, z.&nbsp;B. „Entscheidungsbaum für Weinsorten“.</li>
-            <li><strong>Beschreibung:</strong> die User Story und darunter, woran man erkennt, dass sie fertig ist. <code>- [ ]</code> vor einer Zeile ergibt ein Kästchen zum Abhaken:
-                <pre class="darstellung"><code>Als Projektmitglied möchte ich einen Entscheidungsbaum trainieren,
-damit wir ihn mit k-NN vergleichen können.
+            <li><strong>Titel:</strong> Nummer und Name des Pakets, z.&nbsp;B. „Paket 5: Baum am eigenen Datensatz“.</li>
+            <li><strong>Beschreibung:</strong> was zu tun ist und woran man erkennt, dass das Paket erledigt ist. <code>- [ ]</code> vor einer Zeile ergibt ein Kästchen zum Abhaken. Bei Paketen, die jede Person selbst bearbeitet, bekommt jede Person ein Kästchen:
+                <pre class="darstellung"><code>Entscheidungsbaum am eigenen Datensatz trainieren, Tiefe anpassen.
 
-Fertig, wenn:
-- [ ] Aufteilung Training/Validierung/Test im Notebook
-- [ ] Baumtiefe über die Validierung gewählt
-- [ ] einmal getestet und mit der Baseline verglichen</code></pre>
+Erledigt, wenn: Tiefe gewählt, Deutung zu Paket 5 geschrieben.
+
+- [ ] Lena
+- [ ] Tom
+- [ ] Ali</code></pre>
             </li>
-            <li>Rechts jeweils auf das <strong>Zahnrad</strong> klicken: bei <strong>„Projekte“</strong> euer Board wählen und bei <strong>„Zuständige“</strong> die Person, die die Aufgabe übernimmt.</li>
+            <li>Rechts jeweils auf das <strong>Zahnrad</strong> klicken: bei <strong>„Projekte“</strong> euer Board wählen, bei <strong>„Zuständige“</strong> alle, die das Paket bearbeiten, und bei <strong>„Fällig am“</strong> den Termin aus eurem Gantt-Diagramm.</li>
             <li>Mit <strong>„Vorschau“</strong> kontrollieren, dann <strong>„Issue erstellen“</strong>. Die Karte erscheint auf dem Board in der Spalte „Backlog“.</li>
         </ol>
 
@@ -166,13 +166,13 @@ Fertig, wenn:
             <figcaption>Bild 4: Ein neues Issue. Rechts sind das Board („Projekte“) und die zuständigen Personen gewählt.</figcaption>
         </figure>
 
-<p class="tipp">Achtet darauf, dass jede Person mindestens ein Issue zu ihrem eigenen Modell hat.</p>
+<p class="tipp">Am Ende müssen alle zwölf Pakete als Karte auf dem Board liegen.</p>
 
 <h2>5. In jeder Arbeitsphase</h2>
 
 <h3>5.1 Aufgabe nehmen</h3>
 
-<p>Öffnet das Board (Reiter „Projekte“). Wer mit einer Aufgabe anfängt, zieht ihre Karte mit der Maus nach <strong>„In Progress“</strong>. So sieht jeder, wer gerade woran arbeitet.</p>
+<p>Öffnet das Board (Reiter „Projekte“). Sobald jemand aus der Gruppe mit einem Paket anfängt, zieht ihr die Karte mit der Maus nach <strong>„In Progress“</strong>. So sieht jeder, woran gerade gearbeitet wird.</p>
 
 <figure>
             <img src="../img/git_47_board_sprint.jpg" alt="Board Sprintboard KI-Projekt mit vier Spalten Backlog, To Do, In Progress und Done, je zwei Karten wie Daten erkunden und Baseline, Entscheidungsbaum für Weinsorten oder Grobplanung mit Gantt in plan.md, jeweils mit Nummer, Zähler der Kästchen und Bild der zuständigen Person" style="max-width:100%; border:1px solid #ccc">
@@ -206,7 +206,7 @@ Fertig, wenn:
 <h3>5.3 Aufgabe abschließen</h3>
 
 <ol>
-            <li>Im Issue die erledigten <strong>Kästchen anklicken</strong>.</li>
+            <li>Im Issue dein <strong>Kästchen anklicken</strong>, sobald du das Paket erledigt hast. Die nächsten beiden Schritte folgen erst, wenn alle Kästchen abgehakt sind.</li>
             <li>Unten einen kurzen Kommentar schreiben, was erledigt ist, und <strong>„Mit Kommentar schließen“</strong> klicken.</li>
             <li>Auf dem Board die Karte nach <strong>„Done“</strong> ziehen.</li>
         </ol>
@@ -216,12 +216,12 @@ Fertig, wenn:
             <figcaption>Bild 7: Ein erledigtes Issue. Alle Kästchen sind abgehakt, der Commit mit <code>#1</code> erscheint im Verlauf.</figcaption>
         </figure>
 
-<h3>5.4 Am Ende jedes Sprints</h3>
+<h3>5.4 Vor jedem Check</h3>
 
 <ul>
-            <li><strong>Board festhalten:</strong> Bildschirmfoto des Boards machen und in den Ordner <code>kanban/</code> hochladen, z.&nbsp;B. <code>kanban/sprint2.jpg</code>. Das Board zeigt immer nur den aktuellen Stand. Die Bilder zeigen euren Verlauf.</li>
+            <li><strong>Board festhalten:</strong> Bildschirmfoto des Boards machen und in den Ordner <code>kanban/</code> hochladen, z.&nbsp;B. <code>kanban/check1.jpg</code>. Das Board zeigt immer nur den aktuellen Stand. Die Bilder zeigen euren Verlauf.</li>
             <li><strong>Plan prüfen:</strong> Die verantwortliche Person aktualisiert <code>plan.md</code> (Abschnitt 7).</li>
-            <li><strong>Kurz zurückschauen:</strong> Was ist fertig, was nehmen wir in den nächsten Sprint mit? Offene Punkte werden Issues für den nächsten Sprint.</li>
+            <li><strong>Kurz zurückschauen:</strong> Was ist fertig, was liegt hinter dem Plan? Legt fest, wie ihr den Rückstand aufholt.</li>
         </ul>
 
 <p class="tipp">Einen Ordner legst du beim Hochladen an: Auf der Seite „Datei hochladen“ steht oben neben dem Repo-Namen das Feld „Verzeichnis erstellen …“. Dort <code>kanban</code> eintippen, dann die Datei ablegen.</p>
@@ -253,30 +253,26 @@ gantt
     axisFormat KW %V
     tickInterval 1week
 
-    section Lena (Baum)
-    Sprint 1 Daten         :done, 2027-01-11, 7d
-    Sprint 2 Modell        :active, 2027-01-18, 7d
-    Sprint 3 Test          :2027-01-25, 7d
+    section Start
+    Pakete 1 bis 3            :done, 2026-11-27, 7d
 
-    section Tom (k-NN)
-    Sprint 1 Daten         :done, 2027-01-11, 7d
-    Sprint 2 Modell        :active, 2027-01-18, 7d
-    Sprint 3 Test          :2027-01-25, 7d
+    section Entscheidungsbaum
+    Paket 4 Baum von Hand     :active, 2026-12-04, 7d
+    Paket 5 Baum am Datensatz :2026-12-11, 3d
 
     section Meilensteine
-    Check 1                :milestone, 2027-01-18, 0d
-    Check 2                :milestone, 2027-01-25, 0d
-    Check 3                :milestone, 2027-02-01, 0d
-    Leistungskontrolle     :milestone, 2027-02-05, 0d
+    Kurztest                  :milestone, 2026-12-14, 0d
+    Check 1                   :milestone, 2026-12-18, 0d
+    Check 2                   :milestone, 2027-01-08, 0d
 ```</code></pre>
 
-<p>Die Daten im Beispiel sind ausgedacht. Eure Termine für die Checks nennt euch eure Lehrkraft. Die ersten fünf Zeilen und die letzte Zeile übernehmt ihr unverändert. Ändern müsst ihr nur:</p>
+<p>Das Beispiel zeigt nur den Anfang: Die Pakete 6 bis 12 fehlen, und alle Termine und Dauern sind ausgedacht. Die Termine für Kurztest und Checks nennt euch eure Lehrkraft. Die ersten fünf Zeilen und die letzte Zeile übernehmt ihr unverändert. Ändern müsst ihr nur:</p>
 
 <table>
             <thead><tr><th>Zeile</th><th>Bedeutung</th></tr></thead>
             <tbody>
-                <tr><td><code>section Lena</code></td><td>ein Abschnitt je Person mit ihrem Verfahren, dazu einer für die Meilensteine</td></tr>
-                <tr><td><code>Sprint 3 Test :2027-01-25, 7d</code></td><td>ein Arbeitspaket: Name, Doppelpunkt, <strong>Start</strong> (Jahr-Monat-Tag), <strong>Dauer</strong> in Tagen (<code>7d</code> = eine Woche)</td></tr>
+                <tr><td><code>section Entscheidungsbaum</code></td><td>ein Abschnitt für zusammengehörige Pakete, dazu einer für die Meilensteine</td></tr>
+                <tr><td><code>Paket 5 Baum am Datensatz :2026-12-11, 3d</code></td><td>ein Arbeitspaket: Name, Doppelpunkt, <strong>Start</strong> (Jahr-Monat-Tag), <strong>Dauer</strong> in Tagen (<code>7d</code> = eine Woche)</td></tr>
                 <tr><td><code>done,</code> vor dem Datum</td><td>fertig (grauer Balken)</td></tr>
                 <tr><td><code>active,</code> vor dem Datum</td><td>läuft gerade (heller Balken)</td></tr>
                 <tr><td>nichts davor</td><td>geplant (dunkler Balken)</td></tr>
@@ -284,23 +280,25 @@ gantt
             </tbody>
         </table>
 
+<p class="tipp">Die Dauer zählt Kalendertage, nicht Unterrichtsstunden. Rechnet eure Richtzeiten deshalb erst in Unterrichtstage um: Was schafft ihr in der Doppelstunde am Montag, was in den drei Stunden am Freitag?</p>
+
 <figure>
-            <img src="../img/git_45_gantt_code.jpg" alt="plan.md im Bearbeitungsmodus mit dem Mermaid-Gantt-Code: Abschnitte Richter (Baum), Hermsdörfer (k-NN) mit je drei Sprints und Abschnitt Meilensteine mit Check 1 bis 3 und Leistungskontrolle" style="max-width:100%; border:1px solid #ccc">
+            <img src="../img/git_45_gantt_code.jpg" alt="plan.md im Bearbeitungsmodus mit dem Mermaid-Gantt-Code: Abschnitte Start, Entscheidungsbaum und Meilensteine mit den Paketen 1 bis 5, Kurztest, Check 1 und Check 2" style="max-width:100%; border:1px solid #ccc">
             <figcaption>Bild 9: Der Gantt-Text in <code>plan.md</code>, bearbeitet im Browser mit dem Stift.</figcaption>
         </figure>
 
 <figure>
-            <img src="../img/git_44_gantt.jpg" alt="Gezeichnetes Gantt-Diagramm mit je drei Sprint-Balken für zwei Personen, grauem fertigem, hellem laufendem und dunklem geplantem Balken, roter Linie für heute und Rauten für Check 1 bis 3 und die Leistungskontrolle; darunter Tabelle Ist: Abweichungen vom Plan" style="max-width:100%; border:1px solid #ccc">
+            <img src="../img/git_44_gantt.jpg" alt="Gezeichnetes Gantt-Diagramm mit grauem fertigem Balken für die Pakete 1 bis 3, hellem laufendem Balken für Paket 4, dunklem geplantem Balken für Paket 5, roter Linie für heute und Rauten für Kurztest, Check 1 und Check 2; darunter die Tabelle Ist: Abweichungen vom Plan" style="max-width:100%; border:1px solid #ccc">
             <figcaption>Bild 10: So zeichnet git.inf7.eu das Diagramm. Die rote Linie ist heute.</figcaption>
         </figure>
 
-<p><strong>Soll und Ist:</strong> Die Termine im Diagramm sind euer <strong>Soll</strong>. Ihr verschiebt sie nicht. Am Ende jedes Sprints setzt ihr nur <code>done,</code> bzw. <code>active,</code> neu. Ein Balken links der roten Linie, der noch nicht grau ist, ist im Verzug. Was anders lief als geplant, tragt ihr unter dem Diagramm ein, das ist euer <strong>Ist</strong>:</p>
+<p><strong>Soll und Ist:</strong> Die Termine im Diagramm sind euer <strong>Soll</strong>. Ihr verschiebt sie nicht. Vor jedem Check setzt ihr nur <code>done,</code> bzw. <code>active,</code> neu. Ein Balken links der roten Linie, der noch nicht grau ist, ist im Verzug. Was anders lief als geplant, tragt ihr unter dem Diagramm ein, das ist euer <strong>Ist</strong>:</p>
 
 <pre class="darstellung"><code>## Ist: Abweichungen vom Plan
 
 | Woche | Was lief anders? | Was tun wir? |
 |-------|------------------|--------------|
-| Sprint 1 | Tom: Merkmalsauswahl dauerte länger als geplant | Tom wählt in Sprint 2 nur k über die Validierung, Lena hilft beim Test |</code></pre>
+| KW 50 | Paket 4 dauerte zwei Stunden länger als geplant | Paket 5 beginnt später; Paket 7 schieben wir hinter den Kurztest |</code></pre>
 
 <p class="tipp">Zeigt die Vorschau statt des Diagramms eine Fehlermeldung, liegt es fast immer an einem fehlenden Doppelpunkt, einem Komma oder einem Datum im falschen Format. Im Namen eines Arbeitspakets darf kein Doppelpunkt stehen.</p>
 
