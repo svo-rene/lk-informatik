@@ -612,3 +612,31 @@ pre .token.deleted { color: #ff5370 !important; }
 }
 .ziel-thema:hover { border-color: var(--akzent); }
 .ziel-titel em { font-style: normal; font-weight: 400; color: var(--text-3); }
+
+/* ---------- Selbsttest (Antworten prüfen) ---------- */
+.selbsttest { margin: 1.4em 0; }
+.st-fragen { list-style: none; margin: 0; padding: 0; counter-reset: st; }
+.st-fragen > li { margin: 0; padding: 0.9em 0; border-top: 1px solid var(--linie); }
+.st-fragen > li.st-text { border-top: 2px solid var(--linie-stark); color: var(--text); }
+.st-fragen > li.st-text table { margin-bottom: 0; }
+.st-frage { counter-increment: st; }
+.st-frage > p { margin: 0 0 0.5em; }
+.st-frage > p::before { content: counter(st) ". "; font-weight: 600; color: var(--text-2); }
+.st-frage input, .st-frage select {
+    font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--linie-stark); border-radius: 8px; padding: 0.35em 0.6em;
+}
+.st-frage input { width: 9em; }
+.st-frage.richtig input, .st-frage.richtig select { border-color: var(--hinweis); }
+.st-frage.falsch input, .st-frage.falsch select { border-color: var(--aufgabe); }
+.st-urteil { margin-left: 0.7em; font-size: 0.92rem; }
+.st-frage.richtig .st-urteil { color: var(--hinweis); font-weight: 600; }
+.st-frage.falsch .st-urteil { color: var(--aufgabe); }
+.st-pruefen {
+    font: inherit; font-weight: 600; color: #fff; background: var(--akzent);
+    border: 0; border-radius: 8px; padding: 0.5em 1.3em; cursor: pointer;
+}
+.st-pruefen:hover { filter: brightness(1.1); }
+.st-stand { margin-left: 0.8em; font-weight: 600; color: var(--text-2); }
+.selbsttest.bestanden .st-stand { color: var(--hinweis); }
+@media (max-width: 600px) { .st-urteil { display: block; margin: 0.4em 0 0; } }

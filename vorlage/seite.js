@@ -378,3 +378,46 @@
         window.dispatchEvent(new Event("resize"));
     });
 })();
+
+/* Selbsttest: Antworten prüfen, ohne Lösungen zu zeigen (auf der Seite steht nur eine Prüfsumme) */
+(function () {
+    function norm(s) {
+        s = String(s).trim().toLowerCase().replace(/\s+/g, " ").replace(/,/g, ".");
+        if (/^-?\d+(\.\d+)?$/.test(s)) return String(parseFloat(s));
+        return s;
+    }
+    function summe(t) {
+        var h = 5381;
+        for (var i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) % 4294967296;
+        return h.toString(16);
+    }
+    document.querySelectorAll(".selbsttest").forEach(function (box) {
+        var fragen = box.querySelectorAll(".st-frage");
+        var stand = box.querySelector(".st-stand");
+        function pruefen() {
+            var richtig = 0, offen = 0;
+            fragen.forEach(function (f, i) {
+                var feld = f.querySelector("input, select");
+                var urteil = f.querySelector(".st-urteil");
+                f.classList.remove("richtig", "falsch");
+                if (!feld.value.trim()) { offen++; urteil.textContent = ""; return; }
+                if (summe(box.dataset.name + "|" + i + "|" + norm(feld.value)) === f.dataset.h) {
+                    richtig++;
+                    f.classList.add("richtig");
+                    urteil.textContent = "✓ stimmt";
+                } else {
+                    f.classList.add("falsch");
+                    urteil.textContent = "✗ stimmt noch nicht – lies noch einmal: " + f.dataset.hilfe;
+                }
+            });
+            stand.textContent = richtig === fragen.length
+                ? "Alles richtig – Selbsttest bestanden."
+                : richtig + " von " + fragen.length + " richtig" + (offen ? ", " + offen + " noch offen" : "");
+            box.classList.toggle("bestanden", richtig === fragen.length);
+        }
+        box.querySelector(".st-pruefen").addEventListener("click", pruefen);
+        fragen.forEach(function (f) {
+            f.querySelector("input, select").addEventListener("keydown", function (e) { if (e.key === "Enter") pruefen(); });
+        });
+    });
+})();
