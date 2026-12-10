@@ -1,0 +1,1114 @@
+<style>
+    /* nur für das Kanban-Spiel auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.5em 0.6em; align-items: center; margin: 0.6em 0; }
+    .klab button { font: inherit; font-size: 0.95rem; padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button:disabled { opacity: 0.45; cursor: default; }
+    .klab table { display: block; max-width: 100%; overflow-x: auto; margin: 0.4rem 0; }
+    .klab table th, .klab table td { padding: 0.25em 0.55em; text-align: center; }
+    .klab table td.links, .klab table th.links { text-align: left; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.4em; }
+    .klab-meldung p { margin: 0.2em 0; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .kb-marke { font-weight: 600; margin-right: 0.3em; }
+
+    .kb-team { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0.6em 0; }
+    .klab button.kb-person { flex: 1 1 8.5em; min-width: 0; display: flex; gap: 0.6em; align-items: center; text-align: left; color: var(--text, #222); border-color: var(--linie-stark, #c9ced8); padding: 0.4em 0.6em; }
+    .klab button.kb-person.an { background: var(--akzent, #1d4ed8); border-color: var(--akzent, #1d4ed8); color: #fff; }
+    .kb-person small { display: block; font-size: 0.82rem; }
+    .kb-wuerfel { flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 2.1em; height: 2.1em; padding: 4px; box-sizing: border-box; border: 1px solid var(--linie-stark, #c9ced8); border-radius: 5px; background: var(--bg, #fff); }
+    .kb-wuerfel span { border-radius: 50%; }
+    .kb-wuerfel span.an { background: var(--text, #222); }
+
+    .kb-board { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: stretch; margin: 0.6em 0; }
+    .kb-spalte { flex: 1 1 7.5em; min-width: 0; box-sizing: border-box; background: var(--bg, #fff); border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; padding: 0.4em; }
+    .kb-spalte h4 { margin: 0 0 0.4em 0; font-size: 0.95rem; }
+    .kb-spalte h4 span { font-weight: 400; color: var(--text-2, #555); }
+    .kb-spalte.voll { border-color: var(--akzent, #1d4ed8); }
+    .klab button.kb-karte { display: block; width: 100%; box-sizing: border-box; text-align: left; margin: 0 0 0.35em 0; padding: 0.3em 0.45em; color: var(--text, #222); border-color: var(--linie-stark, #c9ced8); background: var(--bg-weich, #f8f9fb); font-size: 0.88rem; }
+    .klab button.kb-karte.heute { border-color: var(--akzent, #1d4ed8); border-width: 2px; }
+    .klab button.kb-karte.gesperrt { border-style: dashed; opacity: 0.7; }
+    .klab button.kb-karte.fertig { cursor: default; }
+    .kb-balken { display: block; height: 5px; margin: 0.25em 0; background: var(--linie, #e2e2e2); border-radius: 3px; overflow: hidden; }
+    .kb-balken span { display: block; height: 100%; background: var(--akzent, #1d4ed8); }
+    .kb-aufwand { float: right; margin-left: 0.4em; color: var(--text-2, #555); }
+    .kb-info { display: block; font-size: 0.8rem; color: var(--text-2, #555); }
+    .kb-kopf { display: inline-block; min-width: 1.3em; padding: 0 0.15em; box-sizing: border-box; text-align: center; border: 1px solid var(--akzent, #1d4ed8); border-radius: 0.7em; font-size: 0.75rem; font-weight: 600; color: var(--akzent, #1d4ed8); background: var(--bg, #fff); }
+    .kb-kopf.voll { background: var(--akzent, #1d4ed8); color: #fff; }
+    .kb-stand { display: flex; flex-wrap: wrap; gap: 0.3em 1.4em; margin: 0.6em 0; }
+    .kb-stand strong { font-size: 1.1rem; }
+    .kb-bild { max-width: 26em; }
+    .kb-bild svg { display: block; width: 100%; height: auto; }
+    .kb-liste { margin: 0.3em 0; padding: 0; list-style: none; }
+    .kb-liste li { margin: 0.15em 0; }
+    .kb-chip { display: inline-block; margin: 0.1em 0.2em 0.1em 0; padding: 0.05em 0.5em; border: 1px solid var(--linie-stark, #c9ced8); border-radius: 0.8em; background: var(--bg, #fff); font-size: 0.85rem; }
+    .klab.kb-hefter { border: 2px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); }
+    .kb-hefter ul { margin-bottom: 0; }
+    .kb-chip.wertlos, .kb-wertlos { text-decoration: line-through; color: var(--text-2, #555); }
+    .klab td.kb-knoepfe { white-space: nowrap; }
+    .klab td.kb-knoepfe button { padding: 0.05em 0.5em; margin: 0 0.1em; }
+</style>
+
+<p>Die Redaktion der Schülerzeitung „Flurfunk“ wünscht sich eine Website. Nora, Ben und Samira bauen sie – und <strong>du</strong> steuerst das Team über ein Kanban-Board. Das Board hat dieselben Spalten wie später euer Board im Git-Repo: „To Do“, „In Progress“ (auf der Einführungsseite „In Bearbeitung“), „Review“ und „Done“ („Erledigt“).</p>
+
+<p class="klab-hefter-start" style="border-left:5px solid var(--akzent);background:var(--bg-weich);border-radius:8px;padding:.6rem 1rem"><strong>Hefter bereitlegen:</strong> Schreib die Überschrift des Spiels in deinen Hefter. Die Antworten auf die Fragen und Aufträge auf dieser Seite schreibst du darunter – kurz, in ganzen Sätzen. Was davon das Wichtigste ist, steht ganz unten im Kasten „Das gehört in den Hefter“.</p>
+
+<p class="klab-klein"><strong>Schnellstart für 15 Minuten (zu zweit):</strong> Stufe 1 (etwa 7 Minuten): Runde 1 mit WIP-Limit „unbegrenzt“ – verteile drei Tage lang selbst, dann klicke „Automatisch bis Tag 20“. Runde 2 mit WIP-Limit 2 genauso. Danach „Limits vergleichen“. Bearbeite die Aufgaben 1 bis 3. Stufe 2 (etwa 8 Minuten): Szenario „Die Redaktion ändert ihre Wünsche“ einmal klassisch und einmal agil; „Weiter bis zum nächsten Ereignis“ spart Klicks. Danach „Vorgehen vergleichen“. Bearbeite die Aufgaben 7 und 9. Alle anderen Aufgaben sind für später oder wenn Zeit bleibt.</p>
+
+<h2>Stufe 1: Board-Alltag</h2>
+
+<p>Zwölf Karten liegen in „To Do“. Jede Karte hat einen Aufwand in Punkten. Du hast 20 Tage. Über dem Board stellst du das <strong>WIP-Limit</strong> ein (WIP = Work in Progress): So viele Karten dürfen höchstens gleichzeitig in „In Progress“ liegen.</p>
+
+<p>Jeden Tag würfelt jede Person ihre Arbeitspunkte. Wähle eine Person und klicke auf eine Karte, an der sie heute arbeiten soll. Mit „Nächster Tag“ wird gearbeitet. Es zählt nur, was in „Done“ liegt. Probiere es einfach aus – die genauen Regeln kannst du aufklappen.</p>
+
+<details>
+    <summary>Alle Regeln</summary>
+    <ul>
+        <li>Karte in „To Do“: Die Person zieht sie nach „In Progress“ und arbeitet daran. Die Karte gehört jetzt ihr.</li>
+        <li>Karte in „In Progress“: Die Person arbeitet weiter oder hilft. Wer hilft, bringt nur die halben Punkte; höchstens zwei Personen je Karte.</li>
+        <li>Karte in „Review“: Die Person liest die Karte gegen – aber nie ihre eigene. Ein Review kostet 3 Punkte.</li>
+        <li>Manchmal findet das Review einen Fehler. Dann geht die Karte zurück nach „In Progress“. Je länger sie auf ihr Review gewartet hat, desto mehr Nacharbeit ist nötig.</li>
+        <li>Wer mehrere eigene Karten in „In Progress“ hat, verliert für jede weitere Karte einen Punkt am Tag (Umschalten kostet).</li>
+        <li>Manchmal hängt eine Karte einen Tag fest, weil eine Rückfrage an die Redaktion offen ist.</li>
+        <li>Punkte, die nach dem letzten Handgriff an einer Karte übrig sind, verfallen.</li>
+        <li>Ein zweiter Klick auf dieselbe Karte nimmt die Person wieder weg.</li>
+    </ul>
+</details>
+
+<div class="klab" id="kb1"></div>
+
+<h3>Entdecken: Aufgaben zu Stufe 1 für den Hefter</h3>
+<ol>
+    <li>Spiele eine Runde mit dem WIP-Limit „unbegrenzt“ so, wie es viele Teams tun: Jede Person zieht eine neue Karte, sobald sie Zeit hat. Notiere aus der Tabelle unter dem Board: Done an Tag 10, Done an Tag 20, Durchlaufzeit und „halbfertig im Mittel“.</li>
+    <li>Spiele eine zweite Runde mit einem WIP-Limit deiner Wahl und notiere dieselben vier Zahlen. Vergleiche beide Runden in der Tabelle und im Diagramm. Achte nicht nur auf „Done an Tag 20“ (das hängt stark vom Würfelglück ab), sondern vor allem auf „Done an Tag 10“, die Durchlaufzeit und „halbfertig“. Was fällt dir auf?</li>
+    <li>Klicke auf „Limits vergleichen“. Welches WIP-Limit ist für dieses Team am besten? Begründe mit zwei Spalten der Tabelle.</li>
+    <li>Beschreibe, was bei „unbegrenzt“ mit den Karten passiert und warum das Team trotz voller Auslastung erst viel später die ersten fertigen Karten liefert.</li>
+    <li>Auch Limit 1 hat einen Nachteil. Welchen? Achte auf die Spalte „ohne Arbeit“.</li>
+    <li>Stelle auf „ohne Review“ und vergleiche noch einmal. Was kostet die Spalte „Review“, und was bringt sie?</li>
+</ol>
+
+<h2>Stufe 2: Die Kundin ändert ihre Meinung</h2>
+
+<p>Dasselbe Projekt, dasselbe Team. Jetzt arbeitet das Team von allein (WIP-Limit 2, mit Review), und du planst. Jede Karte hat einen <strong>Wert</strong> für die Redaktion (1 bis 5). Du entscheidest über die Reihenfolge – einmal klassisch, einmal agil. Der Knopf ⤒ setzt eine Karte ganz nach oben.</p>
+
+<ul>
+    <li><strong>Klassisch:</strong> Du legst am Anfang den ganzen Plan fest. Geliefert wird einmal, wenn alle geplanten Karten in „Done“ liegen; geplant ist Tag 25. Erst dann sieht die Redaktion das Ergebnis. Eine Änderung am Plan braucht einen Änderungsantrag: Das Team plant sechs Tage lang neu.</li>
+    <li><strong>Agil in Sprints:</strong> Ein Sprint dauert 5 Tage. Nach jedem Sprint zeigst du der Redaktion im Sprint Review die fertigen Karten und ordnest das Product Backlog neu. Review und Planning kosten Zeit: Am Tag danach zählt jeder Würfel nur halb. Nach Tag 25 (fünf Sprints) ist Schluss – was dann nicht in „Done“ liegt, fehlt.</li>
+</ul>
+
+<div class="klab" id="kb2"></div>
+
+<h3>Entdecken: Aufgaben zu Stufe 2 für den Hefter</h3>
+<ol start="7">
+    <li>Spiele das Szenario „Die Redaktion ändert ihre Wünsche“ einmal klassisch und einmal agil. Notiere für beide Kundenzufriedenheit, verschwendete Arbeit und Termin (mit fehlenden Karten). Beschreibe: Wann erfährt das Team von der Änderung, und was hat die Redaktion an Tag 25 in der Hand?</li>
+    <li>Klassisch hast du an Tag 8 zwei Möglichkeiten. Probiere beide aus und notiere wieder die drei Angaben.</li>
+    <li>Ein einzelnes Projekt hängt stark vom Würfelglück ab. Klicke deshalb auf „Vorgehen vergleichen“ und übertrage die Tabelle mit den Mittelwerten in deinen Hefter. Vergleiche die drei Vorgehen: Welches hält den Termin, welches liefert den ganzen Umfang (keine fehlenden Karten), bei welchem steckt die meiste Arbeit in Karten ohne Wert? Erkläre, warum kein Vorgehen in allen drei Punkten vorn liegt.</li>
+    <li>Im agilen Vorgehen bleibt am Ende oft etwas offen. Warum ist die Redaktion trotzdem zufrieden?</li>
+    <li>Stelle das Szenario „Die Anforderungen stehen fest“ ein und klicke noch einmal auf „Vorgehen vergleichen“. Welches Vorgehen schneidet jetzt besser ab, und woran liegt das?</li>
+    <li>Im Spiel darf jede Karte jederzeit begonnen werden. Überlege: Was ändert sich, wenn Karten voneinander abhängen (wie Fundament, Wände und Dach) oder wenn ein Termin mit anderen Firmen fest abgestimmt ist? Wann ist klassische Planung die bessere Wahl?</li>
+</ol>
+
+<div class="klab kb-hefter">
+    <p><strong>Das gehört in den Hefter</strong></p>
+    <ul>
+        <li><strong>Kanban-Board</strong> und <strong>WIP-Limit</strong> (Work in Progress): Schreibe zu beiden Begriffen eine Definition in eigenen Worten. Ergänze ein Beispiel aus deinem Spiel: Welches WIP-Limit hattest du eingestellt, und was hat sich dadurch auf dem Board verändert? (Aufgaben 1 bis 5)</li>
+        <li><strong>Review:</strong> Notiere in einem Satz, was in der Spalte „Review“ mit einer Karte geschieht, und ein Beispiel aus deinem Spiel mit Zahlen aus der Tabelle. (Aufgabe 6)</li>
+        <li><strong>Sprint</strong>, <strong>Sprint Review</strong> und <strong>Product Backlog</strong>: Schreibe zu jedem Begriff eine Definition und dazu, was du in Stufe 2 an dieser Stelle getan hast. (Aufgaben 7 und 10)</li>
+        <li><strong>Klassisches und agiles Projektmanagement:</strong> Halte je einen Satz fest, wie in beiden Vorgehensweisen geplant wird. Ergänze die Mittelwerte aus „Vorgehen vergleichen“ (Kundenzufriedenheit, verschwendete Arbeit, Termin, fehlende Karten) als Beispiel und einen Satz, wann welches Vorgehen passt. (Aufgaben 9, 11 und 12)</li>
+    </ul>
+</div>
+
+<p class="klab-klein">Die Tagesleistung auszuwürfeln ist eine Idee aus Brettspiel-Simulationen wie getKanban. Regeln, Karten und Texte dieses Spiels sind eigene.</p>
+
+<script>
+(function () {
+    // ---------- Daten und Stellschrauben ----------
+    var NAMEN = ["Nora", "Ben", "Samira"];
+    // Name, Aufwand in Punkten, Wert für die Redaktion (nur Stufe 2), wird in Stufe 2 wertlos?
+    var KARTEN = [
+        ["Impressum und Datenschutz", 6, 3, false],
+        ["Kommentare unter Artikeln", 11, 4, true],
+        ["Startseite", 9, 5, false],
+        ["Suche", 9, 3, false],
+        ["Ausgabe als PDF zum Drucken", 9, 3, true],
+        ["Artikelseite", 8, 5, false],
+        ["Terminkalender", 9, 3, false],
+        ["Artikel schreiben und speichern", 11, 5, false],
+        ["Besucherzähler", 7, 2, true],
+        ["Bilder hochladen", 9, 4, false],
+        ["Rubriken", 7, 3, false],
+        ["Anmeldung für die Redaktion", 8, 4, false]
+    ];
+    var NEUE_WUENSCHE = [["Ansicht für das Handy", 9, 5], ["Seite für den Podcast", 8, 5]];
+
+    var TAGE = 20;              // Länge einer Runde
+    var REVIEW_PUNKTE = 3;      // so viele Punkte kostet ein Review
+    var FEHLER_QUOTE = 0.25;    // so oft steckt in einer Karte ein Fehler
+    var HAENGT_QUOTE = 0.15;    // so oft hängt eine bearbeitete Karte am nächsten Tag fest
+    var UMSCHALT_ABZUG = 1;     // Punktabzug pro Tag für jede weitere eigene Karte
+    var NACHARBEIT_MAX = 6;     // Nacharbeit nach einem Fehler: 1 Punkt je Wartetag, höchstens so viel
+    var PROJEKT_TAGE = 25;      // Stufe 2: geplante Dauer des Projekts
+    var SPRINT = 5;             // Stufe 2: Länge eines Sprints
+    var WECHSEL_TAG = 8;        // Stufe 2: nach diesem Tag ändert die Redaktion ihre Wünsche
+    var PLAN_TAGE = 6;          // Stufe 2: so lange dauert ein Änderungsantrag
+    var MISS_QUOTE = 0.2;       // Stufe 2: so oft hat sich die Redaktion eine Karte anders vorgestellt
+
+    function komma(x, stellen) {
+        return x.toFixed(stellen).replace(".", ",");
+    }
+
+    // ---------- Spielstand ----------
+    function neueKarte(s, name, aufwand, wert) {
+        var k = {
+            id: s.naechsteId, name: name, aufwand: aufwand, wert: wert, rest: aufwand,
+            spalte: "todo", besitzer: -1, start: 0, ende: 0,
+            reviewRest: 0, reviewSeit: 0, nacharbeit: false, fehler: false,
+            gesperrt: false, haengtMorgen: false, gezogenHeute: false, bearbeitet: false,
+            arbeit: 0, wirdWertlos: false, wertlos: false, istNach: false, ref: -1,
+            geliefert: false, missverstanden: false
+        };
+        s.naechsteId = s.naechsteId + 1;
+        return k;
+    }
+
+    function neuerStand(limit, mitReview) {
+        var s = {
+            tag: 1, limit: limit, mitReview: mitReview, karten: [], naechsteId: 0,
+            wuerfel: [0, 0, 0], plan: [-1, -1, -1], halbeKraft: false,
+            verlauf: [0], halbSumme: 0, verlust: 0, leerlauf: 0, tageGespielt: 0, meldungen: []
+        };
+        for (var i = 0; i < KARTEN.length; i++) {
+            var k = neueKarte(s, KARTEN[i][0], KARTEN[i][1], KARTEN[i][2]);
+            k.wirdWertlos = KARTEN[i][3];
+            s.karten.push(k);
+        }
+        wuerfeln(s);
+        return s;
+    }
+
+    function wuerfeln(s) {
+        for (var p = 0; p < NAMEN.length; p++) {
+            s.wuerfel[p] = 1 + Math.floor(Math.random() * 6);
+        }
+    }
+
+    function karte(s, id) {
+        for (var i = 0; i < s.karten.length; i++) {
+            if (s.karten[i].id === id) { return s.karten[i]; }
+        }
+        return null;
+    }
+
+    function zaehle(s, spalte) {
+        var n = 0;
+        for (var i = 0; i < s.karten.length; i++) {
+            if (s.karten[i].spalte === spalte) { n = n + 1; }
+        }
+        return n;
+    }
+
+    function planAnzahl(s, id) {
+        var n = 0;
+        for (var p = 0; p < NAMEN.length; p++) {
+            if (s.plan[p] === id) { n = n + 1; }
+        }
+        return n;
+    }
+
+    // Punktabzug einer Person, weil sie mehrere eigene Karten in „In Progress“ hat
+    function abzug(s, p) {
+        var eigene = 0;
+        for (var i = 0; i < s.karten.length; i++) {
+            if (s.karten[i].spalte === "prog" && s.karten[i].besitzer === p) { eigene = eigene + 1; }
+        }
+        var w = s.wuerfel[p];
+        if (s.halbeKraft) { w = Math.ceil(w / 2); }
+        var a = 0;
+        if (eigene > 1) { a = (eigene - 1) * UMSCHALT_ABZUG; }
+        if (a > w) { a = w; }
+        return a;
+    }
+
+    // Arbeitspunkte einer Person für heute
+    function kraft(s, p) {
+        var w = s.wuerfel[p];
+        if (s.halbeKraft) { w = Math.ceil(w / 2); }
+        return w - abzug(s, p);
+    }
+
+    // ---------- Personen einteilen ----------
+    function planLoesen(s, p) {
+        var id = s.plan[p];
+        if (id < 0) { return; }
+        s.plan[p] = -1;
+        var k = karte(s, id);
+        if (k.spalte === "prog" && k.gezogenHeute && k.besitzer === p) {
+            // heute gezogene Karte geht zurück nach „To Do“
+            for (var q = 0; q < NAMEN.length; q++) {
+                if (s.plan[q] === id) { s.plan[q] = -1; }
+            }
+            k.spalte = "todo"; k.besitzer = -1; k.start = 0; k.gezogenHeute = false;
+        }
+    }
+
+    // teilt Person p für heute der Karte k zu; gibt eine Fehlermeldung oder "" zurück
+    function zuweisen(s, p, k) {
+        if (s.plan[p] === k.id) { planLoesen(s, p); return ""; }
+        planLoesen(s, p);
+        if (k.spalte === "done") { return "„" + k.name + "“ ist schon fertig."; }
+        if (k.spalte === "todo") {
+            if (s.limit > 0 && zaehle(s, "prog") >= s.limit) {
+                return "WIP-Limit erreicht: In „In Progress“ liegen schon " + s.limit + " Karten. Erst etwas fertig machen – weiterarbeiten, helfen oder ein Review übernehmen.";
+            }
+            k.spalte = "prog"; k.besitzer = p; k.start = s.tag; k.gezogenHeute = true;
+            s.plan[p] = k.id;
+            return "";
+        }
+        if (k.spalte === "prog") {
+            if (k.gesperrt) { return "„" + k.name + "“ hängt heute fest: Die Rückfrage an die Redaktion ist noch offen."; }
+            if (planAnzahl(s, k.id) >= 2) { return "An „" + k.name + "“ arbeiten heute schon zwei Personen."; }
+            s.plan[p] = k.id;
+            return "";
+        }
+        if (k.spalte === "review") {
+            if (k.besitzer === p) { return NAMEN[p] + " hat „" + k.name + "“ selbst gebaut. Das Review muss jemand anderes machen."; }
+            if (planAnzahl(s, k.id) >= 1) { return "„" + k.name + "“ wird heute schon gelesen."; }
+            s.plan[p] = k.id;
+            return "";
+        }
+        return "";
+    }
+
+    // Hat Person p keine eigene Karte in Arbeit und wartet eine fremde Karte auf ihr Review?
+    function kannReview(s, p) {
+        var wartet = false;
+        for (var i = 0; i < s.karten.length; i++) {
+            var k = s.karten[i];
+            if (k.spalte === "prog" && k.besitzer === p && !k.gesperrt) { return false; }
+            if (k.spalte === "review" && k.besitzer !== p && planAnzahl(s, k.id) === 0) { wartet = true; }
+        }
+        return wartet;
+    }
+
+    // einfache Strategie: eigene Karte – neue Karte – Review – helfen
+    function autoPlan(s) {
+        var i, k, beste;
+        // zwei Durchgänge: Wer heute ein Review übernehmen könnte, wartet bis zum zweiten.
+        // So zieht die neue Karte zuerst, wer ohnehin kein Review machen kann.
+        for (var nr = 0; nr < 2 * NAMEN.length; nr++) {
+            var p = (s.tag + nr) % NAMEN.length;
+            if (s.plan[p] >= 0) { continue; }
+            if (nr < NAMEN.length && kannReview(s, p)) { continue; }
+            // 1. an der eigenen (ältesten) Karte weiterarbeiten
+            beste = null;
+            for (i = 0; i < s.karten.length; i++) {
+                k = s.karten[i];
+                if (k.spalte === "prog" && k.besitzer === p && !k.gesperrt && planAnzahl(s, k.id) < 2) {
+                    if (beste === null || k.start < beste.start) { beste = k; }
+                }
+            }
+            // 2. eine neue Karte ziehen, wenn das Limit es erlaubt
+            if (beste === null && (s.limit === 0 || zaehle(s, "prog") < s.limit)) {
+                for (i = 0; i < s.karten.length; i++) {
+                    if (s.karten[i].spalte === "todo") { beste = s.karten[i]; break; }
+                }
+            }
+            // 3. ein Review übernehmen (die Karte, die am längsten wartet)
+            if (beste === null) {
+                for (i = 0; i < s.karten.length; i++) {
+                    k = s.karten[i];
+                    if (k.spalte === "review" && k.besitzer !== p && planAnzahl(s, k.id) === 0) {
+                        if (beste === null || k.reviewSeit < beste.reviewSeit) { beste = k; }
+                    }
+                }
+            }
+            // 4. bei der Karte mit dem größten Rest helfen
+            if (beste === null) {
+                for (i = 0; i < s.karten.length; i++) {
+                    k = s.karten[i];
+                    if (k.spalte === "prog" && k.besitzer !== p && !k.gesperrt && planAnzahl(s, k.id) < 2) {
+                        if (beste === null || k.rest > beste.rest) { beste = k; }
+                    }
+                }
+            }
+            if (beste !== null) { zuweisen(s, p, beste); }
+        }
+    }
+
+    // ---------- ein Tag ----------
+    function fertig(s, k) {
+        k.spalte = "done"; k.ende = s.tag;
+    }
+
+    function tagAusfuehren(s) {
+        var p, i, k, punkte;
+        s.meldungen = [];
+        var kraefte = [];
+        for (p = 0; p < NAMEN.length; p++) { kraefte.push(kraft(s, p)); }
+        for (p = 0; p < NAMEN.length; p++) {
+            if (s.plan[p] < 0) {
+                s.leerlauf = s.leerlauf + 1;
+                s.meldungen.push(NAMEN[p] + " hatte nichts zu tun.");
+                continue;
+            }
+            k = karte(s, s.plan[p]);
+            punkte = kraefte[p];
+            s.verlust = s.verlust + abzug(s, p);
+            if (k.spalte === "prog") {
+                if (k.besitzer !== p) { punkte = Math.ceil(punkte / 2); }
+                if (punkte > k.rest) { punkte = k.rest; }
+                k.rest = k.rest - punkte;
+                k.bearbeitet = true;
+            } else {
+                if (punkte > k.reviewRest) { punkte = k.reviewRest; }
+                k.reviewRest = k.reviewRest - punkte;
+            }
+            k.arbeit = k.arbeit + punkte;
+        }
+        for (i = 0; i < s.karten.length; i++) {
+            k = s.karten[i];
+            if (k.spalte === "prog" && k.rest <= 0) {
+                if (s.mitReview) {
+                    k.spalte = "review"; k.reviewRest = REVIEW_PUNKTE; k.reviewSeit = s.tag;
+                    s.meldungen.push("„" + k.name + "“ ist gebaut und wartet auf ein Review.");
+                } else {
+                    if (!k.nacharbeit && Math.random() < FEHLER_QUOTE) { k.fehler = true; }
+                    fertig(s, k);
+                    s.meldungen.push("„" + k.name + "“ ist Done (ohne Review).");
+                }
+            } else if (k.spalte === "review" && k.reviewRest <= 0) {
+                if (!k.nacharbeit && Math.random() < FEHLER_QUOTE) {
+                    var nach = s.tag - k.reviewSeit;
+                    if (nach < 1) { nach = 1; }
+                    if (nach > NACHARBEIT_MAX) { nach = NACHARBEIT_MAX; }
+                    k.spalte = "prog"; k.rest = nach; k.nacharbeit = true;
+                    s.meldungen.push("Review von „" + k.name + "“: Fehler gefunden. Zurück nach „In Progress“, " + nach + " Punkt(e) Nacharbeit.");
+                } else {
+                    fertig(s, k);
+                    s.meldungen.push("Review von „" + k.name + "“ bestanden: Done.");
+                }
+            } else if (k.spalte === "prog" && k.bearbeitet && Math.random() < HAENGT_QUOTE) {
+                k.haengtMorgen = true;
+                s.meldungen.push("Rückfrage an die Redaktion: „" + k.name + "“ hängt morgen fest.");
+            }
+        }
+        for (i = 0; i < s.karten.length; i++) {
+            k = s.karten[i];
+            k.gesperrt = k.haengtMorgen; k.haengtMorgen = false;
+            k.gezogenHeute = false; k.bearbeitet = false;
+        }
+        s.halbSumme = s.halbSumme + zaehle(s, "prog") + zaehle(s, "review");
+        s.verlauf.push(zaehle(s, "done"));
+        s.tageGespielt = s.tageGespielt + 1;
+        s.tag = s.tag + 1;
+        s.plan = [-1, -1, -1];
+        s.halbeKraft = false;
+        wuerfeln(s);
+    }
+
+    // Kennzahlen einer Runde
+    function auswertung(s) {
+        var summe = 0, n = 0, fehler = 0;
+        for (var i = 0; i < s.karten.length; i++) {
+            var k = s.karten[i];
+            if (k.spalte === "done") {
+                n = n + 1;
+                summe = summe + (k.ende - k.start + 1);
+                if (k.fehler) { fehler = fehler + 1; }
+            }
+        }
+        var a = { done: n, dlz: 0, dlzSumme: summe, halb: 0, fehler: fehler, done10: 0, verlust: s.verlust, leerlauf: s.leerlauf };
+        if (n > 0) { a.dlz = summe / n; }
+        if (s.tageGespielt > 0) { a.halb = s.halbSumme / s.tageGespielt; }
+        if (s.verlauf.length > 10) { a.done10 = s.verlauf[10]; }
+        return a;
+    }
+
+    // spielt n ganze Runden mit der einfachen Strategie und mittelt
+    function simuliere(limit, mitReview, n) {
+        var m = { done: 0, done10: 0, dlz: 0, halb: 0, fehler: 0, verlust: 0, leerlauf: 0 };
+        var dlzSumme = 0, dlzAnzahl = 0;
+        for (var lauf = 0; lauf < n; lauf++) {
+            var s = neuerStand(limit, mitReview);
+            while (s.tag <= TAGE) { autoPlan(s); tagAusfuehren(s); }
+            var a = auswertung(s);
+            m.done = m.done + a.done / n;
+            m.done10 = m.done10 + a.done10 / n;
+            m.halb = m.halb + a.halb / n;
+            m.fehler = m.fehler + a.fehler / n;
+            m.verlust = m.verlust + a.verlust / n;
+            m.leerlauf = m.leerlauf + a.leerlauf / n;
+            dlzSumme = dlzSumme + a.dlzSumme;
+            dlzAnzahl = dlzAnzahl + a.done;
+        }
+        if (dlzAnzahl > 0) { m.dlz = dlzSumme / dlzAnzahl; }
+        return m;
+    }
+
+    // ---------- Darstellung: gemeinsame Bausteine ----------
+    function wuerfelHtml(n) {
+        var punkte = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+        var h = '<span class="kb-wuerfel" title="Würfel: ' + n + '">';
+        for (var i = 0; i < 9; i++) {
+            if (punkte[n].indexOf(i) >= 0) { h += '<span class="an"></span>'; } else { h += '<span></span>'; }
+        }
+        return h + '</span>';
+    }
+
+    function limitText(limit) {
+        if (limit === 0) { return "unbegrenzt"; }
+        return String(limit);
+    }
+
+    // sucht vom angeklickten Element aufwärts das Element mit data-akt
+    function aktion(e, box) {
+        var el = e.target;
+        while (el && el !== box) {
+            if (el.getAttribute && el.getAttribute("data-akt")) { return el; }
+            el = el.parentNode;
+        }
+        return null;
+    }
+
+    // ---------- Stufe 1 ----------
+    var box1 = document.getElementById("kb1");
+    var einst = { limit: 0, mitReview: true };
+    var s1 = neuerStand(einst.limit, einst.mitReview);
+    var wahl = 0;               // gewählte Person
+    var hinweis1 = "";
+    var runden1 = [];           // abgeschlossene Runden
+    var vergleich1 = "";
+
+    function naechstePerson() {
+        for (var nr = 1; nr <= NAMEN.length; nr++) {
+            var p = (wahl + nr) % NAMEN.length;
+            if (s1.plan[p] < 0) { wahl = p; return; }
+        }
+    }
+
+    function kartenHtml(s, spalte) {
+        var h = "";
+        for (var i = 0; i < s.karten.length; i++) {
+            var k = s.karten[i];
+            if (k.spalte !== spalte) { continue; }
+            var klasse = "kb-karte";
+            if (planAnzahl(s, k.id) > 0) { klasse += " heute"; }
+            if (k.gesperrt) { klasse += " gesperrt"; }
+            if (spalte === "done") { klasse += " fertig"; }
+            h += '<button type="button" class="' + klasse + '" data-akt="karte" data-id="' + k.id + '">' + k.name;
+            var info = "";
+            if (spalte === "todo") {
+                h += ' <span class="kb-aufwand">' + k.aufwand + '</span></button>';
+                continue;
+            } else if (spalte === "prog") {
+                var anteil = Math.round(100 * (k.aufwand - k.rest) / k.aufwand);
+                if (k.nacharbeit) { anteil = 90; info = "Nacharbeit: noch " + k.rest; } else { info = "noch " + k.rest + " von " + k.aufwand; }
+                h += '<span class="kb-balken"><span style="width:' + anteil + '%"></span></span>';
+                if (k.gesperrt) { info += " | hängt fest"; }
+            } else if (spalte === "review") {
+                info = "Review: noch " + k.reviewRest + " | wartet seit Tag " + k.reviewSeit;
+            } else {
+                info = (k.ende - k.start + 1) + " Tag(e)";
+            }
+            h += '<span class="kb-info">';
+            if (spalte === "prog" || spalte === "review") {
+                h += '<span class="kb-kopf" title="gebaut von ' + NAMEN[k.besitzer] + '">' + NAMEN[k.besitzer].charAt(0) + '</span> ';
+            }
+            h += info;
+            for (var p = 0; p < NAMEN.length; p++) {
+                if (s.plan[p] === k.id) { h += ' <span class="kb-kopf voll" title="heute: ' + NAMEN[p] + '">' + NAMEN[p].charAt(0) + '</span>'; }
+            }
+            h += '</span></button>';
+        }
+        return h;
+    }
+
+    function bildHtml() {
+        // Diagramm „Done über die Tage“
+        var b = 320, hoch = 170, l = 30, u = 24, o = 10, r = 12;
+        var n = KARTEN.length;
+        function x(tag) { return l + (b - l - r) * tag / TAGE; }
+        function y(anz) { return hoch - u - (hoch - u - o) * anz / n; }
+        function linie(verlauf) {
+            var pkt = "";
+            for (var t = 0; t < verlauf.length && t <= TAGE; t++) { pkt += x(t).toFixed(1) + "," + y(verlauf[t]).toFixed(1) + " "; }
+            return pkt;
+        }
+        var h = '<svg viewBox="0 0 ' + b + ' ' + hoch + '" role="img" aria-label="Diagramm: Karten in Done über die Tage">';
+        var t, a;
+        for (a = 0; a <= n; a += 4) {
+            h += '<line x1="' + l + '" y1="' + y(a) + '" x2="' + (b - r) + '" y2="' + y(a) + '" stroke="var(--linie, #e2e2e2)" stroke-width="1"/>';
+            h += '<text x="' + (l - 5) + '" y="' + (y(a) + 4) + '" text-anchor="end" font-size="10" fill="var(--text-2, #555)">' + a + '</text>';
+        }
+        for (t = 0; t <= TAGE; t += 5) {
+            h += '<text x="' + x(t) + '" y="' + (hoch - 8) + '" text-anchor="middle" font-size="10" fill="var(--text-2, #555)">' + (t === 0 ? "Tag 0" : t) + '</text>';
+        }
+        h += '<line x1="' + x(10) + '" y1="' + y(0) + '" x2="' + x(10) + '" y2="' + y(n) + '" stroke="var(--linie-stark, #c9ced8)" stroke-width="1" stroke-dasharray="2 3"/>';
+        var ab = 0;
+        if (runden1.length > 4) { ab = runden1.length - 4; }
+        for (var i = ab; i < runden1.length; i++) {
+            var v = runden1[i].verlauf;
+            h += '<polyline points="' + linie(v) + '" fill="none" stroke="var(--text-2, #555)" stroke-width="1.5" stroke-dasharray="5 3"/>';
+            var mitte = 8 + 2 * (i - ab);
+            h += '<text x="' + x(mitte) + '" y="' + (y(v[mitte]) - 4) + '" text-anchor="middle" font-size="10" fill="var(--text-2, #555)">R' + (i + 1) + '</text>';
+        }
+        if (s1.tag <= TAGE) {
+            h += '<polyline points="' + linie(s1.verlauf) + '" fill="none" stroke="var(--akzent, #1d4ed8)" stroke-width="2.5"/>';
+        }
+        return h + '</svg>';
+    }
+
+    function zeichne1() {
+        var s = s1, p, i;
+        var ende = s.tag > TAGE;
+        var limits = [1, 2, 3, 0];
+        var h = '<div class="klab-zeile"><span class="kb-marke">WIP-Limit für „In Progress“:</span>';
+        for (i = 0; i < limits.length; i++) {
+            h += '<button type="button" data-akt="limit" data-w="' + limits[i] + '"' + (einst.limit === limits[i] ? ' class="an"' : '') + '>' + limitText(limits[i]) + '</button>';
+        }
+        h += '</div><div class="klab-zeile"><span class="kb-marke">Spalte „Review“:</span>' +
+            '<button type="button" data-akt="review" data-w="1"' + (einst.mitReview ? ' class="an"' : '') + '>mit Review</button>' +
+            '<button type="button" data-akt="review" data-w="0"' + (einst.mitReview ? '' : ' class="an"') + '>ohne Review</button>' +
+            '<span class="klab-klein">Ein Klick auf eine Einstellung beginnt eine neue Runde.</span></div>';
+
+        if (ende) {
+            h += '<p><strong>Runde ' + runden1.length + ' ist vorbei.</strong> Wähle oben eine Einstellung für die nächste Runde.</p>';
+        } else {
+            h += '<p><strong>Runde ' + (runden1.length + 1) + ', Tag ' + s.tag + ' von ' + TAGE + '.</strong> Wähle eine Person, dann eine Karte.</p><div class="kb-team">';
+            for (p = 0; p < NAMEN.length; p++) {
+                var a = abzug(s, p);
+                var text = s.wuerfel[p] + (s.wuerfel[p] === 1 ? " Punkt" : " Punkte");
+                if (a > 0) { text = s.wuerfel[p] + " − " + a + " = " + kraft(s, p) + (kraft(s, p) === 1 ? " Punkt" : " Punkte"); }
+                var ziel = "noch frei";
+                if (s.plan[p] >= 0) {
+                    var zk = karte(s, s.plan[p]);
+                    ziel = "→ " + zk.name;
+                    if (zk.spalte === "review") { ziel = "→ Review: " + zk.name; }
+                    if (zk.spalte === "prog" && zk.besitzer !== p) { ziel = "→ hilft: " + zk.name; }
+                }
+                h += '<button type="button" class="kb-person' + (wahl === p ? ' an' : '') + '" data-akt="person" data-p="' + p + '">' +
+                    wuerfelHtml(s.wuerfel[p]) + '<span><strong>' + NAMEN[p] + '</strong><small>' + text + '</small><small>' + ziel + '</small></span></button>';
+            }
+            h += '</div>';
+        }
+        h += '<div class="klab-zeile">' +
+            '<button type="button" data-akt="selbst"' + (ende ? ' disabled' : '') + '>Team verteilt sich selbst</button>' +
+            '<button type="button" class="an" data-akt="tag"' + (ende ? ' disabled' : '') + '>Nächster Tag</button>' +
+            '<button type="button" data-akt="auto"' + (ende ? ' disabled' : '') + '>Automatisch bis Tag ' + TAGE + '</button></div>';
+
+        var nProg = zaehle(s, "prog");
+        var voll = s.limit > 0 && nProg >= s.limit;
+        h += '<div class="kb-board">' +
+            '<div class="kb-spalte"><h4>To Do <span>(' + zaehle(s, "todo") + ' | Zahl = Aufwand)</span></h4>' + kartenHtml(s, "todo") + '</div>' +
+            '<div class="kb-spalte' + (voll ? ' voll' : '') + '"><h4>In Progress <span>(' + nProg + (s.limit > 0 ? ' von ' + s.limit : '') + ')</span></h4>' + kartenHtml(s, "prog") + '</div>';
+        if (s.mitReview) {
+            h += '<div class="kb-spalte"><h4>Review <span>(' + zaehle(s, "review") + ')</span></h4>' + kartenHtml(s, "review") + '</div>';
+        }
+        h += '<div class="kb-spalte"><h4>Done <span>(' + zaehle(s, "done") + ')</span></h4>' + kartenHtml(s, "done") + '</div></div>';
+
+        h += '<div class="klab-meldung">';
+        if (hinweis1 !== "") { h += '<p><strong>' + hinweis1 + '</strong></p>'; }
+        for (i = 0; i < s.meldungen.length; i++) { h += '<p>' + s.meldungen[i] + '</p>'; }
+        if (hinweis1 === "" && s.meldungen.length === 0) {
+            h += '<p>„Team verteilt sich selbst“ teilt alle freien Personen nach einer einfachen Regel ein: eigene Karte weiterbauen – sonst neue Karte ziehen – sonst Review – sonst helfen.</p>';
+        }
+        h += '</div>';
+
+        var w = auswertung(s);
+        h += '<div class="kb-stand"><span>Done: <strong>' + w.done + '</strong> von ' + KARTEN.length + '</span>' +
+            '<span>halbfertig: <strong>' + (zaehle(s, "prog") + zaehle(s, "review")) + '</strong></span>' +
+            '<span>Durchlaufzeit im Mittel: <strong>' + (w.done > 0 ? komma(w.dlz, 1) + ' Tage' : '–') + '</strong></span>' +
+            '<span>durch Umschalten verloren: <strong>' + w.verlust + '</strong> Punkte</span></div>';
+        h += '<p class="klab-klein">Halbfertig ist jede Karte in „In Progress“ oder „Review“. Die Durchlaufzeit zählt die Tage vom Ziehen nach „In Progress“ bis „Done“.</p>';
+
+        h += '<div class="kb-bild">' + bildHtml() + '</div>' +
+            '<p class="klab-klein">Karten in „Done“ über die Tage. Durchgezogen: laufende Runde. Gestrichelt: frühere Runden (R1, R2 …). Die senkrechte Linie markiert Tag 10.</p>';
+
+        if (runden1.length > 0) {
+            h += '<table><tr><th>Runde</th><th>WIP-Limit</th><th>Review</th><th>Done an Tag 10</th><th>Done an Tag ' + TAGE + '</th><th>Durchlaufzeit (Tage)</th><th>halbfertig im Mittel</th><th>Umschalten (verlorene Punkte)</th><th>ohne Arbeit (Personentage)</th><th>unentdeckte Fehler</th></tr>';
+            for (i = 0; i < runden1.length; i++) {
+                var r = runden1[i];
+                h += '<tr><td>R' + (i + 1) + '</td><td>' + limitText(r.limit) + '</td><td>' + (r.mitReview ? "ja" : "nein") + '</td><td>' + r.a.done10 + '</td><td>' + r.a.done + '</td><td>' +
+                    (r.a.done > 0 ? komma(r.a.dlz, 1) : "–") + '</td><td>' + komma(r.a.halb, 1) + '</td><td>' + r.a.verlust + '</td><td>' + r.a.leerlauf + '</td><td>' + (r.mitReview ? "0" : r.a.fehler) + '</td></tr>';
+            }
+            h += '</table>';
+        }
+
+        h += '<div class="klab-zeile"><button type="button" data-akt="vergleich">Limits vergleichen (je 30 Runden automatisch)</button></div>' + vergleich1;
+        box1.innerHTML = h;
+    }
+
+    function rundeBeenden() {
+        runden1.push({ limit: s1.limit, mitReview: s1.mitReview, a: auswertung(s1), verlauf: s1.verlauf });
+        var a = runden1[runden1.length - 1].a;
+        hinweis1 = "Runde " + runden1.length + " ist vorbei: " + a.done + " von " + KARTEN.length + " Karten sind Done, an Tag 10 waren es " + a.done10 +
+            ". Durchlaufzeit im Mittel: " + (a.done > 0 ? komma(a.dlz, 1) + " Tage" : "–") + ". Alle Zahlen stehen unten in der Tabelle.";
+    }
+
+    function vergleichen() {
+        var limits = [1, 2, 3, 0];
+        var h = '<table><tr><th>WIP-Limit</th><th>Done an Tag 10</th><th>Done an Tag ' + TAGE + '</th><th>Durchlaufzeit (Tage)</th><th>halbfertig im Mittel</th><th>Umschalten (verlorene Punkte)</th><th>ohne Arbeit (Personentage)</th>' +
+            (einst.mitReview ? '' : '<th>unentdeckte Fehler</th>') + '</tr>';
+        for (var i = 0; i < limits.length; i++) {
+            var m = simuliere(limits[i], einst.mitReview, 30);
+            h += '<tr><td>' + limitText(limits[i]) + '</td><td>' + komma(m.done10, 1) + '</td><td>' + komma(m.done, 1) + '</td><td>' + komma(m.dlz, 1) + '</td><td>' +
+                komma(m.halb, 1) + '</td><td>' + komma(m.verlust, 1) + '</td><td>' + komma(m.leerlauf, 1) + '</td>' + (einst.mitReview ? '' : '<td>' + komma(m.fehler, 1) + '</td>') + '</tr>';
+        }
+        vergleich1 = h + '</table><p class="klab-klein">Mittelwerte aus je 30 Runden ' + (einst.mitReview ? 'mit' : 'ohne') + ' Review. Das Team hat sich dabei immer selbst verteilt. Jeder Klick würfelt neu.</p>';
+    }
+
+    box1.addEventListener("click", function (e) {
+        var el = aktion(e, box1);
+        if (el === null) { return; }
+        var akt = el.getAttribute("data-akt");
+        if (akt === "limit" || akt === "review") {
+            if (akt === "limit") { einst.limit = Number(el.getAttribute("data-w")); }
+            if (akt === "review") { einst.mitReview = el.getAttribute("data-w") === "1"; }
+            s1 = neuerStand(einst.limit, einst.mitReview);
+            wahl = 0; hinweis1 = ""; vergleich1 = "";
+        } else if (akt === "vergleich") {
+            vergleichen();
+        } else if (s1.tag > TAGE) {
+            return;
+        } else if (akt === "person") {
+            wahl = Number(el.getAttribute("data-p"));
+            hinweis1 = "";
+        } else if (akt === "karte") {
+            var k = karte(s1, Number(el.getAttribute("data-id")));
+            hinweis1 = zuweisen(s1, wahl, k);
+            if (hinweis1 === "" && s1.plan[wahl] >= 0) { naechstePerson(); }
+        } else if (akt === "selbst") {
+            autoPlan(s1);
+            hinweis1 = "";
+        } else if (akt === "tag") {
+            tagAusfuehren(s1);
+            wahl = 0; hinweis1 = "";
+            if (s1.tag > TAGE) { rundeBeenden(); }
+        } else if (akt === "auto") {
+            while (s1.tag <= TAGE) { autoPlan(s1); tagAusfuehren(s1); }
+            s1.meldungen = [];
+            rundeBeenden();
+        }
+        zeichne1();
+    });
+
+    zeichne1();
+
+    // ---------- Stufe 2 ----------
+    var box2 = document.getElementById("kb2");
+    var wahl2 = { modus: "klassisch", szenario: "wechsel" };
+    var s2 = neuesProjekt(wahl2.modus, wahl2.szenario);
+    var runden2 = [];
+    var vergleich2 = "";
+
+    function neuesProjekt(modus, szenario) {
+        var s = neuerStand(2, true);
+        s.modus = modus; s.szenario = szenario;
+        s.phase = "planen";         // planen – laeuft – entscheidung – ende
+        s.wechselOffen = false;     // agil: Wünsche geändert, aber noch nicht besprochen
+        s.wechselDa = false;
+        s.entscheidung = "";
+        s.planTage = 0;
+        s.lieferTag = 0;
+        s.halbNachReview = false;
+        s.text = [];
+        return s;
+    }
+
+    function offen(s) {
+        return zaehle(s, "todo") + zaehle(s, "prog") + zaehle(s, "review");
+    }
+
+    // Die Redaktion ändert ihre Wünsche. art: "durchziehen", "antrag" oder "agil"
+    function wechselAnwenden(s, art) {
+        var i, k;
+        for (i = 0; i < s.karten.length; i++) {
+            k = s.karten[i];
+            if (!k.wirdWertlos) { continue; }
+            k.wert = 0; k.wertlos = true;
+            if (art === "antrag" && k.spalte !== "done") { k.spalte = "weg"; }
+            if (art === "agil" && k.spalte !== "done") { k.spalte = "weg"; }
+        }
+        for (i = 0; i < NEUE_WUENSCHE.length; i++) {
+            k = neueKarte(s, NEUE_WUENSCHE[i][0], NEUE_WUENSCHE[i][1], NEUE_WUENSCHE[i][2]);
+            if (art === "durchziehen") { k.spalte = "wunsch"; }     // gewünscht, aber nicht im Plan
+            s.karten.push(k);
+        }
+        s.wechselDa = true;
+        s.wechselOffen = false;
+    }
+
+    function wechselText() {
+        var weg = "", neu = "", i;
+        for (i = 0; i < KARTEN.length; i++) {
+            if (KARTEN[i][3]) { weg += (weg === "" ? "" : ", ") + "„" + KARTEN[i][0] + "“"; }
+        }
+        for (i = 0; i < NEUE_WUENSCHE.length; i++) { neu += (neu === "" ? "" : " und ") + "„" + NEUE_WUENSCHE[i][0] + "“"; }
+        return "Die Redaktion hat umgedacht: " + weg + " braucht sie nicht mehr (Wert 0). Neu und sehr wichtig (Wert 5): " + neu + ".";
+    }
+
+    // Die Redaktion sieht die fertigen Karten. Manchmal hatte sie sich etwas anderes vorgestellt.
+    function zeigen(s, nachbessernMoeglich) {
+        var neu = [], i, k;
+        for (i = 0; i < s.karten.length; i++) {
+            k = s.karten[i];
+            if (k.spalte !== "done" || k.geliefert) { continue; }
+            k.geliefert = true;
+            if (s.szenario === "wechsel" && !k.istNach && !k.wirdWertlos && Math.random() < MISS_QUOTE) {
+                k.missverstanden = true;
+                if (nachbessernMoeglich) {
+                    var n = neueKarte(s, "Nachbessern: " + k.name, 3, k.wert / 2);
+                    n.istNach = true; n.ref = k.id;
+                    neu.push(n);
+                    s.text.push("Die Redaktion hatte sich „" + k.name + "“ anders vorgestellt. Neue Karte ganz oben im Product Backlog: „" + n.name + "“.");
+                } else {
+                    s.text.push("Die Redaktion hatte sich „" + k.name + "“ anders vorgestellt. Zum Nachbessern ist keine Zeit mehr: Die Karte zählt nur halb.");
+                }
+            }
+        }
+        for (i = neu.length - 1; i >= 0; i--) { s.karten.unshift(neu[i]); }
+    }
+
+    function projektEnde(s, tag) {
+        s.phase = "ende";
+        s.lieferTag = tag;
+    }
+
+    // ein Tag in Stufe 2: Das Team verteilt sich selbst.
+    function projektTag(s) {
+        autoPlan(s);
+        tagAusfuehren(s);
+        var tag = s.tag - 1;        // der Tag, der gerade zu Ende ging
+        s.text = [];
+        if (s.modus === "klassisch") {
+            if (offen(s) === 0 || tag >= 60) {
+                s.text.push("Tag " + tag + ": Alle geplanten Karten sind Done. Jetzt wird geliefert – die Redaktion sieht das Ergebnis zum ersten Mal.");
+                zeigen(s, false);
+                projektEnde(s, tag);
+            } else if (s.szenario === "wechsel" && tag === WECHSEL_TAG) {
+                s.phase = "entscheidung";
+                s.text.push("Tag " + tag + ": " + wechselText());
+                s.text.push("Dein Plan steht aber schon. Was tust du?");
+            }
+        } else {
+            if (s.szenario === "wechsel" && tag === WECHSEL_TAG) {
+                s.wechselOffen = true;
+                s.text.push("Tag " + tag + ": Die Redaktion hat neue Ideen. Der laufende Sprint bleibt, wie er ist – im Sprint Review nach Tag 10 erfährst du mehr.");
+            }
+            if (tag % SPRINT === 0) {
+                var letzter = tag >= PROJEKT_TAGE;
+                s.text.push("Sprint Review nach Tag " + tag + ": Die Redaktion sieht alle Karten in „Done“.");
+                zeigen(s, !letzter);
+                if (s.wechselOffen) {
+                    wechselAnwenden(s, "agil");
+                    s.text.push(wechselText() + " Karten ohne Wert, die noch nicht fertig sind, werden abgebrochen oder aus dem Product Backlog gestrichen. Die neuen Karten stehen ganz unten im Product Backlog.");
+                }
+                if (letzter || offen(s) === 0) {
+                    projektEnde(s, tag);
+                } else {
+                    s.phase = "planen";
+                    s.halbNachReview = true;
+                    s.text.push("Sprint Planning: Ordne das Product Backlog. Das Team zieht immer die oberste Karte.");
+                }
+            }
+        }
+    }
+
+    function projektStarten(s) {
+        s.phase = "laeuft";
+        if (s.halbNachReview) { s.halbeKraft = true; s.halbNachReview = false; }
+        s.text = [];
+    }
+
+    function entscheiden(s, art) {
+        s.entscheidung = art;
+        s.text = [];
+        if (art === "durchziehen") {
+            wechselAnwenden(s, "durchziehen");
+            s.phase = "laeuft";
+            s.text.push("Du ziehst den Plan durch. Das Team baut weiter, was geplant war.");
+        } else {
+            wechselAnwenden(s, "antrag");
+            for (var i = 0; i < PLAN_TAGE; i++) {
+                s.verlauf.push(zaehle(s, "done"));
+                s.tag = s.tag + 1;
+            }
+            s.planTage = PLAN_TAGE;
+            s.phase = "planen";
+            s.text.push("Änderungsantrag: Das Team hat " + PLAN_TAGE + " Tage lang neu geplant (jetzt ist Tag " + s.tag + "). Nicht fertige Karten ohne Wert sind gestrichen, die neuen Karten stehen unten im Plan. Ordne den Plan und lege ihn wieder fest.");
+        }
+    }
+
+    // Bewertung am Ende (oder Zwischenstand)
+    function wertung(s) {
+        var gewollt = 0, bekommen = 0, verschwendet = 0, fehlt = 0, i, k;
+        for (i = 0; i < s.karten.length; i++) {
+            k = s.karten[i];
+            if (k.wertlos) { verschwendet = verschwendet + k.arbeit; }
+            if (k.istNach || k.wertlos) { continue; }
+            gewollt = gewollt + k.wert;
+            if (k.spalte !== "done") { fehlt = fehlt + 1; continue; }
+            var faktor = 1;
+            if (k.missverstanden) {
+                faktor = 0.5;
+                for (var j = 0; j < s.karten.length; j++) {
+                    if (s.karten[j].istNach && s.karten[j].ref === k.id && s.karten[j].spalte === "done") { faktor = 1; }
+                }
+            }
+            bekommen = bekommen + k.wert * faktor;
+        }
+        var w = { zufrieden: Math.round(100 * bekommen / gewollt), verschwendet: verschwendet, fehlt: fehlt, tag: s.lieferTag, termin: "" };
+        if (s.lieferTag > PROJEKT_TAGE) { w.termin = "Tag " + s.lieferTag + ": " + (s.lieferTag - PROJEKT_TAGE) + (s.lieferTag - PROJEKT_TAGE === 1 ? " Tag" : " Tage") + " zu spät"; } else { w.termin = "Tag " + s.lieferTag + ": pünktlich"; }
+        if (fehlt > 0) { w.termin += ", " + fehlt + (fehlt === 1 ? " gewünschte Karte fehlt" : " gewünschte Karten fehlen"); }
+        return w;
+    }
+
+    // ein Satz, der das Ergebnis einordnet (ein einzelnes Projekt hängt auch vom Würfelglück ab)
+    function einordnung(s, w) {
+        var spaet = s.lieferTag - PROJEKT_TAGE;
+        if (s.szenario === "fest") {
+            if (s.modus === "klassisch") { return "Die Wünsche standen fest: Der Plan konnte ohne Unterbrechung abgearbeitet werden."; }
+            return "Die Wünsche standen fest: Die Sprint Reviews haben nichts Neues gebracht, aber Zeit gekostet.";
+        }
+        if (s.modus === "agil") {
+            return "Die Änderung kam im Sprint Review ohne Änderungsantrag in das Product Backlog, und der Termin steht fest. " +
+                (w.fehlt > 0 ? "Dafür fehlt am Ende, was im Product Backlog unten stand." : "Diesmal ist sogar alles fertig geworden.");
+        }
+        if (s.entscheidung === "durchziehen") {
+            return "Der Plan wurde erfüllt – aber die Redaktion bekommt drei Karten, die sie nicht mehr braucht, und ihre zwei neuen Wünsche fehlen.";
+        }
+        if (spaet > 0) {
+            return "Die Wünsche sind eingebaut, aber das hat Zeit gekostet: " + PLAN_TAGE + " Tage Neuplanung, Lieferung " + spaet + (spaet === 1 ? " Tag" : " Tage") + " nach dem Termin. Bis dahin hatte die Redaktion nichts in der Hand.";
+        }
+        return "Die Wünsche sind eingebaut, und diesmal hat die Zeit trotz " + PLAN_TAGE + " Tagen Neuplanung gereicht – das Team hat gut gewürfelt. Oft liefert es nach einem Änderungsantrag einige Tage zu spät. Die Redaktion hat das Ergebnis erst jetzt zum ersten Mal gesehen.";
+    }
+
+    function verschieben(s, id, wie) {
+        var ort = -1, i;
+        for (i = 0; i < s.karten.length; i++) { if (s.karten[i].id === id) { ort = i; } }
+        if (ort < 0) { return; }
+        var k = s.karten[ort];
+        var ziel = -1;
+        if (wie === "hoch" || wie === "oben") {
+            for (i = ort - 1; i >= 0; i--) {
+                if (s.karten[i].spalte === "todo") { ziel = i; if (wie === "hoch") { break; } }
+            }
+        } else {
+            for (i = ort + 1; i < s.karten.length; i++) {
+                if (s.karten[i].spalte === "todo") { ziel = i; break; }
+            }
+        }
+        if (ziel < 0) { return; }
+        s.karten.splice(ort, 1);
+        s.karten.splice(ziel, 0, k);
+    }
+
+    function chips(s, spalte) {
+        var h = "";
+        for (var i = 0; i < s.karten.length; i++) {
+            var k = s.karten[i];
+            if (k.spalte === spalte) { h += '<span class="kb-chip' + (k.wertlos ? ' wertlos' : '') + '">' + k.name + (k.missverstanden ? ' (anders vorgestellt)' : '') + '</span>'; }
+        }
+        if (h === "") { h = '<span class="klab-klein">–</span>'; }
+        return h;
+    }
+
+    function modusText(s) {
+        var t = s.modus === "klassisch" ? "klassisch" : "agil in Sprints";
+        if (s.entscheidung === "durchziehen") { t += ", Plan durchgezogen"; }
+        if (s.entscheidung === "antrag") { t += ", mit Änderungsantrag"; }
+        return t;
+    }
+
+    function zeichne2() {
+        var s = s2, i, k;
+        var agil = s.modus === "agil";
+        var h = '<div class="klab-zeile"><span class="kb-marke">Szenario:</span>' +
+            '<button type="button" data-akt="szenario" data-w="wechsel"' + (wahl2.szenario === "wechsel" ? ' class="an"' : '') + '>Die Redaktion ändert ihre Wünsche</button>' +
+            '<button type="button" data-akt="szenario" data-w="fest"' + (wahl2.szenario === "fest" ? ' class="an"' : '') + '>Die Anforderungen stehen fest</button></div>' +
+            '<div class="klab-zeile"><span class="kb-marke">Vorgehen:</span>' +
+            '<button type="button" data-akt="modus" data-w="klassisch"' + (wahl2.modus === "klassisch" ? ' class="an"' : '') + '>Klassisch</button>' +
+            '<button type="button" data-akt="modus" data-w="agil"' + (wahl2.modus === "agil" ? ' class="an"' : '') + '>Agil in Sprints</button>' +
+            '<span class="klab-klein">Ein Klick auf eine Einstellung beginnt das Projekt neu.</span></div>';
+
+        var kopf = "Tag " + (s.tag - 1) + " ist vorbei";
+        if (s.tag === 1) { kopf = "Vor Tag 1"; }
+        if (agil && s.phase !== "ende") { kopf += " | Sprint " + (Math.floor((s.tag - 1) / SPRINT) + 1) + " von " + (PROJEKT_TAGE / SPRINT); }
+        if (!agil) { kopf += " | geplante Lieferung: Tag " + PROJEKT_TAGE; }
+        h += '<p><strong>' + kopf + '</strong></p>';
+
+        h += '<div class="klab-meldung">';
+        for (i = 0; i < s.text.length; i++) { h += '<p>' + s.text[i] + '</p>'; }
+        if (s.phase === "planen" && s.text.length === 0) {
+            if (agil) { h += '<p>Sprint Planning: Ordne das Product Backlog mit den Pfeilen, das Wertvollste nach oben. Das Team zieht immer die oberste Karte. Dann starte den Sprint.</p>'; }
+            else { h += '<p>Projektplanung: Ordne alle Karten mit den Pfeilen, das Wertvollste nach oben. Das Team arbeitet sie von oben nach unten ab. Dann lege den Plan fest.</p>'; }
+        }
+        if (s.phase === "laeuft" && s.text.length === 0) { h += '<p>Das Team arbeitet.</p>'; }
+        if (s.phase === "ende") {
+            var w = wertung(s);
+            h += '<p><strong>Ergebnis:</strong> Kundenzufriedenheit ' + w.zufrieden + ' % | verschwendete Arbeit ' + w.verschwendet + ' Punkte | ' + w.termin + '</p>';
+            h += '<p>' + einordnung(s, w) + '</p>';
+        }
+        h += '</div>';
+
+        h += '<div class="klab-zeile">';
+        if (s.phase === "planen") {
+            h += '<button type="button" class="an" data-akt="start">' + (agil ? 'Sprint starten' : 'Plan festlegen und loslegen') + '</button>';
+        } else if (s.phase === "entscheidung") {
+            h += '<button type="button" class="an" data-akt="durchziehen">Plan durchziehen</button>' +
+                '<button type="button" class="an" data-akt="antrag">Änderungsantrag (' + PLAN_TAGE + ' Tage neu planen)</button>';
+        } else if (s.phase === "laeuft") {
+            h += '<button type="button" class="an" data-akt="tag2">Nächster Tag</button>' +
+                '<button type="button" data-akt="weiter2">Weiter bis zum nächsten Ereignis</button>';
+        } else {
+            h += '<button type="button" data-akt="neu2">Noch einmal mit diesen Einstellungen</button>';
+        }
+        h += '</div>';
+
+        // Plan bzw. Product Backlog
+        h += '<p><strong>' + (agil ? 'Product Backlog' : 'Plan') + '</strong> <span class="klab-klein">(' + zaehle(s, "todo") + ' Karten, oben = zuerst)</span></p>';
+        if (zaehle(s, "todo") > 0) {
+            h += '<table><tr><th>Nr.</th>' + (s.phase === "planen" ? '<th>verschieben</th>' : '') + '<th class="links">Karte</th><th>Aufwand</th><th>Wert</th></tr>';
+            var nr = 0;
+            for (i = 0; i < s.karten.length; i++) {
+                k = s.karten[i];
+                if (k.spalte !== "todo") { continue; }
+                nr = nr + 1;
+                h += '<tr><td>' + nr + '</td>';
+                if (s.phase === "planen") {
+                    h += '<td class="kb-knoepfe"><button type="button" data-akt="oben" data-id="' + k.id + '" title="ganz nach oben" aria-label="ganz nach oben">⤒</button>' +
+                        '<button type="button" data-akt="hoch" data-id="' + k.id + '" title="nach oben" aria-label="nach oben">↑</button>' +
+                        '<button type="button" data-akt="runter" data-id="' + k.id + '" title="nach unten" aria-label="nach unten">↓</button></td>';
+                }
+                h += '<td class="links' + (k.wertlos ? ' kb-wertlos' : '') + '">' + k.name + '</td><td>' + k.aufwand + '</td><td>' + (k.istNach ? '+' + komma(k.wert, 1) : k.wert) + '</td>';
+                h += '</tr>';
+            }
+            h += '</table>';
+        }
+        h += '<ul class="kb-liste"><li><strong>In Progress:</strong> ' + chips(s, "prog") + '</li>' +
+            '<li><strong>Review:</strong> ' + chips(s, "review") + '</li>' +
+            '<li><strong>Done:</strong> ' + chips(s, "done") + '</li>';
+        if (zaehle(s, "weg") > 0) { h += '<li><strong>Abgebrochen oder gestrichen:</strong> ' + chips(s, "weg") + '</li>'; }
+        if (zaehle(s, "wunsch") > 0) { h += '<li><strong>Gewünscht, aber nicht im Plan:</strong> ' + chips(s, "wunsch") + '</li>'; }
+        h += '</ul>';
+
+        if (runden2.length > 0) {
+            h += '<table><tr><th>Nr.</th><th class="links">Vorgehen</th><th class="links">Szenario</th><th>Kundenzufriedenheit</th><th>verschwendete Arbeit (Punkte)</th><th class="links">Termin</th></tr>';
+            for (i = 0; i < runden2.length; i++) {
+                var r = runden2[i];
+                h += '<tr><td>' + (i + 1) + '</td><td class="links">' + r.modus + '</td><td class="links">' + r.szenario + '</td><td>' + r.w.zufrieden + ' %</td><td>' + r.w.verschwendet + '</td><td class="links">' + r.w.termin + '</td></tr>';
+            }
+            h += '</table><p class="klab-klein">Kundenzufriedenheit: Wert der gelieferten Karten geteilt durch den Wert aller Karten, die sich die Redaktion am Ende wünscht. Verschwendete Arbeit: Punkte, die in Karten ohne Wert stecken. Ein einzelnes Projekt hängt auch vom Würfelglück ab – vergleiche immer alle drei Spalten. Verlässlicher sind die Mittelwerte aus „Vorgehen vergleichen“.</p>';
+        }
+        h += '<div class="klab-zeile"><button type="button" data-akt="vergleich2">Vorgehen vergleichen (je 30 Projekte automatisch)</button></div>' + vergleich2;
+        box2.innerHTML = h;
+    }
+
+    // ordnet die Karten in „To Do“ nach Wert (höchster Wert zuerst); Nachbesserungen bleiben oben
+    function nachWertOrdnen(s) {
+        var plaetze = [], liste = [], i, j;
+        for (i = 0; i < s.karten.length; i++) {
+            if (s.karten[i].spalte === "todo") { plaetze.push(i); liste.push(s.karten[i]); }
+        }
+        for (i = 1; i < liste.length; i++) {
+            var k = liste[i];
+            j = i - 1;
+            while (j >= 0 && !liste[j].istNach && (k.istNach || liste[j].wert < k.wert)) {
+                liste[j + 1] = liste[j];
+                j = j - 1;
+            }
+            liste[j + 1] = k;
+        }
+        for (i = 0; i < plaetze.length; i++) { s.karten[plaetze[i]] = liste[i]; }
+    }
+
+    // spielt ein ganzes Projekt automatisch; art: an Tag 8 „durchziehen“ oder „antrag“ (nur klassisch)
+    function projektAuto(modus, szenario, art) {
+        var s = neuesProjekt(modus, szenario);
+        while (s.phase !== "ende") {
+            if (s.phase === "planen") {
+                nachWertOrdnen(s);
+                projektStarten(s);
+            } else if (s.phase === "entscheidung") {
+                entscheiden(s, art);
+            } else {
+                projektTag(s);
+            }
+        }
+        return wertung(s);
+    }
+
+    // Mittelwerte aus n automatisch gespielten Projekten
+    function simuliere2(modus, szenario, art, n) {
+        var m = { zufrieden: 0, verschwendet: 0, tag: 0, spaet: 0, fehlt: 0 };
+        for (var i = 0; i < n; i++) {
+            var w = projektAuto(modus, szenario, art);
+            m.zufrieden = m.zufrieden + w.zufrieden / n;
+            m.verschwendet = m.verschwendet + w.verschwendet / n;
+            m.tag = m.tag + w.tag / n;
+            m.fehlt = m.fehlt + w.fehlt / n;
+            if (w.tag > PROJEKT_TAGE) { m.spaet = m.spaet + 1; }
+        }
+        return m;
+    }
+
+    function vergleichen2() {
+        var n = 30;
+        var wechsel = wahl2.szenario === "wechsel";
+        var zeilen = [];
+        if (wechsel) {
+            zeilen.push(["klassisch, Plan durchziehen", "klassisch", "durchziehen"]);
+            zeilen.push(["klassisch, mit Änderungsantrag", "klassisch", "antrag"]);
+        } else {
+            zeilen.push(["klassisch", "klassisch", ""]);
+        }
+        zeilen.push(["agil in Sprints", "agil", ""]);
+        var h = '<table><tr><th class="links">Vorgehen</th><th>Kundenzufriedenheit</th><th>verschwendete Arbeit (Punkte)</th><th>Lieferung an Tag</th><th>zu spät geliefert</th><th>fehlende Wunschkarten</th></tr>';
+        for (var i = 0; i < zeilen.length; i++) {
+            var m = simuliere2(zeilen[i][1], wahl2.szenario, zeilen[i][2], n);
+            h += '<tr><td class="links">' + zeilen[i][0] + '</td><td>' + Math.round(m.zufrieden) + ' %</td><td>' + komma(m.verschwendet, 1) + '</td><td>' + komma(m.tag, 1) + '</td><td>' +
+                m.spaet + ' von ' + n + '</td><td>' + komma(m.fehlt, 1) + '</td></tr>';
+        }
+        vergleich2 = h + '</table><p class="klab-klein">Mittelwerte aus je ' + n + ' Projekten im Szenario „' + (wechsel ? 'Die Redaktion ändert ihre Wünsche' : 'Die Anforderungen stehen fest') +
+            '“. Plan und Product Backlog waren dabei immer nach Wert geordnet (das Wertvollste zuerst). Geplante Lieferung: Tag ' + PROJEKT_TAGE +
+            '. Fehlende Wunschkarten: Karten, die sich die Redaktion am Ende wünscht, die aber nicht geliefert wurden. Jeder Klick würfelt neu.</p>';
+    }
+
+    function projektMerken() {
+        runden2.push({ modus: modusText(s2), szenario: s2.szenario === "wechsel" ? "Wünsche ändern sich" : "Anforderungen fest", w: wertung(s2) });
+    }
+
+    box2.addEventListener("click", function (e) {
+        var el = aktion(e, box2);
+        if (el === null) { return; }
+        var akt = el.getAttribute("data-akt");
+        if (akt === "szenario" || akt === "modus" || akt === "neu2") {
+            if (akt === "szenario") { wahl2.szenario = el.getAttribute("data-w"); }
+            if (akt === "modus") { wahl2.modus = el.getAttribute("data-w"); }
+            if (akt === "szenario") { vergleich2 = ""; }
+            s2 = neuesProjekt(wahl2.modus, wahl2.szenario);
+        } else if (akt === "vergleich2") {
+            vergleichen2();
+        } else if (akt === "start" && s2.phase === "planen") {
+            projektStarten(s2);
+        } else if ((akt === "oben" || akt === "hoch" || akt === "runter") && s2.phase === "planen") {
+            verschieben(s2, Number(el.getAttribute("data-id")), akt);
+        } else if ((akt === "durchziehen" || akt === "antrag") && s2.phase === "entscheidung") {
+            entscheiden(s2, akt);
+        } else if (akt === "tag2" && s2.phase === "laeuft") {
+            projektTag(s2);
+            if (s2.phase === "ende") { projektMerken(); }
+        } else if (akt === "weiter2" && s2.phase === "laeuft") {
+            while (s2.phase === "laeuft") {
+                projektTag(s2);
+                if (s2.text.length > 0) { break; }
+            }
+            if (s2.phase === "ende") { projektMerken(); }
+        }
+        zeichne2();
+    });
+
+    zeichne2();
+})();
+</script>

@@ -1,0 +1,79 @@
+<style>
+    /* nur für die Seite „Spiele aus dem Netz“ */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab > h2 { margin-top: 0; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .klab ol li { margin: 0.25em 0; }
+    .klab pre { background: var(--bg, #fff); border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; padding: 0.5em 0.8em; overflow-x: auto; font-size: 0.9rem; }
+    .klab-bild { margin: 0.8rem 0; }
+    .klab-bild img { display: block; max-width: 100%; height: auto; border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; background: var(--bg, #fff); }
+    .klab-bild figcaption { font-size: 0.88rem; color: var(--text-2, #555); margin-top: 0.3rem; }
+    .klab-paar { display: flex; flex-wrap: wrap; gap: 0 0.9rem; }
+    .klab-paar .klab-bild { flex: 1 1 15em; min-width: 0; }
+    .klab-aufgabe { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.6em 0.9em; margin: 0.9rem 0 0.7rem; }
+    .klab-aufgabe p { margin: 0.35em 0; }
+    .klab-aufgabe .klab-titel { font-weight: 700; color: var(--akzent, #1d4ed8); }
+    .klab-woerter { font-size: 0.92rem; color: var(--text-2, #555); }
+</style>
+
+<p>Zwei Visualisierungen aus dem Netz, beide ohne Anmeldung im Browser. In beiden siehst du für jede Stelle der Fläche, welche Klasse ein neuer Datenpunkt dort bekäme – und wie sich das ändert, wenn du k veränderst. Zu jedem Angebot gibt es eine kurze Anleitung und eine Aufgabe.</p>
+
+<p class="klab-hefter-start" style="border-left:5px solid var(--akzent);background:var(--bg-weich);border-radius:8px;padding:.6rem 1rem"><strong>Hefter bereitlegen:</strong> Schreib die Überschrift der Seite in deinen Hefter. Die Antworten auf die Aufgaben auf dieser Seite schreibst du darunter – kurz, in ganzen Sätzen. Was davon das Wichtigste ist, steht ganz unten im Kasten „Das gehört in den Hefter“.</p>
+
+<div class="klab">
+<h2>1. Punkte verschieben (k-NN-Demo der Universität Stanford)</h2>
+<p><a href="http://vision.stanford.edu/teaching/cs231n-demos/knn/" target="_blank" rel="noopener">vision.stanford.edu/teaching/cs231n-demos/knn</a> <span class="klab-klein">| Sprache: Englisch (wenige Knöpfe) | etwa 10 Minuten</span></p>
+<p>Die Punkte sind Trainingsdaten, ihre Farbe ist die Klasse. Die Hintergrundfarbe zeigt, welche Klasse k-NN einem neuen Punkt an dieser Stelle geben würde. Du findest heraus, wie einzelne Punkte und der Wert von k die Flächen verändern.</p>
+<p class="klab-woerter">Knöpfe: <em>Num Neighbors (K)</em> = Anzahl der Nachbarn k | <em>Num classes</em> = Anzahl der Klassen | <em>Num points</em> = Anzahl der Trainingspunkte | <em>Metric L2</em> = euklidischer Abstand | <em>Metric L1</em> = Manhattan-Abstand</p>
+<ol>
+    <li>Öffne die Seite und scrolle zur farbigen Fläche. Die Knöpfe stehen darunter.</li>
+    <li>Wähle bei „Num classes“ <strong>3</strong> und bei „Num points“ <strong>30</strong>. Jeder Klick erzeugt neue zufällige Punkte.</li>
+    <li>Stelle bei „Num Neighbors (K)“ nacheinander 1 bis 7 ein. Weiße Flächen bedeuten: Gleichstand, keine Klasse hat die Mehrheit.</li>
+    <li>Ziehe einen Punkt mit gedrückter Maustaste an eine andere Stelle. Die Flächen werden sofort neu berechnet.</li>
+    <li>Lass „Metric“ auf <strong>L2</strong> stehen – das ist der euklidische Abstand von unserer Seite.</li>
+</ol>
+<div class="klab-paar">
+<figure class="klab-bild"><img src="../img/netz_knn_demo_k1.png" alt="k-NN-Demo mit K gleich 1: vier farbige Flächen, ein einzelner roter Punkt liegt mitten zwischen blauen Punkten und hat eine kleine rote Fläche um sich" width="600" height="611" loading="lazy"><figcaption>K = 1: Ein roter Punkt wurde zwischen die blauen gezogen.</figcaption></figure>
+<figure class="klab-bild"><img src="../img/netz_knn_demo_k2.png" alt="k-NN-Demo mit K gleich 2: zwischen den drei farbigen Flächen liegen weiße Streifen" width="600" height="611" loading="lazy"><figcaption>K = 2: Die weißen Streifen sind Gleichstände.</figcaption></figure>
+</div>
+<div class="klab-aufgabe">
+    <p class="klab-titel">Aufgabe 1</p>
+    <p>Stelle 3 Klassen, 30 Punkte und K = 1 ein. Ziehe einen einzelnen Punkt mitten in die Punktgruppe einer anderen Farbe. Stelle danach K = 3 und K = 5 ein und lass den Punkt liegen. Notiere für K = 1, 3 und 5, welche Farbe die Fläche direkt um den verschobenen Punkt hat.</p>
+    <p><strong>Erkläre</strong></p>
+    <p>mit dem Ablauf von k-NN (Seite 10.5, Abschnitt 2), warum die Fläche um den verschobenen Punkt bei den drei Werten diese Farbe hat. Zähle dazu für eine Stelle direkt neben dem Punkt die Farben der nächsten Nachbarn bei K = 1 und bei K = 5.</p>
+    <p class="klab-klein">Antwort in den Hefter.</p>
+</div>
+<p class="klab-klein">Quelle: „K-Nearest Neighbors Demo“ zum Kurs CS231n der Stanford University, <a href="http://vision.stanford.edu/teaching/cs231n-demos/knn/" target="_blank" rel="noopener">vision.stanford.edu/teaching/cs231n-demos/knn</a>. Bildschirmfotos vom Programm.</p>
+</div>
+
+<div class="klab">
+<h2>2. Das passende k finden (MLU-Explain)</h2>
+<p><a href="https://mlu-explain.github.io/bias-variance/" target="_blank" rel="noopener">mlu-explain.github.io/bias-variance</a> <span class="klab-klein">| Sprache: Englisch | etwa 10 Minuten | nur der Abschnitt „K-Nearest Neighbors“ fast am Ende der Seite</span></p>
+<p>Zwei Bilder nebeneinander: links die Trainingsdaten, rechts die Entscheidung von k-NN für jede Stelle. Die gestrichelte Linie ist die wahre Grenze zwischen den beiden Klassen. Du findest heraus, welches k dieser Grenze am nächsten kommt.</p>
+<ol>
+    <li>Öffne die Seite und scrolle weit nach unten bis zur Überschrift <strong>K-Nearest Neighbors</strong>. Der Rest der Seite ist für uns zu mathematisch.</li>
+    <li>Schiebe den Regler <strong>K</strong>. Er geht in Zweierschritten von 1 bis 65. Rechts ändern sich die Flächen. Kräftige Farbe heißt klare Mehrheit, blasse Farbe knappe Mehrheit.</li>
+    <li>Fahre mit der Maus über das linke Bild: Der schwarze Punkt ist ein neuer Datenpunkt, die Linien führen zu seinen K nächsten Nachbarn.</li>
+    <li><strong>Randomize Data</strong> erzeugt neue Trainingsdaten.</li>
+</ol>
+<figure class="klab-bild"><img src="../img/netz_knn_mlu_k1.png" alt="MLU-Explain mit K gleich 1: links rote und blaue Punkte mit gestrichelter Grenzlinie und einem schwarzen Punkt mit einer Linie zum nächsten Nachbarn, rechts rote und blaue Flächen mit zackiger Grenze und einzelnen Inseln" width="1000" height="321" loading="lazy"><figcaption>K = 1: links ein neuer Punkt mit seinem einen Nachbarn, rechts die Flächen.</figcaption></figure>
+<figure class="klab-bild"><img src="../img/netz_knn_mlu_k65.png" alt="MLU-Explain mit K gleich 65: links führen vom schwarzen Punkt Linien zu fast allen Punkten, rechts ist die ganze Fläche blassblau" width="1000" height="321" loading="lazy"><figcaption>K = 65 mit denselben Daten.</figcaption></figure>
+<div class="klab-aufgabe">
+    <p class="klab-titel">Aufgabe 2</p>
+    <p>Die gestrichelte Linie ist die wahre Grenze, die k-NN nicht kennt. Stelle K nacheinander auf 1, auf einen mittleren Wert deiner Wahl und auf 65. Skizziere für jeden der drei Werte grob das rechte Bild mit der gestrichelten Linie und notiere den Wert von K dazu.</p>
+    <p><strong>Beurteile</strong></p>
+    <p>mithilfe deiner drei Skizzen, welcher der drei K-Werte für diese Daten am besten geeignet ist. Verwende dabei die Begriffe Overfitting und Underfitting (Seite 10.3, Abschnitt 4).</p>
+    <p class="klab-klein">Antwort in den Hefter.</p>
+</div>
+<p class="klab-klein">Quelle: „The Bias Variance Tradeoff“ von Jared Wilber und Brent Werness (MLU-Explain, Amazon), <a href="https://mlu-explain.github.io/bias-variance/" target="_blank" rel="noopener">mlu-explain.github.io/bias-variance</a>. Bildschirmfotos von der Seite.</p>
+</div>
+
+<div class="klab-hefter" style="border:1px solid var(--linie);border-left:5px solid var(--akzent);background:var(--bg-weich);border-radius:8px;padding:.8rem 1.1rem;margin:1.6rem 0 1rem">
+  <strong>Das gehört in den Hefter</strong>
+  <ul style="margin:.4rem 0 0">
+    <li>Wichtig: k-NN lernt keine Regeln. Ein neuer Datenpunkt bekommt die Klasse, die unter seinen <strong>k nächsten Nachbarn</strong> in den Trainingsdaten die Mehrheit hat. Der Abstand wird z. B. als euklidischer Abstand berechnet (Seite 10.5, Abschnitte 2 und 3.1).</li>
+    <li>Wichtig: <strong>k</strong> legt man vor dem Training fest. Der Wert verändert die Grenzen zwischen den Klassen deutlich, und bei manchen k sind Gleichstände möglich (Abschnitt 3.4).</li>
+    <li>In den Hefter: der Ablauf von k-NN in drei Schritten und eine Skizze mit einem neuen Punkt und seinen drei nächsten Nachbarn – abgezeichnet aus einem der beiden Werkzeuge.</li>
+    <li>In den Hefter: dein Urteil zum passenden k mit einem Satz Begründung. Was die beiden Werkzeuge nicht zeigen: Die Merkmale müssen vergleichbar skaliert sein (Abschnitt 3.3, dazu das k-NN-Labor).</li>
+  </ul>
+</div>

@@ -1,0 +1,659 @@
+<style>
+    /* nur für das Spiel „Projekt-Puzzle“ auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; margin: 0.5em 0; }
+    .klab button { font: inherit; font-size: 0.95rem; padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button:disabled { opacity: 0.45; cursor: default; }
+    .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
+    .klab-spalten > div { flex: 1 1 17em; min-width: 0; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.4em; }
+    .klab-meldung.rot { border-left-color: #b91c1c; }
+    .klab-meldung.gruen { border-left-color: #15803d; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+
+    /* Stufe 1: Karten */
+    .pp-karten { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0.5em 0; }
+    .klab button.pp-karte { text-align: left; color: var(--text, #222); border-color: var(--linie-stark, #c9ced8); padding: 0.4em 0.7em; max-width: 100%; }
+    .klab button.pp-karte strong { display: block; color: var(--akzent, #1d4ed8); }
+    .klab button.pp-karte.falsch { border-color: #b91c1c; background: rgba(185, 28, 28, 0.12); }
+    .pp-folge { margin: 0.4em 0; padding-left: 1.6em; }
+    .pp-folge li { margin: 0.15em 0; }
+
+    /* Gantt-Diagramm */
+    .pp-gantt { overflow-x: auto; max-width: 100%; border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; background: var(--bg, #fff); margin: 0.6em 0; }
+    .pp-zeile { display: flex; height: 34px; }
+    .pp-zeile.kopf { height: 22px; }
+    .pp-name { flex: 0 0 8.2em; width: 8.2em; position: sticky; left: 0; z-index: 3; background: var(--bg, #fff); border-right: 1px solid var(--linie-stark, #c9ced8); border-bottom: 1px solid var(--linie, #e2e2e2); font-size: 0.78rem; line-height: 1.15; padding: 2px 4px; display: flex; align-items: center; overflow: hidden; }
+    .pp-zeile.betroffen .pp-name { font-weight: 700; color: #b91c1c; }
+    .pp-spur { position: relative; flex: 0 0 auto; border-bottom: 1px solid var(--linie, #e2e2e2); background-image: repeating-linear-gradient(to right, transparent 0, transparent 21px, var(--linie, #e2e2e2) 21px, var(--linie, #e2e2e2) 22px); }
+    .pp-tag { position: absolute; top: 3px; width: 22px; text-align: center; font-size: 0.68rem; color: var(--text-2, #555); }
+    .pp-balken { position: absolute; top: 6px; height: 22px; border-radius: 4px; background: var(--akzent, #1d4ed8); color: #fff; font-size: 0.72rem; line-height: 22px; text-align: center; overflow: hidden; z-index: 2; box-sizing: border-box; }
+    .pp-balken.beweglich { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .pp-balken.gewaehlt { outline: 2px solid var(--text, #222); outline-offset: 1px; }
+    .pp-balken.kritisch { background: #b91c1c; }
+    .pp-puffer { position: absolute; top: 11px; height: 12px; border-radius: 0 4px 4px 0; background: var(--akzent, #1d4ed8); opacity: 0.25; z-index: 1; }
+    .pp-fest { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed #15803d; z-index: 1; }
+    .pp-raute { position: absolute; top: 10px; width: 12px; height: 12px; background: #b45309; transform: rotate(45deg); z-index: 3; }
+    .pp-legende { display: flex; flex-wrap: wrap; gap: 0.3em 1.1em; font-size: 0.82rem; color: var(--text-2, #555); }
+    .pp-legende span { display: inline-flex; align-items: center; gap: 0.35em; }
+    .pp-legende i { display: inline-block; width: 16px; height: 10px; border-radius: 2px; background: var(--akzent, #1d4ed8); }
+    .pp-legende i.k { background: #b91c1c; }
+    .pp-legende i.p { opacity: 0.25; }
+    .pp-legende i.r { width: 9px; height: 9px; background: #b45309; transform: rotate(45deg); border-radius: 0; }
+    .pp-legende i.f { width: 0; height: 12px; background: none; border-left: 2px dashed #15803d; border-radius: 0; }
+    .pp-stand { font-weight: 600; }
+
+    /* Stufe 3 */
+    .pp-ereignis { border: 2px solid #b45309; border-radius: 8px; background: var(--bg, #fff); padding: 0.6em 0.9em; margin: 0.6em 0; }
+    .pp-ereignis strong { color: #b45309; }
+    .pp-wahl { display: flex; flex-direction: column; gap: 0.45em; margin: 0.5em 0; }
+    .klab .pp-wahl button { text-align: left; }
+    .pp-dreieck { max-width: 300px; width: 100%; height: auto; display: block; color: var(--text, #222); }
+    .pp-dreieck text { fill: currentColor; font-size: 12px; }
+    .pp-hefter { border-left: 6px solid var(--akzent, #1d4ed8); }
+    .pp-hefter h3 { margin-top: 0; }
+</style>
+
+<p>Eure Schule feiert in <strong>4 Wochen</strong> ein Sommerfest, das sind 20 Schultage. Du leitest das Projekt. In drei Stufen findest du heraus, wie aus einem Haufen Aufgaben ein Plan wird – und was passiert, wenn etwas schiefgeht.</p>
+
+<p class="klab-hefter-start" style="border-left:5px solid var(--akzent);background:var(--bg-weich);border-radius:8px;padding:.6rem 1rem"><strong>Hefter bereitlegen:</strong> Schreib die Überschrift des Spiels in deinen Hefter. Die Antworten auf die Fragen und Aufträge auf dieser Seite schreibst du darunter – kurz, in ganzen Sätzen. Was davon das Wichtigste ist, steht ganz unten im Kasten „Das gehört in den Hefter“.</p>
+
+<p class="klab-klein"><strong>So teilt ihr die Zeit ein (zu zweit, etwa 15 Minuten):</strong> Stufe 1 etwa 3 Minuten, Stufe 2 etwa 6 Minuten, Stufe 3 etwa 5 Minuten. Die sechs Fragen für den Hefter stehen unter dem Spiel – lies sie einmal durch, bevor du anfängst, und beantworte jede, sobald du die passende Stufe gespielt hast.</p>
+
+<h2>Stufe 1: Zerlegen und ordnen</h2>
+
+<p>Das Projekt ist schon in zwölf <strong>Teilaufgaben (Arbeitspakete)</strong> zerlegt. Auf jeder Karte stehen die Dauer in Schultagen und die <strong>Vorgänger</strong>: Aufgaben, die vorher fertig sein müssen. Tippe die Karten in einer Reihenfolge an, in der eine Person sie nacheinander abarbeiten könnte.</p>
+
+<div class="klab" id="pp1"></div>
+
+<h2>Stufe 2: Das Gantt-Diagramm</h2>
+
+<p>Jetzt arbeitet ein ganzes Team, also darf vieles <strong>parallel</strong> laufen. Jede Teilaufgabe ist ein Balken, die Länge zeigt die Dauer. Ein Balken darf erst beginnen, wenn alle seine Vorgänger fertig sind. Dein Ziel: ein möglichst frühes Projektende (Frage 1).</p>
+
+<p><strong>So geht es:</strong> Balken antippen → über dem Diagramm steht, welche Vorgänger er braucht → mit „◀◀ bis zum Vorgänger“ (oder durch Ziehen) nach links schieben. Am schnellsten geht es, wenn du die Zeilen von oben nach unten durchgehst. Danach: „Kritischen Pfad zeigen“ anklicken und den Auftrag „Probiere es aus“ darunter bearbeiten.</p>
+
+<div class="klab" id="pp2"></div>
+
+<h2>Stufe 3: Störung!</h2>
+
+<p>Kein Projekt läuft genau nach Plan. Du bekommst vier Störungen. Sage zuerst vorher, ob sich das Projektende verschiebt. Wenn ja, wählst du eine Gegenmaßnahme – und jede kostet etwas im <strong>magischen Dreieck</strong> aus Zeit, Kosten und Leistung/Qualität.</p>
+
+<div class="klab" id="pp3"></div>
+
+<h3>Fragen für den Hefter</h3>
+<p>Beantworte diese Fragen im Hefter. In Klammern steht, nach welcher Stufe du die Antwort weißt.</p>
+<ol>
+    <li>(Stufe 1 und 2) Wie viele Tage dauert das Projekt, wenn eine Person alles nacheinander erledigt? Wie früh kann es fertig sein, wenn ein Team parallel arbeitet? Notiere beide Zahlen und die Reserve bis zum Fest.</li>
+    <li>(Stufe 2 und 3) Welche Teilaufgaben durften sich verspäten, ohne dass sich das Projektende verschoben hat? Nenne zwei mit ihrem Puffer in Tagen und erkläre, warum das bei diesen Aufgaben so ist. Welche Teilaufgaben dürfen sich gar nicht verspäten?</li>
+    <li>(Stufe 2) Was macht eine Teilaufgabe „kritisch“? „Bühne mieten“ und „Getränke bestellen“ dauern fast gleich lang und haben denselben Vorgänger – warum ist nur eine davon kritisch?</li>
+    <li>(Stufe 3) Welche Gegenmaßnahme hast du in Stufe 3 gewählt? Beschreibe, was sie im magischen Dreieck gekostet hat und was du beim nächsten Mal anders machen würdest.</li>
+    <li>(Stufe 1 und 2) In Stufe 1 hattest du eine Liste, in Stufe 2 ein Gantt-Diagramm. Nenne zwei Dinge, die du im Gantt-Diagramm sofort siehst und in der Liste nicht.</li>
+    <li>(Stufe 2) Die Genehmigung ist als Meilenstein markiert. Begründe, warum gerade dieser Zeitpunkt für die Projektleitung wichtig ist.</li>
+</ol>
+
+<div class="klab pp-hefter">
+    <h3>Das gehört in den Hefter</h3>
+    <p>Das Wichtigste aus dem Spiel sind diese Begriffe. Schreibe zu jedem Punkt eine Definition in eigenen Worten und <strong>ein eigenes Beispiel aus dem Spiel</strong>. Deine Antworten auf die Fragen 1 bis 6 helfen dir dabei.</p>
+    <ol>
+        <li><strong>Teilaufgaben (Arbeitspakete)</strong> und ihre <strong>Vorgänger</strong> (Ende-Anfang-Beziehung) – Beispiel: eine Karte aus Stufe 1 mit Dauer und Vorgänger. Die Übersicht aller Teilaufgaben eines Projekts heißt <strong>Projektstrukturplan</strong> (Einführung, Abschnitt 1).</li>
+        <li><strong>Gantt-Diagramm</strong> und <strong>Meilenstein</strong> – Beispiel: Skizziere drei Balken aus deinem Plan, zwei davon parallel, und markiere den Meilenstein (Fragen 5 und 6).</li>
+        <li><strong>Kritischer Pfad</strong> und <strong>Puffer</strong> (Gesamtpuffer) – Beispiel: der kritische Pfad des Sommerfests mit Projektdauer und eine Teilaufgabe mit ihrem Puffer (Fragen 1 bis 3).</li>
+        <li><strong>Risikomanagement</strong> und <strong>magisches Dreieck</strong> (Zeit, Kosten, Leistung/Qualität) – Beispiel: eine Störung aus Stufe 3, deine Gegenmaßnahme und die Ecke des Dreiecks, die sich dadurch bewegt hat (Frage 4).</li>
+    </ol>
+</div>
+
+<script>
+(function () {
+    // Die Teilaufgaben des Projekts. d = Dauer in Schultagen, vor = Vorgänger.
+    // Reihenfolge im Feld: Jeder Vorgänger steht vor seinen Nachfolgern.
+    var AUFGABEN = [
+        { id: "prog", name: "Programm festlegen", d: 2, vor: [] },
+        { id: "gen", name: "Genehmigung beantragen", d: 6, vor: ["prog"] },
+        { id: "band", name: "Band anfragen", d: 4, vor: ["prog"] },
+        { id: "helfer", name: "Helfer einteilen", d: 2, vor: ["prog"] },
+        { id: "buehne", name: "Bühne mieten", d: 5, vor: ["gen"] },
+        { id: "getr", name: "Getränke bestellen", d: 4, vor: ["gen"] },
+        { id: "plg", name: "Plakate gestalten", d: 3, vor: ["band"] },
+        { id: "pld", name: "Plakate drucken", d: 3, vor: ["plg"] },
+        { id: "plh", name: "Plakate aufhängen", d: 1, vor: ["pld"] },
+        { id: "tech", name: "Technik abstimmen", d: 2, vor: ["band", "buehne"] },
+        { id: "aufbau", name: "Aufbau", d: 3, vor: ["buehne", "getr", "helfer"] },
+        { id: "probe", name: "Generalprobe", d: 2, vor: ["tech", "aufbau"] }
+    ];
+    var N = AUFGABEN.length;
+    var FEST = 20;          // Tag, an dem alles fertig sein muss
+    var MEILENSTEIN = 1;    // Index von „Genehmigung beantragen“
+    var W = 22;             // Breite eines Tages in Pixeln
+
+    // Störungen für Stufe 3: Aufgabe, zusätzliche Tage, Text, zwei Gegenmaßnahmen
+    var STOERUNGEN = [
+        { id: "band", plus: 3, text: "Die Band sagt ab. Eine neue Band zu finden dauert 3 Tage länger." },
+        { id: "pld", plus: 2, text: "In der Druckerei ist jemand krank. Der Druck der Plakate dauert 2 Tage länger." },
+        { id: "helfer", plus: 4, text: "Viele Klassen sind auf Exkursion. Das Einteilen der Helfer dauert 4 Tage länger." },
+        { id: "gen", plus: 2, text: "Das Amt verlangt ein Sicherheitskonzept. Die Genehmigung dauert 2 Tage länger.",
+            geld: "Eilantrag mit Gebühr stellen", umfang: "Auf das Lagerfeuer verzichten, dann geht es ohne Sicherheitskonzept" },
+        { id: "buehne", plus: 3, text: "Der Bühnenverleih ist ausgebucht. Die Bühne kommt 3 Tage später.",
+            geld: "Teureren Verleih nehmen, der sofort liefert", umfang: "Kleine Bühne ohne Lichtanlage nehmen" },
+        { id: "getr", plus: 3, text: "Der Getränkehändler hat Lieferprobleme. Die Bestellung dauert 3 Tage länger.",
+            geld: "Im Supermarkt kaufen statt beim Großhandel", umfang: "Nur Wasser und Saft anbieten, kein Cocktailstand" },
+        { id: "aufbau", plus: 1, text: "Beim Aufbau regnet es einen ganzen Tag. Der Aufbau dauert 1 Tag länger.",
+            geld: "Hausmeisterdienst als Verstärkung bezahlen", umfang: "Ohne Hüpfburg aufbauen" }
+    ];
+    var PREIS_JE_TAG = 150;     // Euro für jeden aufgeholten Tag
+    var BUDGET = 400;           // Reserve in Euro
+    var PUNKTE = 5;             // geplante Programmpunkte
+
+    // ---------- Hilfsfunktionen ----------
+    function nr(id) {
+        for (var i = 0; i < N; i++) {
+            if (AUFGABEN[i].id === id) { return i; }
+        }
+        return -1;
+    }
+    function tage(n) {
+        if (n === 1) { return "1 Tag"; }
+        return n + " Tage";
+    }
+    function tagen(n) {
+        if (n === 1) { return "1 Tag"; }
+        return n + " Tagen";
+    }
+    function name(i) { return "„" + AUFGABEN[i].name + "“"; }
+    function mischen(feld) {
+        for (var i = feld.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = feld[i]; feld[i] = feld[j]; feld[j] = t;
+        }
+        return feld;
+    }
+    function dauern() {
+        var d = [];
+        for (var i = 0; i < N; i++) { d.push(AUFGABEN[i].d); }
+        return d;
+    }
+
+    // Netzplan durchrechnen: vorwärts (FA, FE), rückwärts (SE, SA), Gesamtpuffer GP = SA − FA
+    function rechne(dauer) {
+        var fa = [], fe = [], sa = [], se = [], gp = [], ende = 0, i, j, v;
+        for (i = 0; i < N; i++) {
+            fa[i] = 0;
+            for (j = 0; j < AUFGABEN[i].vor.length; j++) {
+                v = nr(AUFGABEN[i].vor[j]);
+                if (fe[v] > fa[i]) { fa[i] = fe[v]; }
+            }
+            fe[i] = fa[i] + dauer[i];
+            if (fe[i] > ende) { ende = fe[i]; }
+        }
+        for (i = 0; i < N; i++) { se[i] = ende; }
+        for (i = N - 1; i >= 0; i--) {
+            sa[i] = se[i] - dauer[i];
+            gp[i] = sa[i] - fa[i];
+            for (j = 0; j < AUFGABEN[i].vor.length; j++) {
+                v = nr(AUFGABEN[i].vor[j]);
+                if (sa[i] < se[v]) { se[v] = sa[i]; }
+            }
+        }
+        return { fa: fa, fe: fe, sa: sa, se: se, gp: gp, ende: ende };
+    }
+
+    // Gantt-Diagramm als HTML. start und dauer sind Felder je Aufgabe.
+    // opt: tage (Spalten), netz (Ergebnis von rechne, für Puffer und kritischen Pfad),
+    //      zeigeKritisch, beweglich, gewaehlt, betroffen
+    function ganttHtml(start, dauer, opt) {
+        var breite = opt.tage * W, h = '<div class="pp-gantt"><div class="pp-zeile kopf"><div class="pp-name">Tag</div><div class="pp-spur" style="width:' + breite + 'px">';
+        var t, i;
+        for (t = 1; t <= opt.tage; t++) {
+            h += '<span class="pp-tag" style="left:' + ((t - 1) * W) + 'px">' + t + '</span>';
+        }
+        h += '</div></div>';
+        for (i = 0; i < N; i++) {
+            var kl = "pp-balken";
+            if (opt.beweglich) { kl += " beweglich"; }
+            if (opt.zeigeKritisch && opt.netz.gp[i] === 0) { kl += " kritisch"; }
+            if (opt.gewaehlt === i) { kl += " gewaehlt"; }
+            h += '<div class="pp-zeile' + (opt.betroffen === i ? " betroffen" : "") + '"><div class="pp-name">' + AUFGABEN[i].name + '</div>' +
+                '<div class="pp-spur" style="width:' + breite + 'px">' +
+                '<div class="pp-fest" style="left:' + (FEST * W - 1) + 'px"></div>';
+            var endeBalken = start[i] + dauer[i];
+            if (opt.zeigeKritisch && opt.netz.se[i] > endeBalken) {
+                h += '<div class="pp-puffer" style="left:' + (endeBalken * W - 3) + 'px;width:' + ((opt.netz.se[i] - endeBalken) * W + 2) + 'px"></div>';
+            }
+            h += '<div class="' + kl + '" data-i="' + i + '" style="left:' + (start[i] * W) + 'px;width:' + (dauer[i] * W - 1) + 'px">' + dauer[i] + '</div>';
+            if (i === MEILENSTEIN) {
+                h += '<div class="pp-raute" title="Meilenstein: Genehmigung da" style="left:' + (endeBalken * W - 6) + 'px"></div>';
+            }
+            h += '</div></div>';
+        }
+        h += '</div>';
+        return h;
+    }
+    function legendeHtml(mitKritisch) {
+        var h = '<div class="pp-legende"><span><i></i>Teilaufgabe (Zahl = Dauer in Tagen)</span>' +
+            '<span><i class="r"></i>Meilenstein „Genehmigung da“</span>' +
+            '<span><i class="f"></i>Ende von Tag ' + FEST + ': Dann muss alles fertig sein</span>';
+        if (mitKritisch) {
+            h += '<span><i class="k"></i>kritischer Pfad (Puffer 0)</span><span><i class="p"></i>Puffer</span>';
+        }
+        return h + '</div>';
+    }
+
+    // ---------- Stufe 1: Karten in eine mögliche Reihenfolge bringen ----------
+    var folge = [];             // Indizes in der gewählten Reihenfolge
+    var folgeFertig = false;
+
+    function stufe1() {
+        var box = document.getElementById("pp1");
+        var gemischt = [], fehler = 0, meldung = "Tippe eine Karte an, mit der das Projekt beginnen kann.", farbe = "", falschKarte = -1;
+        folge = []; folgeFertig = false;
+        for (var i = 0; i < N; i++) { gemischt.push(i); }
+        mischen(gemischt);
+
+        function gelegt(i) {
+            for (var k = 0; k < folge.length; k++) {
+                if (folge[k] === i) { return true; }
+            }
+            return false;
+        }
+        function zeichne() {
+            var h = '<div class="klab-spalten"><div><strong>Karten</strong><div class="pp-karten">', k, j, i, summe = 0;
+            for (k = 0; k < N; k++) {
+                i = gemischt[k];
+                if (gelegt(i)) { continue; }
+                var vor = "–";
+                if (AUFGABEN[i].vor.length > 0) {
+                    vor = "";
+                    for (j = 0; j < AUFGABEN[i].vor.length; j++) {
+                        if (j > 0) { vor += ", "; }
+                        vor += AUFGABEN[nr(AUFGABEN[i].vor[j])].name;
+                    }
+                }
+                h += '<button type="button" class="pp-karte' + (falschKarte === i ? " falsch" : "") + '" data-i="' + i + '"><strong>' + AUFGABEN[i].name + '</strong>' +
+                    '<span class="klab-klein">Dauer: ' + tage(AUFGABEN[i].d) + '<br>braucht vorher: ' + vor + '</span></button>';
+            }
+            if (folge.length === N) { h += '<span class="klab-klein">Alle Karten sind einsortiert.</span>'; }
+            h += '</div></div><div><strong>Deine Reihenfolge</strong><ol class="pp-folge">';
+            for (k = 0; k < folge.length; k++) {
+                summe = summe + AUFGABEN[folge[k]].d;
+                h += '<li>' + AUFGABEN[folge[k]].name + ' <span class="klab-klein">(' + tage(AUFGABEN[folge[k]].d) + ', fertig nach Tag ' + summe + ')</span></li>';
+            }
+            h += '</ol>';
+            if (folge.length === 0) { h += '<p class="klab-klein">Noch leer.</p>'; }
+            h += '<div class="klab-zeile"><button type="button" class="pp-zurueck"' + (folge.length === 0 ? " disabled" : "") + '>Letzte Karte zurück</button>' +
+                '<button type="button" class="pp-neu">Neu mischen</button></div>' +
+                '<p class="klab-klein">Abgelehnte Karten: ' + fehler + '</p></div></div>' +
+                '<div class="klab-meldung ' + farbe + '">' + meldung + '</div>';
+            box.innerHTML = h;
+        }
+
+        box.onclick = function (e) {
+            var ziel = e.target;
+            while (ziel && ziel !== box && ziel.tagName !== "BUTTON") { ziel = ziel.parentNode; }
+            if (!ziel || ziel === box) { return; }
+            if (ziel.className.indexOf("pp-neu") >= 0) { stufe1(); return; }
+            if (ziel.className.indexOf("pp-zurueck") >= 0) {
+                folge.pop(); folgeFertig = false; falschKarte = -1;
+                meldung = "Karte zurückgenommen."; farbe = "";
+                zeichne(); return;
+            }
+            var i = parseInt(ziel.getAttribute("data-i"), 10), j, fehlt = [];
+            for (j = 0; j < AUFGABEN[i].vor.length; j++) {
+                var v = nr(AUFGABEN[i].vor[j]);
+                if (!gelegt(v)) { fehlt.push(name(v)); }
+            }
+            if (fehlt.length > 0) {
+                fehler = fehler + 1; falschKarte = i; farbe = "rot";
+                meldung = name(i) + " geht noch nicht: Erst " + (fehlt.length === 1 ? "muss " : "müssen ") + fehlt.join(" und ") + " erledigt sein.";
+            } else {
+                folge.push(i); falschKarte = -1; farbe = "";
+                meldung = name(i) + " passt. Noch " + (N - folge.length) + (N - folge.length === 1 ? " Karte." : " Karten.");
+                if (folge.length === N) {
+                    var summe = 0;
+                    for (j = 0; j < N; j++) { summe = summe + AUFGABEN[j].d; }
+                    folgeFertig = true; farbe = "gruen";
+                    meldung = "<strong>Die Reihenfolge ist möglich.</strong> Aber: Nacheinander dauert alles " + summe + " Tage – ihr habt nur " + FEST + ". " +
+                        "Es gibt viele mögliche Reihenfolgen. Notiere die " + summe + " Tage für Frage 1. Weiter mit Stufe 2, dort steht dein Plan schon als Balken.";
+                    stufe2();
+                }
+            }
+            zeichne();
+        };
+        zeichne();
+    }
+
+    // ---------- Stufe 2: Balken im Gantt-Diagramm schieben ----------
+    function stufe2() {
+        var box = document.getElementById("pp2");
+        var dauer = dauern(), netz = rechne(dauer);
+        var start = [], i, t = 0, reihen = [];
+        var gewaehlt = -1, zeigeKritisch = false, geschafft = false, aufgeloest = false, hinweis = "", hinweisRot = false;
+        var TAGE = 40;
+
+        // Startplan: alles nacheinander, in der Reihenfolge aus Stufe 1 (sonst in Listenreihenfolge)
+        for (i = 0; i < N; i++) { reihen.push(folgeFertig ? folge[i] : i); }
+        for (i = 0; i < N; i++) { start[reihen[i]] = t; t = t + dauer[reihen[i]]; }
+
+        function fruehest(i) {
+            var f = 0, j, v;
+            for (j = 0; j < AUFGABEN[i].vor.length; j++) {
+                v = nr(AUFGABEN[i].vor[j]);
+                if (start[v] + dauer[v] > f) { f = start[v] + dauer[v]; }
+            }
+            return f;
+        }
+        function spaetesterVorgaenger(i) {
+            var f = -1, j, v, wer = -1;
+            for (j = 0; j < AUFGABEN[i].vor.length; j++) {
+                v = nr(AUFGABEN[i].vor[j]);
+                if (start[v] + dauer[v] > f) { f = start[v] + dauer[v]; wer = v; }
+            }
+            return wer;
+        }
+        // Nachfolger, die jetzt zu früh beginnen würden, rutschen nach rechts mit
+        function schiebeNach() {
+            var i, f, anzahl = 0;
+            for (i = 0; i < N; i++) {
+                f = fruehest(i);
+                if (start[i] < f) { start[i] = f; anzahl = anzahl + 1; }
+            }
+            return anzahl;
+        }
+        function ende() {
+            var e = 0, i;
+            for (i = 0; i < N; i++) {
+                if (start[i] + dauer[i] > e) { e = start[i] + dauer[i]; }
+            }
+            return e;
+        }
+        function pfadText() {
+            var teile = [], i;
+            for (i = 0; i < N; i++) {
+                if (netz.gp[i] === 0) { teile.push(AUFGABEN[i].name + " (" + dauer[i] + ")"); }
+            }
+            return teile.join(" → ");
+        }
+        function vorText(i) {
+            var teile = [], j;
+            for (j = 0; j < AUFGABEN[i].vor.length; j++) { teile.push(AUFGABEN[nr(AUFGABEN[i].vor[j])].name); }
+            if (teile.length === 0) { return "braucht vorher nichts"; }
+            return "braucht vorher: " + teile.join(", ");
+        }
+        function zeichne() {
+            var e = ende();
+            if (e === netz.ende && !aufgeloest) { geschafft = true; }
+
+            var stand, farbe = "";
+            if (e > FEST) {
+                stand = "Projektende: Tag " + e + " – das Fest wäre erst " + tage(e - FEST) + " nach dem Termin vorbereitet. Schiebe weiter nach links.";
+            } else if (e > netz.ende) {
+                stand = "Projektende: Tag " + e + " – rechtzeitig vor dem Fest. Aber es geht noch früher!";
+            } else {
+                stand = "Projektende: Tag " + e + " – früher geht es nicht. " + (aufgeloest && !geschafft ? "" : "Geschafft! ") + "Bis zum Fest bleiben " + tage(FEST - e) + " Reserve.";
+                farbe = "gruen";
+            }
+            var h = '<div class="klab-zeile"><span class="pp-stand">Projektende: Tag ' + e + '</span>' +
+                '<span class="klab-klein">' + (gewaehlt >= 0 ? "Gewählt: " + AUFGABEN[gewaehlt].name + " – " + vorText(gewaehlt) : "Kein Balken gewählt – tippe einen Balken an") + '</span></div>' +
+                '<div class="klab-zeile"><button type="button" class="pp-links"' + (gewaehlt < 0 ? " disabled" : "") + '>◀ 1 Tag früher</button>' +
+                '<button type="button" class="pp-rechts"' + (gewaehlt < 0 ? " disabled" : "") + '>1 Tag später ▶</button>' +
+                '<button type="button" class="pp-anschlag"' + (gewaehlt < 0 ? " disabled" : "") + '>◀◀ bis zum Vorgänger</button></div>' +
+                ganttHtml(start, dauer, { tage: TAGE, netz: netz, zeigeKritisch: zeigeKritisch, beweglich: true, gewaehlt: gewaehlt }) +
+                legendeHtml(zeigeKritisch) +
+                '<div class="klab-meldung ' + farbe + '">' + stand + (hinweis ? '<br><span' + (hinweisRot ? ' style="color:#b91c1c"' : '') + '>' + hinweis + '</span>' : '') + '</div>' +
+                '<div class="klab-zeile"><button type="button" class="pp-krit' + (zeigeKritisch ? " an" : "") + '"' + (geschafft || aufgeloest ? "" : " disabled") + '>Kritischen Pfad zeigen</button>' +
+                '<button type="button" class="pp-loesen">Ich komme nicht weiter: frühesten Plan zeigen</button>' +
+                '<button type="button" class="pp-start">Von vorn</button></div>';
+            if (zeigeKritisch) {
+                h += '<div class="klab-meldung"><strong>Kritischer Pfad:</strong> ' + pfadText() + ' = ' + netz.ende + ' Tage. ' +
+                    'Diese Kette hat keinen <strong>Puffer</strong>: Jeder Tag Verspätung verschiebt das Projektende. ' +
+                    'Die hellen Streifen zeigen den Puffer der anderen Teilaufgaben – so weit dürfen sie sich verschieben oder verlängern.<br>' +
+                    '<strong>Probiere es aus:</strong> Schiebe einen blauen Balken nach rechts – erst innerhalb seines hellen Streifens, dann darüber hinaus. Schiebe danach einen roten Balken einen Tag nach rechts. Was passiert jeweils mit dem Projektende?</div>';
+            } else if (!geschafft && !aufgeloest) {
+                h += '<p class="klab-klein">Der kritische Pfad wird freigeschaltet, sobald dein Plan das frühestmögliche Projektende erreicht.</p>';
+            }
+            h += '<p class="klab-klein">Die Raute ist ein <strong>Meilenstein</strong>: ein wichtiger Zeitpunkt ohne eigene Dauer. Hier heißt er „Genehmigung da“ – erst danach dürfen Bühne und Getränke bestellt werden.</p>';
+            var alt = box.querySelector(".pp-gantt"), scroll = alt ? alt.scrollLeft : 0;
+            box.innerHTML = h;
+            box.querySelector(".pp-gantt").scrollLeft = scroll;
+        }
+        // Balken auf einen neuen Starttag setzen.
+        // Nach links geht es höchstens bis an den spätesten Vorgänger, nach rechts rutschen die Nachfolger mit.
+        function setze(i, neu) {
+            var f = fruehest(i), k, alt = start.slice(0);
+            hinweis = ""; hinweisRot = false;
+            if (neu < f) {
+                if (f > 0) {
+                    hinweis = name(i) + " kann frühestens nach Tag " + f + " beginnen: Erst dann ist " + name(spaetesterVorgaenger(i)) + " fertig.";
+                    hinweisRot = true;
+                }
+                neu = f;
+            }
+            start[i] = neu;
+            k = schiebeNach();
+            if (ende() > TAGE) {
+                start = alt;
+                hinweis = "Weiter nach rechts geht es nicht: Das Diagramm endet bei Tag " + TAGE + ".";
+                hinweisRot = true;
+            } else if (k > 0) {
+                hinweis = "Nachfolger von " + name(i) + " sind mitgerutscht: Sie können erst danach beginnen.";
+            }
+        }
+
+        box.onclick = function (e) {
+            var ziel = e.target, kl = ziel.className || "";
+            if (ziel.tagName !== "BUTTON") { return; }
+            if (kl.indexOf("pp-links") >= 0 && gewaehlt >= 0) { setze(gewaehlt, start[gewaehlt] - 1); }
+            else if (kl.indexOf("pp-rechts") >= 0 && gewaehlt >= 0) { setze(gewaehlt, start[gewaehlt] + 1); }
+            else if (kl.indexOf("pp-anschlag") >= 0 && gewaehlt >= 0) { setze(gewaehlt, fruehest(gewaehlt)); }
+            else if (kl.indexOf("pp-krit") >= 0) { zeigeKritisch = !zeigeKritisch; }
+            else if (kl.indexOf("pp-loesen") >= 0) {
+                for (var i = 0; i < N; i++) { start[i] = netz.fa[i]; }
+                aufgeloest = true; hinweis = "So sieht der früheste Plan aus: Jeder Balken beginnt direkt nach seinem spätesten Vorgänger.";
+                hinweisRot = false;
+            }
+            else if (kl.indexOf("pp-start") >= 0) { stufe2(); return; }
+            else { return; }
+            zeichne();
+        };
+
+        // Ziehen mit Maus oder Finger (Pointer-Ereignisse)
+        var zug = null;
+        box.onpointerdown = function (e) {
+            var ziel = e.target;
+            if (!ziel.className || String(ziel.className).indexOf("pp-balken") < 0) { return; }
+            var i = parseInt(ziel.getAttribute("data-i"), 10);
+            zug = { i: i, x0: e.clientX, s0: start[i], el: ziel, neu: start[i] };
+            if (ziel.setPointerCapture) { ziel.setPointerCapture(e.pointerId); }
+            e.preventDefault();
+        };
+        box.onpointermove = function (e) {
+            if (!zug) { return; }
+            var neu = zug.s0 + Math.round((e.clientX - zug.x0) / W);
+            if (neu < 0) { neu = 0; }
+            if (neu + dauer[zug.i] > TAGE) { neu = TAGE - dauer[zug.i]; }
+            zug.neu = neu;
+            zug.el.style.left = (neu * W) + "px";
+        };
+        function loslassen() {
+            if (!zug) { return; }
+            var i = zug.i, neu = zug.neu;
+            zug = null;
+            gewaehlt = i;
+            if (neu !== start[i]) { setze(i, neu); } else { hinweis = ""; }
+            zeichne();
+        }
+        box.onpointerup = loslassen;
+        box.onpointercancel = loslassen;
+
+        zeichne();
+    }
+
+    // ---------- Stufe 3: Störungen und Gegenmaßnahmen ----------
+    function stufe3() {
+        var box = document.getElementById("pp3");
+        var dauer, netz, runde, liste, phase, kosten, punkte, treffer, meldung, farbe, betroffen, verschub, endeVorher, tipp, verlauf;
+        var TAGE = 30;
+
+        function neuesSpiel() {
+            var ohne = [], mit = [], i;
+            for (i = 0; i < STOERUNGEN.length; i++) {
+                if (STOERUNGEN[i].geld) { mit.push(STOERUNGEN[i]); } else { ohne.push(STOERUNGEN[i]); }
+            }
+            mischen(ohne); mischen(mit);
+            liste = mischen([ohne[0], ohne[1], mit[0], mit[1]]);
+            dauer = dauern(); netz = rechne(dauer);
+            runde = 0; phase = "start"; kosten = 0; punkte = PUNKTE; treffer = 0;
+            meldung = ""; farbe = ""; betroffen = -1; verschub = 0; verlauf = [];
+        }
+        function ampel(stufe) {
+            if (stufe === 0) { return "#15803d"; }
+            if (stufe === 1) { return "#b45309"; }
+            return "#b91c1c";
+        }
+        function dreieckHtml() {
+            var z = 0, k = 0, q = 0;
+            if (netz.ende > AUFGABEN_ENDE) { z = 1; }
+            if (netz.ende > FEST) { z = 2; }
+            if (kosten > 0) { k = 1; }
+            if (kosten > BUDGET) { k = 2; }
+            if (punkte < PUNKTE) { q = 1; }
+            if (punkte < PUNKTE - 1) { q = 2; }
+            var zeitText = "fertig nach Tag " + netz.ende;
+            if (netz.ende > FEST) { zeitText += " (zu spät!)"; }
+            return '<svg class="pp-dreieck" viewBox="0 0 300 200" role="img" aria-label="Magisches Dreieck mit Zeit, Kosten und Leistung/Qualität">' +
+                '<polygon points="150,48 60,150 240,150" fill="none" stroke="currentColor" stroke-width="2"/>' +
+                '<text x="150" y="122" text-anchor="middle" style="font-size:11px">Sommerfest</text>' +
+                '<circle cx="150" cy="48" r="' + (9 + 4 * z) + '" fill="' + ampel(z) + '"/>' +
+                '<circle cx="60" cy="150" r="' + (9 + 4 * k) + '" fill="' + ampel(k) + '"/>' +
+                '<circle cx="240" cy="150" r="' + (9 + 4 * q) + '" fill="' + ampel(q) + '"/>' +
+                '<text x="150" y="13" text-anchor="middle" font-weight="bold">Zeit</text>' +
+                '<text x="150" y="27" text-anchor="middle">' + zeitText + '</text>' +
+                '<text x="70" y="180" text-anchor="middle" font-weight="bold">Kosten</text>' +
+                '<text x="70" y="195" text-anchor="middle">+' + kosten + ' € (Reserve ' + BUDGET + ' €)</text>' +
+                '<text x="228" y="180" text-anchor="middle" font-weight="bold">Leistung/Qualität</text>' +
+                '<text x="228" y="195" text-anchor="middle">' + punkte + ' von ' + PUNKTE + ' Extras</text>' +
+                '</svg>';
+        }
+        function zeichne() {
+            var h = "", s;
+            if (phase === "start") {
+                h += '<p>Ausgangslage: der früheste Plan aus Stufe 2. Projektende ist Tag ' + netz.ende + ', das Fest braucht alles bis Ende von Tag ' + FEST + '. ' +
+                    'Ihr habt ' + BUDGET + ' € Reserve und ' + PUNKTE + ' Extras geplant (Lagerfeuer, Lichtanlage, Cocktailstand, Hüpfburg, Dekoration).</p>';
+            }
+            if (phase === "frage" || phase === "ergebnis" || phase === "gewaehlt") {
+                s = liste[runde];
+                h += '<div class="pp-ereignis"><strong>Störung ' + (runde + 1) + ' von ' + liste.length + ':</strong> ' + s.text + '</div>';
+            }
+            if (phase === "frage") {
+                h += '<p><strong>Verschiebt sich dadurch das Projektende?</strong> Schau im Diagramm nach, bevor du antwortest.</p>' +
+                    '<div class="klab-zeile"><button type="button" data-tipp="ja">Ja, es verschiebt sich</button>' +
+                    '<button type="button" data-tipp="nein">Nein, es bleibt bei Tag ' + netz.ende + '</button></div>';
+            }
+            if (meldung) { h += '<div class="klab-meldung ' + farbe + '">' + meldung + '</div>'; }
+            if (phase === "ergebnis" && verschub > 0) {
+                s = liste[runde];
+                h += '<p><strong>Wähle eine Gegenmaßnahme:</strong></p><div class="pp-wahl">' +
+                    '<button type="button" data-wahl="geld"><strong>Mehr Geld:</strong> ' + s.geld + '. Holt ' + tage(verschub) + ' auf, kostet ' + (verschub * PREIS_JE_TAG) + ' €.</button>' +
+                    '<button type="button" data-wahl="umfang"><strong>Weniger Umfang:</strong> ' + s.umfang + '. Holt ' + tage(verschub) + ' auf, ein Extra fällt weg.</button>' +
+                    '<button type="button" data-wahl="zeit"><strong>Später fertig:</strong> Nichts ändern. Das Projektende bleibt bei Tag ' + netz.ende + '.</button></div>';
+            }
+            if (phase === "ende") {
+                var urteil = [];
+                if (netz.ende > FEST) { urteil.push("<strong>Zeit:</strong> Am Ende von Tag " + FEST + " ist nicht alles fertig (erst nach Tag " + netz.ende + "). Das Fest muss verschoben werden."); }
+                else if (netz.ende > AUFGABEN_ENDE) { urteil.push("<strong>Zeit:</strong> Fertig nach Tag " + netz.ende + ". Das Fest findet statt, aber von der Reserve sind " + tage(netz.ende - AUFGABEN_ENDE) + " verbraucht."); }
+                else { urteil.push("<strong>Zeit:</strong> Fertig nach Tag " + netz.ende + ", wie geplant."); }
+                if (kosten > BUDGET) { urteil.push("<strong>Kosten:</strong> " + kosten + " € zusätzlich – die Reserve von " + BUDGET + " € ist überzogen."); }
+                else if (kosten > 0) { urteil.push("<strong>Kosten:</strong> " + kosten + " € zusätzlich, das deckt die Reserve."); }
+                else { urteil.push("<strong>Kosten:</strong> kein zusätzliches Geld ausgegeben."); }
+                if (punkte < PUNKTE) { urteil.push("<strong>Leistung/Qualität:</strong> Von " + PUNKTE + " Extras bleiben " + punkte + "."); }
+                else { urteil.push("<strong>Leistung/Qualität:</strong> Alle Extras finden statt."); }
+                h += '<div class="klab-meldung"><strong>Bilanz nach vier Störungen</strong><br>' + urteil.join("<br>") +
+                    '<br>Richtig vorhergesagt: ' + treffer + ' von ' + liste.length + '.</div>' +
+                    '<p class="klab-klein">Dein Verlauf: ' + verlauf.join(" | ") + '</p>' +
+                    '<p>Alle drei Ecken gleichzeitig grün zu halten ist kaum möglich: Wer an einer Ecke zieht, bewegt eine andere. Spiele noch einmal und entscheide anders.</p>';
+            }
+            h += '<div class="klab-zeile">';
+            if (phase === "start") { h += '<button type="button" data-weiter="1" class="an">Erste Störung ziehen</button>'; }
+            if ((phase === "ergebnis" && verschub === 0) || phase === "gewaehlt") {
+                h += '<button type="button" data-weiter="1" class="an">' + (runde + 1 < liste.length ? "Nächste Störung" : "Zur Bilanz") + '</button>';
+            }
+            if (phase === "ende") { h += '<button type="button" data-neu="1" class="an">Nochmal spielen</button>'; }
+            h += '</div><div class="klab-spalten"><div style="flex-basis:24em">' +
+                ganttHtml(netz.fa, dauer, { tage: TAGE, netz: netz, zeigeKritisch: true, betroffen: betroffen }) + legendeHtml(true) +
+                '</div><div style="flex-basis:14em;flex-grow:0">' + dreieckHtml() + '</div></div>';
+            box.innerHTML = h;
+        }
+
+        box.onclick = function (e) {
+            var ziel = e.target;
+            while (ziel && ziel !== box && ziel.tagName !== "BUTTON") { ziel = ziel.parentNode; }
+            if (!ziel || ziel === box) { return; }
+            var s, i;
+            if (ziel.getAttribute("data-neu")) { neuesSpiel(); zeichne(); return; }
+            if (ziel.getAttribute("data-weiter")) {
+                if (phase !== "start") { runde = runde + 1; }
+                meldung = ""; farbe = ""; betroffen = -1;
+                if (runde >= liste.length) { phase = "ende"; }
+                else { phase = "frage"; betroffen = nr(liste[runde].id); }
+                zeichne(); return;
+            }
+            if (ziel.getAttribute("data-tipp") && phase === "frage") {
+                tipp = ziel.getAttribute("data-tipp");
+                s = liste[runde]; i = nr(s.id);
+                var pufferVorher = netz.gp[i];
+                endeVorher = netz.ende;
+                dauer[i] = dauer[i] + s.plus;
+                netz = rechne(dauer);
+                verschub = netz.ende - endeVorher;
+                var richtig = (tipp === "ja") === (verschub > 0);
+                if (richtig) { treffer = treffer + 1; }
+                meldung = richtig ? "<strong>Richtig vorhergesagt.</strong> " : "<strong>Anders als vorhergesagt.</strong> ";
+                farbe = richtig ? "gruen" : "rot";
+                if (verschub === 0) {
+                    meldung += name(i) + " hatte " + tage(pufferVorher) + " Puffer. Die Verspätung von " + tagen(s.plus) + " passt hinein: Das Projektende bleibt bei Tag " + netz.ende +
+                        ". Übrig sind noch " + tage(netz.gp[i]) + " Puffer. Eine Gegenmaßnahme ist nicht nötig.";
+                    verlauf.push(AUFGABEN[i].name + " +" + s.plus + ": vom Puffer aufgefangen");
+                } else if (pufferVorher === 0) {
+                    meldung += name(i) + " liegt auf dem kritischen Pfad (Puffer 0). Jeder Tag Verspätung verschiebt das Projektende: von Tag " + endeVorher + " auf Tag " + netz.ende + ".";
+                } else {
+                    meldung += name(i) + " hatte nur " + tage(pufferVorher) + " Puffer. Von " + tagen(s.plus) + " Verspätung fängt der Puffer nur einen Teil auf: Das Projektende rutscht von Tag " +
+                        endeVorher + " auf Tag " + netz.ende + ". Der kritische Pfad läuft jetzt über diese Teilaufgabe.";
+                }
+                phase = "ergebnis";
+                zeichne(); return;
+            }
+            if (ziel.getAttribute("data-wahl") && phase === "ergebnis") {
+                var wahl = ziel.getAttribute("data-wahl");
+                s = liste[runde]; i = nr(s.id);
+                if (wahl === "geld") {
+                    dauer[i] = dauer[i] - verschub; kosten = kosten + verschub * PREIS_JE_TAG;
+                    meldung = "<strong>Mehr Geld:</strong> " + tage(verschub) + " aufgeholt, das Projektende ist wieder Tag " + endeVorher + ". Dafür steigen die Kosten um " + (verschub * PREIS_JE_TAG) + " €.";
+                    verlauf.push(AUFGABEN[i].name + " +" + s.plus + ": mehr Geld");
+                } else if (wahl === "umfang") {
+                    dauer[i] = dauer[i] - verschub; punkte = punkte - 1;
+                    meldung = "<strong>Weniger Umfang:</strong> " + tage(verschub) + " aufgeholt, das Projektende ist wieder Tag " + endeVorher + ". Dafür fällt ein Extra weg – das Fest wird etwas kleiner.";
+                    verlauf.push(AUFGABEN[i].name + " +" + s.plus + ": weniger Umfang");
+                } else {
+                    meldung = "<strong>Später fertig:</strong> Geld und Umfang bleiben, aber das Projektende ist jetzt Tag " + netz.ende + ".";
+                    if (netz.ende > FEST) { meldung += " Das ist nach dem Festtermin!"; }
+                    else if (netz.ende === FEST) { meldung += " Bis zum Fest bleibt keine Reserve mehr."; }
+                    else { meldung += " Bis zum Fest bleiben noch " + tage(FEST - netz.ende) + " Reserve."; }
+                    verlauf.push(AUFGABEN[i].name + " +" + s.plus + ": später fertig");
+                }
+                farbe = "";
+                netz = rechne(dauer);
+                phase = "gewaehlt";
+                zeichne(); return;
+            }
+        };
+
+        neuesSpiel();
+        zeichne();
+    }
+
+    var AUFGABEN_ENDE = rechne(dauern()).ende;   // frühestes Projektende ohne Störung
+
+    stufe1();
+    stufe2();
+    stufe3();
+})();
+</script>

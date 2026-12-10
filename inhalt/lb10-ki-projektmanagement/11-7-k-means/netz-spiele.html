@@ -1,0 +1,65 @@
+<style>
+    /* nur für die Seite „Spiele aus dem Netz“ */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab > h2, .klab > h3 { margin-top: 0; }
+    .klab img { display: block; max-width: 100%; height: auto; border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; margin: 0.6em 0 0.2em; }
+    .klab a { overflow-wrap: anywhere; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .klab-steckbrief { display: flex; flex-wrap: wrap; gap: 0.4em 0.6em; margin: 0.5em 0; padding: 0; list-style: none; }
+    .klab-steckbrief li { border: 1px solid var(--linie, #e2e2e2); border-radius: 999px; padding: 0.1em 0.7em; background: var(--bg, #fff); font-size: 0.88rem; color: var(--text-2, #555); }
+    .klab-aufgabe { border: 1px solid var(--linie, #e2e2e2); border-left: 5px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.6em 0.9em; margin: 0.9em 0 0.5em; }
+    .klab-aufgabe > h3 { margin: 0 0 0.4em; font-size: 1.05rem; color: var(--akzent, #1d4ed8); }
+    .klab-aufgabe > :last-child { margin-bottom: 0; }
+    .klab-hefter { border: 2px solid var(--akzent, #1d4ed8); border-radius: 8px; padding: 0.8rem 1.1rem; margin: 1.5rem 0; background: var(--bg, #fff); }
+    .klab-hefter > h2 { margin-top: 0; font-size: 1.1rem; color: var(--akzent, #1d4ed8); }
+    .klab-hefter > :last-child { margin-bottom: 0; }
+</style>
+
+<p>Hier findest du eine Visualisierung aus dem Netz, die zu dieser Seite passt. Sie läuft im Browser, ohne Anmeldung und ohne Installation. Das k-Means-Labor dieses Kurses zeigt die einzelnen Schritte an kleinen Beispielen; hier siehst du, bei welchen Daten k-Means an seine Grenzen kommt. Probiere zuerst aus, bearbeite dann die Aufgabe.</p>
+
+<p class="klab-hefter-start" style="border-left:5px solid var(--akzent);background:var(--bg-weich);border-radius:8px;padding:.6rem 1rem"><strong>Hefter bereitlegen:</strong> Schreib die Überschrift der Seite in deinen Hefter. Die Antworten auf die Aufgaben auf dieser Seite schreibst du darunter – kurz, in ganzen Sätzen. Was davon das Wichtigste ist, steht ganz unten im Kasten „Das gehört in den Hefter“.</p>
+
+<div class="klab">
+    <h2>Visualizing K-Means Clustering: Wo k-Means scheitert</h2>
+    <ul class="klab-steckbrief">
+        <li>ca. 15 Minuten</li>
+        <li>allein oder zu zweit</li>
+        <li>Englisch (wenige Wörter)</li>
+        <li>ohne Anmeldung</li>
+    </ul>
+    <p><a href="https://www.naftaliharris.com/blog/visualizing-k-means-clustering/" target="_blank" rel="noopener">Visualizing K-Means Clustering öffnen</a> (naftaliharris.com)</p>
+    <p>Du setzt die Startzentren selbst und lässt k-Means Schritt für Schritt laufen – auf Daten, die ganz verschieden geformt sind. Dabei entdeckst du, bei welchen Formen k-Means die Gruppen findet, die du mit bloßem Auge siehst, und bei welchen nicht.</p>
+    <p class="klab-klein">Wörter der Seite: <strong>centroid</strong> = Cluster-Zentrum, <strong>Reassign Points</strong> = Zuweisung (jeder Punkt kommt zum nächsten Zentrum), <strong>Update Centroids</strong> = Aktualisierung (jedes Zentrum rückt in den Mittelwert seiner Punkte).</p>
+
+    <h3>Anleitung</h3>
+    <ol>
+        <li>Öffne den Link und scrolle zur Frage „How to pick the initial centroids?“. Wähle <strong>I’ll Choose</strong> (Startzentren selbst setzen).</li>
+        <li>Wähle als Daten <strong>Gaussian Mixture</strong> (mehrere Punktwolken). Klicke für jede Punktwolke, die du siehst, ein Startzentrum in das Bild und dann auf <strong>GO!</strong>.</li>
+        <li>Klicke abwechselnd auf <strong>Update Centroids</strong> und <strong>Reassign Points</strong>, bis sich nichts mehr ändert (Konvergenz). Zähle die Iterationen.</li>
+        <li>Klicke auf <strong>Restart</strong>, wähle wieder „I’ll Choose“ und jetzt die Daten <strong>Smiley Face</strong>. Mit bloßem Auge siehst du vier Gruppen: zwei Augen, Mund, Umriss. Setze vier Startzentren: in jedes Auge eines, eines in den Mund und eines auf den Umriss.
+            <img src="../img/netz_kmeans_1.jpg" alt="Smiley aus Punkten mit vier selbst gesetzten Startzentren: rot im linken Auge, blau im rechten Auge, grün im Mund, gelb am linken Rand; die Fläche ist in vier farbige Gebiete geteilt, darunter die Schaltflächen Restart und GO!" loading="lazy">
+        </li>
+        <li>Lass k-Means wieder bis zur Konvergenz laufen und vergleiche das Ergebnis mit den vier Gruppen, die du siehst.
+            <img src="../img/netz_kmeans_2.jpg" alt="Derselbe Smiley nach zwei Iterationen: Die vier Zentren sind gewandert, die Punkte sind rot, blau, grün und gelb gefärbt; die farbigen Gebiete teilen Umriss, Augen und Mund anders auf als die sichtbaren Formen" loading="lazy">
+        </li>
+    </ol>
+
+    <div class="klab-aufgabe">
+        <h3>Aufgabe 1: Grenzen von k-Means</h3>
+        <p>Bei „Gaussian Mixture“ und bei „Smiley Face“ hast du k-Means bis zur Konvergenz laufen lassen. Notiere für beide Datensätze: Anzahl der Iterationen und ob die gefundenen Cluster zu den Gruppen passen, die du mit bloßem Auge siehst (ja/nein, mit einer kleinen Skizze).</p>
+        <p><strong>Begründe</strong></p>
+        <p>mit der Zuweisungsregel von k-Means (jeder Punkt gehört zum nächstgelegenen Cluster-Zentrum), warum das Verfahren beim Smiley den Umriss nicht als ein Cluster erkennen kann. Schreibe drei bis vier Sätze.</p>
+    </div>
+    <p class="klab-klein">Schon fertig? Starte „Gaussian Mixture“ noch zweimal mit ungünstigen Startzentren (z.&nbsp;B. alle dicht nebeneinander in einer Ecke). Notiere, ob dasselbe Endergebnis entsteht.</p>
+    <p class="klab-klein">Quelle: Naftali Harris, „Visualizing K-Means Clustering“ (2014), <a href="https://www.naftaliharris.com/blog/visualizing-k-means-clustering/" target="_blank" rel="noopener">naftaliharris.com/blog/visualizing-k-means-clustering</a>. Unter der Visualisierung steht eine ausführliche englische Erklärung.</p>
+</div>
+
+<div class="klab-hefter">
+    <h2>Das gehört in den Hefter</h2>
+    <ul>
+        <li><strong>Wichtig:</strong> k-Means wiederholt zwei Schritte bis zur Konvergenz: Zuweisung (jeder Punkt zum nächstgelegenen Cluster-Zentrum) und Aktualisierung (jedes Zentrum in den Mittelwert seiner Punkte).</li>
+        <li><strong>Wichtig:</strong> Das Ergebnis hängt von den Startzentren ab, und k-Means findet nur Cluster, die sich um einen Mittelpunkt sammeln.</li>
+        <li><strong>Aufschreiben:</strong> die zwei Schritte in eigenen Worten und <em>ein eigenes Beispiel aus der Visualisierung</em>: eine Skizze eines Datensatzes, bei dem k-Means nicht die sichtbaren Gruppen findet.</li>
+        <li><strong>Aufschreiben:</strong> deine Antwort auf Aufgabe 1.</li>
+    </ul>
+</div>

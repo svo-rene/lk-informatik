@@ -1,0 +1,65 @@
+<style>
+    /* nur für die Seite „Spiele aus dem Netz“ */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab > h2, .klab > h3 { margin-top: 0; }
+    .klab img { display: block; max-width: 100%; height: auto; border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; margin: 0.6em 0 0.2em; }
+    .klab a { overflow-wrap: anywhere; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .klab-steckbrief { display: flex; flex-wrap: wrap; gap: 0.4em 0.6em; margin: 0.5em 0; padding: 0; list-style: none; }
+    .klab-steckbrief li { border: 1px solid var(--linie, #e2e2e2); border-radius: 999px; padding: 0.1em 0.7em; background: var(--bg, #fff); font-size: 0.88rem; color: var(--text-2, #555); }
+    .klab-aufgabe { border: 1px solid var(--linie, #e2e2e2); border-left: 5px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.6em 0.9em; margin: 0.9em 0 0.5em; }
+    .klab-aufgabe > h3 { margin: 0 0 0.4em; font-size: 1.05rem; color: var(--akzent, #1d4ed8); }
+    .klab-aufgabe > :last-child { margin-bottom: 0; }
+    .klab-hefter { border: 2px solid var(--akzent, #1d4ed8); border-radius: 8px; padding: 0.8rem 1.1rem; margin: 1.5rem 0; background: var(--bg, #fff); }
+    .klab-hefter > h2 { margin-top: 0; font-size: 1.1rem; color: var(--akzent, #1d4ed8); }
+    .klab-hefter > :last-child { margin-bottom: 0; }
+</style>
+
+<p>Hier findest du ein Werkzeug aus dem Netz, das zu dieser Seite passt. Es läuft im Browser, ohne Anmeldung und ohne Installation. Im Neuronen-Labor dieses Kurses stellst du ein einzelnes Neuron ein; hier trainierst du ganze Netze mit mehreren Schichten. Probiere zuerst aus, bearbeite dann die Aufgabe.</p>
+
+<p class="klab-hefter-start" style="border-left:5px solid var(--akzent);background:var(--bg-weich);border-radius:8px;padding:.6rem 1rem"><strong>Hefter bereitlegen:</strong> Schreib die Überschrift der Seite in deinen Hefter. Die Antworten auf die Aufgaben auf dieser Seite schreibst du darunter – kurz, in ganzen Sätzen. Was davon das Wichtigste ist, steht ganz unten im Kasten „Das gehört in den Hefter“.</p>
+
+<div class="klab">
+    <h2>TensorFlow Playground: einem neuronalen Netz beim Lernen zusehen</h2>
+    <ul class="klab-steckbrief">
+        <li>ca. 20 Minuten</li>
+        <li>allein oder zu zweit</li>
+        <li>Englisch</li>
+        <li>ohne Anmeldung</li>
+    </ul>
+    <p><a href="https://playground.tensorflow.org/#activation=sigmoid&amp;dataset=xor&amp;networkShape=&amp;noise=0&amp;learningRate=0.03" target="_blank" rel="noopener">TensorFlow Playground mit dem XOR-Datensatz öffnen</a> (playground.tensorflow.org)</p>
+    <p>Du baust ein Netz aus Schichten und Neuronen zusammen und siehst beim Training zu, wie sich Gewichte und Ausgabe verändern. Dabei entdeckst du, warum ein Netz ohne versteckte Schicht am XOR-Problem scheitert und was versteckte Schichten daran ändern.</p>
+    <p class="klab-klein">Wörter der Seite: <strong>Hidden Layers</strong> = versteckte Schichten, <strong>Epoch</strong> = Trainingsdurchlauf (Epoche), <strong>Learning rate</strong> = Lernrate, <strong>Activation</strong> = Aktivierungsfunktion, <strong>Test loss</strong> = Fehler auf den Testdaten. Die Liniendicke zeigt den Betrag eines Gewichts, die Farbe sein Vorzeichen.</p>
+
+    <h3>Anleitung</h3>
+    <ol>
+        <li>Öffne den Link. Eingestellt sind der Datensatz „Exclusive or“ (XOR: blaue und orange Punkte liegen sich über Kreuz gegenüber) und <strong>0 Hidden Layers</strong>. Die beiden Eingaben X<sub>1</sub> und X<sub>2</sub> sind direkt mit der Ausgabe verbunden – das ist ein einzelnes Neuron.</li>
+        <li>Klicke oben links auf den <strong>Play-Knopf</strong> und halte nach etwa 500 Epochen wieder an. Notiere den Wert bei <strong>Test loss</strong> und skizziere das Ausgabebild rechts.
+            <img src="../img/netz_playground_2.jpg" alt="TensorFlow Playground mit XOR-Datensatz und 0 Hidden Layers nach 480 Epochen: Test loss 0,577, das Ausgabebild rechts ist durch eine gerade Grenze in eine orange und eine blaue Hälfte geteilt" loading="lazy">
+        </li>
+        <li>Klicke bei „Hidden Layers“ einmal auf <strong>+</strong> und stelle mit dem + über der neuen Schicht <strong>4 Neuronen</strong> ein. Setze das Training mit dem runden Pfeil links neben dem Play-Knopf zurück und starte erneut. Notiere wieder Test loss nach etwa 500 Epochen und skizziere das Ausgabebild.</li>
+        <li>Fahre mit der Maus über ein Neuron der versteckten Schicht: Du siehst vergrößert, welche Teilgrenze dieses eine Neuron gelernt hat.</li>
+        <li>Wähle links unter „Data“ den Datensatz <strong>Circle</strong> (oben links) und probiere aus, mit wie wenigen Neuronen in einer versteckten Schicht das Netz den Kreis noch lernt.
+            <img src="../img/netz_playground_1.jpg" alt="TensorFlow Playground mit dem Kreis-Datensatz, zwei versteckten Schichten mit 4 und 2 Neuronen nach 421 Epochen: Test loss 0,003, im Ausgabebild liegt ein blauer Bereich in der Mitte, umgeben von Orange" loading="lazy">
+        </li>
+    </ol>
+
+    <div class="klab-aufgabe">
+        <h3>Aufgabe 1: XOR mit und ohne versteckte Schicht</h3>
+        <p>Du hast den XOR-Datensatz zweimal trainiert: ohne versteckte Schicht (Schritt 2) und mit einer versteckten Schicht aus 4 Neuronen (Schritt 3). Zu beiden Fällen hast du den Test loss nach etwa 500 Epochen und eine Skizze des Ausgabebilds.</p>
+        <p><strong>Erkläre</strong></p>
+        <p>mit deinen Beobachtungen, warum ein einzelnes Perzeptron das XOR-Problem nicht lösen kann und was die versteckte Schicht daran ändert. Verwende die Begriffe linear trennbar und versteckte Schicht. Schreibe drei bis vier Sätze.</p>
+    </div>
+    <p class="klab-klein">Schon fertig? Bleibe beim Kreis-Datensatz und stelle „Activation“ auf <strong>Linear</strong>. Notiere, was mit dem Test loss passiert, egal wie viele Schichten du hinzufügst.</p>
+    <p class="klab-klein">Quelle: TensorFlow Playground (Daniel Smilkov und Shan Carter, Google), Open Source, <a href="https://playground.tensorflow.org/" target="_blank" rel="noopener">playground.tensorflow.org</a>. Unter dem Werkzeug steht eine kurze englische Erklärung.</p>
+</div>
+
+<div class="klab-hefter">
+    <h2>Das gehört in den Hefter</h2>
+    <ul>
+        <li><strong>Wichtig:</strong> Ein einzelnes Perzeptron trennt nur mit einer geraden Grenze, also nur linear trennbare Probleme. XOR gehört nicht dazu.</li>
+        <li><strong>Wichtig:</strong> In einem mehrschichtigen Netz lernt jedes Neuron der versteckten Schicht eine Teilgrenze; die Ausgabeschicht setzt sie zusammen. Beim Training werden die Gewichte Epoche für Epoche so angepasst, dass der Fehler sinkt.</li>
+        <li><strong>Aufschreiben:</strong> eine Skizze des Netzes mit Eingabeschicht, einer versteckten Schicht und Ausgabeschicht sowie <em>dein eigenes Beispiel aus dem Playground</em>: Datensatz, Zahl der Neuronen, Test loss.</li>
+        <li><strong>Aufschreiben:</strong> deine Antwort auf Aufgabe 1.</li>
+    </ul>
+</div>

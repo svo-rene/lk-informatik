@@ -1,0 +1,626 @@
+<style>
+    /* nur für das Git-Spiel auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.5em 0.6em; align-items: center; margin: 0.5em 0; }
+    .klab button, .klab input, .klab textarea { font: inherit; font-size: 0.95rem; }
+    .klab button { padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button:disabled { opacity: 0.45; cursor: default; }
+    .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
+    .klab-spalten > div { flex: 1 1 17em; min-width: 0; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.4em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .klab.gs-hefter { border: 2px solid var(--akzent, #1d4ed8); }
+    .klab.gs-hefter h3 { margin-top: 0; }
+    .gs-kasten { border: 1px solid var(--linie, #e2e2e2); border-radius: 8px; background: var(--bg, #fff); padding: 0.6em 0.8em; margin: 0.5em 0; min-width: 0; }
+    .gs-kasten.gs-ich { border: 2px solid var(--akzent, #1d4ed8); }
+    .gs-titel { font-weight: 600; margin: 0 0 0.3em 0; }
+    .gs-kette { overflow-x: auto; max-width: 100%; }
+    .gs-kette svg { display: block; }
+    .gs-kette g.gs-c { cursor: pointer; }
+    .gs-kette circle.gs-puls { opacity: 0; animation: gs-puls 0.6s ease-in-out 4; }
+    @keyframes gs-puls { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
+    .gs-ziele { list-style: none; margin: 0.3em 0 0 0; padding: 0; }
+    .gs-ziele li { padding-left: 1.6em; position: relative; margin: 0.15em 0; }
+    .gs-ziele li:before { content: "○"; position: absolute; left: 0.2em; color: var(--text-2, #555); }
+    .gs-ziele li.ok { color: #15803d; }
+    .gs-ziele li.ok:before { content: "✓"; color: #15803d; font-weight: 700; }
+    .gs-datei { font-family: Consolas, "Courier New", monospace; font-size: 0.85rem; margin: 0.3em 0; }
+    .gs-datei div { padding: 0.05em 0.4em; white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid transparent; }
+    .gs-datei div.plus { background: rgba(21, 128, 61, 0.14); border-left-color: #15803d; }
+    .gs-datei div.minus { background: rgba(185, 28, 28, 0.12); border-left-color: #b91c1c; }
+    .gs-editor input { display: block; width: 100%; box-sizing: border-box; margin: 0.15em 0; padding: 0.2em 0.45em; font-family: Consolas, "Courier New", monospace; font-size: 0.9rem; border: 1px solid var(--linie, #e2e2e2); border-left: 4px solid var(--linie, #e2e2e2); border-radius: 4px; background: var(--bg, #fff); color: var(--text, #222); }
+    .gs-editor input.neu { border-left-color: var(--akzent, #1d4ed8); background: var(--bg-weich, #f8f9fb); }
+    .gs-feld { display: block; width: 100%; box-sizing: border-box; padding: 0.3em 0.5em; border: 1px solid var(--linie-stark, #c9ced8); border-radius: 4px; background: var(--bg, #fff); color: var(--text, #222); }
+    .gs-meter { height: 8px; border-radius: 4px; background: var(--linie, #e2e2e2); margin: 0.3em 0 0.15em 0; overflow: hidden; }
+    .gs-meter span { display: block; height: 100%; width: 0; background: #b91c1c; transition: width 0.2s; }
+    .gs-log-liste { list-style: none; margin: 0.3em 0; padding: 0; }
+    .gs-log-liste li { margin: 0.2em 0; }
+    .gs-log-liste button { display: block; width: 100%; text-align: left; border-color: var(--linie, #e2e2e2); color: var(--text, #222); overflow-wrap: anywhere; }
+    .gs-log-liste button.an { color: #fff; border-color: var(--akzent, #1d4ed8); }
+    .gs-log-liste code { font-size: 0.85em; }
+    .gs-leer { color: var(--text-2, #555); font-style: italic; }
+    .gs-kommentare { list-style: none; margin: 0.3em 0; padding: 0; }
+    .gs-kommentare li { border-left: 3px solid var(--linie-stark, #c9ced8); padding: 0.1em 0.6em; margin: 0.3em 0; overflow-wrap: anywhere; }
+</style>
+
+<p>Deine Gruppe schreibt gemeinsam an einer Datei: dem Pizzarezept für das Schulfest. Die Datei <code>rezept.md</code> liegt im Repository auf dem Server. Du, Alex und Sam arbeitet so wie im KI-Projekt: Datei herunterladen, ändern, wieder hochladen und mit einer Commit-Nachricht committen. Probiere aus, was dabei passiert – und warum plötzlich eine Änderung verschwindet. Kaputtgehen kann nichts: Es ist eine Simulation, und jede Stufe lässt sich neu starten.</p>
+
+<p class="klab-hefter-start" style="border-left:5px solid var(--akzent);background:var(--bg-weich);border-radius:8px;padding:.6rem 1rem"><strong>Hefter bereitlegen:</strong> Schreib die Überschrift des Spiels in deinen Hefter. Die Antworten auf die Fragen und Aufträge auf dieser Seite schreibst du darunter – kurz, in ganzen Sätzen. Was davon das Wichtigste ist, steht ganz unten im Kasten „Das gehört in den Hefter“.</p>
+
+<div class="klab" id="gs">
+    <p class="klab-klein" style="margin:0 0 0.4em 0"><strong>So spielst du:</strong> Wähle eine Stufe und lies den Auftrag. Tippen und klicken kannst du nur im blau umrandeten Kasten „Dein Laptop“. Schau nach jedem Klick, was sich auf dem Server und bei Alex und Sam geändert hat. Unter deinem Laptop steht jedes Mal, was gerade passiert ist. Ein Haken vor einem Ziel heißt: erreicht.</p>
+    <div class="klab-zeile" id="gs-stufen"></div>
+
+    <div class="gs-kasten">
+        <p class="gs-titel" id="gs-auftrag-titel"></p>
+        <div id="gs-auftrag"></div>
+        <ul class="gs-ziele" id="gs-ziele"></ul>
+    </div>
+
+    <div class="klab-spalten">
+        <div>
+            <div class="gs-kasten">
+                <p class="gs-titel">Server: das gemeinsame Repository</p>
+                <div class="gs-kette" id="gs-k-server"></div>
+                <p class="klab-klein" style="margin:0.2em 0">Jeder Kreis ist ein Commit (<strong>D</strong> = du, <strong>A</strong> = Alex, <strong>S</strong> = Sam), der neueste steht rechts. Unter einem Kreis steht, wer gerade eine Kopie genau dieses Standes auf dem Laptop hat. Tippe einen Kreis an, um den Commit anzusehen.</p>
+                <p class="klab-klein" style="margin:0.5em 0 0 0"><strong>rezept.md</strong> auf dem Server, neuester Stand:</p>
+                <div class="gs-datei" id="gs-d-server"></div>
+            </div>
+            <div class="gs-kasten" id="gs-issue" style="display:none">
+                <p class="gs-titel">Issue #7: Rezept abschmecken <span class="klab-klein">– zuständig: Sam</span></p>
+                <ul class="gs-kommentare" id="gs-kommentare"></ul>
+                <label class="klab-klein" for="gs-kommentar">Dein Kommentar:</label>
+                <input type="text" class="gs-feld" id="gs-kommentar" maxlength="120" autocomplete="off" placeholder="Was soll geändert werden?">
+                <div class="klab-zeile"><button type="button" id="gs-kommentieren">Kommentieren</button></div>
+            </div>
+            <div class="gs-kasten" id="gs-verlauf-kasten">
+                <p class="gs-titel">Verlauf von rezept.md auf dem Server (Historie)</p>
+                <ul class="gs-log-liste" id="gs-log"></ul>
+                <div id="gs-commit"></div>
+            </div>
+            <div class="klab-spalten">
+                <div class="gs-kasten">
+                    <p class="gs-titel">Laptop von Alex</p>
+                    <div class="gs-datei" id="gs-d-alex"></div>
+                    <div class="klab-klein" id="gs-s-alex"></div>
+                </div>
+                <div class="gs-kasten">
+                    <p class="gs-titel">Laptop von Sam</p>
+                    <div class="gs-datei" id="gs-d-sam"></div>
+                    <div class="klab-klein" id="gs-s-sam"></div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="gs-kasten gs-ich">
+                <p class="gs-titel">Dein Laptop</p>
+                <p class="klab-klein" id="gs-s-ich" style="margin:0.2em 0"></p>
+                <div class="gs-editor" id="gs-editor"></div>
+                <label class="klab-klein" for="gs-nachricht" style="display:block;margin-top:0.5em">Commit-Nachricht für das Hochladen:</label>
+                <input type="text" class="gs-feld" id="gs-nachricht" maxlength="90" autocomplete="off" placeholder="Was hast du geändert?">
+                <div class="gs-meter"><span id="gs-meter"></span></div>
+                <div class="klab-klein" id="gs-meter-text"></div>
+                <div class="klab-zeile">
+                    <button type="button" id="gs-runter">Herunterladen</button>
+                    <button type="button" id="gs-hoch">Hochladen und committen</button>
+                    <button type="button" id="gs-verlauf">Verlauf</button>
+                </div>
+                <p class="klab-klein" style="margin:0.3em 0 0 0">Im echten Repository sind das die Klicks: Datei mit dem Pfeil herunterladen | „Datei hinzufügen“ → „Datei hochladen“ → „Änderungen committen“ | „… Commits“ für den Verlauf.</p>
+            </div>
+            <div class="klab-meldung" id="gs-meldung" aria-live="polite"></div>
+        </div>
+    </div>
+</div>
+
+<h3>Zum Nachdenken</h3>
+<p>Beantworte die Fragen im Hefter und schreib die Nummer der Frage davor. <strong>Pflicht: Fragen 1 und 4.</strong> Die anderen nach dem Nachlesen oder wenn du schneller fertig bist.</p>
+<ol>
+    <li>In Stufe 2 ist eine Änderung verschwunden, obwohl niemand etwas gelöscht hat. Erkläre mit der Commit-Kette und den Namen unter den Kreisen, wie es dazu kam.</li>
+    <li>Der Server hat beim Hochladen nicht gewarnt. Woran hättest du vor dem Hochladen selbst erkennen können, dass deine Kopie veraltet war?</li>
+    <li>Vergleiche im Verlauf von Stufe 3 die Commit-Nachrichten. Welche haben dir bei der Suche geholfen, welche nicht? Formuliere eine Regel für eure Gruppe – und sag, wozu die Issue-Nummer in der Nachricht gut ist.</li>
+    <li>„Verloren ist nichts.“ Begründe diesen Satz mit dem, was du in Stufe 3 getan hast.</li>
+    <li>In Stufe 4 durfte nur Sam die Datei ändern. Warum kann mit dieser Absprache keine Änderung mehr verschwinden? Was kostet sie euch?</li>
+    <li>Im KI-Projekt hat jede Person ein eigenes Notebook. Übertrage, was du im Spiel beobachtet hast: Was würde passieren, wenn ihr zu dritt in einem gemeinsamen Notebook arbeitet?</li>
+</ol>
+
+<div class="klab gs-hefter">
+    <h3>Das gehört in den Hefter</h3>
+    <ul>
+        <li>Das Spiel hat dir vier Begriffe gezeigt: <strong>Repository</strong>, <strong>Commit</strong>, <strong>Commit-Nachricht</strong> und <strong>Historie</strong> (im Spiel der Verlauf der Datei).</li>
+        <li>Schreibe zu jedem der vier Begriffe eine Definition in einem Satz. Vergleiche sie danach mit den Grundbegriffen in der Einführung.</li>
+        <li>Notiere zu jedem Begriff ein eigenes Beispiel aus dem Spiel, zum Beispiel eine deiner Commit-Nachrichten oder zwei Zeilen aus dem Verlauf.</li>
+        <li>Halte in einem Satz fest, welche Absprache für gemeinsame Dateien du aus dem Spiel mitnimmst.</li>
+    </ul>
+</div>
+
+<script>
+(function () {
+    var N = 7, BACK = 1, GEH = 2, MEHL = 3, WASSER = 4, HEFE = 5, SALZ = 6;
+    var NAMEN = { D: "Du", A: "Alex", S: "Sam" };
+    var STANDARD = "Dateien nach „/“ hochladen";
+    var S = null;          // Zustand der laufenden Stufe
+    var geschafft = [false, false, false, false];
+    var zaehler = 7;
+
+    function $(id) { return document.getElementById(id); }
+    function esc(t) {
+        return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function kopie(a) { var b = [], i; for (i = 0; i < a.length; i++) { b.push(a[i]); } return b; }
+    function gleich(a, b) {
+        for (var i = 0; i < a.length; i++) { if (a[i] !== b[i]) { return false; } }
+        return true;
+    }
+    function hat(text, teil) { return text.indexOf(teil) >= 0; }
+
+    function neueId() {
+        var hex = "0123456789abcdef", s = "", i;
+        zaehler = (zaehler * 7919 + 104729) % 268435399;
+        var z = zaehler;
+        for (i = 0; i < 7; i++) { s += hex.charAt(z % 16); z = Math.floor(z / 16) + 3 * (i + 1); }
+        return s;
+    }
+
+    function grundtext() {
+        return ["# Pizzateig für das Schulfest", "Backen: 12 min bei 250 °C", "Gehzeit: noch offen",
+            "Mehl: 500 g", "Wasser: 300 ml", "Hefe: 1 Würfel", "Salz: 10 g"];
+    }
+
+    // legt einen Commit auf dem Server an und gibt seine Kennung zurück
+    function commitNeu(autor, msg, zeilen) {
+        var id = neueId();
+        S.commits[id] = { id: id, autor: autor, msg: msg, zeilen: kopie(zeilen) };
+        S.server.push(id);
+        return id;
+    }
+    function kopf() { return S.server[S.server.length - 1]; }
+    function kopfZeilen() { return S.commits[kopf()].zeilen; }
+    function alle(basis) {
+        S.ich = { basis: basis, zeilen: kopie(S.commits[basis].zeilen) };
+        S.alex = { basis: basis, zeilen: kopie(S.commits[basis].zeilen) };
+        S.sam = { basis: basis, zeilen: kopie(S.commits[basis].zeilen) };
+    }
+
+    var STUFEN = [
+        {
+            name: "1 Allein",
+            titel: "Stufe 1: Allein – herunterladen, ändern, hochladen",
+            auftrag: "Sam hat das Rezept angelegt. In Issue #2 steht deine Aufgabe: Die Gehzeit fehlt noch, der Teig soll 60 min gehen. Hol dir die Datei, trag die Gehzeit ein und lade die Datei mit einer Commit-Nachricht wieder hoch. Probiere ruhig auch eine schlechte Nachricht aus und schau, was die Anzeige dazu sagt.",
+            ziele: ["Die Datei herunterladen", "Eine Zeile ändern", "Hochladen mit einer Commit-Nachricht, die sagt, was geändert wurde", "Den Verlauf öffnen und deinen Commit ansehen"],
+            start: function () {
+                var a = commitNeu("S", "Rezept angelegt: Grundteig für vier Pizzen (#1)", grundtext());
+                alle(a);
+                S.ich = { basis: null, zeilen: null };
+            }
+        },
+        {
+            name: "2 Zu dritt",
+            titel: "Stufe 2: Zu dritt – alle arbeiten an derselben Datei",
+            auftrag: "Du hast rezept.md gestern heruntergeladen. Heute kommt Issue #4 dazu: Es kommen mehr Gäste, in der Mehl-Zeile sollen 1000 g stehen. Ändere die Zeile und lade die Datei hoch. Behalte dabei den Server und den Laptop von Alex im Auge.",
+            ziele: ["Mehl-Zeile ändern und die Datei hochladen", "Herausfinden, was mit der Änderung von Alex passiert ist", "Auf dem Server stehen beide Änderungen: deine und die von Alex"],
+            start: function () {
+                var z = grundtext();
+                commitNeu("S", "Rezept angelegt: Grundteig für vier Pizzen (#1)", z);
+                z[GEH] = "Gehzeit: 60 min";
+                var b = commitNeu("D", "Gehzeit 60 min eingetragen (#2)", z);
+                alle(b);
+            }
+        },
+        {
+            name: "3 Spurensuche",
+            titel: "Stufe 3: Spurensuche – was fehlt hier, und seit wann?",
+            auftrag: "Beim Probebacken reichte der Teig nur für vier statt für acht Pizzen, und der Boden war zu dunkel. Dabei hattet ihr das längst geändert! Finde im Verlauf den Commit, in dem die Änderungen verschwunden sind. Stelle dann eine Fassung her, in der nichts mehr fehlt, und lade sie hoch (Issue #8). Was seitdem neu dazukam, soll erhalten bleiben.",
+            ziele: ["Den Commit finden, in dem Änderungen verschwunden sind (im Verlauf öffnen und dort markieren)", "Auf dem Server steht wieder alles: die verschwundenen Änderungen und alles, was danach kam", "Die Commit-Nachricht der Reparatur sagt, was passiert ist"],
+            start: function () {
+                var z = grundtext();
+                commitNeu("S", "Rezept angelegt: Grundteig für vier Pizzen (#1)", z);
+                z[GEH] = "Gehzeit: 60 min";
+                commitNeu("A", "Gehzeit 60 min eingetragen (#2)", z);
+                var alt = kopie(z);
+                z[MEHL] = "Mehl: 1000 g"; z[WASSER] = "Wasser: 600 ml";
+                commitNeu("D", "Mehl und Wasser verdoppelt: reicht jetzt für acht Pizzen (#4)", z);
+                z[BACK] = "Backen: 10 min bei 250 °C";
+                commitNeu("A", "Backzeit auf 10 min verkürzt, der Boden war zu dunkel (#5)", z);
+                alt[HEFE] = "Hefe: 2 Würfel";
+                S.verlust = commitNeu("S", "Update", alt);
+                alt[0] = "# Pizzateig für das Schulfest (acht Pizzen)";
+                var f = commitNeu("A", "Überschrift: Anzahl der Pizzen ergänzt (#6)", alt);
+                alle(f);
+            }
+        },
+        {
+            name: "4 Mit Absprache",
+            titel: "Stufe 4: Mit Absprache – eine Person ist verantwortlich",
+            auftrag: "Ihr habt aus dem Durcheinander gelernt und vereinbart: Für rezept.md ist Sam verantwortlich. Du findest, der Teig braucht mehr Salz: 12 g statt 10 g. Bring deinen Wunsch so ein, dass keine Änderung verschwinden kann. Prüfe danach im Verlauf, ob alles angekommen ist.",
+            ziele: ["Deinen Änderungswunsch so einbringen, dass nichts verschwinden kann", "Im Verlauf den Commit ansehen, der die Wünsche einträgt"],
+            start: function () {
+                var z = grundtext();
+                commitNeu("S", "Rezept angelegt: Grundteig für vier Pizzen (#1)", z);
+                z[GEH] = "Gehzeit: 60 min";
+                commitNeu("A", "Gehzeit 60 min eingetragen (#2)", z);
+                z[MEHL] = "Mehl: 1000 g"; z[WASSER] = "Wasser: 600 ml";
+                var c = commitNeu("S", "Mehl und Wasser verdoppelt: reicht jetzt für acht Pizzen (#4)", z);
+                alle(c);
+                S.kommentare = [{ wer: "S", text: "Ich bin für rezept.md verantwortlich. Schreibt eure Wünsche hier hinein, ich trage sie ein." }];
+            }
+        }
+    ];
+
+    // ---------- Stufe starten ----------
+    function starte(nr) {
+        S = { nr: nr, commits: {}, server: [], ziele: [], gezeigt: null, logOffen: false, ereignis: false, verlust: null, kommentare: [], wunschCommit: null, samAlt: false, neuKreis: null };
+        var i;
+        STUFEN[nr].start();
+        for (i = 0; i < STUFEN[nr].ziele.length; i++) { S.ziele.push(false); }
+        S.statusAlex = "Hat den neuesten Stand."; S.statusSam = "Hat den neuesten Stand.";
+        $("gs-nachricht").value = ""; $("gs-kommentar").value = "";
+        zeigeMeter();
+        melde(nr === 0 ? "Auf dem Server liegt der erste Commit. Dein Laptop hat die Datei noch nicht." : "Alle drei Laptops haben eine Kopie des neuesten Standes. Lies den Auftrag und leg los.");
+        baueEditor();
+        zeichne();
+    }
+
+    // ---------- Anzeige ----------
+    function melde(text) { $("gs-meldung").innerHTML = "<strong>Was ist gerade passiert?</strong> " + text; }
+
+    function kette() {
+        var dx = 54, x0 = 28, y0 = 30, i, c, x, n = S.server.length;
+        var w = 2 * x0 + (n - 1) * dx, h = y0 + 58;
+        var s = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Commit-Kette mit ' + n + ' Commits">';
+        if (n > 1) { s += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + (x0 + (n - 1) * dx) + '" y2="' + y0 + '" stroke="var(--text-2, #555)" stroke-width="2"/>'; }
+        for (i = 0; i < n; i++) {
+            c = S.commits[S.server[i]];
+            x = x0 + i * dx;
+            var fuell, rand, schrift;
+            if (c.autor === "D") { fuell = "var(--akzent, #1d4ed8)"; rand = "var(--akzent, #1d4ed8)"; schrift = "#fff"; }
+            else if (c.autor === "A") { fuell = "var(--bg, #fff)"; rand = "var(--akzent, #1d4ed8)"; schrift = "var(--akzent, #1d4ed8)"; }
+            else { fuell = "var(--text-2, #555)"; rand = "var(--text-2, #555)"; schrift = "var(--bg, #fff)"; }
+            s += '<g class="gs-c" data-c="' + c.id + '"><title>' + esc(c.id + " – " + NAMEN[c.autor] + ": " + c.msg) + '</title>';
+            if (S.gezeigt === c.id) {
+                s += '<rect x="' + (x - 18) + '" y="' + (y0 - 18) + '" width="36" height="36" rx="6" fill="none" stroke="var(--text, #222)" stroke-width="1.5"/>';
+            }
+            if (S.neuKreis === c.id) {
+                s += '<circle class="gs-puls" cx="' + x + '" cy="' + y0 + '" r="18" fill="none" stroke="#b45309" stroke-width="4"/>';
+            }
+            s += '<circle cx="' + x + '" cy="' + y0 + '" r="13" fill="' + fuell + '" stroke="' + rand + '" stroke-width="2"/>';
+            s += '<text x="' + x + '" y="' + (y0 + 5) + '" text-anchor="middle" font-size="13" font-weight="700" fill="' + schrift + '">' + c.autor + '</text></g>';
+            var wer = [], k;
+            if (S.ich.basis === c.id) { wer.push("Du"); }
+            if (S.alex.basis === c.id) { wer.push("Alex"); }
+            if (S.sam.basis === c.id) { wer.push("Sam"); }
+            for (k = 0; k < wer.length; k++) {
+                s += '<text x="' + x + '" y="' + (y0 + 32 + k * 12) + '" text-anchor="middle" font-size="11" fill="var(--text, #222)">' + wer[k] + '</text>';
+            }
+        }
+        return s + '</svg>';
+    }
+
+    function dateiHtml(zeilen) {
+        var h = "", i;
+        for (i = 0; i < zeilen.length; i++) { h += "<div>" + esc(zeilen[i]) + "</div>"; }
+        return h;
+    }
+
+    // Wer nicht mehr den neuesten Stand hat, bekommt das auch im Text gesagt.
+    function status(laptop, text) {
+        if (laptop.basis !== kopf() && text === "Hat den neuesten Stand.") { return "Hat noch eine ältere Kopie."; }
+        return text;
+    }
+
+    // rollt einen Teil des Spiels ins Bild, falls er gerade nicht zu sehen ist
+    function zeig(id) {
+        var e = $(id);
+        if (e && e.scrollIntoView) {
+            try { e.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (fehler) { e.scrollIntoView(false); }
+        }
+    }
+
+    function zeichne() {
+        var st = STUFEN[S.nr], i, h = "";
+        for (i = 0; i < STUFEN.length; i++) {
+            h += '<button type="button" data-stufe="' + i + '"' + (i === S.nr ? ' class="an"' : '') + '>' + STUFEN[i].name + (geschafft[i] ? " ✓" : "") + '</button>';
+        }
+        h += '<button type="button" data-stufe="neu">Stufe neu starten</button>';
+        $("gs-stufen").innerHTML = h;
+        $("gs-auftrag-titel").textContent = st.titel;
+        $("gs-auftrag").textContent = st.auftrag;
+        h = "";
+        for (i = 0; i < st.ziele.length; i++) { h += '<li' + (S.ziele[i] ? ' class="ok"' : '') + '>' + st.ziele[i] + '</li>'; }
+        $("gs-ziele").innerHTML = h;
+        var k = $("gs-k-server");
+        k.innerHTML = kette();
+        k.scrollLeft = k.scrollWidth;
+        $("gs-d-server").innerHTML = dateiHtml(kopfZeilen());
+        $("gs-d-alex").innerHTML = dateiHtml(S.alex.zeilen);
+        $("gs-d-sam").innerHTML = dateiHtml(S.sam.zeilen);
+        $("gs-s-alex").textContent = status(S.alex, S.statusAlex);
+        $("gs-s-sam").textContent = status(S.sam, S.statusSam);
+        if (S.ich.basis === null) { $("gs-s-ich").innerHTML = "Noch keine Datei auf dem Laptop."; }
+        else { $("gs-s-ich").innerHTML = "<strong>rezept.md</strong> – deine Kopie, heruntergeladen vom Stand <code>" + S.ich.basis + "</code>. Tippe in eine Zeile, um sie zu ändern:"; }
+        $("gs-hoch").disabled = (S.ich.basis === null);
+        $("gs-issue").style.display = (S.nr === 3) ? "" : "none";
+        h = "";
+        for (i = 0; i < S.kommentare.length; i++) { h += "<li><strong>" + NAMEN[S.kommentare[i].wer] + ":</strong> " + esc(S.kommentare[i].text) + "</li>"; }
+        $("gs-kommentare").innerHTML = h;
+        zeichneLog();
+    }
+
+    function zeichneLog() {
+        var liste = $("gs-log"), feld = $("gs-commit"), i, c, h = "";
+        if (!S.logOffen) {
+            liste.innerHTML = '<li class="gs-leer">Noch zu. Öffne den Verlauf mit dem Knopf „Verlauf“ auf deinem Laptop.</li>';
+            feld.innerHTML = "";
+            return;
+        }
+        for (i = S.server.length - 1; i >= 0; i--) {
+            c = S.commits[S.server[i]];
+            h += '<li><button type="button" data-c="' + c.id + '"' + (S.gezeigt === c.id ? ' class="an"' : '') + '><code>' + c.id + '</code> ' + NAMEN[c.autor] + ': ' + esc(c.msg) + '</button></li>';
+        }
+        liste.innerHTML = h;
+        if (!S.gezeigt) {
+            feld.innerHTML = '<p class="gs-leer">Tippe einen Commit an. Du siehst dann die Fassung der Datei zu diesem Zeitpunkt und den Vergleich mit dem Commit davor.</p>';
+            return;
+        }
+        c = S.commits[S.gezeigt];
+        var nr = S.server.indexOf(c.id), vor = nr > 0 ? S.commits[S.server[nr - 1]].zeilen : null, anders = 0;
+        h = '<p style="margin:0.2em 0"><strong>Commit <code>' + c.id + '</code></strong> von ' + NAMEN[c.autor] + '<br>„' + esc(c.msg) + '“</p><div class="gs-datei">';
+        for (i = 0; i < c.zeilen.length; i++) {
+            if (vor && vor[i] !== c.zeilen[i]) {
+                h += '<div class="minus">- ' + esc(vor[i]) + '</div><div class="plus">+ ' + esc(c.zeilen[i]) + '</div>';
+                anders = anders + 1;
+            } else {
+                h += '<div>  ' + esc(c.zeilen[i]) + '</div>';
+            }
+        }
+        h += '</div><p class="klab-klein">';
+        if (!vor) { h += 'Das ist der erste Commit: Die Datei wurde neu angelegt.'; }
+        else { h += 'Vergleich mit dem Commit davor: Rot mit „-“ stand vorher da, Grün mit „+“ steht seit diesem Commit da. Geänderte Zeilen: ' + anders + '.'; }
+        h += '</p>';
+        if ((S.nr === 1 && S.ziele[0] && !S.ziele[1]) || (S.nr === 2 && !S.ziele[0])) {
+            h += '<p class="klab-klein" style="margin:0.4em 0 0.2em 0">Deine Vermutung: Ist in diesem Commit etwas verschwunden, das nicht verschwinden sollte?</p><button type="button" data-verlust="' + c.id + '">Ja, hier ist etwas verschwunden</button>';
+        }
+        feld.innerHTML = h;
+    }
+
+    // Eingabefelder für die Zeilen neu aufbauen
+    function baueEditor() {
+        var ed = $("gs-editor"), h = "", i;
+        if (S.ich.basis === null) {
+            ed.innerHTML = '<p class="gs-leer">Hol dir die Datei mit „Herunterladen“.</p>';
+            return;
+        }
+        var alt = S.commits[S.ich.basis].zeilen;
+        for (i = 0; i < N; i++) {
+            h += '<input type="text" data-z="' + i + '" maxlength="60" autocomplete="off" spellcheck="false" aria-label="Zeile ' + (i + 1) + '" value="' + esc(S.ich.zeilen[i]) + '"' + (S.ich.zeilen[i] !== alt[i] ? ' class="neu"' : '') + '>';
+        }
+        ed.innerHTML = h;
+    }
+
+    // ---------- Commit-Nachricht bewerten ----------
+    function bewerte(msg) {
+        var m = msg.replace(/^\s+|\s+$/g, ""), klein = m.toLowerCase();
+        var leer = ["update", "fertig", "änderung", "änderungen", "aenderung", "fix", "test", "asdf", "neu", "commit", "geändert", "rezept", "rezept geändert", "datei geändert", "kleine änderung", "neue version", "final", "ok", "hochgeladen", "datei hochgeladen", "rezept.md hochgeladen", "update rezept.md"];
+        if (m === "") { return { s: 0, t: "Leer. Der Server trägt dann nur „" + STANDARD + "“ ein." }; }
+        var ohneNr = m.replace(/\(?#\d+\)?/g, "").replace(/^\s+|\s+$/g, "");
+        if (leer.indexOf(ohneNr.toLowerCase()) >= 0 || leer.indexOf(klein) >= 0 || ohneNr.length < 10) { return { s: 1, t: "Sagt fast nichts: Daran erkennt später niemand, was geändert wurde." }; }
+        if (ohneNr.split(/\s+/).length < 3) { return { s: 2, t: "Schon besser. Sag noch genauer, was sich geändert hat." }; }
+        if (/#\d+/.test(m)) { return { s: 4, t: "Sehr gut: sagt, was geändert wurde, und nennt das Issue. Der Commit erscheint damit auch im Issue." }; }
+        return { s: 3, t: "Gut: Man versteht, was geändert wurde. Mit der Nummer des Issues (z. B. #2) am Ende erscheint der Commit auch dort." };
+    }
+    function zeigeMeter() {
+        var b = bewerte($("gs-nachricht").value), balken = $("gs-meter");
+        var farbe = ["#b91c1c", "#b91c1c", "#b45309", "#15803d", "#15803d"];
+        balken.style.width = (b.s * 25) + "%";
+        balken.style.background = farbe[b.s];
+        $("gs-meter-text").textContent = b.t;
+    }
+
+    // ---------- Ziele ----------
+    function ziel(i) { S.ziele[i] = true; }
+    function pruefeFertig() {
+        var i;
+        for (i = 0; i < S.ziele.length; i++) { if (!S.ziele[i]) { return ""; } }
+        if (geschafft[S.nr]) { return ""; }
+        geschafft[S.nr] = true;
+        if (S.nr < 3) { return " <strong>Stufe geschafft!</strong> Weiter mit Stufe " + (S.nr + 2) + " (Knopf oben)."; }
+        return " <strong>Alle vier Stufen geschafft!</strong> Beantworte jetzt die Fragen unter dem Spiel.";
+    }
+
+    // ---------- Aktionen ----------
+    function herunterladen() {
+        var hatteAenderung = S.ich.basis !== null && !gleich(S.ich.zeilen, S.commits[S.ich.basis].zeilen);
+        var warNeu = S.ich.basis === kopf();
+        S.ich = { basis: kopf(), zeilen: kopie(kopfZeilen()) };
+        if (S.nr === 0) { ziel(0); }
+        var t = "Dein Laptop hat jetzt eine Kopie des neuesten Standes <code>" + kopf() + "</code>. Auf dem Server ändert das Herunterladen nichts.";
+        if (hatteAenderung) { t += " Achtung: Deine noch nicht hochgeladene Änderung ist damit überschrieben – trag sie noch einmal ein. (Ein echter Browser hätte die neue Datei rezept(1).md genannt und die alte liegen lassen.)"; }
+        else if (warNeu) { t = "Du hattest den neuesten Stand schon. Die Kopie ist dieselbe wie vorher."; }
+        melde(t);
+        baueEditor(); zeichne();
+    }
+
+    // Stufe 2: Während du schreibst, lädt Alex seine Änderung hoch.
+    function ereignisAlex() {
+        if (S.nr !== 1 || S.ereignis) { return; }
+        S.ereignis = true;
+        S.alex.zeilen = kopie(kopfZeilen());
+        S.alex.zeilen[BACK] = "Backen: 10 min bei 250 °C";
+        S.alex.basis = commitNeu("A", "Backzeit auf 10 min verkürzt, der Boden war zu dunkel (#3)", S.alex.zeilen);
+        S.statusAlex = "Hat gerade seine Fassung hochgeladen.";
+        // den neuen Kreis kurz hervorheben, damit man ihn beim Tippen nicht übersieht
+        var stufe = S;
+        S.neuKreis = S.alex.basis;
+        setTimeout(function () { stufe.neuKreis = null; }, 2600);
+        melde("Während du schreibst, hat Alex die Backzeit geändert und seine Datei hochgeladen. Auf dem Server gibt es einen neuen Commit.");
+        zeichne();
+    }
+
+    function hochladen() {
+        if (S.ich.basis === null) { return; }
+        var alt = kopie(kopfZeilen()), vorher = kopf(), i;
+        if (gleich(S.ich.zeilen, alt)) {
+            melde("Deine Datei ist genau gleich der Datei auf dem Server. Es gibt nichts zu committen – ändere erst eine Zeile.");
+            return;
+        }
+        var m = $("gs-nachricht").value.replace(/^\s+|\s+$/g, ""), b = bewerte(m);
+        if (m === "") { m = STANDARD; }
+        var veraltet = S.ich.basis !== vorher;
+        // Welche Zeilen gehen verloren? Zeilen, die auf dem Server neuer sind als in meiner Kopie und die ich nicht angefasst habe.
+        var basis = S.commits[S.ich.basis].zeilen, weg = 0;
+        for (i = 0; i < N; i++) { if (alt[i] !== basis[i] && S.ich.zeilen[i] === basis[i]) { weg = weg + 1; } }
+        var id = commitNeu("D", m, S.ich.zeilen);
+        S.ich.basis = id;
+        $("gs-nachricht").value = ""; zeigeMeter();
+        var t = "Der Server hat deine Datei angenommen und als Commit <code>" + id + "</code> gespeichert. Die hochgeladene Datei hat die bisherige Fassung <strong>vollständig ersetzt</strong>.";
+        if (b.s < 3) { t += " Die Commit-Nachricht „" + esc(m) + "“ ist allerdings schwach: Daran erkennt später niemand, was geändert wurde."; }
+        var z = S.ich.zeilen;
+
+        if (S.nr === 0) {
+            if (b.s >= 3) { ziel(2); } else { t += " Ändere noch eine Kleinigkeit (zum Beispiel „60 min“ in „60 Minuten“) und lade mit einer besseren Nachricht hoch."; }
+            S.alex = { basis: id, zeilen: kopie(z) }; S.sam = { basis: id, zeilen: kopie(z) };
+            S.statusAlex = "Hat deinen Stand heruntergeladen."; S.statusSam = "Hat deinen Stand heruntergeladen.";
+        } else if (S.nr === 1) {
+            if (z[MEHL] !== "Mehl: 500 g") { ziel(0); }
+            if (weg > 0 && veraltet) {
+                S.verlust = id;
+                t += " Eine Warnung gab es nicht. Vergleiche jetzt die Datei auf dem Server mit dem Laptop von Alex. Öffne dann den Verlauf, tippe die Commits an und markiere den, in dem etwas verschwunden ist.";
+            } else if (S.ziele[0] && hat(z[BACK], "10 min")) {
+                ziel(2);
+                if (!S.ziele[1] && S.verlust === null) {
+                    ziel(1);
+                    t += " Du hast vor dem Ändern den neuesten Stand geholt, deshalb ist die Änderung von Alex erhalten geblieben. Gut aufgepasst! Starte die Stufe ruhig neu und probiere, was passiert, wenn du deine alte Kopie hochlädst.";
+                } else {
+                    t += " Jetzt stehen beide Änderungen auf dem Server.";
+                    if (!S.ziele[1]) { t += " Zeig noch im Verlauf, in welchem Commit die Änderung von Alex verschwunden war."; }
+                }
+            }
+        } else if (S.nr === 2) {
+            var komplett = hat(z[MEHL], "1000") && hat(z[WASSER], "600") && hat(z[BACK], "10 min") && hat(z[HEFE], "2") && hat(z[0], "acht");
+            if (komplett) {
+                ziel(1);
+                if (b.s >= 3) { ziel(2); } else { t += " Inhaltlich stimmt jetzt alles. Lade noch einmal mit einer Nachricht hoch, die sagt, was repariert wurde (ändere dazu eine Kleinigkeit)."; }
+            } else {
+                t += " Noch stimmt nicht alles: Vergleiche im Verlauf, was vor dem fehlerhaften Commit in der Datei stand und was danach dazukam. Was Sam in dem Commit eigentlich ändern wollte, soll auch bleiben.";
+            }
+        } else if (S.nr === 3) {
+            if (!S.samAlt) {
+                S.samAlt = true;
+                S.sam.zeilen[HEFE] = "Hefe: 2 Würfel";
+                S.sam.basis = commitNeu("S", "Hefe verdoppelt, passend zur doppelten Mehlmenge (#6)", S.sam.zeilen);
+                S.statusSam = "Hat gerade seine Fassung hochgeladen.";
+                t += " Kurz danach hat Sam seine eigene Fassung hochgeladen. Er wusste nichts von deinem Upload – sieh nach, was aus deiner Änderung geworden ist. Für diese Datei ist Sam verantwortlich: Es gibt einen Weg, bei dem das nicht passieren kann.";
+            } else {
+                t += " Für rezept.md ist aber Sam verantwortlich. Wenn zwei Personen dieselbe Datei hochladen, gewinnt immer der letzte Upload. Lies, was Sam in Issue #7 (unter dem Server) geschrieben hat.";
+            }
+        }
+        melde(t + pruefeFertig());
+        baueEditor(); zeichne();
+    }
+
+    function verlauf() {
+        S.logOffen = true;
+        if (S.nr === 0 && S.gezeigt && S.commits[S.gezeigt].autor === "D") { ziel(3); }
+        melde("Der Verlauf zeigt alle Commits der Datei, den neuesten oben: Kennung, Person und Commit-Nachricht. Tippe einen Commit an und du siehst, was er geändert hat. Am Server ändert das Ansehen nichts." + pruefeFertig());
+        zeichne();
+        zeig("gs-verlauf-kasten");
+    }
+
+    function zeigeCommit(id) {
+        S.logOffen = true;
+        S.gezeigt = id;
+        var extra = "";
+        if (S.nr === 0 && S.commits[id].autor === "D") { ziel(3); extra = pruefeFertig(); }
+        if (S.nr === 3 && id === S.wunschCommit) { ziel(1); extra = " Ein einziger Commit von Sam enthält beide Wünsche – und weil nur Sam die Datei hochlädt, konnte keiner den anderen überschreiben." + pruefeFertig(); }
+        melde("Du siehst Commit <code>" + id + "</code>: die Fassung der Datei nach diesem Commit und den Vergleich mit dem Commit davor." + extra);
+        zeichne();
+        zeig(extra === "" ? "gs-commit" : "gs-meldung");
+    }
+
+    function meldeVerlust(id) {
+        var c = S.commits[id];
+        if (id === S.verlust) {
+            if (S.nr === 1) {
+                ziel(1);
+                melde("Richtig – und es ist dein eigener Commit. Du wolltest nur die Mehl-Zeile ändern, aber der Vergleich zeigt zwei geänderte Zeilen: Deine Kopie stammte von einem älteren Stand, in dem die Backzeit von Alex noch nicht stand. Beim Hochladen hat deine ganze Datei die Fassung auf dem Server ersetzt. Verloren ist nichts: Die Backzeit von Alex steht noch im Verlauf. Trag sie auf deinem Laptop wieder ein und lade hoch.");
+            } else {
+                ziel(0);
+                melde("Richtig: In Commit <code>" + id + "</code> wollte Sam nur die Hefe ändern. Seine Kopie war aber veraltet, und so sind gleich mehrere Zeilen auf den alten Stand zurückgefallen. Die Nachricht „" + esc(c.msg) + "“ hat nichts davon verraten. Der alte Stand ist nicht verloren, du siehst ihn im Verlauf. Trag die fehlenden Werte wieder ein und lade hoch – aber Vorsicht: Was nach diesem Commit kam, soll bleiben.");
+            }
+        } else {
+            melde("Nein, in Commit <code>" + id + "</code> („" + esc(c.msg) + "“) ist nichts verschwunden: Die geänderten Zeilen passen zur Commit-Nachricht. Suche einen Commit, der mehr Zeilen ändert, als seine Nachricht sagt.");
+        }
+        zeichne();
+        zeig("gs-meldung");
+    }
+
+    function kommentiere() {
+        var feld = $("gs-kommentar"), text = feld.value.replace(/^\s+|\s+$/g, "");
+        if (text.length < 8) {
+            melde("Schreib in den Kommentar, was genau geändert werden soll – so, dass Sam es ohne Nachfragen eintragen kann.");
+            return;
+        }
+        feld.value = "";
+        S.kommentare.push({ wer: "D", text: text });
+        if (S.wunschCommit) {
+            melde("Dein Kommentar steht im Issue. Sam liest ihn beim nächsten Mal.");
+            zeichne();
+            return;
+        }
+        S.kommentare.push({ wer: "A", text: "Bitte auch die Backzeit auf 10 min verkürzen, der Boden war zu dunkel." });
+        var z = kopie(kopfZeilen());
+        z[SALZ] = "Salz: 12 g"; z[BACK] = "Backen: 10 min bei 250 °C";
+        // Hat Sam vorher schon selbst hochgeladen, bleibt auch seine Hefe-Änderung erhalten.
+        if (S.samAlt) { z[HEFE] = "Hefe: 2 Würfel"; }
+        S.sam.zeilen = z;
+        S.wunschCommit = commitNeu("S", "Salz 12 g und Backzeit 10 min: Wünsche aus dem Issue eingetragen (#7)", z);
+        S.sam.basis = S.wunschCommit;
+        S.samAlt = true;
+        S.statusSam = "Hat den neuesten Stand geholt, die Wünsche eingetragen und hochgeladen.";
+        S.kommentare.push({ wer: "S", text: "Erledigt, beide Wünsche stehen im Rezept." });
+        ziel(0);
+        melde("Dein Wunsch steht als Kommentar im Issue, und Alex hat auch einen dazugeschrieben. Sam hat den neuesten Stand heruntergeladen, beides eingetragen und hochgeladen. Sieh dir seinen Commit im Verlauf an.");
+        zeichne();
+    }
+
+    // ---------- Ereignisse ----------
+    var box = $("gs");
+
+    box.addEventListener("click", function (ev) {
+        var b = ev.target, g = ev.target;
+        while (g && g !== box) {
+            if (g.getAttribute && g.getAttribute("class") === "gs-c") { zeigeCommit(g.getAttribute("data-c")); return; }
+            g = g.parentNode;
+        }
+        while (b && b !== box && b.tagName !== "BUTTON") { b = b.parentNode; }
+        if (!b || b === box) { return; }
+        if (b.getAttribute("data-stufe") !== null) {
+            var s = b.getAttribute("data-stufe");
+            starte(s === "neu" ? S.nr : Number(s));
+        }
+        else if (b.id === "gs-runter") { herunterladen(); }
+        else if (b.id === "gs-hoch") { hochladen(); }
+        else if (b.id === "gs-verlauf") { verlauf(); }
+        else if (b.id === "gs-kommentieren") { kommentiere(); }
+        else if (b.getAttribute("data-verlust")) { meldeVerlust(b.getAttribute("data-verlust")); }
+        else if (b.getAttribute("data-c")) { zeigeCommit(b.getAttribute("data-c")); }
+    });
+
+    $("gs-editor").addEventListener("input", function (ev) {
+        var f = ev.target;
+        if (f.tagName !== "INPUT") { return; }
+        var i = Number(f.getAttribute("data-z"));
+        S.ich.zeilen[i] = f.value;
+        f.className = (f.value !== S.commits[S.ich.basis].zeilen[i]) ? "neu" : "";
+        if (S.nr === 0 && !S.ziele[1] && f.className === "neu") { ziel(1); zeichne(); }
+        ereignisAlex();
+    });
+
+    $("gs-nachricht").addEventListener("input", zeigeMeter);
+    $("gs-nachricht").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { hochladen(); } });
+    $("gs-kommentar").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { kommentiere(); } });
+
+    starte(0);
+})();
+</script>

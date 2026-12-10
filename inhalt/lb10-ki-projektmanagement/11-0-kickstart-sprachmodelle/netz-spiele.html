@@ -1,0 +1,107 @@
+<style>
+    /* nur für die Seite „Spiele aus dem Netz“ */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab > h2, .klab > h3 { margin-top: 0; }
+    .klab img { display: block; max-width: 100%; height: auto; border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; margin: 0.6em 0 0.2em; }
+    .klab a { overflow-wrap: anywhere; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .klab-steckbrief { display: flex; flex-wrap: wrap; gap: 0.4em 0.6em; margin: 0.5em 0; padding: 0; list-style: none; }
+    .klab-steckbrief li { border: 1px solid var(--linie, #e2e2e2); border-radius: 999px; padding: 0.1em 0.7em; background: var(--bg, #fff); font-size: 0.88rem; color: var(--text-2, #555); }
+    .klab-aufgabe { border: 1px solid var(--linie, #e2e2e2); border-left: 5px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.6em 0.9em; margin: 0.9em 0 0.5em; }
+    .klab-aufgabe > h3 { margin: 0 0 0.4em; font-size: 1.05rem; color: var(--akzent, #1d4ed8); }
+    .klab-aufgabe > :last-child { margin-bottom: 0; }
+    .klab-hefter { border: 2px solid var(--akzent, #1d4ed8); border-radius: 8px; padding: 0.8rem 1.1rem; margin: 1.5rem 0; background: var(--bg, #fff); }
+    .klab-hefter > h2 { margin-top: 0; font-size: 1.1rem; color: var(--akzent, #1d4ed8); }
+    .klab-hefter > :last-child { margin-bottom: 0; }
+</style>
+
+<p>Hier findest du Werkzeuge aus dem Netz, die zu dieser Seite passen. Sie laufen im Browser, ohne Anmeldung und ohne Installation. Probiere zuerst aus, bearbeite dann die Aufgaben.</p>
+
+<p class="klab-hefter-start" style="border-left:5px solid var(--akzent);background:var(--bg-weich);border-radius:8px;padding:.6rem 1rem"><strong>Hefter bereitlegen:</strong> Schreib die Überschrift der Seite in deinen Hefter. Die Antworten auf die Aufgaben auf dieser Seite schreibst du darunter – kurz, in ganzen Sätzen. Was davon das Wichtigste ist, steht ganz unten im Kasten „Das gehört in den Hefter“.</p>
+
+<div class="klab">
+    <h2>Tokenizer + Temperature Visualizer: Tokens zählen, Temperatur verstellen</h2>
+    <ul class="klab-steckbrief">
+        <li>ca. 15 Minuten</li>
+        <li>allein oder zu zweit</li>
+        <li>Englisch</li>
+        <li>ohne Anmeldung</li>
+    </ul>
+    <p><a href="https://saberkhan372.github.io/learning-machines-tools/tools/tokenizer-temperature-visualizer/" target="_blank" rel="noopener">Tokenizer + Temperature Visualizer öffnen</a> (saberkhan372.github.io)</p>
+    <p>Im ersten Reiter zerlegst du eigenen Text in Tokens. Im zweiten Reiter siehst du die Wahrscheinlichkeiten für das nächste Token als Balken und verstellst die Temperatur. So entdeckst du, was der Regler aus Abschnitt 5 mit der Verteilung macht.</p>
+    <p class="klab-klein">Das Werkzeug ist ein Lehrmodell: Es rechnet mit fest hinterlegten Beispielen, nicht mit einem echten Sprachmodell. Die Token-Grenzen sind eine Näherung. Für das Prinzip reicht das.</p>
+
+    <h3>Anleitung</h3>
+    <ol>
+        <li>Öffne den Link. Im Reiter <strong>Explore Tokens</strong> steht ein Beispielsatz. Darunter siehst du die farbigen Tokens und die Zeile „… tokens · … words“.
+            <img src="../img/netz_tokens_1.jpg" alt="Reiter Explore Tokens: Der englische Beispielsatz ist in 16 farbige Tokens zerlegt, zum Beispiel un, happi, ness; darunter steht 16 tokens, 8 words, 2.0 tokens/word" loading="lazy">
+        </li>
+        <li>Ersetze den Text durch einen eigenen Satz mit einem langen zusammengesetzten Wort. Notiere: Anzahl Wörter, Anzahl Tokens und in welche Stücke das lange Wort zerfällt.</li>
+        <li>Wechsle zum Reiter <strong>Generate with Temperature</strong>. Lass bei „Choose a sentence“ den ersten Satz stehen. Rechts zeigen die Balken, wie wahrscheinlich jedes mögliche nächste Token ist.
+            <img src="../img/netz_tokens_2.jpg" alt="Reiter Generate with Temperature: links der Temperaturregler auf 0.70 und die Auswahl Greedy oder Sample, rechts ein Balkendiagramm der nächsten Tokens mit 36 Prozent für the, 22 Prozent für a und kleineren Balken darunter" loading="lazy">
+        </li>
+        <li>Schiebe den Regler bei „Adjust temperature“ ganz nach links (<strong>0.1</strong>) und notiere die Prozentwerte der drei obersten Balken. Schiebe ihn dann ganz nach rechts (<strong>2.0</strong>) und notiere sie wieder.</li>
+        <li>Stelle bei „Decoding mode“ auf <strong>Sample</strong> und klicke mehrmals auf <strong>Next Token</strong>, bis ein Satz entstanden ist. Mit <strong>Reset</strong> beginnst du neu. Erzeuge so je einen Satz bei 0.1 und bei 2.0 und notiere beide.</li>
+    </ol>
+
+    <div class="klab-aufgabe">
+        <h3>Aufgabe 1: Was die Temperatur verändert</h3>
+        <p>Du hast für denselben Satzanfang die Prozentwerte der drei wahrscheinlichsten Tokens bei Temperatur 0.1 und bei Temperatur 2.0 notiert und je einen Satz mit „Sample“ erzeugt.</p>
+        <p><strong>Erkläre</strong></p>
+        <p>mit deinen sechs Prozentwerten, wie die Temperatur die Wahrscheinlichkeitsverteilung verändert und warum der Text bei hoher Temperatur abwechslungsreicher, aber fehleranfälliger wird. Schreibe drei bis vier Sätze und verwende die Begriffe Token, Wahrscheinlichkeit und Sampling.</p>
+    </div>
+    <p class="klab-klein">Schon fertig? Stelle „Decoding mode“ auf <strong>Greedy</strong> und erzeuge denselben Satz zweimal. Notiere in einem Satz, warum beide Texte gleich sind.</p>
+    <p class="klab-klein">Quelle: Tokenizer + Temperature Visualizer aus „Learning Machines“ (CC Fest; Saber Khan und Danny Gámez), <a href="https://saberkhan372.github.io/learning-machines-tools/tools/tokenizer-temperature-visualizer/" target="_blank" rel="noopener">saberkhan372.github.io/learning-machines-tools</a>.</p>
+</div>
+
+<div class="klab">
+    <h2>Embedding Projector: Wo liegt ein Wort – und wer sind seine Nachbarn?</h2>
+    <ul class="klab-steckbrief">
+        <li>ca. 15 Minuten</li>
+        <li>allein oder zu zweit</li>
+        <li>Englisch, englische Wörter</li>
+        <li>ohne Anmeldung</li>
+    </ul>
+    <p><a href="https://projector.tensorflow.org/" target="_blank" rel="noopener">Embedding Projector öffnen</a> (projector.tensorflow.org)</p>
+    <p>Der Projector zeigt 10&nbsp;000 englische Wörter als Punktwolke. Jeder Punkt ist ein Embedding-Vektor mit 200 Zahlen. Du suchst ein Wort und siehst, welche Wörter ihm am nächsten liegen – so wird sichtbar, dass ähnliche Bedeutung zu ähnlichen Vektoren führt.</p>
+    <p class="klab-klein">Der Projector zeigt den <strong>Kosinus-Abstand</strong> (distance: COSINE). Er ist 1 minus die Kosinus-Ähnlichkeit aus Abschnitt 3: Ein <em>kleiner</em> Abstand bedeutet also eine <em>große</em> Ähnlichkeit. Das Laden der Wörter dauert einige Sekunden.</p>
+
+    <h3>Anleitung</h3>
+    <ol>
+        <li>Öffne den Link und warte, bis die Punktwolke erscheint. Links oben muss <strong>Word2Vec 10K</strong> stehen.</li>
+        <li>Tippe rechts in das Feld <strong>Search</strong> ein englisches Wort, z.&nbsp;B. <strong>computer</strong>, und klicke in der Trefferliste darunter auf das Wort.</li>
+        <li>Rechts erscheint die Liste <strong>Nearest points in the original space</strong>: die nächsten Nachbarn mit ihrem Abstand. In der Punktwolke sind sie beschriftet.
+            <img src="../img/netz_embedding_1.jpg" alt="Embedding Projector mit dem gesuchten Wort computer: In der Punktwolke sind Nachbarn wie software, programming und hardware beschriftet, rechts die Liste der nächsten Punkte mit computers 0,402, computing 0,507 und software 0,517" loading="lazy">
+        </li>
+        <li>Notiere zu deinem Wort die <strong>fünf nächsten Nachbarn</strong> mit ihrem Abstand.</li>
+        <li>Wiederhole das mit zwei weiteren Wörtern aus ganz anderen Bereichen, z.&nbsp;B. einem Tier und einem Gefühl. Mit der Maus kannst du die Punktwolke drehen.</li>
+    </ol>
+
+    <div class="klab-aufgabe">
+        <h3>Aufgabe 2: Nachbarn im Vektorraum</h3>
+        <p>Du hast zu drei englischen Wörtern je fünf nächste Nachbarn mit ihrem Kosinus-Abstand notiert.</p>
+        <p><strong>Erkläre</strong></p>
+        <p>an einem deiner drei Wörter, warum gerade diese Nachbarn nahe liegen, obwohl dem Modell niemand die Bedeutung der Wörter erklärt hat. Gib außerdem für den nächsten Nachbarn die Kosinus-Ähnlichkeit an (1 minus Abstand). Schreibe drei bis vier Sätze und verwende die Begriffe Embedding-Vektor und Kosinus-Ähnlichkeit.</p>
+    </div>
+    <p class="klab-klein">Schon fertig? Suche ein Wort mit zwei Bedeutungen, z.&nbsp;B. <strong>bank</strong> oder <strong>apple</strong>. Notiere, zu welcher Bedeutung die Nachbarn gehören, und überlege, woran das liegen könnte.</p>
+    <p class="klab-klein">Quelle: Embedding Projector (Google, TensorFlow; Daniel Smilkov u.&nbsp;a.), Datensatz Word2Vec 10K, <a href="https://projector.tensorflow.org/" target="_blank" rel="noopener">projector.tensorflow.org</a>.</p>
+</div>
+
+<div class="klab">
+    <h2>Noch mehr zum Anschauen</h2>
+    <ul>
+        <li><a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a> (Polo Club of Data Science, Georgia Tech; Englisch): zeigt Tokens, Embeddings, Attention und die Temperatur an einem echten kleinen Sprachmodell (GPT-2). Die fertigen Beispiele („Examples“) sind sofort da. Für eigene Sätze lädt die Seite ein Modell mit etwa 600&nbsp;MB – das lohnt sich nur mit schnellem Netz.</li>
+        <li><a href="https://computingeducation.de/TINA/" target="_blank" rel="noopener">TINAs Lernreise</a> (Ralf Romeike u.&nbsp;a., computingeducation.de; Deutsch): ein Poster, das den Weg eines Sprachmodells vom Vortraining bis zum Assistenten zeigt – mit Tokenisierung, Worteinbettung und Aufmerksamkeit. Kein Spiel, aber eine gute Übersicht zum Wiederholen.</li>
+        <li><a href="https://www.soekia.ch/GPT/" target="_blank" rel="noopener">SoekiaGPT</a> (Pädagogische Hochschule Schwyz; Deutsch): ein Textgenerator zum Hineinschauen mit Wortvorschlägen und Temperaturregler. Die Anleitung dazu steht auf der Seite 10.10 unter „Spiele aus dem Netz“.</li>
+    </ul>
+</div>
+
+<div class="klab-hefter">
+    <h2>Das gehört in den Hefter</h2>
+    <ul>
+        <li><strong>Wichtig:</strong> Ein Sprachmodell zerlegt Text in Tokens und berechnet für jedes mögliche nächste Token eine Wahrscheinlichkeit. Die Temperatur macht diese Verteilung spitzer (T&nbsp;&lt;&nbsp;1) oder flacher (T&nbsp;&gt;&nbsp;1).</li>
+        <li><strong>Wichtig:</strong> Jedes Token wird durch einen Embedding-Vektor dargestellt. Tokens, die in ähnlichen Zusammenhängen vorkommen, haben ähnliche Vektoren; gemessen wird das mit der Kosinus-Ähnlichkeit.</li>
+        <li><strong>Aufschreiben:</strong> die Begriffe Token, Temperatur und Embedding-Vektor mit je einem Satz und zu jedem <em>ein eigenes Beispiel aus den Werkzeugen</em> (dein zerlegtes Wort, deine Prozentwerte, dein Wort mit Nachbarn).</li>
+        <li><strong>Aufschreiben:</strong> deine Antworten auf Aufgabe 1 und Aufgabe 2.</li>
+    </ul>
+</div>

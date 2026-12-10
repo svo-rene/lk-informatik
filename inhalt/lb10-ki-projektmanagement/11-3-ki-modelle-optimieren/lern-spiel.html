@@ -1,0 +1,539 @@
+<style>
+    /* nur für das Spiel „Auswendig lernen oder verstehen?“ auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1em; align-items: center; margin: 0.5em 0; }
+    .klab button, .klab select { font: inherit; font-size: 0.95rem; }
+    .klab button { padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button:disabled { opacity: 0.45; cursor: default; }
+    .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
+    .klab-spalten > div { flex: 1 1 19em; min-width: 0; }
+    .klab table { display: block; max-width: 100%; overflow-x: auto; margin: 0.2rem 0; }
+    .klab table th, .klab table td { padding: 0.25em 0.55em; text-align: center; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.4em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .ls-bild svg { display: block; width: 100%; height: auto; max-width: 640px; background: var(--bg, #fff); border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; }
+    .ls-bild text { font-family: inherit; font-size: 13px; fill: var(--text-2, #555); paint-order: stroke; stroke: var(--bg, #fff); stroke-width: 3px; }
+    .ls-regler { flex: 1 1 9em; min-width: 7em; max-width: 20em; }
+    .ls-grad { font-weight: 600; min-width: 11em; }
+    .ls-werte { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0.5em 0; }
+    .ls-werte > div { flex: 1 1 8em; background: var(--bg, #fff); border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; padding: 0.35em 0.7em; }
+    .ls-werte strong { display: block; font-size: 1.25rem; color: var(--text, #222); }
+    .ls-train { color: var(--text, #222); }
+    .ls-val { color: #15803d; }
+    .ls-test { color: #b45309; }
+    .ls-modell { color: var(--akzent, #1d4ed8); }
+    .klab td.ls-gewaehlt { font-weight: 700; }
+</style>
+
+<p>Ein Modell kann sich an seine Trainingsdaten sehr genau anpassen. Ist es dann auch ein gutes Modell? Probiere es aus: Du stellst ein, wie genau sich das Modell anpassen darf – und dann kommen Daten, die es noch nie gesehen hat.</p>
+
+<p class="klab-hefter-start" style="border-left:5px solid var(--akzent);background:var(--bg-weich);border-radius:8px;padding:.6rem 1rem"><strong>Hefter bereitlegen:</strong> Schreib die Überschrift des Spiels in deinen Hefter. Die Antworten auf die Fragen und Aufträge auf dieser Seite schreibst du darunter – kurz, in ganzen Sätzen. Was davon das Wichtigste ist, steht ganz unten im Kasten „Das gehört in den Hefter“.</p>
+
+<p class="klab-klein"><strong>So teilst du die Zeit ein (etwa 20 Minuten):</strong> Stufe 1 mit den Aufgaben 1 bis 5 etwa 8 Minuten, Stufe 2 mit den Aufgaben 6 bis 11 etwa 12 Minuten. Wenn die Zeit knapp wird: zuerst die Aufgaben 2, 3, 6, 8 und 10.</p>
+
+<h2>Stufe 1: Der Kiosk am Freibad</h2>
+
+<p>Der Kiosk am Freibad will vorhersagen, wie viele Eis er an einem Tag verkauft. An 12 Tagen wurde notiert, wie warm es mittags war und wie viele Eis verkauft wurden. Das sind die <strong>Trainingsdaten</strong>. Das Modell ist eine Kurve durch dieses Bild. Mit dem Regler legst du fest, wie biegsam die Kurve sein darf (Grad 1 ist eine Gerade). Die Kurve wird jedes Mal so gelegt, dass sie möglichst nah an den Trainingspunkten liegt.</p>
+
+<p>Stelle zuerst das Modell ein, das du für das beste hältst. Erst dann klickst du auf <strong>„Modell festlegen – neue Tage kommen“</strong>.</p>
+
+<div class="klab" id="ls1">
+    <div class="klab-zeile">
+        <button type="button" id="ls1-minus" aria-label="Grad verkleinern">−</button>
+        <input type="range" class="ls-regler" id="ls1-regler" min="1" max="11" step="1" value="1" aria-label="Grad der Kurve">
+        <button type="button" id="ls1-plus" aria-label="Grad vergrößern">+</button>
+        <span class="ls-grad" id="ls1-grad"></span>
+    </div>
+    <div class="ls-bild" id="ls1-bild"></div>
+    <div class="klab-klein"><span class="ls-train">●</span> Trainingsdaten &nbsp; <span class="ls-test">■</span> neue Tage (Testdaten) &nbsp; <span class="ls-modell">▬</span> Modell</div>
+    <div class="ls-werte">
+        <div>Fehler Training<strong id="ls1-ftrain"></strong></div>
+        <div>Fehler neue Tage<strong id="ls1-ftest"></strong></div>
+    </div>
+    <div class="klab-klein">Fehler = so viele Eis liegt das Modell im Mittel pro Tag daneben.</div>
+    <div class="klab-zeile">
+        <button type="button" id="ls1-pruefen" class="an">Modell festlegen – neue Tage kommen</button>
+        <button type="button" id="ls1-neu">Von vorn</button>
+    </div>
+    <div class="klab-meldung" id="ls1-meldung"></div>
+    <table>
+        <thead><tr><th>Versuch</th><th>Grad</th><th>Fehler Training</th><th>Fehler neue Tage</th></tr></thead>
+        <tbody id="ls1-tabelle"></tbody>
+    </table>
+</div>
+
+<h3>Erkunden: Aufgaben zu Stufe 1 für den Hefter</h3>
+<ol>
+    <li>Schiebe den Regler langsam von 1 bis 11. Beschreibe, wie sich der Fehler auf den Trainingsdaten verändert. Was ist bei Grad 11 besonders?</li>
+    <li>Prüfe mindestens fünf verschiedene Grade an den neuen Tagen. Bei welchem Grad ist der Fehler auf den Trainingsdaten am kleinsten, bei welchem der Fehler an den neuen Tagen?</li>
+    <li>Sieh dir die Kurve bei Grad 11 zwischen den Trainingspunkten an. Erkläre damit, warum sie bei den neuen Tagen so weit danebenliegt.</li>
+    <li>Man sagt, ein solches Modell habe die Daten „auswendig gelernt“. Erkläre, was das bei einem Modell bedeutet. Vergleiche mit jemandem, der für eine Arbeit nur die Lösungen der Übungsaufgaben auswendig lernt.</li>
+    <li>Auch die Gerade (Grad 1) ist nicht das beste Modell. Was macht sie falsch? Wie erkennst du das an den beiden Fehlern?</li>
+</ol>
+
+<h2>Stufe 2: Ehrlich vergleichen</h2>
+
+<p>In Stufe 1 konntest du nach dem Aufdecken so lange weiterprobieren, bis der Fehler an den neuen Tagen klein war. Dann sind es für dich aber keine neuen Tage mehr. Der Kiosk im Park macht es deshalb anders. Er hat 26 Tage notiert und sie zufällig in drei Gruppen geteilt:</p>
+<ul>
+    <li><strong>12 Trainingsdaten</strong>: An sie wird die Kurve angepasst.</li>
+    <li><strong>6 Validierungsdaten</strong>: Damit darfst du so oft prüfen, wie du willst, um den Grad auszuwählen.</li>
+    <li><strong>8 Testdaten</strong>: Sie bleiben verdeckt. Du darfst sie genau <strong>einmal</strong> benutzen – ganz am Ende, für das Modell, für das du dich entschieden hast.</li>
+</ul>
+
+<div class="klab" id="ls2">
+    <div class="klab-zeile">
+        <button type="button" id="ls2-minus" aria-label="Grad verkleinern">−</button>
+        <input type="range" class="ls-regler" id="ls2-regler" min="1" max="11" step="1" value="1" aria-label="Grad der Kurve">
+        <button type="button" id="ls2-plus" aria-label="Grad vergrößern">+</button>
+        <span class="ls-grad" id="ls2-grad"></span>
+    </div>
+    <div class="klab-spalten">
+        <div>
+            <div class="ls-bild" id="ls2-bild"></div>
+            <div class="klab-klein"><span class="ls-train">●</span> Trainingsdaten &nbsp; <span class="ls-val">◆</span> Validierungsdaten &nbsp; <span class="ls-test">■</span> Testdaten &nbsp; <span class="ls-modell">▬</span> Modell</div>
+            <div class="ls-werte">
+                <div>Fehler Training<strong id="ls2-ftrain"></strong></div>
+                <div>Fehler Validierung<strong id="ls2-fval"></strong></div>
+                <div>Fehler Test<strong id="ls2-ftest"></strong></div>
+            </div>
+            <div class="klab-zeile">
+                <button type="button" id="ls2-pruefen" class="an">Mit Validierungsdaten prüfen</button>
+                <button type="button" id="ls2-test">Diesen Grad endgültig testen (nur einmal!)</button>
+                <button type="button" id="ls2-neu">Von vorn</button>
+            </div>
+        </div>
+        <div>
+            <table>
+                <thead><tr><th>Grad</th><th>Fehler Training</th><th>Fehler Validierung</th><th>Fehler Test</th></tr></thead>
+                <tbody id="ls2-tabelle"></tbody>
+            </table>
+            <div class="ls-bild" id="ls2-kurve"></div>
+            <div class="klab-klein" id="ls2-kurventext"></div>
+        </div>
+    </div>
+    <div class="klab-meldung" id="ls2-meldung"></div>
+</div>
+
+<h3>Erkunden: Aufgaben zu Stufe 2 für den Hefter</h3>
+<ol start="6">
+    <li>Prüfe mindestens sechs Grade mit den Validierungsdaten, darunter Grad 1 und Grad 11. Beschreibe den Verlauf der beiden Linien im kleinen Diagramm.</li>
+    <li>Entscheide dich für einen Grad und begründe deine Wahl mit der Tabelle. Teste erst danach.</li>
+    <li>Vergleiche bei deinem Modell den Fehler auf den Validierungsdaten mit dem Fehler auf den Testdaten. Welcher der beiden Werte sagt ehrlicher, wie gut das Modell an ganz neuen Tagen ist? Begründe.</li>
+    <li>Angenommen, du dürftest die Testdaten beliebig oft benutzen und würdest den Grad danach auswählen. Erkläre, warum der Fehler auf den Testdaten dann nichts mehr über neue Tage aussagt.</li>
+    <li>Lies in der Einführung Abschnitt 4 und ordne die Begriffe zu: In welchem Bereich des kleinen Diagramms liegt <strong>Underfitting</strong> vor, in welchem <strong>Overfitting</strong>? Woran erkennst du das jeweils an den beiden Linien?</li>
+    <li>Der Grad der Kurve wird festgelegt, bevor die Kurve angepasst wird. Wie heißt eine solche Einstellung in der Einführung (Abschnitt 3.1)? Nenne ein weiteres Beispiel von dort.</li>
+</ol>
+
+<div class="klab-hefter" style="border:1px solid var(--linie);border-left:5px solid var(--akzent);background:var(--bg-weich);border-radius:8px;padding:.8rem 1.1rem;margin:1.6rem 0 1rem">
+  <strong>Das gehört in den Hefter</strong>
+  <ul style="margin:.4rem 0 0">
+    <li>Wichtig: Ein Modell soll bei neuen Daten gut sein, nicht nur bei den Trainingsdaten. Zu einfach = Underfitting, zu genau angepasst = Overfitting (Seite 10.3, Abschnitt 4; Aufgaben 3 bis 5 und 10).</li>
+    <li>In den Hefter: Trainingsdaten, Validierungsdaten, Testdaten – wofür jede Gruppe benutzt wird und warum die Testdaten nur einmal am Ende dran sind (Aufgaben 8 und 9).</li>
+    <li>In den Hefter: eine Skizze der beiden Fehlerkurven über dem Grad mit den Bereichen Underfitting und Overfitting; der Grad ist ein Hyperparameter (Aufgaben 6, 10 und 11).</li>
+  </ul>
+</div>
+
+<script>
+(function () {
+    // Erfundene Daten: [Temperatur in °C, verkaufte Eis]
+    var KIOSK1 = {
+        train: [[11, 0], [13.5, 58], [15.5, 57], [18, 101], [19.5, 95], [21.5, 93], [23, 130], [26, 132], [28, 138], [29, 101], [32.5, 138], [34, 160]],
+        test: [[12, 25], [15, 58], [16, 74], [17.5, 91], [21, 102], [22, 110], [29.5, 158], [31.5, 161]]
+    };
+    var KIOSK2 = {
+        train: [[11, 43], [13, 37], [15.5, 61], [17.5, 75], [19, 81], [21, 90], [23, 154], [25, 177], [28, 171], [29.5, 144], [32.5, 157], [34, 179]],
+        val: [[20.5, 103], [22.5, 141], [24, 140], [29, 180], [32, 171], [33, 198]],
+        test: [[15, 61], [18, 80], [21.5, 97], [23.5, 144], [24.5, 159], [26, 145], [27.5, 182], [31.5, 183]]
+    };
+
+    var T_MIN = 10, T_MAX = 35;      // Bereich der Temperaturachse
+    var EIS_MAX = 220;               // oberes Ende der Eis-Achse
+    var GRAD_MAX = 11;
+    var FARBE_VAL = "#15803d", FARBE_TEST = "#b45309";
+
+    // ---------- Rechnen ----------
+
+    // Temperatur auf den Bereich -1 bis 1 umrechnen (sonst werden die Zahlen bei hohem Grad riesig)
+    function skaliere(t) {
+        return (2 * t - T_MIN - T_MAX) / (T_MAX - T_MIN);
+    }
+
+    // Bausteine des Polynoms an der Stelle x: 1, x, 2x²-1, ... (Tschebyschow-Polynome).
+    // Zusammen ergeben sie dieselben Kurven wie 1, x, x², ..., lassen sich aber genauer berechnen.
+    function bausteine(x, grad) {
+        var b = [1, x];
+        for (var k = 2; k <= grad; k++) {
+            b[k] = 2 * x * b[k - 1] - b[k - 2];
+        }
+        return b;
+    }
+
+    // Kurve vom gewünschten Grad so legen, dass die Summe der quadrierten Abstände
+    // zu den Punkten möglichst klein ist. Ergebnis: Liste der Koeffizienten.
+    function anpassen(punkte, grad) {
+        var n = grad + 1, A = [], i, j, p, z, s;
+        for (i = 0; i < n; i++) {
+            A[i] = [];
+            for (j = 0; j <= n; j++) { A[i][j] = 0; }
+        }
+        // Gleichungssystem aufstellen
+        for (p = 0; p < punkte.length; p++) {
+            var b = bausteine(skaliere(punkte[p][0]), grad);
+            for (i = 0; i < n; i++) {
+                for (j = 0; j < n; j++) { A[i][j] = A[i][j] + b[i] * b[j]; }
+                A[i][n] = A[i][n] + b[i] * punkte[p][1];
+            }
+        }
+        // Gleichungssystem lösen (Gauß-Verfahren mit Zeilentausch)
+        for (s = 0; s < n; s++) {
+            var beste = s;
+            for (z = s + 1; z < n; z++) {
+                if (Math.abs(A[z][s]) > Math.abs(A[beste][s])) { beste = z; }
+            }
+            var tausch = A[s]; A[s] = A[beste]; A[beste] = tausch;
+            for (z = s + 1; z < n; z++) {
+                var faktor = A[z][s] / A[s][s];
+                for (j = s; j <= n; j++) { A[z][j] = A[z][j] - faktor * A[s][j]; }
+            }
+        }
+        var koeff = [];
+        for (i = n - 1; i >= 0; i--) {
+            var summe = A[i][n];
+            for (j = i + 1; j < n; j++) { summe = summe - A[i][j] * koeff[j]; }
+            koeff[i] = summe / A[i][i];
+        }
+        return koeff;
+    }
+
+    // Vorhersage des Modells für die Temperatur t
+    function vorhersage(koeff, t) {
+        var b = bausteine(skaliere(t), koeff.length - 1), summe = 0;
+        for (var i = 0; i < koeff.length; i++) { summe = summe + koeff[i] * b[i]; }
+        return summe;
+    }
+
+    // mittlerer Fehler: um wie viele Eis liegt das Modell im Mittel daneben?
+    function fehler(koeff, punkte) {
+        var summe = 0;
+        for (var i = 0; i < punkte.length; i++) {
+            summe = summe + Math.abs(vorhersage(koeff, punkte[i][0]) - punkte[i][1]);
+        }
+        return summe / punkte.length;
+    }
+
+    function zahl(z) {
+        return z.toFixed(1).replace(".", ",").replace("-", "−");
+    }
+
+    function gradText(grad) {
+        var art = "sehr biegsame Kurve";
+        if (grad === 1) { art = "Gerade"; }
+        else if (grad === 2) { art = "einfacher Bogen"; }
+        else if (grad <= 4) { art = "Kurve"; }
+        else if (grad <= 8) { art = "biegsame Kurve"; }
+        return "Grad " + grad + " – " + art;
+    }
+
+    // ---------- Zeichnen ----------
+
+    var B = 420, H = 300, LINKS = 40, RECHTS = 10, OBEN = 12, UNTEN = 38;
+    var bildNr = 0;
+
+    function px(t) { return LINKS + (t - T_MIN) / (T_MAX - T_MIN) * (B - LINKS - RECHTS); }
+    function py(eis) { return H - UNTEN - eis / EIS_MAX * (H - OBEN - UNTEN); }
+
+    function punktForm(form, x, y) {
+        if (form === "kreis") {
+            return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="var(--text, #222)"/>';
+        }
+        if (form === "raute") {
+            return '<rect x="' + (x - 4.5).toFixed(1) + '" y="' + (y - 4.5).toFixed(1) + '" width="9" height="9" fill="' + FARBE_VAL +
+                '" stroke="#fff" stroke-width="1" transform="rotate(45 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>';
+        }
+        return '<rect x="' + (x - 4.5).toFixed(1) + '" y="' + (y - 4.5).toFixed(1) + '" width="9" height="9" fill="' + FARBE_TEST + '" stroke="#fff" stroke-width="1"/>';
+    }
+
+    // Streudiagramm mit Modellkurve. gruppen: Liste aus { punkte, form }
+    function zeichneBild(ziel, koeff, gruppen) {
+        bildNr = bildNr + 1;
+        var clip = "ls-clip-" + bildNr, s, t, e, i, g;
+        s = '<svg viewBox="0 0 ' + B + ' ' + H + '" role="img" aria-label="Verkaufte Eis je nach Temperatur mit Modellkurve">';
+        s += '<clipPath id="' + clip + '"><rect x="' + LINKS + '" y="' + OBEN + '" width="' + (B - LINKS - RECHTS) + '" height="' + (H - OBEN - UNTEN) + '"/></clipPath>';
+        for (e = 0; e <= 200; e = e + 50) {
+            s += '<line x1="' + LINKS + '" x2="' + (B - RECHTS) + '" y1="' + py(e) + '" y2="' + py(e) + '" stroke="var(--linie, #e2e2e2)"/>';
+            s += '<text x="' + (LINKS - 6) + '" y="' + (py(e) + 4) + '" text-anchor="end">' + e + '</text>';
+        }
+        for (t = 10; t <= 35; t = t + 5) {
+            s += '<line x1="' + px(t) + '" x2="' + px(t) + '" y1="' + OBEN + '" y2="' + (H - UNTEN) + '" stroke="var(--linie, #e2e2e2)"/>';
+            s += '<text x="' + px(t) + '" y="' + (H - UNTEN + 15) + '" text-anchor="middle">' + t + '</text>';
+        }
+        s += '<text x="' + ((LINKS + B - RECHTS) / 2) + '" y="' + (H - 5) + '" text-anchor="middle">Temperatur in °C</text>';
+        s += '<text x="' + (LINKS + 5) + '" y="' + (OBEN + 13) + '">verkaufte Eis</text>';
+        // Modellkurve: viele kurze Strecken; was über den Rand hinausgeht, wird abgeschnitten
+        var weg = "";
+        for (i = 0; i <= 240; i++) {
+            t = T_MIN + 0.5 + i * (T_MAX - T_MIN - 1) / 240;
+            var y = py(vorhersage(koeff, t));
+            if (y < -500) { y = -500; }
+            if (y > H + 500) { y = H + 500; }
+            weg += (i === 0 ? "M" : "L") + px(t).toFixed(1) + " " + y.toFixed(1);
+        }
+        s += '<path d="' + weg + '" fill="none" stroke="var(--akzent, #1d4ed8)" stroke-width="2.5" stroke-linejoin="round" clip-path="url(#' + clip + ')"/>';
+        for (g = 0; g < gruppen.length; g++) {
+            for (i = 0; i < gruppen[g].punkte.length; i++) {
+                s += punktForm(gruppen[g].form, px(gruppen[g].punkte[i][0]), py(gruppen[g].punkte[i][1]));
+            }
+        }
+        s += '</svg>';
+        ziel.innerHTML = s;
+    }
+
+    // Der neue Tag, an dem das Modell am weitesten danebenliegt
+    function groessterAusreisser(koeff, punkte) {
+        var schlimm = 0, i;
+        for (i = 1; i < punkte.length; i++) {
+            if (Math.abs(vorhersage(koeff, punkte[i][0]) - punkte[i][1]) > Math.abs(vorhersage(koeff, punkte[schlimm][0]) - punkte[schlimm][1])) { schlimm = i; }
+        }
+        var v = Math.round(vorhersage(koeff, punkte[schlimm][0]));
+        var text = "Am weitesten daneben: Für den Tag mit " + String(punkte[schlimm][0]).replace(".", ",") + " °C sagt das Modell " +
+            String(v).replace("-", "−") + " Eis voraus, verkauft wurden " + punkte[schlimm][1] + ".";
+        if (v < 0) { text += " Weniger als null Eis kann man nicht verkaufen."; }
+        return text;
+    }
+
+    function verbindeRegler(id, setze) {
+        var regler = document.getElementById(id + "-regler");
+        regler.addEventListener("input", function () { setze(Number(regler.value)); });
+        document.getElementById(id + "-minus").addEventListener("click", function () {
+            if (!regler.disabled && Number(regler.value) > 1) { regler.value = Number(regler.value) - 1; setze(Number(regler.value)); }
+        });
+        document.getElementById(id + "-plus").addEventListener("click", function () {
+            if (!regler.disabled && Number(regler.value) < GRAD_MAX) { regler.value = Number(regler.value) + 1; setze(Number(regler.value)); }
+        });
+        return regler;
+    }
+
+    // ---------- Stufe 1 ----------
+
+    function stufe1() {
+        var D = KIOSK1;
+        var grad = 1, aufgedeckt = false, versuche = [];   // versuche: Liste der geprüften Grade
+        var bild = document.getElementById("ls1-bild"), gradFeld = document.getElementById("ls1-grad");
+        var fTrain = document.getElementById("ls1-ftrain"), fTest = document.getElementById("ls1-ftest");
+        var pruefen = document.getElementById("ls1-pruefen"), meldung = document.getElementById("ls1-meldung");
+        var tabelle = document.getElementById("ls1-tabelle");
+        var START = "Stelle den Grad ein, den du für den besten hältst. Die neuen Tage siehst du erst danach.";
+
+        function schonGeprueft(g) {
+            for (var i = 0; i < versuche.length; i++) { if (versuche[i] === g) { return true; } }
+            return false;
+        }
+
+        function zeige() {
+            var koeff = anpassen(D.train, grad);
+            var gruppen = [{ punkte: D.train, form: "kreis" }];
+            if (aufgedeckt) { gruppen.push({ punkte: D.test, form: "quadrat" }); }
+            zeichneBild(bild, koeff, gruppen);
+            gradFeld.textContent = gradText(grad);
+            var ft = fehler(koeff, D.train);
+            fTrain.textContent = zahl(ft) + " Eis";
+            if (ft < 0.05) { fTrain.textContent += " – perfekt!"; }
+            if (schonGeprueft(grad)) {
+                fTest.textContent = zahl(fehler(koeff, D.test)) + " Eis";
+            } else {
+                fTest.textContent = "?";
+            }
+            pruefen.disabled = schonGeprueft(grad);
+            if (aufgedeckt) { pruefen.textContent = "Diesen Grad an den neuen Tagen prüfen"; }
+            else { pruefen.textContent = "Modell festlegen – neue Tage kommen"; }
+        }
+
+        function zeigeTabelle() {
+            var h = "", i;
+            for (i = 0; i < versuche.length; i++) {
+                var koeff = anpassen(D.train, versuche[i]);
+                h += "<tr><td>" + (i + 1) + "</td><td>" + versuche[i] + "</td><td>" + zahl(fehler(koeff, D.train)) +
+                    "</td><td>" + zahl(fehler(koeff, D.test)) + "</td></tr>";
+            }
+            if (versuche.length === 0) { h = '<tr><td colspan="4" class="klab-klein">noch kein Versuch</td></tr>'; }
+            tabelle.innerHTML = h;
+        }
+
+        verbindeRegler("ls1", function (g) { grad = g; zeige(); });
+
+        pruefen.addEventListener("click", function () {
+            var erster = !aufgedeckt;
+            aufgedeckt = true;
+            versuche.push(grad);
+            var koeff = anpassen(D.train, grad);
+            var text = "<strong>Grad " + grad + ":</strong> An den 12 bekannten Tagen liegt das Modell im Mittel um " + zahl(fehler(koeff, D.train)) +
+                " Eis daneben, an den 8 neuen Tagen um " + zahl(fehler(koeff, D.test)) + " Eis. " + groessterAusreisser(koeff, D.test);
+            if (erster) { text += " Das war dein Versuch ohne Vorwissen. Probiere jetzt weitere Grade und vergleiche in der Tabelle."; }
+            meldung.innerHTML = text;
+            zeige();
+            zeigeTabelle();
+        });
+
+        document.getElementById("ls1-neu").addEventListener("click", function () {
+            aufgedeckt = false; versuche = [];
+            meldung.textContent = START;
+            zeige();
+            zeigeTabelle();
+        });
+
+        meldung.textContent = START;
+        zeige();
+        zeigeTabelle();
+    }
+
+    // ---------- Stufe 2 ----------
+
+    // kleines Liniendiagramm: Fehler über dem Grad, nur für die geprüften Grade
+    function zeichneFehlerkurve(ziel, D, geprueft, testGrad) {
+        var KB = 420, KH = 230, KL = 40, KR = 12, KO = 22, KU = 36, F_MAX = 30;
+        var s, g, f, i;
+        function kx(grad) { return KL + (grad - 1) / (GRAD_MAX - 1) * (KB - KL - KR); }
+        function ky(wert) {
+            if (wert > F_MAX) { wert = F_MAX; }
+            return KH - KU - wert / F_MAX * (KH - KO - KU);
+        }
+        s = '<svg viewBox="0 0 ' + KB + ' ' + KH + '" role="img" aria-label="Fehler auf Trainings- und Validierungsdaten je Grad">';
+        for (f = 0; f <= F_MAX; f = f + 10) {
+            s += '<line x1="' + KL + '" x2="' + (KB - KR) + '" y1="' + ky(f) + '" y2="' + ky(f) + '" stroke="var(--linie, #e2e2e2)"/>';
+            s += '<text x="' + (KL - 6) + '" y="' + (ky(f) + 4) + '" text-anchor="end">' + f + '</text>';
+        }
+        for (g = 1; g <= GRAD_MAX; g++) {
+            s += '<text x="' + kx(g) + '" y="' + (KH - KU + 15) + '" text-anchor="middle">' + g + '</text>';
+        }
+        s += '<text x="' + ((KL + KB - KR) / 2) + '" y="' + (KH - 5) + '" text-anchor="middle">Grad</text>';
+        s += '<text x="' + (KL + 5) + '" y="' + (KO - 8) + '">Fehler in Eis</text>';
+        var wegTrain = "", wegVal = "", punkte = "", erster = true;
+        for (g = 1; g <= GRAD_MAX; g++) {
+            if (geprueft[g]) {
+                var koeff = anpassen(D.train, g);
+                var ft = fehler(koeff, D.train), fv = fehler(koeff, D.val);
+                wegTrain += (erster ? "M" : "L") + kx(g).toFixed(1) + " " + ky(ft).toFixed(1);
+                wegVal += (erster ? "M" : "L") + kx(g).toFixed(1) + " " + ky(fv).toFixed(1);
+                erster = false;
+                punkte += '<circle cx="' + kx(g).toFixed(1) + '" cy="' + ky(ft).toFixed(1) + '" r="4" fill="var(--text, #222)"/>';
+                punkte += punktForm("raute", kx(g), ky(fv));
+                if (fv > F_MAX) {
+                    // Wert liegt über dem Diagramm: Zahl dazuschreiben
+                    punkte += '<text x="' + (kx(g) - 8) + '" y="' + (ky(fv) + 4) + '" text-anchor="end">↑ ' + zahl(fv) + '</text>';
+                }
+                if (g === testGrad) {
+                    punkte += punktForm("quadrat", kx(g), ky(fehler(koeff, D.test)));
+                }
+            }
+        }
+        s += '<path d="' + wegTrain + '" fill="none" stroke="var(--text, #222)" stroke-width="1.5" stroke-dasharray="5 4"/>';
+        s += '<path d="' + wegVal + '" fill="none" stroke="' + FARBE_VAL + '" stroke-width="2"/>';
+        s += punkte + '</svg>';
+        ziel.innerHTML = s;
+    }
+
+    function stufe2() {
+        var D = KIOSK2;
+        var grad = 1, geprueft = [], anzahl = 0, testGrad = 0;   // geprueft[g] ist true, wenn Grad g validiert wurde
+        var bild = document.getElementById("ls2-bild"), gradFeld = document.getElementById("ls2-grad");
+        var fTrain = document.getElementById("ls2-ftrain"), fVal = document.getElementById("ls2-fval"), fTest = document.getElementById("ls2-ftest");
+        var pruefen = document.getElementById("ls2-pruefen"), testen = document.getElementById("ls2-test");
+        var meldung = document.getElementById("ls2-meldung"), tabelle = document.getElementById("ls2-tabelle");
+        var kurve = document.getElementById("ls2-kurve"), kurvenText = document.getElementById("ls2-kurventext");
+        var regler;
+        var START = "Wähle einen Grad und prüfe ihn mit den Validierungsdaten. Die Testdaten bleiben verdeckt, bis du dich entschieden hast.";
+
+        function zeige() {
+            var koeff = anpassen(D.train, grad);
+            var gruppen = [{ punkte: D.train, form: "kreis" }, { punkte: D.val, form: "raute" }];
+            if (testGrad > 0) { gruppen.push({ punkte: D.test, form: "quadrat" }); }
+            zeichneBild(bild, koeff, gruppen);
+            gradFeld.textContent = gradText(grad);
+            var ft = fehler(koeff, D.train);
+            fTrain.textContent = zahl(ft) + " Eis";
+            if (ft < 0.05) { fTrain.textContent += " – perfekt!"; }
+            fVal.textContent = geprueft[grad] ? zahl(fehler(koeff, D.val)) + " Eis" : "?";
+            if (testGrad === grad) { fTest.textContent = zahl(fehler(koeff, D.test)) + " Eis"; }
+            else if (testGrad > 0) { fTest.textContent = "verbraucht"; }
+            else { fTest.textContent = "verdeckt"; }
+            pruefen.disabled = (testGrad > 0) || geprueft[grad] === true;
+            testen.disabled = (testGrad > 0) || anzahl < 3 || geprueft[grad] !== true;
+        }
+
+        function zeigeTabelle() {
+            var h = "", g;
+            for (g = 1; g <= GRAD_MAX; g++) {
+                if (geprueft[g]) {
+                    var koeff = anpassen(D.train, g);
+                    var klasse = (g === testGrad) ? ' class="ls-gewaehlt"' : "";
+                    h += "<tr><td" + klasse + ">" + g + "</td><td" + klasse + ">" + zahl(fehler(koeff, D.train)) + "</td><td" + klasse + ">" +
+                        zahl(fehler(koeff, D.val)) + "</td><td" + klasse + ">" + (g === testGrad ? zahl(fehler(koeff, D.test)) : "–") + "</td></tr>";
+                }
+            }
+            if (anzahl === 0) { h = '<tr><td colspan="4" class="klab-klein">noch kein Grad geprüft</td></tr>'; }
+            tabelle.innerHTML = h;
+            if (anzahl >= 4) {
+                zeichneFehlerkurve(kurve, D, geprueft, testGrad);
+                kurvenText.innerHTML = '<span class="ls-train">●</span> Fehler Training (gestrichelt) &nbsp; <span class="ls-val">◆</span> Fehler Validierung' +
+                    (testGrad > 0 ? ' &nbsp; <span class="ls-test">■</span> Fehler Test' : "");
+            } else {
+                kurve.innerHTML = "";
+                kurvenText.textContent = "Sobald du vier Grade geprüft hast, erscheint hier ein Diagramm: Fehler über dem Grad. Testen kannst du ab drei geprüften Graden.";
+            }
+        }
+
+        regler = verbindeRegler("ls2", function (g) { grad = g; zeige(); });
+
+        pruefen.addEventListener("click", function () {
+            geprueft[grad] = true;
+            anzahl = anzahl + 1;
+            var koeff = anpassen(D.train, grad);
+            meldung.innerHTML = "<strong>Grad " + grad + ":</strong> Fehler auf den Trainingsdaten " + zahl(fehler(koeff, D.train)) +
+                " Eis, auf den Validierungsdaten " + zahl(fehler(koeff, D.val)) + " Eis. " +
+                (anzahl < 3 ? "Prüfe weitere Grade." : "Prüfe weitere Grade oder stelle den Grad ein, für den du dich entscheidest, und teste ihn.");
+            zeige();
+            zeigeTabelle();
+        });
+
+        testen.addEventListener("click", function () {
+            testGrad = grad;
+            regler.disabled = true;
+            var koeff = anpassen(D.train, grad);
+            var fv = fehler(koeff, D.val), g, besterGrad = 0, besterFehler = 0;
+            for (g = 1; g <= GRAD_MAX; g++) {
+                if (geprueft[g]) {
+                    var f = fehler(anpassen(D.train, g), D.val);
+                    if (besterGrad === 0 || f < besterFehler) { besterGrad = g; besterFehler = f; }
+                }
+            }
+            var text = "<strong>Dein Modell: Grad " + grad + ".</strong> Fehler Training " + zahl(fehler(koeff, D.train)) + " Eis, Validierung " +
+                zahl(fv) + " Eis, Test " + zahl(fehler(koeff, D.test)) + " Eis. Die Testdaten sind jetzt verbraucht. ";
+            if (besterGrad === grad) {
+                text += "Unter deinen geprüften Graden hatte dieser den kleinsten Fehler auf den Validierungsdaten.";
+            } else {
+                text += "Unter deinen geprüften Graden hatte Grad " + besterGrad + " den kleinsten Fehler auf den Validierungsdaten (" + zahl(besterFehler) + " Eis).";
+            }
+            text += " Vergleiche den Fehler auf den Testdaten mit dem auf den Validierungsdaten.";
+            meldung.innerHTML = text;
+            zeige();
+            zeigeTabelle();
+        });
+
+        document.getElementById("ls2-neu").addEventListener("click", function () {
+            geprueft = []; anzahl = 0; testGrad = 0;
+            regler.disabled = false;
+            meldung.textContent = START;
+            zeige();
+            zeigeTabelle();
+        });
+
+        meldung.textContent = START;
+        zeige();
+        zeigeTabelle();
+    }
+
+    stufe1();
+    stufe2();
+})();
+</script>

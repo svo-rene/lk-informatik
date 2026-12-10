@@ -1,0 +1,78 @@
+<style>
+    /* nur für die Seite „Spiele aus dem Netz“ */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab > h2 { margin-top: 0; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .klab ol li { margin: 0.25em 0; }
+    .klab pre { background: var(--bg, #fff); border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; padding: 0.5em 0.8em; overflow-x: auto; font-size: 0.9rem; }
+    .klab-bild { margin: 0.8rem 0; }
+    .klab-bild img { display: block; max-width: 100%; height: auto; border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; background: var(--bg, #fff); }
+    .klab-bild figcaption { font-size: 0.88rem; color: var(--text-2, #555); margin-top: 0.3rem; }
+    .klab-paar { display: flex; flex-wrap: wrap; gap: 0 0.9rem; }
+    .klab-paar .klab-bild { flex: 1 1 15em; min-width: 0; }
+    .klab-aufgabe { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.6em 0.9em; margin: 0.9rem 0 0.7rem; }
+    .klab-aufgabe p { margin: 0.35em 0; }
+    .klab-aufgabe .klab-titel { font-weight: 700; color: var(--akzent, #1d4ed8); }
+    .klab-woerter { font-size: 0.92rem; color: var(--text-2, #555); }
+</style>
+
+<p>Zwei Angebote aus dem Netz, beide ohne Anmeldung im Browser. Im ersten siehst du, wozu man Daten in Trainings-, Validierungs- und Testdaten teilt. Im zweiten trainierst du selbst ein Modell und liest seine Kennzahlen ab. Zu jedem Angebot gibt es eine kurze Anleitung und eine Aufgabe.</p>
+
+<p class="klab-hefter-start" style="border-left:5px solid var(--akzent);background:var(--bg-weich);border-radius:8px;padding:.6rem 1rem"><strong>Hefter bereitlegen:</strong> Schreib die Überschrift der Seite in deinen Hefter. Die Antworten auf die Aufgaben auf dieser Seite schreibst du darunter – kurz, in ganzen Sätzen. Was davon das Wichtigste ist, steht ganz unten im Kasten „Das gehört in den Hefter“.</p>
+
+<div class="klab">
+<h2>1. Katzen und Hunde aufteilen (MLU-Explain)</h2>
+<p><a href="https://mlu-explain.github.io/train-test-validation/" target="_blank" rel="noopener">mlu-explain.github.io/train-test-validation</a> <span class="klab-klein">| Sprache: Englisch | etwa 15 Minuten</span></p>
+<p>Eine Bildergeschichte zum Durchscrollen mit einer Grafik, die du bedienen kannst. Du findest heraus, wofür jede der drei Datenmengen gebraucht wird.</p>
+<p class="klab-woerter">Wörter: <em>training set</em> = Trainingsdaten | <em>validation set</em> = Validierungsdaten | <em>test set</em> = Testdaten | <em>feature</em> = Merkmal | <em>weight</em> = Gewicht | <em>fluffiness</em> = Flauschigkeit | <em>accuracy</em> = Genauigkeit</p>
+<ol>
+    <li>Öffne die Seite und scrolle langsam nach unten. Die Grafik rechts ändert sich passend zum Text. Jedes Tier ist ein Datenpunkt mit zwei Merkmalen: Gewicht und Flauschigkeit.</li>
+    <li>Abschnitt <strong>The Split</strong>: Die Tiere werden zufällig in drei Gruppen geteilt. Achte auf die Farben der drei Gruppen.</li>
+    <li>Abschnitt <strong>Model</strong>: Wähle oben bei „Model Features“ nacheinander <strong>None</strong>, <strong>Weight</strong>, <strong>Fluffiness</strong> und <strong>Both</strong>. Die schwarze Linie ist die Grenze, die das Modell aus den Trainingsdaten gelernt hat.</li>
+    <li>Abschnitt <strong>Validation Set</strong>: Klicke wieder alle vier Knöpfe an. Unter der Grafik kommt für jedes Modell eine Tabellenzeile dazu: richtig und falsch erkannte Katzen und Hunde und die Genauigkeit.</li>
+    <li>Abschnitt <strong>Test Set</strong>: Klicke noch einmal alle vier Knöpfe an. Jetzt kommen Zeilen für die Testdaten dazu.</li>
+</ol>
+<figure class="klab-bild"><img src="../img/netz_mlu_validierung.png" alt="MLU-Explain: Abschnitt Validation Set mit Katzen- und Hundesymbolen entlang einer Achse Weight, einer senkrechten Trennlinie und darunter einer Tabelle mit richtig und falsch erkannten Tieren und der Genauigkeit 68,8 Prozent" width="1000" height="600" loading="lazy"><figcaption>Abschnitt „Validation Set“: oben die Auswahl der Merkmale, darunter die Tabelle mit der Genauigkeit.</figcaption></figure>
+<div class="klab-aufgabe">
+    <p class="klab-titel">Aufgabe 1</p>
+    <p>Zur Wahl stehen vier Modelle: None, Weight, Fluffiness und Both. Klicke im Abschnitt „Validation Set“ alle vier an und übertrage für jedes Modell Merkmal und Genauigkeit aus der Tabelle. Mach dasselbe im Abschnitt „Test Set“.</p>
+    <p><strong>Begründe</strong></p>
+    <p>mit deinen Zahlen, welches Modell ausgewählt wird, und warum man für diese Auswahl nicht die Genauigkeit auf den Testdaten verwenden darf.</p>
+    <p class="klab-klein">Antwort in den Hefter.</p>
+</div>
+<p class="klab-klein">Quelle: „The Importance of Data Splitting“ von Jared Wilber und Brent Werness (MLU-Explain, Amazon), <a href="https://mlu-explain.github.io/train-test-validation/" target="_blank" rel="noopener">mlu-explain.github.io/train-test-validation</a>. Bildschirmfoto von der Seite.</p>
+</div>
+
+<div class="klab">
+<h2>2. Teachable Machine</h2>
+<p><a href="https://teachablemachine.withgoogle.com/train/image" target="_blank" rel="noopener">teachablemachine.withgoogle.com/train/image</a> <span class="klab-klein">| Sprache: Deutsch | etwa 25 Minuten | Webcam oder eigene Bilddateien</span></p>
+<p>Du trainierst ein Modell, das zwei Gegenstände auf Bildern unterscheidet, und liest danach Konfusionsmatrix und Genauigkeit ab. Du findest heraus, wie stark das Ergebnis von den Trainingsdaten abhängt.</p>
+<ol>
+    <li>Öffne die Seite. Benenne „Class 1“ und „Class 2“ mit dem Stift nach zwei Gegenständen, z. B. Stift und Schere.</li>
+    <li>Sammle je Klasse mindestens 30 Bilder: mit <strong>Webcam</strong> (Knopf gedrückt halten) oder mit <strong>Hochladen</strong>. Nimm nur Gegenstände auf, keine Gesichter.</li>
+    <li>Klappe im Kasten „Training“ <strong>Erweitert</strong> auf und klicke unten auf <strong>Details</strong>. Lass dieses Fenster offen.</li>
+    <li>Klicke auf <strong>Modell trainieren</strong> und warte, bis „Modell ist trainiert“ erscheint. Den Browser-Tab dabei nicht wechseln.</li>
+    <li>Teste rechts in der <strong>Vorschau</strong> mit neuen Bildern. Unter „Ausgabe“ steht, wie sicher sich das Modell ist.</li>
+    <li>Im Fenster „Details“: Klicke auf <strong>Genauigkeit nach Klasse berechnen</strong> und <strong>Wahrheitsmatrix berechnen</strong> (Wahrheitsmatrix = Konfusionsmatrix). Die Kurven darunter zeigen Genauigkeit und Verlust pro Epoche – einmal für die Trainingsbilder (<em>acc</em>, <em>loss</em>) und einmal für die Bilder, die Teachable Machine vorher zum Testen beiseitegelegt hat (<em>test acc</em>, <em>test loss</em>).</li>
+</ol>
+<figure class="klab-bild"><img src="../img/netz_tm_klassen.png" alt="Teachable Machine: zwei Klassen mit je acht hochgeladenen Bildern von Kreisen und Dreiecken, rechts der Kasten Training mit dem Knopf Modell trainieren" width="880" height="470" loading="lazy"><figcaption>Zwei Klassen mit Beispielbildern, rechts der Kasten „Training“.</figcaption></figure>
+<figure class="klab-bild"><img src="../img/netz_tm_details.png" alt="Teachable Machine, Fenster Details: Tabelle Genauigkeit pro Klasse, Wahrheitsmatrix mit vier Feldern und eine Kurve Verlust pro Epoche mit den Linien loss und test loss" width="800" height="470" loading="lazy"><figcaption>Fenster „Details“: Genauigkeit pro Klasse, Wahrheitsmatrix und Verlust pro Epoche.</figcaption></figure>
+<div class="klab-aufgabe">
+    <p class="klab-titel">Aufgabe 2</p>
+    <p>Ein Modell soll zwei Gegenstände unterscheiden. Trainiere es zweimal. Modell A: je 30 Bilder, bei denen Hintergrund, Abstand und Drehung wechseln. Modell B: alle Bilder von Gegenstand 1 vor hellem, alle Bilder von Gegenstand 2 vor dunklem Hintergrund. Notiere für jedes Modell die Wahrheitsmatrix und den letzten Wert von <em>test acc</em> aus dem Fenster „Details“. Teste danach jedes Modell in der Vorschau zehnmal mit Gegenstand 1 vor <em>dunklem</em> Hintergrund und zähle die richtigen Ausgaben.</p>
+    <p><strong>Vergleiche</strong></p>
+    <p>die beiden Modelle: Stelle für A und B die Genauigkeit aus „Details“ und dein Zählergebnis aus der Vorschau gegenüber und ziehe einen Schluss, was Modell B aus seinen Trainingsdaten gelernt hat.</p>
+    <p class="klab-klein">Antwort in den Hefter.</p>
+</div>
+<p class="klab-klein">Quelle: „Teachable Machine“, Google, <a href="https://teachablemachine.withgoogle.com/" target="_blank" rel="noopener">teachablemachine.withgoogle.com</a>. Bildschirmfotos vom Programm mit eigenen Beispielbildern.</p>
+</div>
+
+<div class="klab-hefter" style="border:1px solid var(--linie);border-left:5px solid var(--akzent);background:var(--bg-weich);border-radius:8px;padding:.8rem 1.1rem;margin:1.6rem 0 1rem">
+  <strong>Das gehört in den Hefter</strong>
+  <ul style="margin:.4rem 0 0">
+    <li>Wichtig: Die Daten werden vor dem Training geteilt. Mit den <strong>Trainingsdaten</strong> lernt das Modell, mit den <strong>Validierungsdaten</strong> vergleicht man Modelle und Hyperparameter, mit den <strong>Testdaten</strong> wird ganz am Ende einmal geprüft (Seite 10.3, Abschnitt 2.2).</li>
+    <li>Wichtig: Eine hohe Genauigkeit auf bekannten Daten sagt wenig. Entscheidend ist, wie gut das Modell bei neuen Daten ist. Daran erkennt man Overfitting (Abschnitt 4).</li>
+    <li>In den Hefter: die drei Datenmengen mit je einem Satz zum Zweck, dazu deine Tabelle aus Aufgabe 1.</li>
+    <li>In den Hefter: die Konfusionsmatrix eines deiner Modelle aus Teachable Machine und die daraus berechnete Genauigkeit (Abschnitt 5.1).</li>
+  </ul>
+</div>
