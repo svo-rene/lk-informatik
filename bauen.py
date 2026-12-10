@@ -45,6 +45,7 @@ SCHNELLZUGRIFF = [
     ("Jupyter", "https://jupyterlite.inf7.eu", "JupyterLite im Browser"),
     ("beste.schule", "https://beste.schule", "beste.schule"),
     ("Schullogin", "https://www.schullogin.de", "Schullogin (OPAL, LernSax …)"),
+    ("Abitur", "https://www.schule.sachsen.de/gymnasium-4701.html", "Abitur in Sachsen: Operatoren, Hinweise, Musteraufgaben und alte Prüfungen (Kultusministerium)"),
 ]
 
 
