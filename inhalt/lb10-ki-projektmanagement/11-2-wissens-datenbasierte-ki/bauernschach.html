@@ -1,0 +1,610 @@
+<style>
+    /* nur für das Spiel „Bauernschach gegen die Maschine“ auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; margin: 0.5em 0; }
+    .klab button { font: inherit; font-size: 0.95rem; padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button:disabled { opacity: 0.45; cursor: default; }
+    .klab-spalten { display: flex; flex-wrap: wrap; gap: 1.2em; align-items: flex-start; }
+    .klab-spalten > div { flex: 1 1 17em; min-width: 0; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.4em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+
+    .bs-stand { display: flex; flex-wrap: wrap; gap: 0.5em 0.8em; margin: 0 0 0.6em 0; }
+    .bs-stand span { background: var(--bg, #fff); border: 1px solid var(--linie, #ddd); border-radius: 6px; padding: 0.2em 0.7em; }
+    .bs-stand b { color: var(--akzent, #1d4ed8); }
+    .bs-streifen { display: flex; flex-wrap: wrap; gap: 3px; margin: 0.3em 0; }
+    .bs-streifen i { font-style: normal; font-size: 0.75rem; font-weight: 600; width: 1.5em; height: 1.5em; line-height: 1.4em; text-align: center; border-radius: 4px; border: 1px solid var(--akzent, #1d4ed8); color: var(--akzent, #1d4ed8); background: var(--bg, #fff); box-sizing: border-box; }
+    .bs-streifen i.m { background: var(--akzent, #1d4ed8); color: #fff; }
+
+    .bs-brett { width: 100%; max-width: 330px; }
+    .bs-brett svg, .bs-schachtel svg { display: block; width: 100%; height: auto; }
+    .bs-hell { fill: var(--bg, #fff); }
+    .bs-dunkel { fill: var(--linie, #dde); }
+    .bs-rahmen { fill: none; stroke: var(--text-2, #555); stroke-width: 3; }
+    .bs-koord { fill: var(--text-2, #555); font-size: 20px; text-anchor: middle; }
+    .bs-weiss { fill: #f8fafc; stroke: #334155; stroke-width: 5; }
+    .bs-schwarz { fill: #1e293b; stroke: #94a3b8; stroke-width: 5; }
+    .bs-auswahl { fill: none; stroke: var(--akzent, #1d4ed8); stroke-width: 7; }
+    .bs-ziel { fill: var(--akzent, #1d4ed8); opacity: 0.55; }
+    .bs-klick { fill: transparent; cursor: pointer; }
+
+    .bs-schachteln { display: flex; flex-wrap: wrap; gap: 0.7em; }
+    .bs-schachtel { flex: 1 1 8.2em; max-width: 10.5em;background: var(--bg, #fff); border: 1px solid var(--linie, #ddd); border-radius: 8px; padding: 0.5em; box-sizing: border-box; }
+    .bs-schachtel.bs-bestraft { border: 2px solid var(--akzent, #1d4ed8); }
+    .bs-schachtel h4 { margin: 0 0 0.3em 0; font-size: 0.85rem; }
+    .bs-kugelzeile { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 0.82rem; margin-top: 0.3em; color: var(--text, #222); }
+    .bs-kugel { display: inline-block; width: 0.85em; height: 0.85em; border-radius: 50%; }
+    .bs-kugel.bs-leer { background: none; border: 2px dashed var(--text-2, #777); box-sizing: border-box; }
+    .bs-kugelzeile.bs-weg { color: var(--text-2, #777); }
+    .bs-kugelzeile.bs-weg .bs-zugname { text-decoration: line-through; }
+    .bs-kugelzeile.bs-neu-weg { background: var(--bg-weich, #f3f4f6); outline: 2px solid var(--akzent, #1d4ed8); border-radius: 4px; padding: 1px 3px; }
+    .bs-zugname { margin-left: 0.3em; }
+    .bs-regeln { border: 1px solid var(--linie, #ddd); border-left: 4px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg-weich, #f8f9fb); padding: 0.6em 1em; margin: 1em 0; }
+    .bs-regeln ul { margin: 0.3em 0; }
+</style>
+
+<p>Hier spielst du „Bauernschach“ gegen eine Maschine, die am Anfang nur zufällig zieht. Niemand hat ihr gesagt, was ein guter Zug ist. Für jede verlorene Partie wird sie aber bestraft – und nach einigen Partien gewinnt sie immer. Finde beim Spielen heraus, wie das funktioniert.</p>
+
+<div class="bs-regeln">
+    <strong>Regeln</strong>
+    <ul>
+        <li>Du spielst die <strong>weißen</strong> Bauern (unten) und ziehst zuerst. Die Maschine spielt die <strong>schwarzen</strong> Bauern (oben).</li>
+        <li>Ein Bauer zieht <strong>ein Feld geradeaus</strong> nach vorn, wenn das Feld frei ist, oder er <strong>schlägt schräg</strong> nach vorn einen gegnerischen Bauern.</li>
+        <li>Es gewinnt, wer die gegenüberliegende Reihe erreicht, wer alle gegnerischen Bauern schlägt oder wessen Gegner nicht mehr ziehen kann.</li>
+    </ul>
+    <span class="klab-klein">Bedienung: Klicke erst deinen Bauern an, dann das Zielfeld.</span>
+</div>
+
+<div class="klab" id="bs-spiel">
+    <div class="bs-stand" id="bs-stand"></div>
+    <div class="klab-klein">Letzte Partien (D = du gewinnst, M = Maschine gewinnt):</div>
+    <div class="bs-streifen" id="bs-streifen"></div>
+
+    <div class="klab-spalten">
+        <div>
+            <div class="bs-brett" id="bs-brett"></div>
+            <div class="klab-meldung" id="bs-meldung"></div>
+            <div class="klab-zeile">
+                <button type="button" id="bs-neu">Neues Spiel</button>
+                <button type="button" id="bs-training">Maschine trainiert 50 Spiele gegen Zufall</button>
+            </div>
+            <div class="klab-zeile">
+                <button type="button" id="bs-loeschen">Gedächtnis löschen</button>
+                <button type="button" id="bs-belohnung">Belohnung: aus</button>
+            </div>
+            <p class="klab-klein">Normalerweise lernt die Maschine nur durch Bestrafung. Mit „Belohnung: an“ legt sie zusätzlich nach jedem Sieg für jeden Zug dieser Partie eine Kugel derselben Farbe dazu (höchstens 4 je Zug) – diese Züge zieht sie dann häufiger.</p>
+        </div>
+        <div>
+            <strong>Das Gedächtnis der Maschine</strong>
+            <p class="klab-klein">Für jede Stellung, in der die Maschine ziehen muss, hat sie eine Schachtel. Darin liegt für jeden erlaubten Zug eine farbige Kugel. Sie zieht blind eine Kugel und spielt den Zug mit dieser Farbe.</p>
+            <div class="klab-zeile"><button type="button" id="bs-alle">Alle Schachteln zeigen</button></div>
+            <div class="klab-klein" id="bs-gedaechtnis-info"></div>
+            <div class="bs-schachteln" id="bs-gedaechtnis"></div>
+        </div>
+    </div>
+</div>
+
+<h2>Forschungsaufträge</h2>
+<ol>
+    <li>Spiele 10 Partien und versuche jedes Mal zu gewinnen. Wann gewinnt die Maschine zum ersten Mal zweimal hintereinander?</li>
+    <li>Schau nach einer gewonnenen Partie ins Gedächtnis der Maschine: Was hat sich in den Schachteln verändert? Welche Züge hat die Maschine gelernt zu vermeiden?</li>
+    <li>Lösche das Gedächtnis und lass die Maschine 50 Spiele trainieren. Kannst du jetzt noch gewinnen? Probiere verschiedene Eröffnungen aus. Falls du noch eine Lücke findest: Warum hat das Training gegen den Zufallsspieler dafür nicht gereicht?</li>
+    <li>Niemand hat der Maschine eine Strategie oder Regeln für gute Züge gegeben. Woher „weiß“ sie trotzdem, wie sie gewinnt? Ordne das in Abschnitt 2.3 der Einführung ein: Was ist hier der Agent, was die Umgebung, was eine Aktion, was die Belohnung oder Bestrafung?</li>
+    <li>Lösche das Gedächtnis und spiele einige Partien absichtlich schlecht. Was lernt die Maschine jetzt – und was nicht? Spiele danach wieder so gut du kannst.</li>
+    <li>Schalte „Belohnung: an“ und lösche das Gedächtnis. Lernt die Maschine jetzt schneller oder langsamer, gegen dich immer zu gewinnen? Begründe mit dem, was du in den Schachteln siehst.</li>
+</ol>
+
+<p class="klab-klein">Das Spiel (englisch „Hexapawn“) mit lernenden Streichholzschachteln stammt von Martin Gardner (1962). Idee nach <a href="https://www.aiunplugged.org" target="_blank" rel="noopener">AI Unplugged</a>.</p>
+
+<script>
+(function () {
+    // ---------------------------------------------------------------
+    // Brett: Liste mit 9 Feldern, Feld 0 ist oben links (a3), Feld 8 unten rechts (c1)
+    //   "S" = schwarzer Bauer (Maschine, zieht nach unten)
+    //   "W" = weißer Bauer (Mensch, zieht nach oben)
+    //   "." = leeres Feld
+    // ---------------------------------------------------------------
+    var START = ["S", "S", "S", ".", ".", ".", "W", "W", "W"];
+    var FARBEN = ["#e11d48", "#2563eb", "#16a34a", "#d97706", "#9333ea", "#0891b2"];
+    var FARBNAMEN = ["rote", "blaue", "grüne", "orange", "lila", "türkise"];
+    var MAX_KUGELN = 4;          // mehr Kugeln je Zug gibt es auch mit Belohnung nicht
+    var STREIFEN_LAENGE = 30;    // so viele Partien zeigt der Streifen
+
+    // Gedächtnis der Maschine: zu jeder Stellung eine Schachtel
+    // Schachtel = { brett: "SSS...WWW", zuege: [{von, nach}, ...], kugeln: [1, 1, ...] }
+    var schachteln = {};
+    var schachtelListe = [];     // dieselben Schachteln in der Reihenfolge, in der sie entstanden sind
+
+    // laufende Partie
+    var brett = START.slice();
+    var amZug = "du";            // "du", "maschine" oder "ende"
+    var gewaehlt = -1;           // angeklicktes eigenes Feld
+    var verlauf = [];            // Züge der Maschine in dieser Partie: {schachtel, index, gespiegelt, brett}
+    var letzterZug = null;       // letzter Zug der Maschine (für den Pfeil auf dem Brett)
+    var letzteStrafe = [];       // gerade entfernte Kugeln: {schachtel, index}
+    var wartet = null;           // Timer für den Zug der Maschine
+
+    var stand = { spiele: 0, du: 0, maschine: 0 };
+    var letztePartien = [];      // "D" oder "M"
+    var belohnungAn = false;
+    var alleZeigen = false;
+
+    var elBrett = document.getElementById("bs-brett");
+    var elMeldung = document.getElementById("bs-meldung");
+    var elStand = document.getElementById("bs-stand");
+    var elStreifen = document.getElementById("bs-streifen");
+    var elGedaechtnis = document.getElementById("bs-gedaechtnis");
+    var elInfo = document.getElementById("bs-gedaechtnis-info");
+    var knopfBelohnung = document.getElementById("bs-belohnung");
+    var knopfAlle = document.getElementById("bs-alle");
+
+    // ---------------------------------------------------------------
+    // Spielregeln
+    // ---------------------------------------------------------------
+
+    // alle erlaubten Züge einer Farbe als Liste von {von, nach}
+    function zuegeFuer(b, farbe) {
+        var richtung = 3, gegner = "W", liste = [], feld, ziel, spalte;
+        if (farbe === "W") { richtung = -3; gegner = "S"; }
+        for (feld = 0; feld < 9; feld++) {
+            if (b[feld] !== farbe) { continue; }
+            ziel = feld + richtung;
+            if (ziel < 0 || ziel > 8) { continue; }
+            spalte = feld % 3;
+            if (b[ziel] === ".") { liste.push({ von: feld, nach: ziel }); }
+            if (spalte > 0 && b[ziel - 1] === gegner) { liste.push({ von: feld, nach: ziel - 1 }); }
+            if (spalte < 2 && b[ziel + 1] === gegner) { liste.push({ von: feld, nach: ziel + 1 }); }
+        }
+        return liste;
+    }
+
+    function ziehe(b, zug) {
+        b[zug.nach] = b[zug.von];
+        b[zug.von] = ".";
+    }
+
+    function anzahl(b, farbe) {
+        var n = 0, feld;
+        for (feld = 0; feld < 9; feld++) { if (b[feld] === farbe) { n = n + 1; } }
+        return n;
+    }
+
+    // Hat die Farbe mit ihrem letzten Zug gewonnen? Gibt den Grund zurück oder "".
+    function gewinnGrund(b, farbe) {
+        var gegner = "S", ersteZielreihe = 0, feld;
+        if (farbe === "S") { gegner = "W"; ersteZielreihe = 6; }
+        for (feld = ersteZielreihe; feld < ersteZielreihe + 3; feld++) {
+            if (b[feld] === farbe) { return "ziel"; }
+        }
+        if (anzahl(b, gegner) === 0) { return "alle"; }
+        if (zuegeFuer(b, gegner).length === 0) { return "blockiert"; }
+        return "";
+    }
+
+    function feldName(feld) {
+        return "abc".charAt(feld % 3) + (3 - Math.floor(feld / 3));
+    }
+
+    function zugName(zug) {
+        return feldName(zug.von) + "–" + feldName(zug.nach);
+    }
+
+    // ---------------------------------------------------------------
+    // Gedächtnis: Schachteln mit Kugeln
+    // Spiegelbildliche Stellungen (links und rechts vertauscht) teilen sich eine Schachtel.
+    // ---------------------------------------------------------------
+
+    function spiegelFeld(feld) {
+        var spalte = feld % 3;
+        return feld - spalte + (2 - spalte);
+    }
+
+    function spiegelZug(zug) {
+        return { von: spiegelFeld(zug.von), nach: spiegelFeld(zug.nach) };
+    }
+
+    function spiegelBrett(b) {
+        var neu = [], feld;
+        for (feld = 0; feld < 9; feld++) { neu[feld] = b[spiegelFeld(feld)]; }
+        return neu;
+    }
+
+    // sucht die Schachtel zur Stellung (oder legt sie neu an)
+    function holeSchachtel(b) {
+        var text = b.join(""), gespiegeltText = spiegelBrett(b).join("");
+        var gespiegelt = false, schluessel = text, s, zuege, i;
+        if (gespiegeltText < text) { gespiegelt = true; schluessel = gespiegeltText; }
+        if (!schachteln[schluessel]) {
+            zuege = zuegeFuer(schluessel.split(""), "S");
+            s = { brett: schluessel, zuege: zuege, kugeln: [] };
+            for (i = 0; i < zuege.length; i++) { s.kugeln.push(1); }   // eine Kugel je erlaubtem Zug
+            schachteln[schluessel] = s;
+            schachtelListe.push(s);
+        }
+        return { schachtel: schachteln[schluessel], gespiegelt: gespiegelt };
+    }
+
+    function kugelSumme(s) {
+        var summe = 0, i;
+        for (i = 0; i < s.kugeln.length; i++) { summe = summe + s.kugeln[i]; }
+        return summe;
+    }
+
+    // zieht blind eine Kugel; gibt die Nummer des Zuges zurück oder -1 bei leerer Schachtel
+    function zieheKugel(s) {
+        var summe = kugelSumme(s), i, zufall;
+        if (summe === 0) { return -1; }
+        zufall = Math.floor(Math.random() * summe);
+        for (i = 0; i < s.kugeln.length; i++) {
+            if (zufall < s.kugeln[i]) { return i; }
+            zufall = zufall - s.kugeln[i];
+        }
+        return -1;
+    }
+
+    // der Zug einer Schachtel so, wie er auf dem echten Brett aussieht
+    function echterZug(s, index, gespiegelt) {
+        if (gespiegelt) { return spiegelZug(s.zuege[index]); }
+        return s.zuege[index];
+    }
+
+    // BESTRAFUNG nach einer Niederlage:
+    // Die Kugel des letzten Zuges kommt aus der Schachtel.
+    // Ist die Schachtel danach leer, war schon der Zug davor schlecht – auch dessen Kugel kommt weg.
+    function bestrafe(partie) {
+        var entfernt = [], i = partie.length - 1, eintrag;
+        while (i >= 0) {
+            eintrag = partie[i];
+            if (eintrag.schachtel.kugeln[eintrag.index] > 0) {
+                eintrag.schachtel.kugeln[eintrag.index] = eintrag.schachtel.kugeln[eintrag.index] - 1;
+                entfernt.push(eintrag);
+            }
+            if (kugelSumme(eintrag.schachtel) > 0) { break; }
+            i = i - 1;
+        }
+        return entfernt;
+    }
+
+    // BELOHNUNG nach einem Sieg (nur wenn eingeschaltet): eine Kugel mehr für jeden gespielten Zug
+    function belohne(partie) {
+        var i, eintrag;
+        for (i = 0; i < partie.length; i++) {
+            eintrag = partie[i];
+            if (eintrag.schachtel.kugeln[eintrag.index] < MAX_KUGELN) {
+                eintrag.schachtel.kugeln[eintrag.index] = eintrag.schachtel.kugeln[eintrag.index] + 1;
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // Training: die Maschine spielt schnell gegen einen Zufallsspieler
+    // ---------------------------------------------------------------
+
+    // eine Partie; gibt "M" zurück, wenn die Maschine gewinnt, sonst "Z"
+    function trainingsPartie() {
+        var b = START.slice(), partie = [], zuege, info, index;
+        while (true) {
+            zuege = zuegeFuer(b, "W");
+            ziehe(b, zuege[Math.floor(Math.random() * zuege.length)]);
+            if (gewinnGrund(b, "W") !== "") { bestrafe(partie); return "Z"; }
+
+            info = holeSchachtel(b);
+            index = zieheKugel(info.schachtel);
+            if (index < 0) { bestrafe(partie); return "Z"; }        // leere Schachtel: Maschine gibt auf
+            partie.push({ schachtel: info.schachtel, index: index, gespiegelt: info.gespiegelt, brett: b.slice() });
+            ziehe(b, echterZug(info.schachtel, index, info.gespiegelt));
+            if (gewinnGrund(b, "S") !== "") {
+                if (belohnungAn) { belohne(partie); }
+                return "M";
+            }
+        }
+    }
+
+    function trainiere(anzahlSpiele) {
+        var ergebnisse = [], i;
+        for (i = 0; i < anzahlSpiele; i++) { ergebnisse.push(trainingsPartie()); }
+        return ergebnisse;
+    }
+
+    function zaehle(liste, von, bis, zeichen) {
+        var n = 0, i;
+        for (i = von; i < bis; i++) { if (liste[i] === zeichen) { n = n + 1; } }
+        return n;
+    }
+
+    // ---------------------------------------------------------------
+    // Zeichnen
+    // ---------------------------------------------------------------
+
+    function mitteX(feld, rand) { return rand + (feld % 3) * 100 + 50; }
+    function mitteY(feld) { return Math.floor(feld / 3) * 100 + 50; }
+
+    function bauerSvg(x, y, farbe) {
+        var klasse = "bs-weiss";
+        if (farbe === "S") { klasse = "bs-schwarz"; }
+        return '<path class="' + klasse + '" d="M' + (x - 13) + ' ' + (y - 4) + ' L' + (x + 13) + ' ' + (y - 4) +
+            ' L' + (x + 26) + ' ' + (y + 34) + ' L' + (x - 26) + ' ' + (y + 34) + ' Z"/>' +
+            '<circle class="' + klasse + '" cx="' + x + '" cy="' + (y - 18) + '" r="17"/>';
+    }
+
+    // Pfeil von Feld zu Feld; weg = true zeichnet ihn blass und gestrichelt
+    function pfeilSvg(zug, farbe, rand, weg) {
+        var x1 = mitteX(zug.von, rand), y1 = mitteY(zug.von), x2 = mitteX(zug.nach, rand), y2 = mitteY(zug.nach);
+        var dx = x2 - x1, dy = y2 - y1, laenge = Math.sqrt(dx * dx + dy * dy);
+        var ex = dx / laenge, ey = dy / laenge;
+        var ax = x1 + ex * 30, ay = y1 + ey * 30;                // Anfang
+        var sx = x1 + ex * (laenge - 28), sy = y1 + ey * (laenge - 28);   // Beginn der Spitze
+        var px = x1 + ex * (laenge - 4), py = y1 + ey * (laenge - 4);     // Spitze
+        return '<g' + (weg ? ' opacity="0.45"' : '') + '>' +
+            '<line x1="' + ax + '" y1="' + ay + '" x2="' + sx + '" y2="' + sy + '" stroke="' + farbe + '" stroke-width="10"' +
+            (weg ? ' stroke-dasharray="10 8"' : '') + '/>' +
+            '<polygon points="' + px + ',' + py + ' ' + (sx - ey * 16) + ',' + (sy + ex * 16) + ' ' + (sx + ey * 16) + ',' + (sy - ex * 16) +
+            '" fill="' + farbe + '"/></g>';
+    }
+
+    // Brett als SVG. gross = mit Koordinaten und Klickfeldern, pfeile = Liste von {zug, farbe, weg}
+    function brettSvg(b, gross, pfeile, auswahl, ziele) {
+        var rand = 0, breite = 300, hoehe = 300, h, feld, x, y, i;
+        if (gross) { rand = 30; breite = 332; hoehe = 332; }
+        h = '<svg viewBox="-2 -2 ' + (breite + 2) + ' ' + (hoehe + 2) + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spielbrett">';
+        for (feld = 0; feld < 9; feld++) {
+            x = rand + (feld % 3) * 100; y = Math.floor(feld / 3) * 100;
+            h += '<rect class="' + (feld % 2 === 0 ? "bs-dunkel" : "bs-hell") + '" x="' + x + '" y="' + y + '" width="100" height="100"/>';
+        }
+        h += '<rect class="bs-rahmen" x="' + rand + '" y="0" width="300" height="300"/>';
+        if (gross) {
+            for (i = 0; i < 3; i++) {
+                h += '<text class="bs-koord" x="14" y="' + (i * 100 + 57) + '">' + (3 - i) + '</text>';
+                h += '<text class="bs-koord" x="' + (rand + i * 100 + 50) + '" y="324">' + "abc".charAt(i) + '</text>';
+            }
+        }
+        for (feld = 0; feld < 9; feld++) {
+            if (b[feld] !== ".") { h += bauerSvg(mitteX(feld, rand), mitteY(feld), b[feld]); }
+        }
+        for (i = 0; i < pfeile.length; i++) { h += pfeilSvg(pfeile[i].zug, pfeile[i].farbe, rand, pfeile[i].weg); }
+        if (gross) {
+            if (auswahl >= 0) {
+                h += '<rect class="bs-auswahl" x="' + (rand + (auswahl % 3) * 100 + 4) + '" y="' + (Math.floor(auswahl / 3) * 100 + 4) + '" width="92" height="92"/>';
+            }
+            for (i = 0; i < ziele.length; i++) {
+                h += '<circle class="bs-ziel" cx="' + mitteX(ziele[i], rand) + '" cy="' + mitteY(ziele[i]) + '" r="16"/>';
+            }
+            for (feld = 0; feld < 9; feld++) {
+                h += '<rect class="bs-klick" data-feld="' + feld + '" x="' + (rand + (feld % 3) * 100) + '" y="' + (Math.floor(feld / 3) * 100) + '" width="100" height="100"/>';
+            }
+        }
+        return h + '</svg>';
+    }
+
+    function zeichneBrett() {
+        var ziele = [], pfeile = [], zuege, i;
+        if (gewaehlt >= 0) {
+            zuege = zuegeFuer(brett, "W");
+            for (i = 0; i < zuege.length; i++) { if (zuege[i].von === gewaehlt) { ziele.push(zuege[i].nach); } }
+        }
+        if (letzterZug) { pfeile.push({ zug: letzterZug.zug, farbe: letzterZug.farbe, weg: false }); }
+        elBrett.innerHTML = brettSvg(brett, true, pfeile, gewaehlt, ziele);
+    }
+
+    function zeichneStand() {
+        var h = "", i, anfang = 0;
+        elStand.innerHTML = '<span>Partien: <b>' + stand.spiele + '</b></span><span>Du: <b>' + stand.du +
+            '</b></span><span>Maschine: <b>' + stand.maschine + '</b></span>';
+        if (letztePartien.length > STREIFEN_LAENGE) { anfang = letztePartien.length - STREIFEN_LAENGE; }
+        for (i = anfang; i < letztePartien.length; i++) {
+            h += '<i' + (letztePartien[i] === "M" ? ' class="m"' : '') + '>' + letztePartien[i] + '</i>';
+        }
+        if (h === "") { h = '<span class="klab-klein">noch keine Partie gespielt</span>'; }
+        elStreifen.innerHTML = h;
+    }
+
+    function wurdeGeradeBestraft(s, index) {
+        var i;
+        for (i = 0; i < letzteStrafe.length; i++) {
+            if (letzteStrafe[i].schachtel === s && letzteStrafe[i].index === index) { return true; }
+        }
+        return false;
+    }
+
+    // eine Schachtel als Karte: Stellung mit Pfeilen, darunter die Kugeln je Zug
+    // gespielt = Nummer des Zuges, den die Maschine in dieser Partie gewählt hat (oder -1)
+    function schachtelHtml(s, b, gespiegelt, gespielt, titel) {
+        var pfeile = [], zeilen = "", bestraft = false, i, k, zug, farbe, klasse, zusatz;
+        for (i = 0; i < s.zuege.length; i++) {
+            zug = echterZug(s, i, gespiegelt);
+            farbe = FARBEN[i % FARBEN.length];
+            pfeile.push({ zug: zug, farbe: farbe, weg: s.kugeln[i] === 0 });
+            klasse = "bs-kugelzeile"; zusatz = "";
+            if (s.kugeln[i] === 0) { klasse += " bs-weg"; zusatz = " entfernt"; }
+            if (wurdeGeradeBestraft(s, i)) { klasse += " bs-neu-weg"; bestraft = true; zusatz = " – entfernt"; }
+            if (i === gespielt && zusatz === "") { zusatz = " ← gespielt"; }
+            zeilen += '<div class="' + klasse + '">';
+            if (s.kugeln[i] === 0) { zeilen += '<span class="bs-kugel bs-leer"></span>'; }
+            for (k = 0; k < s.kugeln[i]; k++) { zeilen += '<span class="bs-kugel" style="background:' + farbe + '"></span>'; }
+            zeilen += '<span class="bs-zugname">' + zugName(zug) + '</span><span>' + zusatz + '</span></div>';
+        }
+        if (kugelSumme(s) === 0) { zeilen += '<div class="bs-kugelzeile"><em>leer – hier gibt die Maschine auf</em></div>'; }
+        return '<div class="bs-schachtel' + (bestraft ? " bs-bestraft" : "") + '"><h4>' + titel + '</h4>' +
+            brettSvg(b, false, pfeile, -1, []) + zeilen + '</div>';
+    }
+
+    function zeichneGedaechtnis() {
+        var h = "", i, e;
+        if (alleZeigen) {
+            for (i = 0; i < schachtelListe.length; i++) {
+                h += schachtelHtml(schachtelListe[i], schachtelListe[i].brett.split(""), false, -1, "Schachtel " + (i + 1));
+            }
+            elInfo.textContent = "Die Maschine kennt bisher " + schachtelListe.length + " Stellungen. Spiegelbildliche Stellungen teilen sich eine Schachtel.";
+        } else {
+            for (i = 0; i < verlauf.length; i++) {
+                e = verlauf[i];
+                h += schachtelHtml(e.schachtel, e.brett, e.gespiegelt, e.index, (i + 1) + ". Zug der Maschine");
+            }
+            elInfo.textContent = "Schachteln dieser Partie:";
+            if (verlauf.length === 0) { elInfo.textContent = "Sobald die Maschine zieht, siehst du hier die Schachteln dieser Partie."; }
+        }
+        elGedaechtnis.innerHTML = h;
+    }
+
+    function zeichneAlles() {
+        zeichneBrett();
+        zeichneStand();
+        zeichneGedaechtnis();
+    }
+
+    // ---------------------------------------------------------------
+    // Ablauf einer Partie
+    // ---------------------------------------------------------------
+
+    function grundText(grund, werGewinnt) {
+        if (werGewinnt === "du") {
+            if (grund === "ziel") { return "Dein Bauer hat die obere Reihe erreicht."; }
+            if (grund === "alle") { return "Du hast alle schwarzen Bauern geschlagen."; }
+            if (grund === "leer") { return "Die Schachtel für diese Stellung ist leer – die Maschine gibt auf."; }
+            return "Die Maschine kann nicht mehr ziehen.";
+        }
+        if (grund === "ziel") { return "Ein schwarzer Bauer hat die untere Reihe erreicht."; }
+        if (grund === "alle") { return "Die Maschine hat alle deine Bauern geschlagen."; }
+        return "Du kannst nicht mehr ziehen.";
+    }
+
+    function strafText(entfernt) {
+        var text, i, e;
+        if (entfernt.length === 0) { return ""; }
+        e = entfernt[0];
+        text = " Die Maschine hat verloren und nimmt die " + FARBNAMEN[e.index % FARBNAMEN.length] + " Kugel für Zug " +
+            zugName(echterZug(e.schachtel, e.index, e.gespiegelt)) + " aus der Schachtel.";
+        for (i = 1; i < entfernt.length; i++) {
+            e = entfernt[i];
+            text += " Diese Schachtel ist jetzt leer – also war schon der Zug davor schlecht. Sie nimmt auch die " +
+                FARBNAMEN[e.index % FARBNAMEN.length] + " Kugel für Zug " + zugName(echterZug(e.schachtel, e.index, e.gespiegelt)) + " heraus.";
+        }
+        return text;
+    }
+
+    function beende(werGewinnt, grund) {
+        var text;
+        amZug = "ende";
+        gewaehlt = -1;
+        stand.spiele = stand.spiele + 1;
+        if (werGewinnt === "du") {
+            stand.du = stand.du + 1;
+            letztePartien.push("D");
+            letzteStrafe = bestrafe(verlauf);
+            text = "<strong>Du gewinnst.</strong> " + grundText(grund, "du") + strafText(letzteStrafe);
+        } else {
+            stand.maschine = stand.maschine + 1;
+            letztePartien.push("M");
+            text = "<strong>Die Maschine gewinnt.</strong> " + grundText(grund, "maschine");
+            if (belohnungAn) {
+                belohne(verlauf);
+                text += " Zur Belohnung legt sie für jeden Zug dieser Partie eine Kugel dazu.";
+            } else {
+                text += " Ihre Schachteln bleiben, wie sie sind.";
+            }
+        }
+        elMeldung.innerHTML = text;
+        zeichneAlles();
+    }
+
+    function maschineZieht() {
+        var info = holeSchachtel(brett), index = zieheKugel(info.schachtel), zug, grund;
+        wartet = null;
+        if (index < 0) { beende("du", "leer"); return; }
+        zug = echterZug(info.schachtel, index, info.gespiegelt);
+        verlauf.push({ schachtel: info.schachtel, index: index, gespiegelt: info.gespiegelt, brett: brett.slice() });
+        ziehe(brett, zug);
+        letzterZug = { zug: zug, farbe: FARBEN[index % FARBEN.length] };
+        grund = gewinnGrund(brett, "S");
+        if (grund !== "") { beende("maschine", grund); return; }
+        amZug = "du";
+        elMeldung.innerHTML = "Die Maschine hat die " + FARBNAMEN[index % FARBNAMEN.length] + " Kugel gezogen: Zug " + zugName(zug) + ". Du bist am Zug.";
+        zeichneAlles();
+    }
+
+    function duZiehst(zug) {
+        var grund;
+        ziehe(brett, zug);
+        gewaehlt = -1;
+        letzterZug = null;
+        grund = gewinnGrund(brett, "W");
+        if (grund !== "") { beende("du", grund); return; }
+        amZug = "maschine";
+        elMeldung.innerHTML = "Die Maschine sucht die Schachtel zu dieser Stellung und zieht eine Kugel …";
+        zeichneBrett();
+        wartet = setTimeout(maschineZieht, 600);
+    }
+
+    function neuesSpiel(meldung) {
+        if (wartet !== null) { clearTimeout(wartet); wartet = null; }
+        brett = START.slice();
+        amZug = "du";
+        gewaehlt = -1;
+        verlauf = [];
+        letzterZug = null;
+        letzteStrafe = [];
+        elMeldung.innerHTML = meldung;
+        zeichneAlles();
+    }
+
+    // ---------------------------------------------------------------
+    // Bedienung
+    // ---------------------------------------------------------------
+
+    elBrett.addEventListener("click", function (e) {
+        var feldText = e.target.getAttribute("data-feld"), feld, zuege, i;
+        if (feldText === null || amZug !== "du") { return; }
+        feld = Number(feldText);
+        if (brett[feld] === "W") {
+            gewaehlt = (gewaehlt === feld) ? -1 : feld;
+            zeichneBrett();
+            return;
+        }
+        if (gewaehlt < 0) { return; }
+        zuege = zuegeFuer(brett, "W");
+        for (i = 0; i < zuege.length; i++) {
+            if (zuege[i].von === gewaehlt && zuege[i].nach === feld) { duZiehst(zuege[i]); return; }
+        }
+    });
+
+    document.getElementById("bs-neu").addEventListener("click", function () {
+        neuesSpiel("Neue Partie. Du bist am Zug: Klicke einen weißen Bauern an, dann das Zielfeld.");
+    });
+
+    document.getElementById("bs-loeschen").addEventListener("click", function () {
+        schachteln = {};
+        schachtelListe = [];
+        stand = { spiele: 0, du: 0, maschine: 0 };
+        letztePartien = [];
+        neuesSpiel("Die Maschine hat alles vergessen: In jeder Schachtel liegt wieder eine Kugel je Zug. Die Zähler beginnen neu.");
+    });
+
+    document.getElementById("bs-training").addEventListener("click", function () {
+        var ergebnisse = trainiere(50), h, i;
+        h = "<strong>Training beendet.</strong> Die Maschine hat " + zaehle(ergebnisse, 0, 50, "M") +
+            " von 50 Spielen gegen einen Zufallsspieler gewonnen – in den ersten 10 Spielen " + zaehle(ergebnisse, 0, 10, "M") +
+            ", in den letzten 10 Spielen " + zaehle(ergebnisse, 40, 50, "M") + '.<div class="bs-streifen">';
+        for (i = 0; i < ergebnisse.length; i++) {
+            h += '<i' + (ergebnisse[i] === "M" ? ' class="m"' : '') + '>' + ergebnisse[i] + '</i>';
+        }
+        h += '</div><span class="klab-klein">Z = Zufallsspieler gewinnt, M = Maschine gewinnt. Jetzt bist du wieder dran.</span>';
+        neuesSpiel(h);
+    });
+
+    knopfBelohnung.addEventListener("click", function () {
+        belohnungAn = !belohnungAn;
+        knopfBelohnung.textContent = belohnungAn ? "Belohnung: an" : "Belohnung: aus";
+        knopfBelohnung.className = belohnungAn ? "an" : "";
+    });
+
+    knopfAlle.addEventListener("click", function () {
+        alleZeigen = !alleZeigen;
+        knopfAlle.className = alleZeigen ? "an" : "";
+        knopfAlle.textContent = alleZeigen ? "Nur Schachteln dieser Partie zeigen" : "Alle Schachteln zeigen";
+        zeichneGedaechtnis();
+    });
+
+    neuesSpiel("Du bist am Zug: Klicke einen weißen Bauern an, dann das Zielfeld.");
+})();
+</script>

@@ -1,0 +1,187 @@
+<style>
+    /* nur für das Spiel „Du bist die KI“ auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; margin: 0.5em 0; }
+    .klab button, .klab select { font: inherit; font-size: 0.95rem; }
+    .klab button { padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button:disabled { opacity: 0.45; cursor: default; }
+    .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
+    .klab-spalten > div { flex: 1 1 19em; min-width: 0; }
+    .klab table { display: block; max-width: 100%; overflow-x: auto; margin: 0.2rem 0; }
+    .klab table th, .klab table td { padding: 0.25em 0.55em; text-align: center; }
+    .klab td.ja, .klab td.dreieck { color: #15803d; font-weight: 600; }
+    .klab td.nein, .klab td.kreis { color: #b91c1c; font-weight: 600; }
+    .klab td.richtig { background: rgba(21, 128, 61, 0.16); }
+    .klab td.falsch { background: rgba(185, 28, 28, 0.16); }
+    .klab .wahl button { min-width: 3.2em; padding: 0.15em 0.6em; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.4em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+</style>
+
+<p>In diesem Spiel bist <strong>du</strong> das KI-System. Du bekommst Beispiele mit bekannter Antwort (die Trainingsdaten) und musst für neue Fälle eine Vorhersage treffen. Danach siehst du, was ein einfaches Lernverfahren aus denselben Daten vorhersagt – und was richtig gewesen wäre.</p>
+
+<h2>Runde 1: Findet das Sportfest draußen statt?</h2>
+
+<p>Die Schule hat in den letzten Jahren notiert, bei welchem Wetter das Sportfest draußen stattfand. Schau dir die Tabelle an und entscheide für die sechs neuen Tage: <strong>ja</strong> oder <strong>nein</strong>?</p>
+
+<div class="klab" id="ks1"></div>
+
+<h2>Runde 2: Dasselbe ohne Bedeutung</h2>
+
+<p>Jetzt verraten wir dir nicht, worum es geht. Es gibt nur zwei Merkmale und zwei Klassen, <strong>▲</strong> und <strong>●</strong>. Kannst du trotzdem vorhersagen?</p>
+
+<div class="klab" id="ks2"></div>
+
+<h3>Zum Nachdenken</h3>
+<ol>
+    <li>In Runde 2 wusstest du nicht, was die Zahlen bedeuten. Wie gut warst du trotzdem? Woran hast du dich orientiert?</li>
+    <li>Das Lernverfahren „weiß“ auch in Runde 1 nicht, was Regen oder Wind ist. Es vergleicht nur Zahlen mit den Trainingsdaten. Was folgt daraus für die Frage, ob eine KI etwas <em>versteht</em>?</li>
+    <li>Bei Fall F in Runde 2 haben vermutlich du und das Verfahren danebengelegen. Warum konnte das mit diesen Trainingsdaten kaum klappen?</li>
+    <li>Ein Fall wie „40 °C und kein Wind“ kommt in den Trainingsdaten nicht vor. Was macht das Verfahren trotzdem? Was würde ein Mensch tun?</li>
+</ol>
+
+<h2>Und bei Chatbots?</h2>
+
+<p>Ein Sprachmodell trifft dieselbe Art von Entscheidung, nur mit Wörtern: Aus sehr vielen Texten hat es gelernt, welche Wörter auf einen Textanfang folgen können, und wählt dann eines davon aus. Das kannst du mit dem Lernwerkzeug <a href="https://www.soekia.ch/GPT/" target="_blank" rel="noopener">SoekiaGPT</a> der Pädagogischen Hochschule Schwyz ausprobieren (läuft im Browser, ohne Anmeldung):</p>
+<ol>
+    <li>Gib einen Satzanfang ein, z. B. „Es war einmal“, und klicke auf <strong>start</strong>.</li>
+    <li>Beobachte rechts die <strong>Wortvorschläge</strong>: Aus welchen Wörtern wird gewählt? Erzeuge den Text mehrmals – bleibt er gleich?</li>
+    <li>Erkläre in einem Satz, warum der Text manchmal grammatisch richtig, aber inhaltlich falsch ist.</li>
+</ol>
+
+<script>
+(function () {
+    // Runde 1: Temperatur (°C), Regen (mm), Wind (km/h) -> draußen ja/nein
+    var R1 = {
+        merkmale: ["Temperatur in °C", "Regen in mm", "Wind in km/h"],
+        klassen: ["ja", "nein"], css: ["ja", "nein"],
+        train: [
+            [22, 0, 10, 0], [18, 0, 25, 0], [15, 1, 15, 0], [25, 0, 45, 1],
+            [20, 6, 10, 1], [9, 0, 10, 1], [14, 0, 30, 0], [24, 3, 20, 1],
+            [11, 0, 20, 1], [19, 0, 50, 1], [27, 0, 5, 0], [16, 4, 35, 1]
+        ],
+        test: [[21, 0, 15, 0], [17, 5, 10, 1], [13, 0, 20, 0], [23, 0, 55, 1], [8, 0, 5, 1], [40, 0, 0, 0]],
+        aufloesung: "Die Schule hatte eine feste Regel: draußen nur bei mindestens 12 °C, höchstens 2 mm Regen und Wind unter 40 km/h. " +
+            "Diese Regel stand nirgends – sie steckt nur in den Beispielen. Fall F mit 40 °C gab es in den Daten nie: Nach der Regel heißt es „ja“, das Verfahren sagt auch „ja“. Ein Mensch würde bei dieser Hitze wohl absagen – davon steht aber nichts in den Daten."
+    };
+    // Runde 2: zwei Merkmale ohne Bedeutung -> ▲ / ●
+    var R2 = {
+        merkmale: ["Merkmal 1", "Merkmal 2"],
+        klassen: ["▲", "●"], css: ["dreieck", "kreis"],
+        train: [
+            [45, 4, 1], [42, 3.5, 1], [48, 5, 1], [40, 3, 1], [50, 4.5, 1], [46, 6, 1],
+            [60, 12, 0], [75, 25, 0], [55, 9, 0], [90, 35, 0], [52, 7, 0], [65, 15, 0]
+        ],
+        test: [[44, 4.2, 1], [70, 20, 0], [53, 8, 0], [49, 5.5, 1], [58, 10, 0], [47, 5, 0]],
+        aufloesung: "Merkmal 1 war die Länge in cm, Merkmal 2 das Gewicht in kg. ▲ steht für Hund, ● für Katze. " +
+            "Fall F war ein Dackelwelpe: so klein wie eine Katze. Solche Tiere kamen in den Trainingsdaten nicht vor – deshalb liegt das Verfahren daneben."
+    };
+
+    // Lernverfahren: 3 nächste Nachbarn, jedes Merkmal auf 0 bis 1 umgerechnet
+    function vorhersage(R, fall) {
+        var n = R.merkmale.length, min = [], max = [], i, j;
+        for (j = 0; j < n; j++) {
+            min[j] = R.train[0][j]; max[j] = R.train[0][j];
+            for (i = 1; i < R.train.length; i++) {
+                if (R.train[i][j] < min[j]) { min[j] = R.train[i][j]; }
+                if (R.train[i][j] > max[j]) { max[j] = R.train[i][j]; }
+            }
+        }
+        var abstaende = [];
+        for (i = 0; i < R.train.length; i++) {
+            var summe = 0;
+            for (j = 0; j < n; j++) {
+                var d = (R.train[i][j] - fall[j]) / (max[j] - min[j]);
+                summe = summe + d * d;
+            }
+            abstaende.push({ d: summe, k: R.train[i][n] });
+        }
+        abstaende.sort(function (a, b) { return a.d - b.d; });
+        var stimmen = [0, 0];
+        for (i = 0; i < 3; i++) { stimmen[abstaende[i].k] = stimmen[abstaende[i].k] + 1; }
+        if (stimmen[0] > stimmen[1]) { return 0; }
+        return 1;
+    }
+
+    function baue(id, R) {
+        var box = document.getElementById(id), n = R.merkmale.length, i, j;
+        var wahl = [];
+        var h = '<div class="klab-spalten"><div><strong>Trainingsdaten</strong><table><tr>';
+        for (j = 0; j < n; j++) { h += '<th>' + R.merkmale[j] + '</th>'; }
+        h += '<th>Klasse</th></tr>';
+        for (i = 0; i < R.train.length; i++) {
+            h += '<tr>';
+            for (j = 0; j < n; j++) { h += '<td>' + String(R.train[i][j]).replace(".", ",") + '</td>'; }
+            var k = R.train[i][n];
+            h += '<td class="' + R.css[k] + '">' + R.klassen[k] + '</td></tr>';
+        }
+        h += '</table></div><div><strong>Neue Fälle – deine Vorhersage</strong><table><tr><th>Fall</th>';
+        for (j = 0; j < n; j++) { h += '<th>' + R.merkmale[j] + '</th>'; }
+        h += '<th>du</th><th class="sp-ki">Verfahren</th><th class="sp-ki">richtig</th></tr>';
+        for (i = 0; i < R.test.length; i++) {
+            wahl.push(-1);
+            h += '<tr><td><strong>' + "ABCDEF".charAt(i) + '</strong></td>';
+            for (j = 0; j < n; j++) { h += '<td>' + String(R.test[i][j]).replace(".", ",") + '</td>'; }
+            h += '<td class="wahl" data-i="' + i + '"><button type="button" data-k="0">' + R.klassen[0] + '</button> ' +
+                '<button type="button" data-k="1">' + R.klassen[1] + '</button></td>' +
+                '<td class="sp-ki" data-ki="' + i + '"></td><td class="sp-ki" data-wahr="' + i + '"></td></tr>';
+        }
+        h += '</table><div class="klab-zeile"><button type="button" class="sp-pruefen" disabled>Auflösen</button>' +
+            '<button type="button" class="sp-neu">Nochmal</button></div>' +
+            '<div class="klab-meldung">Wähle bei allen sechs Fällen eine Klasse.</div></div></div>';
+        box.innerHTML = h;
+
+        var meldung = box.querySelector(".klab-meldung"), pruefen = box.querySelector(".sp-pruefen");
+        var kiZellen = box.querySelectorAll(".sp-ki");
+
+        function zeigeKi(an) {
+            for (var z = 0; z < kiZellen.length; z++) { kiZellen[z].style.display = an ? "" : "none"; }
+        }
+        zeigeKi(false);
+
+        function alleGewaehlt() {
+            for (var z = 0; z < wahl.length; z++) { if (wahl[z] < 0) { return false; } }
+            return true;
+        }
+
+        box.addEventListener("click", function (e) {
+            var b = e.target;
+            if (b.tagName !== "BUTTON") { return; }
+            if (b.parentNode.className === "wahl" && !box.dataset.fertig) {
+                var nr = Number(b.parentNode.getAttribute("data-i"));
+                wahl[nr] = Number(b.getAttribute("data-k"));
+                var knoepfe = b.parentNode.querySelectorAll("button");
+                for (var z = 0; z < knoepfe.length; z++) { knoepfe[z].className = ""; }
+                b.className = "an";
+                pruefen.disabled = !alleGewaehlt();
+            } else if (b === pruefen) {
+                box.dataset.fertig = "1";
+                pruefen.disabled = true;
+                var du = 0, ki = 0;
+                for (var t = 0; t < R.test.length; t++) {
+                    var wahr = R.test[t][n], v = vorhersage(R, R.test[t]);
+                    var zKi = box.querySelector('[data-ki="' + t + '"]'), zW = box.querySelector('[data-wahr="' + t + '"]');
+                    var zDu = box.querySelector('[data-i="' + t + '"]');
+                    zKi.textContent = R.klassen[v];
+                    zKi.className = "sp-ki " + (v === wahr ? "richtig" : "falsch");
+                    zW.textContent = R.klassen[wahr];
+                    zW.className = "sp-ki " + R.css[wahr];
+                    zDu.className = "wahl " + (wahl[t] === wahr ? "richtig" : "falsch");
+                    if (wahl[t] === wahr) { du = du + 1; }
+                    if (v === wahr) { ki = ki + 1; }
+                }
+                zeigeKi(true);
+                meldung.innerHTML = "<strong>Du: " + du + " von 6 richtig. Verfahren: " + ki + " von 6 richtig.</strong> " +
+                    "Das Verfahren sucht zu jedem neuen Fall die drei ähnlichsten Trainingsbeispiele und übernimmt die Mehrheit. " + R.aufloesung;
+            } else if (b.className.indexOf("sp-neu") >= 0) {
+                baue(id, R);
+                delete document.getElementById(id).dataset.fertig;
+            }
+        });
+    }
+
+    baue("ks1", R1);
+    baue("ks2", R2);
+})();
+</script>

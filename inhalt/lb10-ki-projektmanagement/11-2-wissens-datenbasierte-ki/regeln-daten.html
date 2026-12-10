@@ -1,0 +1,230 @@
+<style>
+    /* nur für „Regeln gegen Daten“ auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; margin: 0.5em 0; }
+    .klab button, .klab input { font: inherit; font-size: 0.95rem; }
+    .klab button { padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab input[type=text] { flex: 1 1 16em; padding: 0.25em 0.5em; border: 1px solid var(--linie-stark, #c9ced8); border-radius: 6px; background: var(--bg, #fff); color: var(--text, #222); }
+    .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
+    .klab-spalten > div { flex: 1 1 19em; min-width: 0; }
+    .klab table { display: block; max-width: 100%; overflow-x: auto; margin: 0.2rem 0; }
+    .klab table th, .klab table td { padding: 0.2em 0.5em; text-align: left; }
+    .klab td.zahl, .klab th.zahl { text-align: center; }
+    .rd-spam { color: #b91c1c; font-weight: 600; }
+    .rd-ok { color: #15803d; font-weight: 600; }
+    .klab td.richtig { background: rgba(21, 128, 61, 0.16); }
+    .klab td.falsch { background: rgba(185, 28, 28, 0.16); }
+    .rd-label { min-width: 6.5em; padding: 0.1em 0.5em !important; }
+    .rd-treffer { background: rgba(180, 83, 9, 0.25); border-radius: 3px; padding: 0 0.15em; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.4em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+</style>
+
+<p>Im Klassenchat landen immer öfter Werbenachrichten. Ein Filter soll sie aussortieren. Du probierst zwei Wege aus: Erst schreibst <strong>du</strong> die Regel, dann lässt du die Maschine aus Beispielen <strong>lernen</strong>. Am Ende vergleichst du beide an Nachrichten, die keiner von euch vorher gesehen hat.</p>
+
+<h2>1. Weg A: Du schreibst die Regel</h2>
+
+<p>Lies die 16 Trainingsnachrichten. Gib dann Wörter ein, die für Werbung typisch sind. Die Regel lautet: <em>Wenn eine Nachricht eines deiner Wörter enthält, dann ist sie Spam.</em></p>
+
+<div class="klab">
+    <div class="klab-zeile">
+        <label for="rd-woerter">Deine Wörter:</label>
+        <input type="text" id="rd-woerter" value="gratis, klick" spellcheck="false">
+    </div>
+    <p class="klab-klein">Wörter mit Komma trennen. Groß- und Kleinschreibung ist egal. Ein Wort zählt nur, wenn es genau so in der Nachricht steht („klick“ findet also nicht „klicken“).</p>
+    <div id="rd-a-train"></div>
+    <div class="klab-meldung" id="rd-a-meldung"></div>
+</div>
+
+<h2>2. Weg B: Die Maschine lernt aus den Daten</h2>
+
+<p>Die Maschine bekommt dieselben 16 Nachrichten mit Label. Sie zählt für jedes Wort, wie oft es in Spam und wie oft in normalen Nachrichten vorkommt. Für eine neue Nachricht addiert sie dann: <strong>+1</strong> für jedes Spam-Vorkommen, <strong>−1</strong> für jedes normale Vorkommen ihrer Wörter. Ist die Summe größer als 0, sagt sie „Spam“. Das ist ihr ganzes „Wissen“ – eine Zähltabelle.</p>
+
+<div class="klab">
+    <div class="klab-spalten">
+        <div>
+            <strong>Trainingsdaten</strong> <span class="klab-klein">(Label anklicken, um es umzudrehen)</span>
+            <div id="rd-train"></div>
+        </div>
+        <div>
+            <strong>Gelernte Zähltabelle</strong> <span class="klab-klein">(die 14 Wörter mit dem größten Ausschlag)</span>
+            <div id="rd-tabelle"></div>
+        </div>
+    </div>
+</div>
+
+<h2>3. Der Vergleich: neue Nachrichten</h2>
+
+<p>Diese acht Nachrichten kennen weder du noch die Maschine. Klicke auf eine Nachricht, um zu sehen, wie die Maschine gerechnet hat.</p>
+
+<div class="klab">
+    <div id="rd-test"></div>
+    <div class="klab-meldung" id="rd-test-meldung"></div>
+    <div class="klab-meldung" id="rd-rechnung">Klicke auf eine Nachricht in der Tabelle.</div>
+</div>
+
+<h3>Zum Ausprobieren</h3>
+<ol>
+    <li>Verbessere deine Wortliste, bis Weg A alle 16 Trainingsnachrichten richtig einordnet. Wie gut ist deine Liste dann bei den neuen Nachrichten?</li>
+    <li>Nimm das Wort „jetzt“ in deine Liste auf. Was passiert, und warum?</li>
+    <li>Klicke in der Tabelle auf „Wer hat ein Ladekabel für mein Handy?“. Warum entscheidet die Maschine hier so knapp?</li>
+    <li>Dreh in den Trainingsdaten zwei Labels um, als hätte jemand beim Markieren Fehler gemacht. Wie verändern sich Zähltabelle und Vorhersagen? Was lernst du daraus über die Qualität von Trainingsdaten?</li>
+    <li>Vergleiche: Bei welchem Weg kannst du genau sagen, <em>warum</em> eine Nachricht aussortiert wurde? Welcher Weg kommt mit neuen Werbetricks besser zurecht, wenn man neue Beispiele nachliefert?</li>
+</ol>
+
+<p class="klab-klein">Weg A ist <strong>wissensbasiert</strong> (ein Mensch schreibt die Regel), Weg B <strong>datenbasiert</strong> – genauer <strong>überwachtes Lernen</strong>, weil jedes Trainingsbeispiel ein Label hat. Echte Spamfilter arbeiten nach einem ähnlichen Zählprinzip, nur mit Millionen Nachrichten und Wahrscheinlichkeiten statt einfacher Punkte.</p>
+
+<script>
+(function () {
+    var TRAIN = [
+        ["Gewinne jetzt ein gratis Handy, klick hier", 1], ["Nur heute: gratis Follower, jetzt klicken", 1],
+        ["Du hast gewonnen! Hol dir deinen Preis hier", 1], ["Billige Sneaker kaufen, nur heute Rabatt", 1],
+        ["Klick hier für gratis Guthaben", 1], ["Jetzt gewinnen: neues Handy für nur 1 Euro", 1],
+        ["Rabatt nur heute, jetzt kaufen", 1], ["Dein Preis wartet, klick jetzt", 1],
+        ["Morgen fällt die erste Stunde aus", 0], ["Wer hat das Arbeitsblatt für Physik?", 0],
+        ["Treffen wir uns jetzt vor der Mensa?", 0], ["Die Klausur ist am Freitag, nicht vergessen", 0],
+        ["Kannst du mir die Folien schicken?", 0], ["Training fällt heute aus", 0],
+        ["Wer kommt heute mit ins Kino?", 0], ["Danke für deine Hilfe bei Informatik", 0]
+    ];
+    var TEST = [
+        ["Gratis Tickets gewinnen, klick hier", 1], ["Heute Rabatt auf alle Handys", 1],
+        ["Hol dir jetzt dein Guthaben", 1], ["Preis für die beste Projektarbeit geht an unsere Klasse", 0],
+        ["Heute nach der Schule Kino?", 0], ["Klausur verschoben auf Montag", 0],
+        ["Wer hat ein Ladekabel für mein Handy?", 0], ["Sichere dir gratis Sneaker", 1]
+    ];
+    var label = [], i;
+    for (i = 0; i < TRAIN.length; i++) { label.push(TRAIN[i][1]); }
+    var gewaehlt = -1;
+    var el = function (id) { return document.getElementById(id); };
+
+    // Nachricht in Wörter zerlegen (klein, ohne Satzzeichen, jedes Wort einmal)
+    function woerter(text) {
+        var teile = text.toLowerCase().split(/[^a-zäöüß0-9]+/);
+        var liste = [];
+        for (var k = 0; k < teile.length; k++) {
+            if (teile[k] !== "" && liste.indexOf(teile[k]) < 0) { liste.push(teile[k]); }
+        }
+        return liste;
+    }
+    function klasse(k) { return k === 1 ? '<span class="rd-spam">Spam</span>' : '<span class="rd-ok">kein Spam</span>'; }
+
+    // Weg A
+    function eigeneWoerter() {
+        var roh = el("rd-woerter").value.toLowerCase().split(",");
+        var liste = [];
+        for (var k = 0; k < roh.length; k++) {
+            var w = roh[k].replace(/^\s+|\s+$/g, "");
+            if (w !== "") { liste.push(w); }
+        }
+        return liste;
+    }
+    function regelA(text, liste) {
+        var w = woerter(text);
+        for (var k = 0; k < liste.length; k++) { if (w.indexOf(liste[k]) >= 0) { return 1; } }
+        return 0;
+    }
+    function markiere(text, liste) {
+        return text.replace(/[A-Za-zÄÖÜäöüß0-9]+/g, function (wort) {
+            return liste.indexOf(wort.toLowerCase()) >= 0 ? '<span class="rd-treffer">' + wort + '</span>' : wort;
+        });
+    }
+
+    // Weg B: Zähltabelle lernen
+    function lerne() {
+        var z = {};
+        for (var t = 0; t < TRAIN.length; t++) {
+            var w = woerter(TRAIN[t][0]);
+            for (var k = 0; k < w.length; k++) {
+                if (!z[w[k]]) { z[w[k]] = [0, 0]; }
+                z[w[k]][label[t]] = z[w[k]][label[t]] + 1;
+            }
+        }
+        return z;
+    }
+    function punkte(text, z) {
+        var w = woerter(text), summe = 0, teile = [];
+        for (var k = 0; k < w.length; k++) {
+            if (z[w[k]]) {
+                var p = z[w[k]][1] - z[w[k]][0];
+                summe = summe + p;
+                if (p !== 0) { teile.push(w[k] + " (" + (p > 0 ? "+" : "−") + Math.abs(p) + ")"); }
+                else { teile.push(w[k] + " (0)"); }
+            } else {
+                teile.push(w[k] + " (unbekannt, 0)");
+            }
+        }
+        return { summe: summe, teile: teile };
+    }
+
+    function zeichne() {
+        var liste = eigeneWoerter(), z = lerne(), h, t, richtigA = 0;
+        // Weg A auf Trainingsdaten
+        h = '<table><tr><th>Nachricht</th><th>Label</th><th>deine Regel</th></tr>';
+        for (t = 0; t < TRAIN.length; t++) {
+            var a = regelA(TRAIN[t][0], liste);
+            if (a === label[t]) { richtigA = richtigA + 1; }
+            h += '<tr><td>' + markiere(TRAIN[t][0], liste) + '</td><td>' + klasse(label[t]) + '</td><td class="' + (a === label[t] ? "richtig" : "falsch") + '">' + klasse(a) + '</td></tr>';
+        }
+        el("rd-a-train").innerHTML = h + '</table>';
+        el("rd-a-meldung").innerHTML = "Deine Regel ordnet <strong>" + richtigA + " von 16</strong> Trainingsnachrichten richtig ein.";
+
+        // Trainingsdaten mit umdrehbaren Labels
+        h = '<table><tr><th>Nachricht</th><th>Label</th></tr>';
+        for (t = 0; t < TRAIN.length; t++) {
+            h += '<tr><td>' + TRAIN[t][0] + '</td><td><button type="button" class="rd-label" data-t="' + t + '">' + (label[t] === 1 ? "Spam" : "kein Spam") + '</button></td></tr>';
+        }
+        el("rd-train").innerHTML = h + '</table>';
+
+        // Zähltabelle: Wörter nach Ausschlag sortiert
+        var ws = [];
+        for (var wort in z) { ws.push(wort); }
+        ws.sort(function (x, y) {
+            var dx = Math.abs(z[x][1] - z[x][0]), dy = Math.abs(z[y][1] - z[y][0]);
+            if (dy !== dx) { return dy - dx; }
+            return x < y ? -1 : 1;
+        });
+        h = '<table><tr><th>Wort</th><th class="zahl">in Spam</th><th class="zahl">normal</th><th class="zahl">Punkte</th></tr>';
+        for (t = 0; t < ws.length && t < 14; t++) {
+            var p = z[ws[t]][1] - z[ws[t]][0];
+            h += '<tr><td>' + ws[t] + '</td><td class="zahl">' + z[ws[t]][1] + '</td><td class="zahl">' + z[ws[t]][0] + '</td><td class="zahl ' + (p > 0 ? "rd-spam" : (p < 0 ? "rd-ok" : "")) + '">' + (p > 0 ? "+" + p : (p < 0 ? "−" + Math.abs(p) : "0")) + '</td></tr>';
+        }
+        el("rd-tabelle").innerHTML = h + '</table>';
+
+        // Testnachrichten: beide Wege
+        var rA = 0, rB = 0;
+        h = '<table><tr><th>neue Nachricht</th><th>Weg A (du)</th><th>Weg B (Maschine)</th><th>richtig wäre</th></tr>';
+        for (t = 0; t < TEST.length; t++) {
+            var va = regelA(TEST[t][0], liste), pb = punkte(TEST[t][0], z), vb = pb.summe > 0 ? 1 : 0;
+            if (va === TEST[t][1]) { rA = rA + 1; }
+            if (vb === TEST[t][1]) { rB = rB + 1; }
+            h += '<tr><td><button type="button" class="rd-wahl' + (t === gewaehlt ? " an" : "") + '" data-x="' + t + '" style="text-align:left">' + TEST[t][0] + '</button></td>' +
+                '<td class="' + (va === TEST[t][1] ? "richtig" : "falsch") + '">' + klasse(va) + '</td>' +
+                '<td class="' + (vb === TEST[t][1] ? "richtig" : "falsch") + '">' + klasse(vb) + ' (' + (pb.summe > 0 ? "+" : (pb.summe < 0 ? "−" : "")) + Math.abs(pb.summe) + ')</td>' +
+                '<td>' + klasse(TEST[t][1]) + '</td></tr>';
+        }
+        el("rd-test").innerHTML = h + '</table>';
+        el("rd-test-meldung").innerHTML = "Neue Nachrichten richtig: <strong>Weg A (deine Regel) " + rA + " von 8</strong>, <strong>Weg B (gelernt) " + rB + " von 8</strong>.";
+        if (gewaehlt >= 0) {
+            var pr = punkte(TEST[gewaehlt][0], z);
+            el("rd-rechnung").innerHTML = "<strong>„" + TEST[gewaehlt][0] + "“</strong><br>" + pr.teile.join(" + ") +
+                "<br>Summe: <strong>" + pr.summe + "</strong> → " + (pr.summe > 0 ? "größer als 0, also Spam" : "nicht größer als 0, also kein Spam");
+        }
+    }
+
+    el("rd-woerter").addEventListener("input", zeichne);
+    el("rd-train").addEventListener("click", function (e) {
+        if (e.target.className.indexOf("rd-label") >= 0) {
+            var t = Number(e.target.getAttribute("data-t"));
+            label[t] = 1 - label[t];
+            zeichne();
+        }
+    });
+    el("rd-test").addEventListener("click", function (e) {
+        var b = e.target;
+        while (b && b !== this && b.tagName !== "BUTTON") { b = b.parentNode; }
+        if (b && b.tagName === "BUTTON") { gewaehlt = Number(b.getAttribute("data-x")); zeichne(); }
+    });
+    zeichne();
+})();
+</script>

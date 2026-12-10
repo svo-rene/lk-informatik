@@ -1,0 +1,251 @@
+<style>
+    /* nur für die Regelmaschine auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; margin: 0.5em 0; }
+    .klab button, .klab select, .klab input { font: inherit; font-size: 0.95rem; }
+    .klab button { padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button:disabled { opacity: 0.45; cursor: default; }
+    .klab select { padding: 0.2em 0.3em; border: 1px solid var(--linie-stark, #c9ced8); border-radius: 6px; background: var(--bg, #fff); color: var(--text, #222); max-width: 100%; }
+    .klab input[type=range] { flex: 1 1 9em; max-width: 14em; }
+    .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
+    .klab-spalten > div { flex: 1 1 19em; min-width: 0; }
+    .rm-regel { border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; padding: 0.35em 0.6em; margin: 0.3em 0; background: var(--bg, #fff); }
+    .rm-regel.feuert { border-color: #15803d; background: rgba(21, 128, 61, 0.14); }
+    .rm-regel.schon { opacity: 0.6; }
+    .rm-regel .rm-name { font-weight: 700; margin-right: 0.4em; }
+    .rm-regel .rm-weg { float: right; padding: 0 0.5em; }
+    .rm-fakt { display: inline-block; border: 1px solid var(--linie-stark, #c9ced8); border-radius: 999px; padding: 0.1em 0.7em; margin: 0.15em 0.2em 0.15em 0; background: var(--bg, #fff); }
+    .rm-fakt.neu { border-color: #15803d; background: rgba(21, 128, 61, 0.18); font-weight: 600; }
+    .rm-fakt.gemessen { border-style: dashed; }
+    .rm-ergebnis { font-size: 1.15rem; font-weight: 700; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.4em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+</style>
+
+<p>Die Schulleitung will automatisch entscheiden lassen, ob die große Pause auf dem Hof oder im Gebäude stattfindet. Der Hausmeister kennt sich aus und hat seine Erfahrung als <strong>Wenn-dann-Regeln</strong> aufgeschrieben. Die Maschine kennt nur diese Regeln und die gemessenen Werte – sonst nichts.</p>
+
+<h2>1. Die Maschine schließen lassen</h2>
+
+<p>Stelle das Wetter ein und klicke dann auf <strong>Nächster Durchgang</strong>. In jedem Durchgang prüft die Maschine alle Regeln: Ist die Bedingung erfüllt, kommt die Folgerung als neuer Fakt dazu. Sie hört auf, wenn kein neuer Fakt mehr entsteht.</p>
+
+<div class="klab">
+    <div class="klab-zeile">
+        <label for="rm-temp">Temperatur</label>
+        <input type="range" id="rm-temp" min="-15" max="38" step="1" value="12">
+        <strong id="rm-temp-w">12 °C</strong>
+    </div>
+    <div class="klab-zeile">
+        <label for="rm-wind">Wind</label>
+        <input type="range" id="rm-wind" min="0" max="100" step="5" value="20">
+        <strong id="rm-wind-w">20 km/h</strong>
+    </div>
+    <div class="klab-zeile">
+        <span>Niederschlag</span>
+        <button type="button" class="rm-nied an" data-n="keiner">keiner</button>
+        <button type="button" class="rm-nied" data-n="Regen">Regen</button>
+        <button type="button" class="rm-nied" data-n="Schnee">Schnee</button>
+    </div>
+    <div class="klab-spalten">
+        <div>
+            <strong>Wissensbasis: die Regeln</strong>
+            <div id="rm-regeln"></div>
+        </div>
+        <div>
+            <strong>Fakten</strong> <span class="klab-klein">(gestrichelt = gemessen, grün = in diesem Durchgang neu)</span>
+            <div id="rm-fakten" style="margin:0.3em 0 0.6em"></div>
+            <div class="klab-zeile">
+                <button type="button" id="rm-schritt">Nächster Durchgang</button>
+                <button type="button" id="rm-alles">Bis zum Ende</button>
+                <button type="button" id="rm-neu">Von vorn</button>
+            </div>
+            <div class="klab-meldung" id="rm-meldung"></div>
+            <div class="rm-ergebnis" id="rm-ergebnis"></div>
+        </div>
+    </div>
+</div>
+
+<h3>Zum Ausprobieren</h3>
+<ol>
+    <li>Stelle −4 °C, wenig Wind und Regen ein. Geh Durchgang für Durchgang vor. Wie viele Durchgänge braucht die Maschine, bis sie fertig ist? Warum kann R5 nicht schon im ersten Durchgang feuern?</li>
+    <li>Finde Wetter, bei dem zwei verschiedene Regeln zur Folgerung „Pause im Gebäude“ führen.</li>
+    <li>Stelle Schnee bei 1 °C und Windstille ein. Die Maschine schickt alle auf den Hof – findest du das richtig? Was fehlt in der Wissensbasis?</li>
+    <li>Die Maschine kann begründen, <em>warum</em> sie so entschieden hat. Schreib für Aufgabe 1 die Begründungskette auf („weil … und weil …“).</li>
+</ol>
+
+<h2>2. Selbst Fachperson sein: eigene Regeln</h2>
+
+<p>Ergänze die Wissensbasis. Wähle eine oder zwei Bedingungen und eine Folgerung und füge die Regel hinzu. Danach rechnet die Maschine von vorn.</p>
+
+<div class="klab">
+    <div class="klab-zeile">
+        <span>Wenn</span>
+        <select id="rm-b1"></select>
+        <span>und</span>
+        <select id="rm-b2"></select>
+    </div>
+    <div class="klab-zeile">
+        <span>dann</span>
+        <select id="rm-f"></select>
+        <button type="button" id="rm-dazu">Regel hinzufügen</button>
+    </div>
+    <p class="klab-klein">Deine Regeln erscheinen oben in der Wissensbasis und lassen sich dort mit × wieder entfernen.</p>
+</div>
+
+<h3>Aufträge</h3>
+<ol>
+    <li>Sorge dafür, dass bei Schnee ein Hinweis auf Mütze und Handschuhe kommt.</li>
+    <li>Bei Schnee und Temperatur unter 0 °C soll die Pause im Gebäude stattfinden, weil der Hof nicht geräumt ist. Brauchst du dafür eine oder zwei Regeln?</li>
+    <li>Ein Gewitter im Sommer: 30 °C, Regen, Wind 40 km/h. Was entscheidet die Maschine? Welche Information fehlt ihr ganz – und kannst du das mit den vorhandenen Messwerten überhaupt lösen?</li>
+    <li>Vergleiche mit einem Menschen: Was kann der Hausmeister, was die Maschine nicht kann? Was kann die Maschine besser?</li>
+</ol>
+
+<p class="klab-klein">Genau so arbeitet ein <strong>wissensbasiertes System</strong> (Expertensystem): Fakten und Regeln stammen von Fachleuten, die Maschine zieht daraus Schlüsse. Das Verfahren, bei dem man von den Fakten aus Regel für Regel weiterschließt, heißt <strong>Vorwärtsverkettung</strong> (siehe Einführung, Beispiel 2).</p>
+
+<script>
+(function () {
+    // Bedingungen: id -> Text und Prüffunktion auf den Faktenspeicher
+    var BED = {
+        "-": { t: "(keine zweite Bedingung)", f: function () { return true; } },
+        regen: { t: "Niederschlag = Regen", f: function (F) { return F.Niederschlag === "Regen"; } },
+        schnee: { t: "Niederschlag = Schnee", f: function (F) { return F.Niederschlag === "Schnee"; } },
+        kalt: { t: "Temperatur < 0 °C", f: function (F) { return F.Temperatur < 0; } },
+        nichtkalt: { t: "Temperatur ≥ 0 °C", f: function (F) { return F.Temperatur >= 0; } },
+        heiss: { t: "Temperatur > 30 °C", f: function (F) { return F.Temperatur > 30; } },
+        sturm60: { t: "Wind > 60 km/h", f: function (F) { return F.Wind > 60; } },
+        wind30: { t: "Wind > 30 km/h", f: function (F) { return F.Wind > 30; } },
+        nass: { t: "Hof = nass", f: function (F) { return F.Hof.indexOf("nass") >= 0; } },
+        glatt: { t: "Hof = glatt", f: function (F) { return F.Hof.indexOf("glatt") >= 0; } },
+        sturm: { t: "Wetter = Sturm", f: function (F) { return F.Wetter.indexOf("Sturm") >= 0; } },
+        drinnen: { t: "Pause = im Gebäude", f: function (F) { return F.Pause.indexOf("im Gebäude") >= 0; } }
+    };
+    // Folgerungen: Attribut und Wert
+    var FOLG = [
+        ["Hof", "nass"], ["Hof", "glatt"], ["Wetter", "Sturm"], ["Pause", "im Gebäude"],
+        ["Hinweis", "Regenjacke mitnehmen"], ["Hinweis", "Mütze und Handschuhe"],
+        ["Hinweis", "Schatten suchen und trinken"], ["Hinweis", "Fenster geschlossen halten"]
+    ];
+    var START = [
+        { b: ["regen", "-"], a: "Hof", w: "nass" },
+        { b: ["sturm60", "-"], a: "Wetter", w: "Sturm" },
+        { b: ["nass", "kalt"], a: "Hof", w: "glatt" },
+        { b: ["sturm", "-"], a: "Pause", w: "im Gebäude" },
+        { b: ["glatt", "-"], a: "Pause", w: "im Gebäude" },
+        { b: ["nass", "nichtkalt"], a: "Hinweis", w: "Regenjacke mitnehmen" },
+        { b: ["heiss", "-"], a: "Hinweis", w: "Schatten suchen und trinken" }
+    ];
+    var regeln = [], fakten, neuIn, gefeuert, durchgang, fertig, niederschlag = "keiner", i;
+    for (i = 0; i < START.length; i++) { regeln.push({ b: START[i].b, a: START[i].a, w: START[i].w, eigen: false }); }
+
+    var el = function (id) { return document.getElementById(id); };
+
+    function regelText(r) {
+        var t = "Wenn " + BED[r.b[0]].t;
+        if (r.b[1] !== "-") { t = t + " und " + BED[r.b[1]].t; }
+        return t + ", dann " + r.a + " = " + r.w + ".";
+    }
+
+    // abgeleitete Fakten: je Merkmal eine Liste, denn der Hof kann zugleich nass und glatt sein
+    var ABGELEITET = ["Hof", "Wetter", "Pause", "Hinweis"];
+    function hat(F, a, w) { return F[a].indexOf(w) >= 0; }
+
+    function zuruecksetzen() {
+        fakten = { Temperatur: Number(el("rm-temp").value), Wind: Number(el("rm-wind").value), Niederschlag: niederschlag, Hof: [], Wetter: [], Pause: [], Hinweis: [] };
+        neuIn = {}; gefeuert = {}; durchgang = 0; fertig = false;
+        el("rm-meldung").textContent = "Noch kein Durchgang. Die Maschine kennt nur die gemessenen Werte.";
+        el("rm-ergebnis").textContent = "";
+        zeichne();
+    }
+
+    function durchlauf() {
+        if (fertig) { return; }
+        durchgang = durchgang + 1;
+        // erst alle Regeln mit dem alten Stand prüfen, dann die neuen Fakten eintragen
+        var neue = [], namen = [];
+        for (var r = 0; r < regeln.length; r++) {
+            var R = regeln[r];
+            if (BED[R.b[0]].f(fakten) && BED[R.b[1]].f(fakten) && !hat(fakten, R.a, R.w)) {
+                neue.push(R); namen.push("R" + (r + 1));
+                gefeuert[r] = durchgang;
+            }
+        }
+        neuIn = {};
+        for (var n = 0; n < neue.length; n++) {
+            if (!hat(fakten, neue[n].a, neue[n].w)) { fakten[neue[n].a].push(neue[n].w); }
+            neuIn[neue[n].a + "=" + neue[n].w] = true;
+        }
+        if (neue.length === 0) {
+            fertig = true;
+            el("rm-meldung").innerHTML = "<strong>Durchgang " + durchgang + ":</strong> Keine Regel liefert einen neuen Fakt. Die Maschine ist fertig.";
+            if (hat(fakten, "Pause", "im Gebäude")) { el("rm-ergebnis").textContent = "Entscheidung: Pause im Gebäude"; }
+            else { el("rm-ergebnis").textContent = "Entscheidung: Pause auf dem Hof (keine Regel sagt „im Gebäude“)"; }
+        } else {
+            el("rm-meldung").innerHTML = "<strong>Durchgang " + durchgang + ":</strong> Es feuert " + namen.join(", ") + ".";
+        }
+        zeichne();
+    }
+
+    function zeichne() {
+        var h = "";
+        for (var r = 0; r < regeln.length; r++) {
+            var cls = "rm-regel";
+            if (gefeuert[r] === durchgang && durchgang > 0) { cls = cls + " feuert"; }
+            else if (gefeuert[r]) { cls = cls + " schon"; }
+            h += '<div class="' + cls + '"><span class="rm-name">R' + (r + 1) + '</span>' + regelText(regeln[r]) +
+                (regeln[r].eigen ? ' <button type="button" class="rm-weg" data-r="' + r + '" title="Regel entfernen">×</button>' : "") + '</div>';
+        }
+        el("rm-regeln").innerHTML = h;
+        var f = '<span class="rm-fakt gemessen">Temperatur = ' + fakten.Temperatur + ' °C</span>' +
+            '<span class="rm-fakt gemessen">Wind = ' + fakten.Wind + ' km/h</span>' +
+            '<span class="rm-fakt gemessen">Niederschlag = ' + fakten.Niederschlag + '</span>';
+        for (var a = 0; a < ABGELEITET.length; a++) {
+            var m = ABGELEITET[a];
+            for (var k = 0; k < fakten[m].length; k++) {
+                f += '<span class="rm-fakt' + (neuIn[m + "=" + fakten[m][k]] ? " neu" : "") + '">' + m + " = " + fakten[m][k] + '</span>';
+            }
+        }
+        el("rm-fakten").innerHTML = f;
+        el("rm-schritt").disabled = fertig;
+        el("rm-alles").disabled = fertig;
+    }
+
+    // Eingaben
+    el("rm-temp").addEventListener("input", function () { el("rm-temp-w").textContent = this.value + " °C"; zuruecksetzen(); });
+    el("rm-wind").addEventListener("input", function () { el("rm-wind-w").textContent = this.value + " km/h"; zuruecksetzen(); });
+    var nk = document.querySelectorAll(".rm-nied");
+    for (i = 0; i < nk.length; i++) {
+        nk[i].addEventListener("click", function () {
+            for (var j = 0; j < nk.length; j++) { nk[j].className = "rm-nied"; }
+            this.className = "rm-nied an";
+            niederschlag = this.getAttribute("data-n");
+            zuruecksetzen();
+        });
+    }
+    el("rm-schritt").addEventListener("click", durchlauf);
+    el("rm-alles").addEventListener("click", function () { var s = 0; while (!fertig && s < 20) { durchlauf(); s = s + 1; } });
+    el("rm-neu").addEventListener("click", zuruecksetzen);
+    el("rm-regeln").addEventListener("click", function (e) {
+        if (e.target.className.indexOf("rm-weg") >= 0) {
+            regeln.splice(Number(e.target.getAttribute("data-r")), 1);
+            zuruecksetzen();
+        }
+    });
+
+    // Regel-Baukasten
+    var o1 = "", o2 = "", of = "";
+    for (var key in BED) {
+        if (key !== "-") { o1 += '<option value="' + key + '">' + BED[key].t + '</option>'; }
+        o2 += '<option value="' + key + '">' + BED[key].t + '</option>';
+    }
+    for (i = 0; i < FOLG.length; i++) { of += '<option value="' + i + '">' + FOLG[i][0] + " = " + FOLG[i][1] + '</option>'; }
+    el("rm-b1").innerHTML = o1; el("rm-b2").innerHTML = o2; el("rm-f").innerHTML = of;
+    el("rm-dazu").addEventListener("click", function () {
+        var f = FOLG[Number(el("rm-f").value)];
+        regeln.push({ b: [el("rm-b1").value, el("rm-b2").value], a: f[0], w: f[1], eigen: true });
+        zuruecksetzen();
+        el("rm-meldung").innerHTML = "Neue Regel R" + regeln.length + " ist in der Wissensbasis. Die Maschine rechnet von vorn.";
+    });
+
+    zuruecksetzen();
+})();
+</script>

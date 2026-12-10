@@ -1,0 +1,268 @@
+<style>
+    /* nur für das Spiel „KI oder nicht?“ auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); color: var(--text, #111); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; margin: 0.5em 0; }
+    .klab button { font: inherit; font-size: 0.95rem; padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button:disabled { opacity: 0.45; cursor: default; }
+    .klab button.an:disabled { opacity: 1; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.4em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .kon-karten { display: flex; flex-wrap: wrap; gap: 0.7em; margin: 0.6em 0; }
+    .kon-karte { flex: 1 1 19em; min-width: 0; border: 1px solid var(--linie, #d8dce4); border-left-width: 5px; border-radius: 6px; background: var(--bg, #fff); padding: 0.6em 0.8em; }
+    .kon-karte p { margin: 0 0 0.5em 0; }
+    .kon-wahl { display: flex; flex-wrap: wrap; gap: 0.4em; }
+    .kon-karte.richtig { border-color: #15803d; background: rgba(21, 128, 61, 0.12); }
+    .kon-karte.falsch { border-color: #b91c1c; background: rgba(185, 28, 28, 0.12); }
+    .kon-karte.streit { border-color: #b45309; background: rgba(180, 83, 9, 0.12); }
+    .kon-grund { margin-top: 0.6em; font-size: 0.93rem; }
+    .kon-marke { display: inline-block; font-size: 0.85rem; font-weight: 600; border: 1px solid currentColor; border-radius: 4px; padding: 0 0.45em; margin-right: 0.4em; }
+    .kon-frage { border-top: 1px solid var(--linie, #d8dce4); padding-top: 0.7em; margin-top: 0.9em; }
+    .kon-frage:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+    .kon-antworten { display: flex; flex-direction: column; gap: 0.4em; align-items: flex-start; }
+    .kon-antworten button { text-align: left; }
+    .kon-antworten button.gut { background: rgba(21, 128, 61, 0.16); border-color: #15803d; color: var(--text, #111); opacity: 1; }
+    .kon-antworten button.schlecht { background: rgba(185, 28, 28, 0.16); border-color: #b91c1c; color: var(--text, #111); }
+</style>
+
+<p>Sortiere zwölf Systeme ein. Danach siehst du, wie Fachleute sie einordnen – und findest selbst heraus, woran man KI erkennt. Entscheide bei jeder Karte nach deinem Gefühl: <strong>keine KI</strong>, <strong>schwache KI</strong> oder <strong>starke KI</strong>?</p>
+
+<h2>Stufe 1: Sortiere ein</h2>
+
+<div class="klab" id="kon-spiel">
+    <div class="kon-karten" id="kon-karten"></div>
+    <div class="klab-zeile">
+        <button type="button" id="kon-aufloesen" disabled>Auflösen</button>
+        <button type="button" id="kon-nochmal">Nochmal</button>
+        <span class="klab-klein" id="kon-stand"></span>
+    </div>
+    <div class="klab-meldung" id="kon-meldung"></div>
+</div>
+
+<div id="kon-stufe2" style="display:none">
+    <h2>Stufe 2: Finde die Regel</h2>
+    <p>Schau dir die Begründungen auf den Karten noch einmal an. Welche Regel steckt dahinter?</p>
+    <div class="klab" id="kon-fragen"></div>
+
+    <h2>Und jetzt</h2>
+    <p>Lies auf dieser Seite im Reiter <strong>Einführung</strong> die Abschnitte 3 und 4. Welche Definition passt zu deiner Regel aus Stufe 2?</p>
+</div>
+
+<script>
+(function () {
+    var NAMEN = ["keine KI", "schwache KI", "starke KI"];
+
+    // loesung: 0 = keine KI, 1 = schwache KI, 2 = starke KI
+    // streit: true = Streitfall, dann zählen "keine KI" und "schwache KI" beide
+    var KARTEN = [
+        { text: "Eine Zeitschaltuhr schaltet die Lichterkette jeden Abend um 18 Uhr ein.", loesung: 0, streit: false,
+          grund: "Die Uhr vergleicht nur die Uhrzeit mit einem eingestellten Wert. Das ist eine feste Regel, die ein Mensch vollständig vorgegeben hat." },
+        { text: "Ein Taschenrechner berechnet die Wurzel aus 1764.", loesung: 0, streit: false,
+          grund: "Der Taschenrechner arbeitet ein festes Rechenverfahren ab. Er rechnet schneller als du, aber jeder Schritt wurde von Menschen genau festgelegt." },
+        { text: "Ein Rauchmelder piept, sobald sein Sensor Rauch misst.", loesung: 0, streit: false,
+          grund: "Der Rauchmelder prüft, ob ein Messwert über einer Grenze liegt. Das ist eine einzige feste Wenn-dann-Regel, die ein Mensch ausgedacht hat." },
+        { text: "Eine Lichtschranke stoppt beim 100-Meter-Lauf die Zeit, sobald jemand durchs Ziel läuft.", loesung: 0, streit: false,
+          grund: "Die Lichtschranke meldet nur, dass der Lichtstrahl unterbrochen wurde. Das ist Messen nach fester Regel, dafür ist keine Intelligenz nötig." },
+        { text: "Dein Handy entsperrt sich, wenn die Kamera dein Gesicht erkennt.", loesung: 1, streit: false,
+          grund: "Das Handy erkennt dein Gesicht auch mit Brille oder bei schlechtem Licht. Es hat das aus Bilddaten gelernt und kann nur diese eine Aufgabe." },
+        { text: "Eine Musik-App schlägt dir Lieder vor, die zu deinem Geschmack passen.", loesung: 1, streit: false,
+          grund: "Die App lernt aus den Hördaten vieler Menschen, was dir gefallen könnte. Niemand hat dafür Regeln aufgeschrieben, und sie kann nur diese eine Aufgabe." },
+        { text: "Ein Programm markiert auf Röntgenbildern Stellen, die nach einem Tumor aussehen.", loesung: 1, streit: false,
+          grund: "Das Programm hat aus vielen Tausend Röntgenbildern gelernt, auffällige Muster zu erkennen. Ein Mensch braucht dafür Fachwissen, das Programm kann aber nur diese eine Aufgabe." },
+        { text: "Ein Chatbot schreibt dir ein Gedicht und erklärt dir danach den Satz des Pythagoras.", loesung: 1, streit: false,
+          grund: "Der Chatbot hat aus sehr vielen Texten gelernt, passende Texte zu erzeugen. Er wirkt vielseitig, bleibt aber auf Text beschränkt und macht grundlegende Fehler." },
+        { text: "Eine App nennt dir auf der Bio-Exkursion den Namen einer Pflanze, wenn du sie fotografierst.", loesung: 1, streit: false,
+          grund: "Die App hat aus Millionen Pflanzenfotos gelernt, Arten zu unterscheiden. Ein Mensch braucht dafür viel Erfahrung, die App kann aber nur diese eine Aufgabe." },
+        { text: "Ein Gegner im Videospiel greift an, wenn du näher als fünf Schritte bist, und flieht, wenn er wenig Leben hat.", loesung: 0, streit: true,
+          grund: "Der Gegner folgt festen Wenn-dann-Regeln, die ein Mensch programmiert hat. Trotzdem heißt das in der Spieleentwicklung „KI“, und Systeme aus Wenn-dann-Regeln galten früher als KI. Fachleute sind sich nicht einig: Was man vollständig erklären kann, nennt man oft nicht mehr KI." },
+        { text: "Eine Ampel zählt mit einer Kamera die wartenden Autos und verlängert bei Stau die Grünphase.", loesung: 0, streit: true,
+          grund: "Die Grünphase folgt einer festen Regel. Autos im Kamerabild zu erkennen ist aber Mustererkennung, die oft aus Daten gelernt wird. Je nachdem, auf welchen Teil und welche Definition man schaut, fällt die Antwort anders aus." },
+        { text: "Ein Roboter aus einem Science-Fiction-Film kann alles, was ein Mensch kann: kochen, trösten, forschen, einen neuen Beruf lernen.", loesung: 2, streit: false,
+          grund: "Der Roboter könnte jede Aufgabe lösen, die auch ein Mensch lösen kann, und sein Wissen auf Neues übertragen. So ein System gibt es bisher nicht, nur im Film." }
+    ];
+
+    // richtig: Nummer der richtigen Antwort in "antworten"
+    var FRAGEN = [
+        { frage: "a) Was hatten alle Karten gemeinsam, die Fachleute als „keine KI“ einordnen?",
+          antworten: [
+              "Sie folgen einer festen Regel oder Rechnung, die ein Mensch vollständig aufgeschrieben hat.",
+              "Sie sind alte Technik.",
+              "Sie haben keinen Bildschirm."
+          ],
+          richtig: 0,
+          gut: "Genau. Das System tut nur, was ihm Schritt für Schritt vorgegeben wurde. Es lernt nichts aus Daten.",
+          schlecht: "Das passt nicht zu allen Karten: Der Taschenrechner hat einen Bildschirm, und auch neue Geräte können nach festen Regeln arbeiten. Schau noch einmal in die Begründungen." },
+        { frage: "b) Was unterscheidet schwache KI von starker KI?",
+          antworten: [
+              "Schwache KI macht Fehler, starke KI macht keine.",
+              "Schwache KI löst nur eine bestimmte Aufgabe. Starke KI könnte jede intellektuelle Aufgabe lösen, die ein Mensch lösen kann.",
+              "Schwache KI läuft auf dem Handy, starke KI im Rechenzentrum."
+          ],
+          richtig: 1,
+          gut: "Genau. Entscheidend ist, wie breit das System einsetzbar ist. Starke KI gibt es bisher nicht.",
+          schlecht: "Das ist nicht der Unterschied. Vergleiche die Roboter-Karte mit der Pflanzen-App: Wie viele verschiedene Aufgaben kann das System jeweils lösen?" },
+        { frage: "c) Welche Aussage passt zu den Streitfällen?",
+          antworten: [
+              "Die Fachleute haben diese Systeme nicht genau genug untersucht.",
+              "Streitfälle sind in Wirklichkeit starke KI.",
+              "Wo die Grenze liegt, hängt von der Definition ab, und sie verschiebt sich mit der Zeit."
+          ],
+          richtig: 2,
+          gut: "Genau. Was früher als intelligent galt, ist heute oft Alltagstechnik. Deshalb gibt es nicht die eine Definition von KI.",
+          schlecht: "Das trifft es nicht. Die Systeme sind gut bekannt, und sie können nur eine Aufgabe. Lies die Begründung auf den beiden Streitfall-Karten noch einmal." }
+    ];
+
+    var kartenBox = document.getElementById("kon-karten");
+    var fragenBox = document.getElementById("kon-fragen");
+    var stufe2 = document.getElementById("kon-stufe2");
+    var aufloesen = document.getElementById("kon-aufloesen");
+    var nochmal = document.getElementById("kon-nochmal");
+    var meldung = document.getElementById("kon-meldung");
+    var stand = document.getElementById("kon-stand");
+
+    var reihenfolge = [];   // Nummern der Karten in gemischter Reihenfolge
+    var wahl = [];          // wahl[k] = gewählte Antwort für Karte k, -1 = noch nichts
+    var fertig = false;     // true nach dem Auflösen
+
+    function mische(liste) {
+        var i, j, hilf;
+        for (i = liste.length - 1; i > 0; i--) {
+            j = Math.floor(Math.random() * (i + 1));
+            hilf = liste[i];
+            liste[i] = liste[j];
+            liste[j] = hilf;
+        }
+    }
+
+    function anzahlGewaehlt() {
+        var n = 0, k;
+        for (k = 0; k < wahl.length; k++) {
+            if (wahl[k] >= 0) { n = n + 1; }
+        }
+        return n;
+    }
+
+    function zeigeStand() {
+        var n = anzahlGewaehlt();
+        stand.textContent = n + " von " + KARTEN.length + " einsortiert";
+        aufloesen.disabled = fertig || n < KARTEN.length;
+    }
+
+    function baueKarten() {
+        var h = "", i, k, a;
+        for (i = 0; i < reihenfolge.length; i++) {
+            k = reihenfolge[i];
+            h += '<div class="kon-karte" data-karte="' + k + '"><p>' + KARTEN[k].text + '</p><div class="kon-wahl">';
+            for (a = 0; a < NAMEN.length; a++) {
+                h += '<button type="button" data-antwort="' + a + '">' + NAMEN[a] + '</button>';
+            }
+            h += '</div><div class="kon-grund" style="display:none"></div></div>';
+        }
+        kartenBox.innerHTML = h;
+    }
+
+    function baueFragen() {
+        var h = "", f, a;
+        for (f = 0; f < FRAGEN.length; f++) {
+            h += '<div class="kon-frage" data-frage="' + f + '"><p><strong>' + FRAGEN[f].frage + '</strong></p><div class="kon-antworten">';
+            for (a = 0; a < FRAGEN[f].antworten.length; a++) {
+                h += '<button type="button" data-antwort="' + a + '">' + FRAGEN[f].antworten[a] + '</button>';
+            }
+            h += '</div><div class="klab-meldung" style="display:none"></div></div>';
+        }
+        fragenBox.innerHTML = h;
+    }
+
+    function neuesSpiel() {
+        var k;
+        reihenfolge = [];
+        wahl = [];
+        for (k = 0; k < KARTEN.length; k++) {
+            reihenfolge.push(k);
+            wahl.push(-1);
+        }
+        mische(reihenfolge);
+        fertig = false;
+        baueKarten();
+        baueFragen();
+        stufe2.style.display = "none";
+        meldung.textContent = "Wähle bei allen zwölf Karten eine Antwort. Dann kannst du auflösen.";
+        zeigeStand();
+    }
+
+    function istRichtig(k) {
+        if (KARTEN[k].streit) {
+            return wahl[k] === 0 || wahl[k] === 1;
+        }
+        return wahl[k] === KARTEN[k].loesung;
+    }
+
+    function loeseAuf() {
+        var karten = kartenBox.querySelectorAll(".kon-karte");
+        var punkte = 0, i, k, z, knoepfe, grund, marke, klasse;
+        fertig = true;
+        for (i = 0; i < karten.length; i++) {
+            k = Number(karten[i].getAttribute("data-karte"));
+            knoepfe = karten[i].querySelectorAll("button");
+            for (z = 0; z < knoepfe.length; z++) { knoepfe[z].disabled = true; }
+            if (istRichtig(k)) {
+                punkte = punkte + 1;
+                klasse = "richtig";
+            } else {
+                klasse = "falsch";
+            }
+            if (KARTEN[k].streit) {
+                marke = "Streitfall";
+                if (klasse === "richtig") { klasse = "streit"; }
+            } else {
+                marke = NAMEN[KARTEN[k].loesung];
+            }
+            karten[i].className = "kon-karte " + klasse;
+            grund = karten[i].querySelector(".kon-grund");
+            grund.innerHTML = '<span class="kon-marke">' + marke + '</span>' +
+                (klasse === "falsch" ? "Fachleute sehen das anders. " : "") + KARTEN[k].grund;
+            grund.style.display = "";
+        }
+        meldung.innerHTML = "<strong>Du hast " + punkte + " von " + KARTEN.length + " so eingeordnet wie die Fachleute.</strong> " +
+            "Bei den beiden Streitfällen zählen „keine KI“ und „schwache KI“ als richtig. " +
+            "Lies die Begründungen und mach dann unten mit Stufe 2 weiter.";
+        stufe2.style.display = "";
+        zeigeStand();
+    }
+
+    kartenBox.addEventListener("click", function (e) {
+        var b = e.target, k, knoepfe, z;
+        if (b.tagName !== "BUTTON" || fertig) { return; }
+        k = Number(b.parentNode.parentNode.getAttribute("data-karte"));
+        wahl[k] = Number(b.getAttribute("data-antwort"));
+        knoepfe = b.parentNode.querySelectorAll("button");
+        for (z = 0; z < knoepfe.length; z++) { knoepfe[z].className = ""; }
+        b.className = "an";
+        zeigeStand();
+    });
+
+    fragenBox.addEventListener("click", function (e) {
+        var b = e.target, f, a, box, knoepfe, z;
+        if (b.tagName !== "BUTTON") { return; }
+        box = b.parentNode.parentNode;
+        f = Number(box.getAttribute("data-frage"));
+        a = Number(b.getAttribute("data-antwort"));
+        box = box.querySelector(".klab-meldung");
+        box.style.display = "";
+        if (a === FRAGEN[f].richtig) {
+            b.className = "gut";
+            box.textContent = FRAGEN[f].gut;
+            knoepfe = b.parentNode.querySelectorAll("button");
+            for (z = 0; z < knoepfe.length; z++) { knoepfe[z].disabled = true; }
+        } else {
+            b.className = "schlecht";
+            box.textContent = FRAGEN[f].schlecht + " Versuch es noch einmal.";
+        }
+    });
+
+    aufloesen.addEventListener("click", loeseAuf);
+    nochmal.addEventListener("click", neuesSpiel);
+
+    neuesSpiel();
+})();
+</script>
