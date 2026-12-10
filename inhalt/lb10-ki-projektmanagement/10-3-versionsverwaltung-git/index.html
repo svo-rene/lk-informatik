@@ -203,8 +203,8 @@ Erledigt, wenn: Hefter geführt, Review gemacht, alle haben den Selbsttest besta
 
 <table>
             <tr><th>schwach</th><th>besser</th></tr>
-            <tr><td><code>Dateien nach „/“ hochladen</code></td><td><code>k-NN: k = 5 per Validierung gewählt (#6)</code></td></tr>
-            <tr><td><code>fertig</code></td><td><code>Konfusionsmatrix der Testdaten ergänzt (#5)</code></td></tr>
+            <tr><td><code>Dateien nach „/“ hochladen</code></td><td><code>k-NN: k = 5 per Validierung gewählt (#8)</code></td></tr>
+            <tr><td><code>fertig</code></td><td><code>Konfusionsmatrix der Testdaten ergänzt (#10)</code></td></tr>
             <tr><td><code>Update</code></td><td><code>Tests: drei eigene Testfälle ergänzt</code></td></tr>
         </table>
 
@@ -254,43 +254,58 @@ Erledigt, wenn: Hefter geführt, Review gemacht, alle haben den Selbsttest besta
 
 <p>Euer Gantt-Diagramm schreibt ihr als Text in <code>plan.md</code>, git.inf7.eu zeichnet es dann. Ihr braucht dafür kein weiteres Programm.</p>
 
-<p><strong>So geht's:</strong> <code>plan.md</code> anlegen (Abschnitt 3.5) oder öffnen → <strong>Stift</strong> → die Vorlage einfügen → eure Arbeitspakete eintragen → <strong>„Vorschau“</strong> → <strong>„Änderungen committen“</strong>.</p>
+<p><strong>Mit Vorlage geht es schneller.</strong> Ladet die Vorlage für eure Gruppengröße herunter. Darin stehen schon alle Pakete mit Review, die Zuständigkeiten nach dem Beispiel auf Seite 11.5 und die Tabellen für Ist, feste Zeiten und Risiken:</p>
+
+<ul>
+            <li><a href="../material/plan_vorlage_zu_dritt.md" download>plan_vorlage_zu_dritt.md</a></li>
+            <li><a href="../material/plan_vorlage_zu_zweit.md" download>plan_vorlage_zu_zweit.md</a></li>
+        </ul>
+
+<p><strong>So geht's:</strong> Vorlage mit einem Texteditor öffnen und alles kopieren → in eurem Repo <code>plan.md</code> anlegen (Abschnitt 3.5) oder öffnen → <strong>Stift</strong> → einfügen → anpassen (siehe unten) → <strong>„Vorschau“</strong> → <strong>„Änderungen committen“</strong>.</p>
+
+<p>Ein Ausschnitt aus der Vorlage für drei Personen:</p>
 
 <pre class="darstellung"><code>```mermaid
 gantt
     dateFormat YYYY-MM-DD
-    axisFormat KW %V
-    tickInterval 1week
+    axisFormat %d.%m.
 
-    section Start
-    Paket 1 Grundlagen (alle)           :done, 2026-11-27, 7d
-    Pakete 2 und 3 Daten (Richter)      :done, 2026-11-27, 7d
+    section Alle
+    Paket 1 Grundlagen (alle)              :p1, 2030-01-07, 4d
+    Paket 7 k-NN-Programm in Thonny (alle) :p7, after r6, 3d
 
-    section Entscheidungsbaum
-    Paket 4 Baum von Hand (Richter)     :active, 2026-12-04, 7d
-    Review Paket 4 (alle)               :2026-12-11, 1d
-    Paket 5 Baum am Datensatz (Richter) :2026-12-11, 3d
-
-    section k-NN
-    Paket 6 k-NN von Hand (Hermsdörfer) :active, 2026-12-04, 7d
-    Review Paket 6 (alle)               :2026-12-11, 1d
-    Paket 8 k-NN am Datensatz (Hermsdörfer) :2026-12-14, 4d
+    section Person A
+    Paket 4 Baum von Hand                  :p4, after p1, 3d
+    Review Paket 4                         :r4, after p4, 1d
+    Paket 5 Baum am Datensatz              :p5, after r4 r3, 2d
+    Review Paket 5                         :r5, after p5, 1d
 
     section Meilensteine
-    Kurztest                  :milestone, 2026-12-14, 0d
-    Check 1                   :milestone, 2026-12-18, 0d
-    Check 2                   :milestone, 2027-01-08, 0d
+    Check 1                                :milestone, 2030-01-18, 0d
+    Kurztest                               :milestone, 2030-01-21, 0d
+    Check 2                                :milestone, 2030-02-08, 0d
 ```</code></pre>
 
-<p>Das Beispiel zeigt nur den Anfang: Die Pakete 7 und 9 bis 12 fehlen, und alle Termine und Dauern sind ausgedacht, auch in den Bildern. Ihr rechnet von eurem Projektstart aus: Was soll in einer Woche fertig sein, was in zwei Wochen? Hinter jedem Paket steht in Klammern, wer zuständig ist. Hier arbeiten zwei Personen gleichzeitig: eine am Entscheidungsbaum, eine an k-NN. Nach einem verteilten Paket folgt eine Zeile für das Review (Seite 11.5). Die Termine für Kurztest und Checks nennt euch eure Lehrkraft. Die ersten fünf Zeilen und die letzte Zeile übernehmt ihr unverändert. Ändern müsst ihr nur:</p>
+<p>Jede Zeile hat einen Namen wie <code>p4</code> (Paket 4) oder <code>r4</code> (Review von Paket 4). <code>after r4 r3</code> heißt: Das Paket beginnt, wenn Review 4 <strong>und</strong> Review 3 fertig sind. Deshalb steht nur bei Paket 1 ein Datum; alle anderen Balken rücken von selbst an die richtige Stelle. Ihr müsst nur noch:</p>
+
+<ol>
+            <li>„Person A“, „Person B“ usw. durch eure Namen ersetzen,</li>
+            <li>bei Paket 1 euren Projektstart eintragen,</li>
+            <li>bei Check 1, Kurztest und Check 2 die Termine eintragen, die euch eure Lehrkraft nennt,</li>
+            <li>die Pakete 11 und 12 mit je einem Review selbst ergänzen (in der Vorlage steht, worauf sie warten),</li>
+            <li>prüfen: Liegen die Reviews 4 und 6 vor dem Kurztest? Endet alles vor Check 2? Wenn nicht, ändert ihr Dauern oder die Verteilung.</li>
+        </ol>
+
+<p>Alle Datumswerte in der Vorlage, im Ausschnitt und in den Bildern unten sind ausgedacht. Verteilt ihr die Pakete anders als im Beispiel, verschiebt ihr die Zeilen in den Abschnitt der zuständigen Person.</p>
 
 <table>
             <thead><tr><th>Zeile</th><th>Bedeutung</th></tr></thead>
             <tbody>
-                <tr><td><code>section Entscheidungsbaum</code></td><td>ein Abschnitt für zusammengehörige Pakete einer Person, dazu einer für die Meilensteine</td></tr>
-                <tr><td><code>Paket 5 Baum am Datensatz (Richter) :2026-12-11, 3d</code></td><td>ein Arbeitspaket: Name mit zuständiger Person in Klammern, Doppelpunkt, <strong>Start</strong> (Jahr-Monat-Tag), <strong>Dauer</strong> in Tagen (<code>7d</code> = eine Woche)</td></tr>
-                <tr><td><code>done,</code> vor dem Datum</td><td>fertig (grauer Balken)</td></tr>
-                <tr><td><code>active,</code> vor dem Datum</td><td>läuft gerade (heller Balken)</td></tr>
+                <tr><td><code>section Person A</code></td><td>ein Abschnitt für die Pakete einer Person, dazu einer für alle und einer für die Meilensteine</td></tr>
+                <tr><td><code>Paket 1 Grundlagen (alle) :p1, 2030-01-07, 4d</code></td><td>ein Arbeitspaket: Name, Doppelpunkt, <strong>Kurzname</strong>, <strong>Start</strong> (Jahr-Monat-Tag), <strong>Dauer</strong> in Tagen (<code>7d</code> = eine Woche)</td></tr>
+                <tr><td><code>Paket 5 Baum am Datensatz :p5, after r4 r3, 2d</code></td><td>Start nicht als Datum, sondern <strong>nach</strong> anderen Zeilen: beginnt, wenn <code>r4</code> und <code>r3</code> fertig sind</td></tr>
+                <tr><td><code>done,</code> vor dem Kurznamen</td><td>fertig (grauer Balken)</td></tr>
+                <tr><td><code>active,</code> vor dem Kurznamen</td><td>läuft gerade (heller Balken)</td></tr>
                 <tr><td>nichts davor</td><td>geplant (dunkler Balken)</td></tr>
                 <tr><td><code>milestone, …, 0d</code></td><td>ein Meilenstein als Raute, z.&nbsp;B. ein Projekt-Check</td></tr>
             </tbody>
@@ -298,11 +313,11 @@ gantt
 
 <p>Ein <strong>Meilenstein</strong> ist ein fester Termin, an dem ein bestimmter Stand erreicht sein muss, z.&nbsp;B. ein Projekt-Check. Er hat keine Dauer und erscheint im Diagramm als Raute.</p>
 
-<p class="tipp">Die Dauer zählt Kalendertage, nicht Unterrichtsstunden, und Wochenenden zählen mit. Rechnet eure Richtzeiten deshalb erst in Unterrichtstage um: Was schafft ihr an jedem eurer Unterrichtstage? Beispiel: Ein Paket mit 2 Stunden Richtzeit, das ihr in einer Doppelstunde beginnt, ist am selben Tag fertig: <code>1d</code>. Ein Paket mit 4 Stunden, das ihr in einer Doppelstunde beginnt, wird erst am nächsten Unterrichtstag fertig. Liegt er vier Tage später, sind das <code>5d</code>.</p>
+<p class="tipp">Die Dauer zählt Kalendertage, nicht Unterrichtsstunden, und Wochenenden zählen mit. Rechnet eure Richtzeiten deshalb erst in Unterrichtstage um: Was schafft ihr an jedem eurer Unterrichtstage? Beispiel: Ein Paket mit 2 Stunden Richtzeit, das ihr in einer Doppelstunde beginnt, ist am selben Tag fertig: <code>1d</code>. Ein Paket mit 4 Stunden, das ihr in einer Doppelstunde beginnt, wird erst am nächsten Unterrichtstag fertig. Liegt er vier Tage später, sind das <code>5d</code>. Die Vorlage rechnet grob mit 2 Tagen je Unterrichtsstunde Richtzeit und 1 Tag je Review.</p>
 
 <figure>
             <img src="../img/git_45_gantt_code.jpg" alt="plan.md im Bearbeitungsmodus mit dem Mermaid-Gantt-Code: Abschnitte Start, Entscheidungsbaum, k-NN und Meilensteine mit den Paketen 1 bis 6 und 8 samt zuständiger Person, je einer Zeile Review, Kurztest, Check 1 und Check 2; darüber die Tabellen Zuständigkeiten und Feste Zeiten" style="max-width:100%; border:1px solid #ccc">
-            <figcaption>Bild 9: Der Gantt-Text in <code>plan.md</code>, bearbeitet im Browser mit dem Stift.</figcaption>
+            <figcaption>Bild 9: Ein Gantt-Text in <code>plan.md</code>, bearbeitet im Browser mit dem Stift. Dieses Beispiel setzt bei jedem Paket ein festes Startdatum statt <code>after</code>.</figcaption>
         </figure>
 
 <figure>
@@ -310,13 +325,13 @@ gantt
             <figcaption>Bild 10: So zeichnet git.inf7.eu das Diagramm. Die rote Linie ist heute.</figcaption>
         </figure>
 
-<p><strong>Soll und Ist:</strong> Die Termine im Diagramm sind euer <strong>Soll</strong>. Ihr verschiebt sie nicht. Vor jedem Check setzt ihr nur <code>done,</code> bzw. <code>active,</code> neu. Ein Balken links der roten Linie, der noch nicht grau ist, ist im Verzug. Was anders lief als geplant, tragt ihr unter dem Diagramm ein, das ist euer <strong>Ist</strong>:</p>
+<p><strong>Soll und Ist:</strong> Die Termine im Diagramm sind euer <strong>Soll</strong>. Ihr verschiebt sie nicht und ändert danach keine Dauer mehr, sonst rücken mit <code>after</code> alle folgenden Pakete mit. Vor jedem Check setzt ihr nur <code>done,</code> bzw. <code>active,</code> neu. Ein Balken links der roten Linie, der noch nicht grau ist, ist im Verzug. Was anders lief als geplant, tragt ihr unter dem Diagramm ein, das ist euer <strong>Ist</strong>:</p>
 
 <pre class="darstellung"><code>## Ist: Abweichungen vom Plan
 
 | Woche | Was lief anders? | Was tun wir? |
 |-------|------------------|--------------|
-| KW 50 | Paket 4 dauerte zwei Stunden länger als geplant | Paket 5 beginnt später; Paket 7 schieben wir hinter den Kurztest |
+| Woche 2 | Paket 4 dauerte zwei Stunden länger als geplant | Review 4 findet trotzdem vor dem Kurztest statt; Paket 5 und alles danach rücken zwei Tage nach hinten, der Puffer vor Check 2 reicht |
 
 ## Zuständigkeiten
 
@@ -393,7 +408,7 @@ gantt
                 <p>euer Gruppenrepository nach Abschnitt 3:</p>
                 <ol>
                     <li>Alle melden sich auf git.inf7.eu an und tauschen ihre Benutzernamen aus.</li>
-                    <li>Eine Person legt das private Repository an, lädt die anderen mit Schreibrechten und die Lehrkräfte mit Leserechten ein und legt das Board mit der Vorlage „Einfaches Kanban“ an.</li>
+                    <li>Eine Person legt das private Repository an, lädt die anderen mit Schreibrechten und die Lehrkräfte mit Leserechten ein und legt das Board mit der Vorlage „Einfaches Kanban“ und der zusätzlichen Spalte „Review“ an.</li>
                     <li>Die Person für <code>README.md</code> trägt Gruppe und Zuständigkeiten ein.</li>
                     <li>Jede Person lädt die <a href="../notebooks/11-5_projektvorlage.ipynb" download>Projektvorlage</a> herunter, benennt sie in <code>notebook_&lt;vorname&gt;.ipynb</code> um und lädt sie mit einer aussagekräftigen Commit-Nachricht hoch.</li>
                 </ol>
@@ -408,7 +423,7 @@ gantt
                 <table>
                     <tr><th>Nachricht</th><th>tatsächliche Änderung</th></tr>
                     <tr><td><code>Update notebook_tom.ipynb</code></td><td>Tom hat k bei k-NN von 3 auf 5 geändert, weil die Validierungsgenauigkeit damit von 0,87 auf 0,91 stieg.</td></tr>
-                    <tr><td><code>fertig</code></td><td>Ali hat die Konfusionsmatrix der Testdaten ergänzt. Das war Issue #7.</td></tr>
+                    <tr><td><code>fertig</code></td><td>Ali hat die Konfusionsmatrix der Testdaten ergänzt. Das war Issue #10.</td></tr>
                     <tr><td><code>asdf</code></td><td>Mia hat in <code>plan.md</code> die Abweichungen für KW 49 eingetragen.</td></tr>
                     <tr><td><code>Änderungen</code></td><td>Lena hat in ihrem Notebook eine Skalierung eingebaut und im Abschnitt „Tests“ drei Testfälle ergänzt.</td></tr>
                     <tr><td><code>Alle Dateien hochgeladen</code></td><td>Ben hat <code>notebook_ben.ipynb</code>, die <code>README.md</code> und ein Bild des Boards in einem Upload hochgeladen.</td></tr>

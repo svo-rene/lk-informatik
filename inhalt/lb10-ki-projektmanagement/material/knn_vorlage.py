@@ -34,7 +34,7 @@ def nachbarn(training, neu, k):
     paare = []
     for lied in training:
         paare.append([abstand(lied, neu), lied[2]])
-    paare.sort()
+    paare.sort()                              # ordnet die Paare nach ihrem ersten Eintrag
     return paare[0:k]
 
 
@@ -64,12 +64,12 @@ def trefferquote(training, pruefdaten, k):
 
 
 # ---------- Test 1: sieben Lieder, neues Lied bei (5, 5) ----------
-klein = [[2, 3, "ruhig"], [3, 5, "ruhig"], [4, 2, "ruhig"], [6, 6, "tanzbar"],
-         [7, 4, "tanzbar"], [8, 8, "tanzbar"], [5, 7, "ruhig"]]
+klein = [[6, 5, "tanzbar"], [4, 6, "ruhig"], [3, 4, "ruhig"], [8, 6, "tanzbar"],
+         [7, 2, "tanzbar"], [2, 2, "ruhig"], [8, 9, "tanzbar"]]
 print(nachbarn(klein, [5, 5], 3))           # Auftrag 1: erst vorhersagen, dann ausführen
 print(vorhersage(klein, [5, 5], 1))        # erwartete Ausgabe: tanzbar
 print(vorhersage(klein, [5, 5], 3))        # erwartete Ausgabe: ruhig
-print(vorhersage(klein, [5, 5], 5))        # erwartete Ausgabe: ruhig
+print(vorhersage(klein, [5, 5], 5))        # erwartete Ausgabe: tanzbar
 print(vorhersage(klein, [8, 7], 3))        # erwartete Ausgabe: tanzbar
 
 # ---------- Test 2: 60 Lieder aus der Datei ----------

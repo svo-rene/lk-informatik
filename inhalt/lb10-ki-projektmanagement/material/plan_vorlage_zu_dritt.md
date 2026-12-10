@@ -1,0 +1,78 @@
+# Projektplan
+
+Gruppe: Person A, Person B, Person C
+
+## Gantt-Diagramm (Soll)
+
+```mermaid
+gantt
+    dateFormat YYYY-MM-DD
+    axisFormat %d.%m.
+    %% ÄNDERN: Namen der Personen, Startdatum bei Paket 1, die drei Meilensteine.
+    %% ERGÄNZEN: Paket 11 und Paket 12 mit je einem Review (unten bei Person B).
+    %% "after r4" heißt: beginnt, wenn Review 4 fertig ist. Alles verschiebt sich dann von selbst.
+    %% Dauer in Kalendertagen: 1 Stunde Richtzeit etwa 2d, 2 Stunden etwa 3d, ein Review 1d.
+
+    section Alle
+    Paket 1 Grundlagen (alle)              :p1, 2030-01-07, 4d
+    Paket 7 k-NN-Programm in Thonny (alle) :p7, after r6, 3d
+
+    section Person A
+    Paket 4 Baum von Hand                  :p4, after p1, 3d
+    Review Paket 4                         :r4, after p4, 1d
+    Paket 5 Baum am Datensatz              :p5, after r4 r3, 2d
+    Review Paket 5                         :r5, after p5, 1d
+    Paket 10 Modell testen und einordnen   :p10, after r5 r8, 2d
+    Review Paket 10                        :r10, after p10, 1d
+
+    section Person B
+    Paket 6 k-NN von Hand                  :p6, after p1, 2d
+    Review Paket 6                         :r6, after p6, 1d
+    Paket 8 k-NN am Datensatz              :p8, after r6 r5, 2d
+    Review Paket 8                         :r8, after p8, 1d
+    %% Hier ergänzt ihr Paket 11 (braucht r3) und Paket 12 (braucht r10 und Paket 11).
+
+    section Person C
+    Pakete 2 und 3 Daten                   :p3, after p1, 3d
+    Review Pakete 2 und 3                  :r3, after p3, 1d
+    Paket 9 Neuronale Netze                :p9, after r3, 3d
+    Review Paket 9                         :r9, after p9, 1d
+
+    section Meilensteine
+    Check 1                                :milestone, 2030-01-18, 0d
+    Kurztest                               :milestone, 2030-01-21, 0d
+    Check 2                                :milestone, 2030-02-08, 0d
+```
+
+Prüft nach dem Ändern: Liegen die Reviews 4 und 6 vor dem Kurztest? Endet alles vor Check 2?
+
+## Ist: Abweichungen vom Plan
+
+| Woche | Was lief anders? | Was tun wir? |
+|-------|------------------|--------------|
+|       |                  |              |
+
+## Zuständigkeiten
+
+| Aufgabe | Person |
+|---------|--------|
+| Pakete 1 und 7 | alle |
+| Pakete 4, 5 und 10 | Person A |
+| Pakete 6, 8, 11 und 12 | Person B |
+| Pakete 2, 3 und 9 | Person C |
+| README.md pflegen | … |
+| plan.md pflegen | … |
+
+## Feste Zeiten
+
+| Was | Wann | Warum dieser Zeitpunkt? |
+|-----|------|-------------------------|
+| Kurzabgleich (5 min) | zu Beginn jeder Stunde | |
+| Review-Zeit | … | |
+
+## Risiken
+
+| Risiko | Gegenmaßnahme |
+|--------|---------------|
+| … | … |
+| … | … |
