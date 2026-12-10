@@ -382,6 +382,10 @@ def bereichseite(kurs, bereiche, b):
     teile = [f'<p class="pfad"><a href="{root}index.html">Überblick</a> › {e(b["nr"])}</p>',
              f'<h1><span class="h1-nr">{e(b["nr"])}</span> {e(b["titel"])}</h1>',
              f'<p class="unterzeile">{e(b["text"])}</p>']
+    einleitung = os.path.join(INHALT, b["slug"], "einleitung.html")      # optional: kurzer Einstieg für Schüler
+    if os.path.exists(einleitung):
+        with open(einleitung, encoding="utf-8") as f:
+            teile.append(f'<div class="bereich-einleitung">{f.read()}</div>')
     for i, k in enumerate(b["kapitel"]):
         teile.append(f'<details class="kap-block" data-kap="{b["slug"]}:{i}">'
                      f'<summary><h2><span class="h2-nr">{e(k["nr_anzeige"])}</span> {e(k["titel"])}</h2></summary><ul class="themenliste">')
