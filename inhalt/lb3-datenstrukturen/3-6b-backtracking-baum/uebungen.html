@@ -5,8 +5,21 @@
             <li><a href="../material/wanderwege.csv" download>wanderwege.csv</a> – das Wegenetz: von;nach;minuten</li>
             <li><a href="../material/wanderkarte.html" target="_blank" rel="noopener">Wanderkarte</a> – eine Tour selbst wandern und dem Computer beim Suchen zusehen</li>
             <li><a href="../material/nim_baum.py" download>nim_baum.py</a> – baut den Baum aller Spielverläufe eines Nim-Spiels auf und gibt ihn aus; die Methode <code>aaron_gewinnt</code> schreibst du selbst. Quelle der Aufgabe: Musteraufgaben für die schriftliche Abiturprüfung im Leistungskurs Informatik in Sachsen, Aufgabe C1 (<a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener">Sächsisches Staatsministerium für Kultus</a>, dort auch Originalvorlage und Musterlösung).</li>
-            <li><a href="../material/nim_baum_loesung.py" download>nim_baum_loesung.py</a> – die Lösung zu <code>nim_baum.py</code> zum Vergleichen. Schreibe erst deine eigene Methode und prüfe die Ausgabe für n = 4, sieh dann nach.</li>
         </ul>
+
+<details class="loesung-details" id="nim-loesung">
+            <summary>Lösung zu nim_baum.py</summary>
+            <p>Hast du <code>aaron_gewinnt</code> wirklich selbst geschrieben, bevor du in die Lösung schaust? Dann schreibe in das Feld:</p>
+            <p><em>Ich schwöre bei Ada Lovelace: selbst gelöst.</em></p>
+            <p><input type="text" id="nim-schwur" size="42" autocomplete="off" aria-label="Schwur eingeben"></p>
+            <p id="nim-datei" hidden><a href="../material/nim_baum_loesung.py" download>nim_baum_loesung.py</a> – vergleiche Zeile für Zeile: Wo wird angehängt, wo wieder entfernt, wo wird der Sieger geprüft?</p>
+            <script>
+                document.getElementById('nim-schwur').addEventListener('input', function () {
+                    var text = this.value.toLowerCase().replace(/[^a-zäöüß]/g, '');
+                    document.getElementById('nim-datei').hidden = (text !== 'ichschwörebeiadalovelaceselbstgelöst');
+                });
+            </script>
+        </details>
 
 <h2 id="weitere-aufgaben">Weitere Aufgaben</h2>
 
