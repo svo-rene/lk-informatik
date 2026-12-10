@@ -24,10 +24,10 @@
 <h2>1. Ein Baum wächst (MLU-Explain)</h2>
 <p><a href="https://mlu-explain.github.io/decision-tree/" target="_blank" rel="noopener">mlu-explain.github.io/decision-tree</a> <span class="klab-klein">| Sprache: Englisch | etwa 10 Minuten</span></p>
 <p>Eine Bildergeschichte zum Durchscrollen. Du siehst gleichzeitig den Baum und die Daten und findest heraus, was jeder Knoten mit den Daten macht.</p>
-<p class="klab-woerter">Wörter: <em>root node</em> = Wurzel | <em>decision node</em> = innerer Knoten | <em>leaf node</em> = Blatt | <em>split</em> = Aufteilung | <em>diameter</em> = Stammdurchmesser | <em>height</em> = Höhe | <em>apple, cherry, oak</em> = Apfelbaum, Kirschbaum, Eiche</p>
+<p class="klab-woerter">Wörter: <em>root node</em> = Wurzel | <em>decision node</em> = innerer Knoten | <em>leaf node</em> = Blatt | <em>split</em> = Aufteilung | <em>overfit</em> = Overfitting | <em>diameter</em> = Stammdurchmesser | <em>height</em> = Höhe | <em>apple, cherry, oak</em> = Apfelbaum, Kirschbaum, Eiche</p>
 <ol>
-    <li>Öffne die Seite und scrolle langsam. Links steht der Text, in der Mitte wächst der Entscheidungsbaum, rechts liegen die Daten: Jeder Punkt ist ein Baum mit zwei Merkmalen, die Farbe ist seine Klasse.</li>
-    <li>Mit jedem Abschnitt („Start Splitting“, „Split Some More“ …) kommt ein Knoten mit einem Schwellenwert dazu. Rechts erscheint dazu eine Trennlinie.</li>
+    <li>Öffne die Seite in einem breiten Fenster und scrolle langsam. Links steht der Text, in der Mitte wächst der Entscheidungsbaum, rechts liegen die Daten: Jeder Punkt ist ein Baum mit zwei Merkmalen, die Farbe ist seine Klasse.</li>
+    <li>Mit jedem Abschnitt („Start Splitting“, „Split Some More“ …) kommt ein Knoten mit einem Schwellenwert dazu. Rechts erscheint dazu eine Trennlinie. An den Ästen steht kein Ja oder Nein. So liest du den Baum: Ist die Bedingung im Knoten erfüllt, geht es nach links unten, sonst nach rechts unten. (Im Text steht bei der Wurzel „Diameter ≥ 0.45“ für die Eichen, im Knoten steht die Frage andersherum: „Diameter ≤ 0.45“.)</li>
     <li>Lies bis zum Abschnitt <strong>Don’t Go Too Deep!</strong> Was danach kommt (Entropie), brauchst du nicht: Unsere Seite wählt die Aufteilung mit der Fehlerzahl.</li>
 </ol>
 <figure class="klab-bild"><img src="../img/netz_baum_mlu.png" alt="MLU-Explain: links ein Entscheidungsbaum mit vier inneren Knoten zu Diameter und Height und den Blättern oak, cherry und apple, rechts ein Diagramm mit Punkten in drei Farben, das durch Linien in fünf Rechtecke geteilt ist" width="760" height="570" loading="lazy"><figcaption>Der fertige Baum und die Flächen, in die er das Diagramm teilt.</figcaption></figure>
@@ -47,10 +47,10 @@
 <p>Du setzt selbst Datenpunkte und lässt daraus einen Entscheidungsbaum lernen. Du findest heraus, was die Tiefe des Baums bewirkt.</p>
 <ol>
     <li>Öffne die Seite und schließe die Einführung mit <strong>Skip</strong>.</li>
-    <li>Wähle rechts oben eine Farbe (orange oder lila) und klicke in die weiße Fläche: Jeder Klick ist ein Datenpunkt dieser Klasse. Die Position links–rechts und oben–unten sind seine zwei Merkmale.</li>
+    <li>Wähle rechts oben eines der beiden Farbquadrate (orange oder lila, über den Kacheln mit den Verfahren) und klicke in die weiße Fläche: Jeder Klick ist ein Datenpunkt dieser Klasse. Die Position links–rechts und oben–unten sind seine zwei Merkmale.</li>
     <li>Setze etwa 15 orange Punkte in eine Ecke und etwa 15 lila Punkte in die gegenüberliegende Ecke. Setze dann drei „Ausreißer“: einzelne Punkte mitten in der Gruppe der anderen Farbe.</li>
-    <li>Wähle rechts <strong>Decision Tree</strong>, trage bei <strong>Max Tree Depth</strong> die Zahl 1 ein und klicke auf <strong>Train</strong>. Die Fläche wird eingefärbt: So würde der Baum einen neuen Punkt an dieser Stelle einordnen.</li>
-    <li>Wiederhole das mit den Tiefen 2, 3 und 8. <strong>Clear all</strong> löscht alle Punkte.</li>
+    <li>Wähle rechts <strong>Decision Tree</strong>, trage bei <strong>Max Tree Depth</strong> (größte Tiefe des Baums) die Zahl 1 ein und klicke auf <strong>Train</strong>. Die Fläche wird eingefärbt: So würde der Baum einen neuen Punkt an dieser Stelle einordnen.</li>
+    <li>Wiederhole das mit den Tiefen 2, 3 und 8: Zahl ändern und jedes Mal wieder auf <strong>Train</strong> klicken. Deine Punkte bleiben dabei liegen. <strong>Clear all</strong> löscht alle Punkte.</li>
 </ol>
 <div class="klab-paar">
 <figure class="klab-bild"><img src="../img/netz_baum_tiefe1.png" alt="ML Playground mit Decision Tree und Max Tree Depth 1: die Fläche ist durch eine senkrechte Grenze in eine orange und eine lila Hälfte geteilt, drei Punkte liegen in der falschen Hälfte" width="700" height="535" loading="lazy"><figcaption>Tiefe 1: eine einzige Grenze.</figcaption></figure>

@@ -24,13 +24,13 @@
 <h2>1. Katzen und Hunde aufteilen (MLU-Explain)</h2>
 <p><a href="https://mlu-explain.github.io/train-test-validation/" target="_blank" rel="noopener">mlu-explain.github.io/train-test-validation</a> <span class="klab-klein">| Sprache: Englisch | etwa 15 Minuten</span></p>
 <p>Eine Bildergeschichte zum Durchscrollen mit einer Grafik, die du bedienen kannst. Du findest heraus, wofür jede der drei Datenmengen gebraucht wird.</p>
-<p class="klab-woerter">Wörter: <em>training set</em> = Trainingsdaten | <em>validation set</em> = Validierungsdaten | <em>test set</em> = Testdaten | <em>feature</em> = Merkmal | <em>weight</em> = Gewicht | <em>fluffiness</em> = Flauschigkeit | <em>accuracy</em> = Genauigkeit</p>
+<p class="klab-woerter">Wörter: <em>training set</em> = Trainingsdaten | <em>validation set</em> = Validierungsdaten | <em>test set</em> = Testdaten | <em>feature</em> = Merkmal | <em>weight</em> = Gewicht | <em>fluffiness</em> = Flauschigkeit | <em>accuracy</em> = Genauigkeit | <em>decision boundary</em> = Grenze zwischen den Klassen | <em>neither</em> (in der Tabelle) = Modell „None“, also kein Merkmal | <em># cat right / wrong</em> = Anzahl richtig / falsch erkannter Katzen</p>
 <ol>
-    <li>Öffne die Seite und scrolle langsam nach unten. Die Grafik rechts ändert sich passend zum Text. Jedes Tier ist ein Datenpunkt mit zwei Merkmalen: Gewicht und Flauschigkeit.</li>
+    <li>Öffne die Seite in einem breiten Fenster (bei schmalem Fenster liegt der Text über der Grafik) und scrolle langsam nach unten. Die Grafik rechts ändert sich passend zum Text. Jedes Tier ist ein Datenpunkt mit zwei Merkmalen: Gewicht und Flauschigkeit. Die Abschnittsnamen in dieser Anleitung stehen in der Leiste ganz oben; dort ist der aktuelle Abschnitt unterstrichen.</li>
     <li>Abschnitt <strong>The Split</strong>: Die Tiere werden zufällig in drei Gruppen geteilt. Achte auf die Farben der drei Gruppen.</li>
-    <li>Abschnitt <strong>Model</strong>: Wähle oben bei „Model Features“ nacheinander <strong>None</strong>, <strong>Weight</strong>, <strong>Fluffiness</strong> und <strong>Both</strong>. Die schwarze Linie ist die Grenze, die das Modell aus den Trainingsdaten gelernt hat.</li>
+    <li>Abschnitt <strong>Model</strong>: Wähle oben bei „Model Features“ nacheinander <strong>None</strong>, <strong>Weight</strong>, <strong>Fluffiness</strong> und <strong>Both</strong>. Die schwarze Linie ist die Grenze, die das Modell aus den Trainingsdaten gelernt hat. Das Lernverfahren heißt hier <em>logistic regression</em> – wie es rechnet, brauchst du nicht.</li>
     <li>Abschnitt <strong>Validation Set</strong>: Klicke wieder alle vier Knöpfe an. Unter der Grafik kommt für jedes Modell eine Tabellenzeile dazu: richtig und falsch erkannte Katzen und Hunde und die Genauigkeit.</li>
-    <li>Abschnitt <strong>Test Set</strong>: Klicke noch einmal alle vier Knöpfe an. Jetzt kommen Zeilen für die Testdaten dazu.</li>
+    <li>Abschnitt <strong>Test Set</strong>: Klicke noch einmal alle vier Knöpfe an. Jetzt kommen Zeilen für die Testdaten dazu (erste Spalte: <em>test</em>). Die neueste Zeile steht oben. Ab fünf Zeilen musst du innerhalb der Tabelle scrollen, um alle zu sehen.</li>
 </ol>
 <figure class="klab-bild"><img src="../img/netz_mlu_validierung.png" alt="MLU-Explain: Abschnitt Validation Set mit Katzen- und Hundesymbolen entlang einer Achse Weight, einer senkrechten Trennlinie und darunter einer Tabelle mit richtig und falsch erkannten Tieren und der Genauigkeit 68,8 Prozent" width="1000" height="600" loading="lazy"><figcaption>Abschnitt „Validation Set“: oben die Auswahl der Merkmale, darunter die Tabelle mit der Genauigkeit.</figcaption></figure>
 <div class="klab-aufgabe">
@@ -45,15 +45,15 @@
 
 <div class="klab">
 <h2>2. Teachable Machine</h2>
-<p><a href="https://teachablemachine.withgoogle.com/train/image" target="_blank" rel="noopener">teachablemachine.withgoogle.com/train/image</a> <span class="klab-klein">| Sprache: Deutsch | etwa 25 Minuten | Webcam oder eigene Bilddateien</span></p>
+<p><a href="https://teachablemachine.withgoogle.com/train/image" target="_blank" rel="noopener">teachablemachine.withgoogle.com/train/image</a> <span class="klab-klein">| Sprache: Deutsch | etwa 30 Minuten | Webcam oder eigene Bilddateien</span></p>
 <p>Du trainierst ein Modell, das zwei Gegenstände auf Bildern unterscheidet, und liest danach Konfusionsmatrix und Genauigkeit ab. Du findest heraus, wie stark das Ergebnis von den Trainingsdaten abhängt.</p>
 <ol>
-    <li>Öffne die Seite. Benenne „Class 1“ und „Class 2“ mit dem Stift nach zwei Gegenständen, z. B. Stift und Schere.</li>
-    <li>Sammle je Klasse mindestens 30 Bilder: mit <strong>Webcam</strong> (Knopf gedrückt halten) oder mit <strong>Hochladen</strong>. Nimm nur Gegenstände auf, keine Gesichter.</li>
-    <li>Klappe im Kasten „Training“ <strong>Erweitert</strong> auf und klicke unten auf <strong>Details</strong>. Lass dieses Fenster offen.</li>
+    <li>Öffne die Seite. Die blauen Hinweisfenster, die zwischendurch aufgehen, schließt du mit dem Kreuz. Benenne „Class 1“ und „Class 2“ mit dem Stift nach zwei Gegenständen, z. B. Stift und Schere.</li>
+    <li>Sammle je Klasse mindestens 30 Bilder: mit <strong>Webcam</strong> (Zugriff auf die Kamera im Browser erlauben, dann <strong>Zum Aufnehmen halten</strong> gedrückt halten) oder mit <strong>Hochladen</strong>. Nimm nur Gegenstände auf, keine Gesichter. Speichere und exportiere nichts („Beispiele auf Drive speichern“ und „Modell exportieren“ brauchst du nicht).</li>
+    <li>Klappe im Kasten „Training“ <strong>Erweitert</strong> auf und klicke unten auf <strong>Details</strong>. Rechts geht ein Fenster auf. Lass es offen.</li>
     <li>Klicke auf <strong>Modell trainieren</strong> und warte, bis „Modell ist trainiert“ erscheint. Den Browser-Tab dabei nicht wechseln.</li>
     <li>Teste rechts in der <strong>Vorschau</strong> mit neuen Bildern. Unter „Ausgabe“ steht, wie sicher sich das Modell ist.</li>
-    <li>Im Fenster „Details“: Klicke auf <strong>Genauigkeit nach Klasse berechnen</strong> und <strong>Wahrheitsmatrix berechnen</strong> (Wahrheitsmatrix = Konfusionsmatrix). Die Kurven darunter zeigen Genauigkeit und Verlust pro Epoche – einmal für die Trainingsbilder (<em>acc</em>, <em>loss</em>) und einmal für die Bilder, die Teachable Machine vorher zum Testen beiseitegelegt hat (<em>test acc</em>, <em>test loss</em>).</li>
+    <li>Im Fenster „Details“: Klicke auf <strong>Genauigkeit nach Klasse berechnen</strong> und <strong>Wahrheitsmatrix berechnen</strong> (Wahrheitsmatrix = Konfusionsmatrix). Die Kurven darunter zeigen Genauigkeit und Verlust pro Epoche (Epoche = ein Durchgang durch alle Trainingsbilder; Verlust = Maß für den Fehler, kleiner ist besser) – einmal für die Trainingsbilder (<em>acc</em>, <em>loss</em>) und einmal für die Bilder, die Teachable Machine vorher zum Testen beiseitegelegt hat (<em>test acc</em>, <em>test loss</em>).</li>
 </ol>
 <figure class="klab-bild"><img src="../img/netz_tm_klassen.png" alt="Teachable Machine: zwei Klassen mit je acht hochgeladenen Bildern von Kreisen und Dreiecken, rechts der Kasten Training mit dem Knopf Modell trainieren" width="880" height="470" loading="lazy"><figcaption>Zwei Klassen mit Beispielbildern, rechts der Kasten „Training“.</figcaption></figure>
 <figure class="klab-bild"><img src="../img/netz_tm_details.png" alt="Teachable Machine, Fenster Details: Tabelle Genauigkeit pro Klasse, Wahrheitsmatrix mit vier Feldern und eine Kurve Verlust pro Epoche mit den Linien loss und test loss" width="800" height="470" loading="lazy"><figcaption>Fenster „Details“: Genauigkeit pro Klasse, Wahrheitsmatrix und Verlust pro Epoche.</figcaption></figure>
