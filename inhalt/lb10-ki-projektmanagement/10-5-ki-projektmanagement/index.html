@@ -3,7 +3,7 @@
 <h2>Projektauftrag</h2>
 
 <ol>
-            <li><strong>Gruppe und Thema:</strong> Ihr arbeitet zu zweit oder zu dritt an einem Thema aus der Liste unten. Jede Gruppe wählt ein anderes Thema.</li>
+            <li><strong>Gruppe und Thema:</strong> Ihr arbeitet zu zweit, zu dritt oder zu viert an einem Thema aus der Liste unten; am besten zu dritt. Jede Gruppe wählt ein anderes Thema.</li>
             <li><strong>Arbeitspakete:</strong> Das Projekt besteht aus zwölf Arbeitspaketen (Tabelle unten). Die Pakete 1 und 7 bearbeitet jede Person selbst. Alle anderen Pakete <strong>verteilt ihr in der Gruppe</strong>: Eine Person ist zuständig und gibt es danach ins Review: Die anderen lesen es und stellen ihre Fragen (Abschnitt „Arbeit verteilen, Review und Austausch“).</li>
             <li><strong>Planen:</strong> Die Pakete 1 bis 3 haben einen festen Termin. Für die Pakete 4 bis 12 legt ihr selbst fest, wann ihr sie bearbeitet: als Gantt-Diagramm in <code>plan.md</code> (Aufgabe 11.5.1) und als Karten auf eurem Board (Aufgabe 11.5.2).</li>
             <li><strong>Zusammenarbeiten:</strong> Alles liegt im Gruppenrepository (11.3). Ihr teilt euch Datensatz, Plan und Board. Jede Person hat ihr eigenes Notebook <code>notebook_&lt;vorname&gt;.ipynb</code>.</li>
@@ -42,9 +42,10 @@
         </ul>
 
 <table>
-            <tr><th>Beispiel</th><th>Person A</th><th>Person B</th><th>Person C</th></tr>
-            <tr><td>Gruppe zu dritt</td><td>4, 5, 10 (4 Std.)</td><td>6, 8, 11, 12 (4 Std.)</td><td>2, 3, 9 (4 Std.)</td></tr>
-            <tr><td>Gruppe zu zweit</td><td>2, 3, 4, 5, 10 (6 Std.)</td><td>6, 8, 9, 11, 12 (6 Std.)</td><td>–</td></tr>
+            <tr><th>Beispiel</th><th>Person A</th><th>Person B</th><th>Person C</th><th>Person D</th></tr>
+            <tr><td>Gruppe zu viert</td><td>4, 5 (3 Std.)</td><td>6, 8 (3 Std.)</td><td>2, 3, 11, 12 (3 Std.)</td><td>9, 10 (3 Std.)</td></tr>
+            <tr><td>Gruppe zu dritt</td><td>4, 5, 10 (4 Std.)</td><td>6, 8, 11, 12 (4 Std.)</td><td>2, 3, 9 (4 Std.)</td><td>–</td></tr>
+            <tr><td>Gruppe zu zweit</td><td>2, 3, 4, 5, 10 (6 Std.)</td><td>6, 8, 9, 11, 12 (6 Std.)</td><td>–</td><td>–</td></tr>
         </table>
 
 <h3>Das Review</h3>
@@ -88,41 +89,28 @@
 
 <h2>Themen und Datensätze</h2>
 
-<p>Die Datensätze 1 bis 4 sind in scikit-learn enthalten, ihr müsst also keine Datei hochladen. Sie enthalten <strong>keine personenbezogenen Daten</strong>. Woher die Daten stammen, gibt die Vorlage in Paket 2 unter „Herkunft“ aus. Das braucht ihr für Paket 11.</p>
+<p>Die Datensätze 1 bis 6 lädt die Vorlage von dieser Webseite, die Datensätze 7 bis 10 sind in scikit-learn enthalten. Ihr müsst also keine Datei hochladen. Nur ohne Internet ladet ihr die CSV-Datei aus der Tabelle zusammen mit dem Notebook in JupyterLite hoch. Alle Datensätze sind frei nutzbar und enthalten <strong>keine personenbezogenen Daten</strong>. Woher die Daten stammen, gibt die Vorlage in Paket 2 unter „Herkunft“ aus. Das braucht ihr für Paket 11.</p>
 
 <table>
             <tr><th>Nr.</th><th>Thema</th><th>Datensatz</th><th>Fragestellung</th><th>in der Vorlage</th></tr>
-            <tr><td>1</td><td>Weinsorten erkennen</td><td>178 Weinproben, 13 chemische Messwerte, 3 Rebsorten</td><td>Von welcher Rebsorte stammt ein Wein? Welche Messwerte verraten die Sorte?</td><td><code>'wein'</code></td></tr>
-            <tr><td>2</td><td>Handschrift lesen</td><td>1797 Bilder handgeschriebener Ziffern mit 8&nbsp;×&nbsp;8 Pixeln</td><td>Welche Ziffer zeigt das Bild? Welche Ziffern werden verwechselt, und warum? (So beginnt das automatische Lesen von Postleitzahlen.)</td><td><code>'ziffern'</code></td></tr>
-            <tr><td>3</td><td>Befunde einordnen</td><td>569 anonymisierte Gewebeproben, 30 Messwerte, gutartig oder bösartig (Achtung: Klasse 0 bedeutet bösartig)</td><td>Wie zuverlässig erkennt ein Modell bösartige Befunde, und welcher Fehler ist schlimmer?</td><td><code>'befunde'</code></td></tr>
-            <tr><td>4</td><td>Pflanzen bestimmen</td><td>150 Schwertlilien-Blüten, 4 Maße, 3 Arten</td><td>Reichen wenige Maße, um eine Pflanzenart sicher zu bestimmen, wie es Bestimmungs-Apps tun?</td><td><code>'iris'</code></td></tr>
-            <tr><td>5</td><td>Eigene Messreihe</td><td>selbst erhobene Messdaten ohne Personenbezug, z.&nbsp;B. aus einem Physik- oder Chemieexperiment, als CSV-Datei</td><td>nach Absprache mit eurer Lehrkraft</td><td><code>'csv'</code></td></tr>
+            <tr><td>1</td><td>Pinguine bestimmen<br><small>Biologie</small></td><td>344 Pinguine aus der Antarktis, 4 Körpermaße, 3 Arten, einige Werte fehlen (<a href="../material/daten/pinguine.csv" download>pinguine.csv</a>)</td><td>Erkennt ein Modell die Art an Schnabel, Flosse und Gewicht? Was macht ihr mit fehlenden Messwerten?</td><td><code>'pinguine'</code></td></tr>
+            <tr><td>2</td><td>Falschgeld erkennen<br><small>Technik und Sicherheit</small></td><td>1372 Bilder echter und gefälschter Scheine, 4 Bildmerkmale (<a href="../material/daten/banknoten.csv" download>banknoten.csv</a>)</td><td>Wie sicher trennt ein Modell echt und falsch? Welcher Fehler wäre für eine Bank schlimmer?</td><td><code>'banknoten'</code></td></tr>
+            <tr><td>3</td><td>Bewegung erkennen<br><small>Sport</small></td><td>2000 Handy-Messungen, 8 Sensorwerte, 6 Tätigkeiten von Gehen bis Liegen (<a href="../material/daten/bewegung.csv" download>bewegung.csv</a>)</td><td>Erkennt ein Modell aus den Handysensoren, was jemand gerade tut? Welche Tätigkeiten werden verwechselt?</td><td><code>'bewegung'</code></td></tr>
+            <tr><td>4</td><td>Herztöne beurteilen<br><small>Medizin</small></td><td>2126 Aufzeichnungen der Herztöne ungeborener Kinder, 9 Messwerte, normal, verdächtig oder krankhaft (<a href="../material/daten/herztoene.csv" download>herztoene.csv</a>)</td><td>Erkennt ein Modell auffällige Befunde? Wie oft übersieht es einen krankhaften Befund?</td><td><code>'herztoene'</code></td></tr>
+            <tr><td>5</td><td>Pulsare finden<br><small>Physik und Astronomie</small></td><td>2000 Radiosignale, 8 Merkmale, nur etwa 9 % Pulsare (<a href="../material/daten/pulsare.csv" download>pulsare.csv</a>)</td><td>Findet ein Modell die seltenen Pulsare zwischen den Störsignalen? Was sagt die Genauigkeit hier aus?</td><td><code>'pulsare'</code></td></tr>
+            <tr><td>6</td><td>Maschinenausfall vorhersagen<br><small>Technik, anspruchsvoll</small></td><td>2000 Arbeitsgänge einer Fräsmaschine, 6 Messwerte, nur etwa 3 % Ausfälle (<a href="../material/daten/maschinen.csv" download>maschinen.csv</a>)</td><td>Kann ein Modell Ausfälle vorhersagen, oder ist „nie Ausfall“ fast genauso gut?</td><td><code>'maschinen'</code></td></tr>
+            <tr><td>7</td><td>Weinsorten erkennen<br><small>Chemie</small></td><td>178 Weinproben, 13 chemische Messwerte, 3 Rebsorten</td><td>Von welcher Rebsorte stammt ein Wein? Welche Messwerte verraten die Sorte?</td><td><code>'wein'</code></td></tr>
+            <tr><td>8</td><td>Befunde einordnen<br><small>Medizin</small></td><td>569 anonymisierte Gewebeproben, 30 Messwerte, gutartig oder bösartig</td><td>Wie zuverlässig erkennt ein Modell bösartige Befunde, und welcher Fehler ist schlimmer?</td><td><code>'befunde'</code></td></tr>
+            <tr><td>9</td><td>Pflanzen bestimmen<br><small>Biologie</small></td><td>150 Schwertlilien-Blüten, 4 Maße, 3 Arten</td><td>Reichen wenige Maße, um eine Pflanzenart sicher zu bestimmen, wie es Bestimmungs-Apps tun?</td><td><code>'iris'</code></td></tr>
+            <tr><td>10</td><td>Handschrift lesen<br><small>Informatik</small></td><td>1797 Bilder handgeschriebener Ziffern mit 8&nbsp;×&nbsp;8 Pixeln</td><td>Welche Ziffer zeigt das Bild? Welche Ziffern werden verwechselt, und warum?</td><td><code>'ziffern'</code></td></tr>
         </table>
+
+<p class="klein">Quellen der Datensätze 1 bis 6: palmerpenguins (Horst, Hill, Gorman; CC0) sowie UCI Machine Learning Repository: Banknote Authentication, Human Activity Recognition Using Smartphones, Cardiotocography, HTRU2 und AI4I 2020 Predictive Maintenance (je CC BY 4.0). Für den Kurs gekürzt und mit deutschen Spaltennamen versehen.</p>
 
 <div class="hinweis">
             <details>
                 <summary>Hinweis: Was „keine personenbezogenen Daten“ bedeutet</summary>
-                <p>Keine Umfragen mit Namen, Klassen oder Wohnorten, keine Fotos von Personen, keine Noten oder Gesundheitsangaben von Mitschülerinnen und Mitschülern. Datensatz 3 enthält Messwerte von Gewebeproben ohne jeden Bezug zu einer Person. Bei einer eigenen Messreihe klärt ihr Datenquelle und Datenschutz <em>vor</em> Projektbeginn mit eurer Lehrkraft.</p>
-            </details>
-        </div>
-
-<div class="hinweis">
-            <details>
-                <summary>Hinweis: So muss eure CSV-Datei für Thema 5 aussehen</summary>
-                <pre class="darstellung"><code>laenge_cm,masse_g,dauer_s,klasse
-12.5,30.1,1.42,leicht
-12.7,58.4,1.40,schwer
-13.1,31.0,1.47,leicht</code></pre>
-                <ul>
-                    <li>Erste Zeile: Spaltennamen ohne Umlaute und Leerzeichen.</li>
-                    <li>Alle Spalten außer der Zielspalte enthalten nur Zahlen. Die Zielspalte enthält die Klasse (Wort oder Zahl).</li>
-                    <li>Mindestens 60 Zeilen und mindestens 10 Zeilen je Klasse, sonst lässt sich nicht sinnvoll aufteilen. Mehr ist besser: Bei 60 Zeilen bleiben nur je 12 für Validierung und Test, eine Zeile macht dann schon 8 % aus.</li>
-                    <li>Keine laufende Nummer, kein Datum und keine Uhrzeit als Spalte: Habt ihr nacheinander erst die eine, dann die andere Klasse gemessen, „erkennt“ das Modell die Klasse an der Nummer und nicht an den Messwerten.</li>
-                    <li>Schreibt die Klassen immer gleich (ohne Leerzeichen am Ende, gleiche Groß- und Kleinschreibung).</li>
-                    <li>Eine CSV aus Excel mit Semikolon und Dezimalkomma liest die Vorlage auch. In der Vorlage tragt ihr den Dateinamen und den Namen der Zielspalte ein.</li>
-                    <li>Die CSV-Datei kommt in den Hauptordner des Repositorys; die Person für die Pakete 2 und 3 pflegt sie. Sie muss bei jeder Sitzung zusammen mit dem Notebook in JupyterLite hochgeladen werden.</li>
-                    <li>Das Messen selbst kostet etwa zwei Unterrichtsstunden. Plant es vor Paket 2 als eigene Zeile im Gantt-Diagramm ein.</li>
-                </ul>
+                <p>Keine Umfragen mit Namen, Klassen oder Wohnorten, keine Fotos von Personen, keine Noten oder Gesundheitsangaben von Mitschülerinnen und Mitschülern. Die medizinischen Datensätze 4 und 8 enthalten Messwerte ohne jeden Bezug zu einer Person, die Bewegungsdaten in Datensatz 3 keine Angabe, wer gemessen wurde.</p>
             </details>
         </div>
 
@@ -131,7 +119,7 @@
 <p>Alle arbeiten mit derselben Vorlage: <a href="../notebooks/11-5_projektvorlage.ipynb" download>11-5_projektvorlage.ipynb herunterladen</a>. Speichere sie als <code>notebook_&lt;vorname&gt;.ipynb</code>. Das Notebook ist nach den Paketen 2, 3, 5, 8 und 10 gegliedert. Du trägst nur an den markierten Stellen ein:</p>
 
 <ul>
-            <li><code>DATENSATZ</code>: euer Thema, z.&nbsp;B. <code>'wein'</code> (bei Thema 5 zusätzlich <code>CSV_DATEI</code> und <code>ZIELSPALTE</code>),</li>
+            <li><code>DATENSATZ</code>: euer Thema, z.&nbsp;B. <code>'wein'</code> ,</li>
             <li>optional eine eigene Auswahl der <code>merkmale</code>,</li>
             <li><code>BAUM_TIEFE</code>: deine gewählte Tiefe des Entscheidungsbaums,</li>
             <li><code>KNN_K</code>: dein gewähltes k,</li>
