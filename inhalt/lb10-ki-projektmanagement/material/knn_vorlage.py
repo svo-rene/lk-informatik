@@ -64,8 +64,8 @@ def trefferquote(training, pruefdaten, k):
 
 
 # ---------- Test 1: sieben Lieder, neues Lied bei (5, 5) ----------
-klein = [[6, 5, "tanzbar"], [4, 6, "ruhig"], [3, 4, "ruhig"], [8, 6, "tanzbar"],
-         [7, 2, "tanzbar"], [2, 2, "ruhig"], [8, 9, "tanzbar"]]
+klein = [[2, 2, "ruhig"], [8, 9, "tanzbar"], [3, 4, "ruhig"], [7, 2, "tanzbar"],
+         [6, 5, "tanzbar"], [8, 6, "tanzbar"], [4, 6, "ruhig"]]
 print(nachbarn(klein, [5, 5], 3))           # Auftrag 1: erst vorhersagen, dann ausführen
 print(vorhersage(klein, [5, 5], 1))        # erwartete Ausgabe: tanzbar
 print(vorhersage(klein, [5, 5], 3))        # erwartete Ausgabe: ruhig

@@ -41,7 +41,7 @@ PYTHONIA = os.path.join(HIER, "..", "..", "..", "..", "pythonia")
 # Schnellzugriff oben rechts in der Kopfzeile (Text, Adresse, Tooltip)
 SCHNELLZUGRIFF = [
     ("inf7.eu", "https://inf7.eu", "inf7.eu"),
-    ("Git", "https://git.inf7.eu", "Git-Server (Forgejo)"),
+    ("Git", "https://git.inf7.eu", "Git-Server"),
     ("Jupyter", "https://jupyterlite.inf7.eu", "JupyterLite im Browser"),
     ("beste.schule", "https://beste.schule", "beste.schule"),
     ("Schullogin", "https://www.schullogin.de", "Schullogin (OPAL, LernSax …)"),
