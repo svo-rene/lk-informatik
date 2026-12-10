@@ -11,22 +11,23 @@ def abstand(p, q):
 
 def knn(trainingsdaten, punkt, k):
     liste = []
-    for (x, y, klasse) in trainingsdaten:
-        liste.append((abstand((x, y), punkt), klasse))
+    for daten in trainingsdaten:
+        liste.append([abstand(daten, punkt), daten[2]])
     liste.sort(reverse=True)
-    stimmen = {}
+    rot = 0
+    blau = 0
     for i in range(k):
-        klasse = liste[i][1]
-        stimmen[klasse] = stimmen.get(klasse, 0) + 1
-    beste = None
-    for klasse in stimmen:
-        if beste is None or stimmen[klasse] &gt; stimmen[beste]:
-            beste = klasse
-    return beste
+        if liste[i][1] == "Rot":
+            rot = rot + 1
+        else:
+            blau = blau + 1
+    if rot &gt; blau:
+        return "Rot"
+    return "Blau"
 
-daten = [(1, 1, "Rot"), (2, 4, "Rot"), (3, 6, "Rot"), (6, 5, "Blau"),
-         (7, 3, "Blau"), (8, 8, "Blau"), (4, 1, "Rot")]
-print(knn(daten, (5, 5), 3))</code></pre>
+daten = [[1, 1, "Rot"], [2, 4, "Rot"], [3, 6, "Rot"], [6, 5, "Blau"],
+         [7, 3, "Blau"], [8, 8, "Blau"], [4, 1, "Rot"]]
+print(knn(daten, [5, 5], 3))</code></pre>
                 <ol>
                     <li>Finde die beiden Fehler. Erkläre jeweils, welche Auswirkung der Fehler hat, und korrigiere ihn.</li>
                     <li>Teste das korrigierte Programm mit folgenden Fällen und trage die tatsächliche Ausgabe ein:
@@ -35,13 +36,13 @@ print(knn(daten, (5, 5), 3))</code></pre>
                                 <tr><th>Eingabe</th><th>erwartete Ausgabe</th><th>tatsächliche Ausgabe</th></tr>
                             </thead>
                             <tbody>
-                                <tr><td><code>knn(daten, (5, 5), 1)</code></td><td><code>Blau</code></td><td></td></tr>
-                                <tr><td><code>knn(daten, (5, 5), 3)</code></td><td><code>Blau</code></td><td></td></tr>
-                                <tr><td><code>knn(daten, (5, 5), 5)</code></td><td><code>Rot</code></td><td></td></tr>
+                                <tr><td><code>knn(daten, [5, 5], 1)</code></td><td><code>Blau</code></td><td></td></tr>
+                                <tr><td><code>knn(daten, [5, 5], 3)</code></td><td><code>Blau</code></td><td></td></tr>
+                                <tr><td><code>knn(daten, [5, 5], 5)</code></td><td><code>Rot</code></td><td></td></tr>
                             </tbody>
                         </table>
                     </li>
-                    <li>Bei k = 4 steht es 2 : 2. Welche Klasse gibt das korrigierte Programm aus? Begründe am Code, welche Gleichstandsregel aus Abschnitt 3.4 es dadurch (zufällig) umsetzt.</li>
+                    <li>Bei k = 4 steht es 2 : 2. Welche Klasse gibt das korrigierte Programm aus? Begründe am Code. Vergleiche mit der Regel aus Abschnitt 3.4 (k um 1 verringern): Liefert sie hier dasselbe Ergebnis? Begründe, ob das immer so ist.</li>
                 </ol>
             </details>
         </div>
@@ -60,7 +61,7 @@ print(knn(daten, (5, 5), 3))</code></pre>
                     </tbody>
                 </table>
                 <ol>
-                    <li>Erkläre, warum die Trainings-Accuracy bei k = 1 zwangsläufig 100&nbsp;% beträgt.</li>
+                    <li>Erkläre, warum die Trainings-Accuracy bei k = 1 meist 100&nbsp;% beträgt. Nenne einen Fall, in dem sie darunter liegt.</li>
                     <li>Deute die Werte bei k = 501. Was sagt das Modell hier vermutlich für jedes Bild vorher?</li>
                     <li>Empfiehl begründet ein k. Verwende die Begriffe Overfitting und Underfitting. Begründe auch, warum im Test nur ungerade Werte vorkommen.</li>
                 </ol>

@@ -21,7 +21,7 @@
 <div class="aufgabe">
             <details>
                 <summary>Aufgabe 10.7.2: Einfluss der Abstandsmetrik <span class="niveau">AFB III</span></summary>
-                <p>Wiederhole den 1. Durchlauf des Arbeitsblatts mit dem <strong>Manhattan-Abstand</strong> (Startzentren wieder C und F) und führe den Algorithmus bis zur Konvergenz fort. Vergleiche das Endergebnis mit Aufgabe 10.7.1 und erkläre, warum man mit dem Manhattan-Abstand eigentlich den Median statt des Mittelwerts verwenden sollte.</p>
+                <p>Wiederhole Aufgabe 10.7.1 mit dem <strong>Manhattan-Abstand</strong> (Startzentren wieder C und F) und führe den Algorithmus bis zur Konvergenz fort. Vergleiche das Endergebnis mit Aufgabe 10.7.1 und erkläre, warum man mit dem Manhattan-Abstand eigentlich den Median statt des Mittelwerts verwenden sollte.</p>
             </details>
         </div>
 
@@ -36,11 +36,11 @@
                     <li>Ausgabe der finalen Clusterzuordnungen und Cluster-Zentrenpositionen</li>
                     <li>Einlesen von Datenpunkten aus einer CSV-Datei</li>
                 </ol>
-                <p>Teste den Algorithmus mit einer selbst erstellten Liste an Datenpunkten, z.&nbsp;B. den Punkten A bis H aus dem Arbeitsblatt.</p>
+                <p>Teste den Algorithmus mit einer selbst erstellten Liste an Datenpunkten, z.&nbsp;B. den Punkten A bis H aus Aufgabe 10.7.1.</p>
             </details>
         </div>
 
-<h2 id="zum-ueben">Zum Üben zu Hause</h2>
+<h2 id="zum-ueben">Zum Üben</h2>
 
 <div class="aufgabe">
             <details>
@@ -62,15 +62,15 @@
                     <li><code>zuordnen(punkte, zentren)</code> gibt eine Liste zurück, die für jeden Punkt den Index des nächstgelegenen Zentrums enthält.</li>
                     <li><code>neue_zentren(punkte, zuordnung, k)</code> gibt die Liste der neuen Zentren (Mittelwerte) zurück.</li>
                 </ul>
-                <p>Teste mit den Punkten aus Beispiel 2: <code>punkte = [(1, 1), (2, 1), (1, 3), (5, 4), (6, 5), (6, 3)]</code></p>
+                <p>Teste mit den Punkten aus Beispiel 2: <code>punkte = [[1, 1], [2, 1], [1, 3], [5, 4], [6, 5], [6, 3]]</code> (jeder Punkt ist eine Liste <code>[x, y]</code>)</p>
                 <table>
                     <thead>
                         <tr><th>Eingabe</th><th>erwartete Ausgabe</th><th>tatsächliche Ausgabe</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td><code>zuordnen(punkte, [(1, 1), (2, 1)])</code></td><td><code>[0, 1, 0, 1, 1, 1]</code></td><td></td></tr>
-                        <tr><td><code>neue_zentren(punkte, [0, 1, 0, 1, 1, 1], 2)</code></td><td><code>[(1.0, 2.0), (4.75, 3.25)]</code></td><td></td></tr>
-                        <tr><td><code>zuordnen(punkte, [(1.0, 2.0), (4.75, 3.25)])</code></td><td><code>[0, 0, 0, 1, 1, 1]</code></td><td></td></tr>
+                        <tr><td><code>zuordnen(punkte, [[1, 1], [2, 1]])</code></td><td><code>[0, 1, 0, 1, 1, 1]</code></td><td></td></tr>
+                        <tr><td><code>neue_zentren(punkte, [0, 1, 0, 1, 1, 1], 2)</code></td><td><code>[[1.0, 2.0], [4.75, 3.25]]</code></td><td></td></tr>
+                        <tr><td><code>zuordnen(punkte, [[1.0, 2.0], [4.75, 3.25]])</code></td><td><code>[0, 0, 0, 1, 1, 1]</code></td><td></td></tr>
                     </tbody>
                 </table>
                 <p class="tipp">Überlege, was passiert, wenn einem Zentrum kein einziger Punkt zugeordnet wird, und fange diesen Fall ab.</p>

@@ -12,6 +12,8 @@ gantt
     %% ERGÄNZEN: Paket 11 und Paket 12 mit je einem Review (unten bei Person B).
     %% "after r4" heißt: beginnt, wenn Review 4 fertig ist. Alles verschiebt sich dann von selbst.
     %% Dauer in Kalendertagen: 2 Tage je Stunde Richtzeit (1/2 Stunde = 1d), ein Review 1d.
+    %% Paket 7 machen alle neben ihren eigenen Paketen. Wer in diesen Tagen zwei Balken hat, plant dort mehr Tage ein.
+    %% Fällt ein Review auf ein Wochenende, findet es in der nächsten festen Review-Zeit statt.
 
     section Alle
     Paket 1 Grundlagen (alle)              :p1, 2030-01-07, 4d
@@ -30,7 +32,7 @@ gantt
     Review Paket 6                         :r6, after p6, 1d
     Paket 8 k-NN am Datensatz              :p8, after r6 r5, 3d
     Review Paket 8                         :r8, after p8, 1d
-    %% Hier ergänzt ihr Paket 11 (braucht r3) und Paket 12 (braucht r10 und p11), je mit Review.
+    %% Hier ergänzt ihr Paket 11 (braucht r3) und Paket 12 (braucht r10 und r11), je mit Review.
     %% So sieht eine Zeile aus:  Paket 11 Bias untersuchen :p11, after r3, 1d
 
     section Person C

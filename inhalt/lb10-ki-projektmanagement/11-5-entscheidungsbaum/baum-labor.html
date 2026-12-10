@@ -81,7 +81,7 @@
         <tr><td><code>Temperatur &lt;= 11.0</code></td><td>der Test. Stimmt er, geht es nach <strong>links</strong>, sonst nach rechts. Ein Blatt hat diese Zeile nicht.</td></tr>
         <tr><td><code>gini = 0.5</code></td><td>wie gemischt die Klassen hier sind: 0 heißt rein, je größer, desto gemischter. Die Bibliothek benutzt diesen Wert statt der Fehlerzahl.</td></tr>
         <tr><td><code>samples = 12</code></td><td>so viele Trainingsdatensätze kommen in diesem Knoten an.</td></tr>
-        <tr><td><code>value = [6, 6]</code></td><td>wie viele davon zu jeder Klasse gehören, in der Reihenfolge der Klassen (hier: ja, nein).</td></tr>
+        <tr><td><code>value = [6, 6]</code></td><td>wie viele davon zu jeder Klasse gehören, in der Reihenfolge der Klassen (hier: ja, nein; im Titanic-Notebook: nicht überlebt, überlebt).</td></tr>
         <tr><td><code>class = ja</code></td><td>die Mehrheitsklasse. Das wäre die Vorhersage, wenn der Baum hier aufhört. Bei Gleichstand steht hier die erste Klasse.</td></tr>
     </tbody>
 </table>
@@ -103,7 +103,7 @@
     function zaehle(nummern) {
         var ja = 0, nein = 0, i;
         for (i = 0; i < nummern.length; i++) { if (klasse(nummern[i]) === 'ja') { ja++; } else { nein++; } }
-        return { ja: ja, nein: nein, fehler: Math.min(ja, nein), mehrheit: ja === nein ? 'Gleichstand (dann gilt die Mehrheit im Knoten darüber)' : (ja > nein ? 'ja' : 'nein') };
+        return { ja: ja, nein: nein, fehler: Math.min(ja, nein), mehrheit: ja === nein ? 'Gleichstand (in der Wurzel keine Vorhersage möglich, sonst gilt die Mehrheit im Knoten darüber)' : (ja > nein ? 'ja' : 'nein') };
     }
     function teile(nummern, m) {
         var zweige = [], namen = [], i, wert, pos;

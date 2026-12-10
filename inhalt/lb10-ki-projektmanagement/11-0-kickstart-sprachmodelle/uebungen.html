@@ -28,26 +28,26 @@
                     <li>„Hier ist die Notenliste unseres Kurses mit Namen. Berechne den Durchschnitt und sag mir, wer unter 5 Punkten liegt.“</li>
                     <li>„Formuliere eine Entschuldigung für die Klausur. Ich habe seit Montag eine Magen-Darm-Grippe, mein Arzt ist Dr. Müller in Pieschen.“</li>
                     <li>Während der Leistungskontrolle am Rechner fragt Max nach der Lösung von Aufgabe 2.</li>
-                    <li>„Schreib mir den kompletten Code für die Hausaufgabe 2.2.5 Insertion Sort.“</li>
+                    <li>„Schreib mir den kompletten Code für die Aufgabe 2.2.5 Insertion Sort.“</li>
                 </ol>
             </details>
         </div>
 
-<h2 id="zum-ueben">Zum Üben zu Hause</h2>
+<h2 id="zum-ueben">Zum Üben</h2>
 
 <div class="aufgabe">
             <details>
                 <summary>Aufgabe 10.0.4: Top-k-Auswahl programmieren <span class="niveau">AFB II</span></summary>
                 <p>Viele Sprachmodelle ziehen nur aus den k wahrscheinlichsten Tokens. Deren Wahrscheinlichkeiten werden dazu neu normiert, damit sie wieder zusammen 1 ergeben.</p>
                 <ol>
-                    <li>Schreibe eine Funktion <code>top_k(kandidaten, wahrscheinlichkeiten, k)</code>, die eine Liste von Paaren <code>(kandidat, neue_wahrscheinlichkeit)</code> zurückgibt, absteigend sortiert nach Wahrscheinlichkeit.</li>
+                    <li>Schreibe eine Funktion <code>top_k(kandidaten, wahrscheinlichkeiten, k)</code>, die eine Liste aus Listen <code>[kandidat, neue_wahrscheinlichkeit]</code> zurückgibt. Die Kandidaten sind schon absteigend nach Wahrscheinlichkeit sortiert – du musst also nicht selbst sortieren.</li>
                     <li>Prüfe deine Funktion mit den Werten aus Beispiel 3 (T = 1) und dieser Testfalltabelle. Ergänze die Spalte „tatsächliche Ausgabe“.</li>
                 </ol>
                 <table class="gitter">
                     <thead><tr><th>Eingabe k</th><th>erwartete Ausgabe (gerundet)</th><th>tatsächliche Ausgabe</th></tr></thead>
                     <tbody>
-                        <tr><td>2</td><td>[('Dresden', 0.818), ('Leipzig', 0.182)]</td><td></td></tr>
-                        <tr><td>1</td><td>[('Dresden', 1.0)]</td><td></td></tr>
+                        <tr><td>2</td><td>[['Dresden', 0.818], ['Leipzig', 0.182]]</td><td></td></tr>
+                        <tr><td>1</td><td>[['Dresden', 1.0]]</td><td></td></tr>
                         <tr><td>4</td><td>alle vier, Werte wie in Beispiel 3</td><td></td></tr>
                         <tr><td>10 (größer als Anzahl)</td><td>alle vier, Werte wie in Beispiel 3</td><td></td></tr>
                         <tr><td>0 (Randfall)</td><td>[]</td><td></td></tr>
@@ -74,17 +74,17 @@
 <div class="aufgabe">
             <details>
                 <summary>Aufgabe 10.0.9: Was ein langer Chat kostet <span class="niveau">AFB II/III</span></summary>
-                <p>Lena stellt in <em>einem</em> schulKI-Chat nacheinander fünf Fragen zu verschiedenen Hausaufgaben. Nimm vereinfacht an:</p>
+                <p>Lena stellt in <em>einem</em> schulKI-Chat nacheinander fünf Fragen zu verschiedenen Übungsaufgaben. Nimm vereinfacht an:</p>
                 <ul>
                     <li>Jede ihrer Fragen hat 50 Tokens, jede Antwort 300 Tokens.</li>
-                    <li>Bei jeder neuen Frage werden die bisherigen Nachrichten (Fragen und Antworten) mitgeschickt, höchstens aber die letzten 6.</li>
+                    <li>Bei jeder neuen Frage werden die bisherigen Nachrichten (Fragen und Antworten) mitgeschickt, höchstens aber die letzten 6 (vereinfacht; schulKI schickt tatsächlich die letzten 7 mit).</li>
                     <li>Verbraucht werden alle mitgeschickten Tokens plus die Tokens der neuen Frage und der Antwort.</li>
                 </ul>
                 <ol>
                     <li>Berechne den Tokenverbrauch für jede der fünf Fragen und insgesamt.</li>
                     <li>Berechne den Verbrauch, wenn Lena für jede Frage einen neuen Chat beginnt, und vergleiche.</li>
                     <li>Bei der fünften Frage bezieht sich Lena auf die Antwort zu ihrer ersten Frage („Wie war das noch mal mit …?“). Erkläre, warum das schiefgehen kann.</li>
-                    <li>Neue Konten bei schulKI erhalten 200&nbsp;000 Tokens zum Testen. Berechne, wie viele solcher Fünf-Fragen-Chats damit möglich wären. Leite eine begründete Empfehlung für das Arbeiten mit schulKI ab.</li>
+                    <li>Neue Lehrkraft-Konten bei schulKI erhalten 200&nbsp;000 Tokens zum Testen. Berechne, wie viele solcher Fünf-Fragen-Chats damit möglich wären. Leite eine begründete Empfehlung für das Arbeiten mit schulKI ab.</li>
                 </ol>
             </details>
         </div>
