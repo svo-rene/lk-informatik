@@ -7,15 +7,43 @@
             <li><a href="../material/nim_baum.py" download>nim_baum.py</a> – baut den Baum aller Spielverläufe eines Nim-Spiels auf und gibt ihn aus; die Methode <code>aaron_gewinnt</code> schreibst du selbst. Quelle der Aufgabe: Musteraufgaben für die schriftliche Abiturprüfung im Leistungskurs Informatik in Sachsen, Aufgabe C1 (<a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener">Sächsisches Staatsministerium für Kultus</a>, dort auch Originalvorlage und Musterlösung).</li>
         </ul>
 
+<h2 id="nim-spiel">Abituraufgabe: Nim-Spiel</h2>
+
+<div class="aufgabe" id="a-3-6b-7">
+            <details open>
+                <summary>Aufgabe 3.6b.7: Nim-Spiel – alle Spielverläufe im Baum <span class="niveau">AFB II–III</span></summary>
+                <p class="git-datei"><strong>Dateien:</strong> <code>nim_spiel.py</code> – neu anlegen (Teil 1) · <code>nim_baum.py</code> – Vorlage von oben (Teile 3 und 4)</p>
+                <p>Auf dem Tisch liegen n Hölzer. Aaron und Berta nehmen abwechselnd 1, 2 oder 3 Hölzer weg. Aaron beginnt. Wer an der Reihe ist und kein Holz mehr nehmen kann, hat verloren.</p>
+                <p>Die Aufgabe stammt aus den Musteraufgaben für die schriftliche Abiturprüfung im Leistungskurs Informatik in Sachsen, Aufgabe C1 (<a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener">Sächsisches Staatsministerium für Kultus</a>). Die Teile 3 und 4 arbeiten mit einer eigenen Vorlage für den Kurs. In Klammern stehen die Bewertungseinheiten aus dem Abitur und die Zeit im Unterricht.</p>
+                <ol>
+                    <li><strong>Das Spiel für zwei</strong> (12 BE, 20 min)<br>Aaron und Berta spielen am Computer gegeneinander. Zu Beginn wird eingegeben, wie viele Hölzer auf dem Tisch liegen. Danach gibt abwechselnd ein Spieler ein, wie viele Hölzer er nimmt. Erlaubt sind nur 1, 2 oder 3 Hölzer und höchstens so viele, wie noch liegen. Jede andere Zahl wird nicht angenommen, und derselbe Spieler gibt erneut ein. Am Ende gibt das Programm aus, wer gewonnen hat. Du kannst davon ausgehen, dass immer eine ganze Zahl eingegeben wird.<br><strong>Implementiere</strong> das Spiel in einer neuen Datei <code>nim_spiel.py</code>. Achte auf Kommentare und sinnvolle Variablennamen.<br>So kann ein Spiel aussehen:
+<pre><code>Wie viele Hölzer liegen zu Beginn auf dem Tisch? 5
+Es liegen 5 Hölzer auf dem Tisch.
+Aaron, wie viele Hölzer nimmst du? 4
+Das geht nicht.
+Aaron, wie viele Hölzer nimmst du? 2
+Es liegen 3 Hölzer auf dem Tisch.
+Berta, wie viele Hölzer nimmst du? 3
+Es liegt kein Holz mehr auf dem Tisch.
+Aaron kann nicht mehr ziehen. Berta hat gewonnen.</code></pre></li>
+                    <li><strong>Alle Spielverläufe als Baum</strong> (3 BE, 10 min)<br>Für n = 4 sollen alle möglichen Spielverläufe in einem Baum dargestellt werden. Sichtbar sein müssen: die Hölzer zu Spielbeginn, die Hölzer nach jedem Zug, wer am Zug ist, alle möglichen Spielverläufe und jeweils der Sieger.<br><strong>Skizziere</strong> diesen Baum in deinem Hefter.</li>
+                    <li><strong>Das Programm lesen</strong> (2 BE, 7 min)<br>Öffne die Vorlage <code>nim_baum.py</code>. Die Methode <code>baue</code> der Klasse <code>Baum</code> erzeugt den Baum aller Spielverläufe.<br><strong>Ermittle</strong>, wie oft <code>baue</code> beim Aufruf <code>baum = Baum(3)</code> insgesamt aufgerufen wird und wie viele dieser Aufrufe rekursiv sind, also aus <code>baue</code> selbst kommen.</li>
+                    <li><strong>Alle Spielverläufe, bei denen Aaron gewinnt</strong> (18 BE, 30 min)<br>Das Programm soll alle Spielverläufe ausgeben, bei denen Aaron gewinnt. Ein Spielverlauf ist ein Weg von der Wurzel zu einem Blatt. Der Parameter <code>weg</code> ist die Liste der Hölzerzahlen auf diesem Weg, zum Beispiel <code>[4, 3, 2, 0]</code>. Die Funktion <code>zeige_verlauf(weg)</code> gibt einen solchen Weg als Text aus, sie ist vorgegeben. Der erste Aufruf <code>baum.aaron_gewinnt(baum.wurzel, [])</code> steht schon im Hauptprogramm.<br><strong>Implementiere</strong> in <code>nim_baum.py</code> die Methode <code>aaron_gewinnt(knoten, weg)</code> der Klasse <code>Baum</code>. Die richtige Ausgabe für n = 4 steht am Ende der Datei, es sind drei Spielverläufe.</li>
+                </ol>
+                <p class="tipp">Zu Teil 4: Du kennst das Muster von den Wanderwegen: hingehen, weitergehen, zurückgehen. Neu ist nur die Frage am Blatt: Wer hat gewonnen?</p>
+                <p><strong>Schon fertig?</strong> In <code>nim_baum.py</code> stehen Aufgabe b (Spielverläufe zählen) und Aufgabe c (Kann, wer am Zug ist, den Sieg erzwingen?).</p>
+            </details>
+        </div>
+
 <details class="loesung-details" id="nim-loesung">
-            <summary>Lösung zu nim_baum.py</summary>
+            <summary>Lösungen zur Nim-Aufgabe</summary>
             <p>Hast du die Aufgabe wirklich selbst gelöst, bevor du in die Lösung schaust? Dann schreibe in das Feld:</p>
             <p><em>Ich schwöre bei Ada Lovelace: selbst gelöst.</em></p>
             <p><input type="text" id="nim-schwur" size="42" autocomplete="off" aria-label="Schwur eingeben"></p>
             <div id="nim-datei" hidden>
                 <ul>
-                    <li><a href="../material/nim_spiel_loesung.py" download>nim_spiel_loesung.py</a> – Teil 1.1: das Spiel für zwei mit Eingabeprüfung. Prüfe an deinem Programm: Wird 0, 4 oder „mehr als noch liegen“ abgelehnt?</li>
-                    <li><a href="../material/nim_baum_loesung.py" download>nim_baum_loesung.py</a> – Teil 1.4: <code>aaron_gewinnt</code>. Vergleiche Zeile für Zeile: Wo wird angehängt, wo wieder entfernt, wo wird der Sieger geprüft?</li>
+                    <li><a href="../material/nim_spiel_loesung.py" download>nim_spiel_loesung.py</a> – Teil 1: das Spiel für zwei mit Eingabeprüfung. Prüfe an deinem Programm: Wird 0, 4 oder „mehr als noch liegen“ abgelehnt?</li>
+                    <li><a href="../material/nim_baum_loesung.py" download>nim_baum_loesung.py</a> – Teil 4: <code>aaron_gewinnt</code>, dazu Aufgabe b und c. Vergleiche Zeile für Zeile: Wo wird angehängt, wo wieder entfernt, wo wird der Sieger geprüft?</li>
                 </ul>
             </div>
             <script>
