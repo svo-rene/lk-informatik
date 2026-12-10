@@ -91,6 +91,7 @@
             <li>Reiter <strong>„Projekte“</strong> → <strong>„Neues Projekt“</strong>.</li>
             <li>Titel eintragen, z.&nbsp;B. „Board KI-Projekt“.</li>
             <li>Bei <strong>„Vorlage“</strong> <strong>„Einfaches Kanban“</strong> wählen → <strong>„Projekt erstellen“</strong>. Das Board hat dann vier Spalten: <strong>Backlog</strong> (alles, was noch offen ist), <strong>To Do</strong> (was ihr als Nächstes schaffen wollt), <strong>In Progress</strong> (woran gerade jemand arbeitet) und <strong>Done</strong> (erledigt).</li>
+            <li>Oben rechts auf <strong>„Neue Spalte“</strong> klicken, als Titel <strong>„Review“</strong> eintragen und <strong>„Spalte erstellen“</strong> klicken. Die neue Spalte steht ganz rechts. Zieht sie an ihrem Titel zwischen „In Progress“ und „Done“. Dort liegen Pakete, die fertig sind und von den anderen noch gelesen werden (Seite 11.5, Abschnitt „Das Review“).</li>
         </ol>
 
 <figure>
@@ -151,15 +152,15 @@ Gruppe: Lena, Tom, Ali
 
 <ol>
             <li>Reiter <strong>„Issues“</strong> → <strong>„Neues Issue“</strong>.</li>
-            <li><strong>Titel:</strong> Nummer und Name des Pakets, z.&nbsp;B. „Paket 5: Baum am eigenen Datensatz“.</li>
-            <li><strong>Beschreibung:</strong> was zu tun ist und woran man erkennt, dass das Paket erledigt ist. <code>- [ ]</code> vor einer Zeile ergibt ein Kästchen zum Abhaken. Bei Paketen, die alle bearbeiten oder die übergeben werden, bekommt jede Person ein Kästchen:
-                <pre class="darstellung"><code>Entscheidungsbaum am eigenen Datensatz trainieren, Tiefe anpassen.
+            <li><strong>Titel:</strong> Nummer und Name des Pakets, z.&nbsp;B. „Paket 4: Entscheidungsbaum von Hand“.</li>
+            <li><strong>Beschreibung:</strong> was zu tun ist und woran man erkennt, dass das Paket erledigt ist. <code>- [ ]</code> vor einer Zeile ergibt ein Kästchen zum Abhaken. Bei den Paketen, die alle bearbeiten oder zu denen alle den Selbsttest machen (1, 4, 6, 7 und 9), bekommt jede Person ein Kästchen:
+                <pre class="darstellung"><code>Kursseite 10.4 erarbeiten: Einführung, Übungen, Selbsttest.
 
-Erledigt, wenn: Tiefe gewählt, Deutung zu Paket 5 geschrieben.
+Erledigt, wenn: Hefter geführt, Review gemacht, alle haben den Selbsttest bestanden.
 
-- [ ] Lena
-- [ ] Tom
-- [ ] Ali</code></pre>
+- [ ] Lena (zuständig)
+- [ ] Tom (nach dem Review)
+- [ ] Ali (nach dem Review)</code></pre>
             </li>
             <li>Rechts jeweils auf das <strong>Zahnrad</strong> klicken: bei <strong>„Projekte“</strong> euer Board wählen, bei <strong>„Zuständige“</strong> die zuständige Person (bei den Paketen 1 und 7 alle), und bei <strong>„Fällig am“</strong> den Termin aus eurem Gantt-Diagramm.</li>
             <li>Mit <strong>„Vorschau“</strong> kontrollieren, dann <strong>„Issue erstellen“</strong>. Die Karte erscheint auf dem Board in der Spalte „Backlog“.</li>
@@ -176,11 +177,11 @@ Erledigt, wenn: Tiefe gewählt, Deutung zu Paket 5 geschrieben.
 
 <h3>5.1 Aufgabe nehmen</h3>
 
-<p>Öffnet das Board (Reiter „Projekte“). Sobald jemand aus der Gruppe mit einem Paket anfängt, zieht ihr die Karte mit der Maus nach <strong>„In Progress“</strong>. So sieht jeder, woran gerade gearbeitet wird.</p>
+<p>Öffnet das Board (Reiter „Projekte“). Sobald jemand aus der Gruppe mit einem Paket anfängt, zieht ihr die Karte mit der Maus nach <strong>„In Progress“</strong>. So sieht jeder, woran gerade gearbeitet wird. Ist ein verteiltes Paket fertig, kommt die Karte nach <strong>„Review“</strong>.</p>
 
 <figure>
-            <img src="../img/git_47_board_sprint.jpg" alt="Board KI-Projekt mit vier Spalten: Backlog mit den Paketen 7 bis 12, To Do mit den Paketen 5 und 6, In Progress mit Paket 4 und Zähler 1 / 2, Done mit den erledigten Paketen; jede Karte mit Nummer, Zähler der Kästchen und Bildern der zuständigen Personen" style="max-width:100%; border:1px solid #ccc">
-            <figcaption>Bild 5: Das Board mitten im Projekt. Jede Karte zeigt, wie viele Kästchen schon abgehakt sind (z.&nbsp;B. 1 / 2), und unten rechts, wer zuständig ist.</figcaption>
+            <img src="../img/git_47_board_sprint.jpg" alt="Board KI-Projekt mit fünf Spalten: Backlog mit den Paketen 7 bis 12, To Do mit Paket 5, In Progress mit Paket 6, Review mit Paket 4 und Zähler 1 / 2, Done mit den erledigten Paketen; jede Karte mit Nummer, Zähler der Kästchen und Bild der zuständigen Person, bei Paket 1 und Paket 7 mit zwei Bildern" style="max-width:100%; border:1px solid #ccc">
+            <figcaption>Bild 5: Das Board mitten im Projekt. Jede Karte zeigt, wie viele Kästchen schon abgehakt sind (z.&nbsp;B. 1 / 2), und unten rechts, wer zuständig ist. Paket 4 ist fertig und wartet in „Review“ darauf, dass die andere Person es liest. Paket 7 bearbeiten alle, deshalb stehen dort zwei Bilder.</figcaption>
         </figure>
 
 <h3>5.2 Am Notebook arbeiten und hochladen</h3>
@@ -210,10 +211,14 @@ Erledigt, wenn: Tiefe gewählt, Deutung zu Paket 5 geschrieben.
 <h3>5.3 Aufgabe abschließen</h3>
 
 <ol>
-            <li>Im Issue dein <strong>Kästchen anklicken</strong>, sobald du das Paket erledigt oder nach der Übergabe verstanden hast. Die nächsten beiden Schritte folgen erst, wenn alle Kästchen abgehakt sind.</li>
+            <li><strong>Verteiltes Paket abgeben:</strong> Stand hochladen, Karte nach <strong>„Review“</strong> ziehen und unten im Issue als Kommentar schreiben, was die anderen ansehen sollen.</li>
+            <li><strong>Review:</strong> Die anderen lesen das Paket und schreiben Fragen und Anmerkungen als Kommentar ins selbe Issue. Die zuständige Person antwortet dort oder im Gespräch (Seite 11.5, Abschnitt „Das Review“).</li>
+            <li>Im Issue dein <strong>Kästchen anklicken</strong>, sobald du das Paket erledigt oder nach dem Review verstanden hast. Die nächsten beiden Schritte folgen erst, wenn alle Kästchen abgehakt sind.</li>
             <li>Unten einen kurzen Kommentar schreiben, was erledigt ist, und <strong>„Mit Kommentar schließen“</strong> klicken.</li>
             <li>Auf dem Board die Karte nach <strong>„Done“</strong> ziehen.</li>
         </ol>
+
+<p>Bei den Paketen 1 und 7 arbeiten alle selbst. Dort entfallen die Schritte 1 und 2.</p>
 
 <figure>
             <img src="../img/git_46_issue_erledigt.jpg" alt="Issue Repository und Board anlegen #1 mit rotem Etikett Geschlossen, drei abgehakten Kästchen und darunter dem Verlauf: selbst zugewiesen, zum Projekt hinzugefügt, aus einem Commit referenziert" style="max-width:100%; border:1px solid #ccc">
@@ -258,11 +263,13 @@ gantt
     tickInterval 1week
 
     section Start
-    Pakete 1 bis 3            :done, 2026-11-27, 7d
+    Paket 1 Grundlagen (alle)           :done, 2026-11-27, 7d
+    Pakete 2 und 3 Daten (Richter)      :done, 2026-11-27, 7d
 
     section Entscheidungsbaum
-    Paket 4 Baum von Hand     :active, 2026-12-04, 7d
-    Paket 5 Baum am Datensatz :2026-12-11, 3d
+    Paket 4 Baum von Hand (Richter)     :active, 2026-12-04, 7d
+    Review Paket 4 (alle)               :2026-12-11, 1d
+    Paket 5 Baum am Datensatz (Richter) :2026-12-11, 3d
 
     section Meilensteine
     Kurztest                  :milestone, 2026-12-14, 0d
@@ -270,13 +277,13 @@ gantt
     Check 2                   :milestone, 2027-01-08, 0d
 ```</code></pre>
 
-<p>Das Beispiel zeigt nur den Anfang: Die Pakete 6 bis 12 fehlen, und alle Termine und Dauern sind ausgedacht. Die Termine für Kurztest und Checks nennt euch eure Lehrkraft. Die ersten fünf Zeilen und die letzte Zeile übernehmt ihr unverändert. Ändern müsst ihr nur:</p>
+<p>Das Beispiel zeigt nur den Anfang: Die Pakete 6 bis 12 fehlen, und alle Termine und Dauern sind ausgedacht. Hinter jedem Paket steht in Klammern, wer zuständig ist. Nach einem verteilten Paket folgt eine Zeile für das Review (Seite 11.5). Die Termine für Kurztest und Checks nennt euch eure Lehrkraft. Die ersten fünf Zeilen und die letzte Zeile übernehmt ihr unverändert. Ändern müsst ihr nur:</p>
 
 <table>
             <thead><tr><th>Zeile</th><th>Bedeutung</th></tr></thead>
             <tbody>
                 <tr><td><code>section Entscheidungsbaum</code></td><td>ein Abschnitt für zusammengehörige Pakete, dazu einer für die Meilensteine</td></tr>
-                <tr><td><code>Paket 5 Baum am Datensatz :2026-12-11, 3d</code></td><td>ein Arbeitspaket: Name, Doppelpunkt, <strong>Start</strong> (Jahr-Monat-Tag), <strong>Dauer</strong> in Tagen (<code>7d</code> = eine Woche)</td></tr>
+                <tr><td><code>Paket 5 Baum am Datensatz (Richter) :2026-12-11, 3d</code></td><td>ein Arbeitspaket: Name mit zuständiger Person in Klammern, Doppelpunkt, <strong>Start</strong> (Jahr-Monat-Tag), <strong>Dauer</strong> in Tagen (<code>7d</code> = eine Woche)</td></tr>
                 <tr><td><code>done,</code> vor dem Datum</td><td>fertig (grauer Balken)</td></tr>
                 <tr><td><code>active,</code> vor dem Datum</td><td>läuft gerade (heller Balken)</td></tr>
                 <tr><td>nichts davor</td><td>geplant (dunkler Balken)</td></tr>
@@ -289,12 +296,12 @@ gantt
 <p class="tipp">Die Dauer zählt Kalendertage, nicht Unterrichtsstunden, und Wochenenden zählen mit. Rechnet eure Richtzeiten deshalb erst in Unterrichtstage um: Was schafft ihr in der Doppelstunde am Montag, was in den drei Stunden am Freitag? Beispiel: Ein Paket mit 2 Stunden Richtzeit, das ihr am Freitag beginnt, ist am selben Tag fertig: <code>1d</code>. Ein Paket mit 4 Stunden, das ihr am Montag beginnt, wird erst am Freitag fertig: Montag bis Freitag sind <code>5d</code>.</p>
 
 <figure>
-            <img src="../img/git_45_gantt_code.jpg" alt="plan.md im Bearbeitungsmodus mit dem Mermaid-Gantt-Code: Abschnitte Start, Entscheidungsbaum und Meilensteine mit den Paketen 1 bis 5, Kurztest, Check 1 und Check 2" style="max-width:100%; border:1px solid #ccc">
+            <img src="../img/git_45_gantt_code.jpg" alt="plan.md im Bearbeitungsmodus mit dem Mermaid-Gantt-Code: Abschnitte Start, Entscheidungsbaum und Meilensteine mit den Paketen 1 bis 5 samt zuständiger Person, einer Zeile Review, Kurztest, Check 1 und Check 2; darüber die Tabellen Zuständigkeiten und Feste Zeiten" style="max-width:100%; border:1px solid #ccc">
             <figcaption>Bild 9: Der Gantt-Text in <code>plan.md</code>, bearbeitet im Browser mit dem Stift.</figcaption>
         </figure>
 
 <figure>
-            <img src="../img/git_44_gantt.jpg" alt="Gezeichnetes Gantt-Diagramm mit grauem fertigem Balken für die Pakete 1 bis 3, hellem laufendem Balken für Paket 4, dunklem geplantem Balken für Paket 5, roter Linie für heute und Rauten für Kurztest, Check 1 und Check 2; darunter die Tabelle Ist: Abweichungen vom Plan" style="max-width:100%; border:1px solid #ccc">
+            <img src="../img/git_44_gantt.jpg" alt="Gezeichnetes Gantt-Diagramm mit grauen fertigen Balken für Paket 1 und die Pakete 2 und 3, hellem laufendem Balken für Paket 4, dunklen geplanten Balken für das Review und Paket 5, jeweils mit der zuständigen Person in Klammern, roter Linie für heute und Rauten für Kurztest, Check 1 und Check 2; darüber die Tabelle Feste Zeiten mit Kurzabgleich und Review, darunter die Tabelle Ist: Abweichungen vom Plan" style="max-width:100%; border:1px solid #ccc">
             <figcaption>Bild 10: So zeichnet git.inf7.eu das Diagramm. Die rote Linie ist heute.</figcaption>
         </figure>
 
@@ -310,10 +317,23 @@ gantt
 
 | Aufgabe | Person |
 |---------|--------|
+| Pakete 1 und 7 | alle |
+| Pakete 2 und 3 | … |
+| Pakete 4 und 5 | … |
+| Pakete 6 und 8 | … |
+| Paket 9 | … |
+| Paket 10 | … |
 | Paket 11 | … |
 | Paket 12 | … |
 | README.md pflegen | … |
 | plan.md pflegen | … |
+
+## Feste Zeiten
+
+| Was | Wann | Dauer |
+|-----|------|-------|
+| Kurzabgleich | zu Beginn jeder Stunde | 5 min |
+| Review | … | 20 min |
 
 ## Risiken
 

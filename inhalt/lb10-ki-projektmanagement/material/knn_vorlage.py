@@ -1,8 +1,9 @@
 # k-Nächste-Nachbarn ohne Bibliothek
 # Die Datei lieder.csv muss im selben Ordner liegen.
 #
-# Fertig sind: einlesen, abstand, trefferquote und die Tests ganz unten.
-# Deine Aufgabe ist die Funktion vorhersage.
+# Fast alles ist fertig. Du liest das Programm, sagst Ausgaben vorher,
+# füllst eine Lücke in vorhersage und änderst danach einzelne Stellen.
+# Die Aufträge stehen in Aufgabe 10.5.8.
 
 
 def einlesen(dateiname):
@@ -27,26 +28,30 @@ def abstand(p, q):
     return summe ** 0.5
 
 
+def nachbarn(training, neu, k):
+    # gibt die k nächsten Nachbarn von neu zurück,
+    # jeder Nachbar ist eine Liste [abstand, klasse]
+    paare = []
+    for lied in training:
+        paare.append([abstand(lied, neu), lied[2]])
+    paare.sort()
+    return paare[0:k]
+
+
 def vorhersage(training, neu, k):
     # Gibt die Klasse zurück ("ruhig" oder "tanzbar"), die unter den
     # k nächsten Nachbarn von neu am häufigsten vorkommt.
-    # training: Liste von Liedern [tempo, lautstaerke, klasse]
-    # neu:      ein Lied, von dem nur Tempo und Lautstärke benutzt werden
-    #
-    # Gehe vor wie in Beispiel 1 der Einführung: Abstand zu jedem
-    # Trainingslied bestimmen, nach Abstand ordnen, bei den k nächsten
-    # die Klassen zählen. k ist in den Tests immer ungerade, bei zwei
-    # Klassen gibt es deshalb keinen Gleichstand.
-    #
-    # Kontrolle für Test 1, neues Lied (5, 5), nach Abstand geordnet:
-    #     1.41 tanzbar | 2.0 ruhig | 2.0 ruhig | 2.24 tanzbar | 3.16 ruhig | ...
-    # Gib deine geordnete Liste zum Vergleich mit print aus.
-    #
-    # Hilfe: Eine Liste aus Listen lässt sich mit sort() nach dem
-    # ersten Eintrag ordnen:
-    #     paare = [[3.2, "b"], [1.5, "a"]]
-    #     paare.sort()          ->  [[1.5, "a"], [3.2, "b"]]
-    return ""        # hier steht später deine Lösung
+    # k ist in den Tests immer ungerade, bei zwei Klassen gibt es
+    # deshalb keinen Gleichstand.
+    ruhig = 0
+    tanzbar = 0
+    for nachbar in nachbarn(training, neu, k):
+        if nachbar[1] == "ruhig":
+            ruhig = ruhig + 1
+        else:
+            tanzbar = tanzbar + 1
+    # LÜCKE (Auftrag 3): Gib die Klasse zurück, die häufiger gezählt wurde.
+    return ""
 
 
 def trefferquote(training, pruefdaten, k):
@@ -61,6 +66,7 @@ def trefferquote(training, pruefdaten, k):
 # ---------- Test 1: sieben Lieder, neues Lied bei (5, 5) ----------
 klein = [[2, 3, "ruhig"], [3, 5, "ruhig"], [4, 2, "ruhig"], [6, 6, "tanzbar"],
          [7, 4, "tanzbar"], [8, 8, "tanzbar"], [5, 7, "ruhig"]]
+print(nachbarn(klein, [5, 5], 3))           # Auftrag 1: erst vorhersagen, dann ausführen
 print(vorhersage(klein, [5, 5], 1))        # erwartete Ausgabe: tanzbar
 print(vorhersage(klein, [5, 5], 3))        # erwartete Ausgabe: ruhig
 print(vorhersage(klein, [5, 5], 5))        # erwartete Ausgabe: ruhig

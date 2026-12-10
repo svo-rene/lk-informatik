@@ -33,18 +33,21 @@
 
 <div class="aufgabe">
             <details>
-                <summary>Aufgabe 10.5.8: k-NN selbst programmieren <span class="niveau">AFB II</span></summary>
-                <p>Eine Musik-App ordnet Lieder nach Tempo und Lautstärke (je 0 bis 10) als „ruhig“ oder „tanzbar“ ein. In der Vorlage sind das Einlesen der Datei, die Abstandsfunktion und die Berechnung der Trefferquote (so heißt hier die Genauigkeit) fertig. Es fehlt die Funktion, die ein neues Lied einordnet.</p>
+                <summary>Aufgabe 10.5.8: Ein k-NN-Programm lesen, ergänzen und ändern <span class="niveau">AFB II</span></summary>
+                <p>Eine Musik-App ordnet Lieder nach Tempo und Lautstärke (je 0 bis 10) als „ruhig“ oder „tanzbar“ ein. Das Programm dazu ist fast fertig. Du musst es nicht neu schreiben: Du liest es, sagst Ausgaben vorher, füllst eine Lücke und änderst einzelne Stellen.</p>
                 <p><strong>Vorlagen</strong> (beide Dateien in denselben Ordner speichern, mit Thonny öffnen):</p>
                 <ul>
                     <li><a href="../material/knn_vorlage.py" download>knn_vorlage.py</a></li>
                     <li><a href="../material/lieder.csv" download>lieder.csv</a> – 60 Lieder mit Tempo, Lautstärke und Klasse</li>
                 </ul>
                 <ol>
-                    <li>Implementiere die Funktion <code>vorhersage(training, neu, k)</code>. Sie gibt die Klasse zurück, die unter den k nächsten Nachbarn von <code>neu</code> am häufigsten vorkommt.</li>
-                    <li>Führe das Programm aus und vergleiche jede Ausgabe mit dem Kommentar „erwartete Ausgabe“ in derselben Zeile.</li>
-                    <li>Vergleiche die drei Trefferquoten für k = 1, k = 5 und k = 15. Wähle ein k und begründe deine Wahl. Die Prüfdaten dienen hier also als Validierungsdaten (Seite 10.3).</li>
-                    <li>Erläutere, warum die Trefferquote auf den Prüfdaten und nicht auf den Trainingsdaten berechnet wird. Gib an, welche Daten man zusätzlich braucht, um das gewählte k am Ende ehrlich zu bewerten.</li>
+                    <li><strong>Vorhersagen:</strong> Lies die Funktionen <code>abstand</code> und <code>nachbarn</code>. Notiere im Hefter, was die Zeile <code>print(nachbarn(klein, [5, 5], 3))</code> ausgibt, ohne das Programm zu starten. Rechne dazu die Abstände von Hand. Führe das Programm danach aus und vergleiche.</li>
+                    <li><strong>Untersuchen:</strong> Erkläre mit je einem Satz, warum in jedem Paar der Abstand vorn steht, was <code>paare.sort()</code> bewirkt und was <code>paare[0:k]</code> zurückgibt. Setze dann ein <code>#</code> vor <code>paare.sort()</code>, führe das Programm aus und beschreibe, welche Lieder jetzt als „Nachbarn“ gelten. Entferne das <code>#</code> wieder.</li>
+                    <li><strong>Ergänzen:</strong> Fülle die Lücke in <code>vorhersage</code>, sodass die Funktion die häufigere Klasse zurückgibt. Führe das Programm aus und vergleiche jede Ausgabe mit dem Kommentar „erwartete Ausgabe“ in derselben Zeile.</li>
+                    <li><strong>Ändern:</strong> Ergänze in Test 2 zwei Zeilen für k = 3 und k = 9 (Kontrolle: 0.75 und 0.7).</li>
+                    <li><strong>Ändern:</strong> Ändere <code>abstand</code> so, dass die Funktion den Manhattan-Abstand berechnet (Summe der Beträge der Koordinatendifferenzen, vgl. Seite 10.7, Abschnitt 2.2; <code>abs(x)</code> liefert den Betrag). Kontrolle für Test 2 mit k = 1, 5 und 15: 0.5, 0.8 und 0.7. Stelle danach den euklidischen Abstand wieder her.</li>
+                    <li><strong>Deuten:</strong> Vergleiche die Trefferquoten (so heißt hier die Genauigkeit) für die verschiedenen k. Wähle ein k und begründe deine Wahl. Die Prüfdaten dienen hier also als Validierungsdaten (Seite 10.3).</li>
+                    <li><strong>Deuten:</strong> Erläutere, warum die Trefferquote auf den Prüfdaten und nicht auf den Trainingsdaten berechnet wird. Gib an, welche Daten man zusätzlich braucht, um das gewählte k am Ende ehrlich zu bewerten.</li>
                 </ol>
             </details>
         </div>
