@@ -215,6 +215,7 @@ def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema
 # ---------------------------------------------------------------------------
 # Werkzeugseite: füllt sich beim Bauen von selbst aus den Inhalten
 #  - interaktive Zusatzseiten (thema.json: "zusatz": true, optional "beschreibung")
+#    "versteckt": true = wird gebaut, hat aber keinen eigenen Reiter (verlinkt von der Sammelseite "sammel": true)
 #  - Sortierlabor (<div class="sortierlabor" data-verfahren="…">)
 #  - eingebettete Übungen von LearningApps und H5P (<iframe>)
 #  - Lernspiele aus kurs.json ("lernspiele")
@@ -250,7 +251,7 @@ def werkzeuge_sammeln(bereiche):
                 roh = lies(pfad)
                 link = f'{b["slug"]}/{t["slug"]}/{s["datei"]}'
                 thema = f'{t["nr"]} {t["titel"]}'
-                if s.get("zusatz") and "übung" not in s["titel"].lower():
+                if s.get("zusatz") and not s.get("sammel") and "übung" not in s["titel"].lower():
                     text = s.get("beschreibung")
                     if not text:
                         m = re.search(r"<p[^>]*>(.*?)</p>", roh, re.S)
@@ -392,7 +393,7 @@ def bereichseite(kurs, bereiche, b):
                      f'<summary><h2><span class="h2-nr">{e(k["nr_anzeige"])}</span> {e(k["titel"])}</h2></summary><ul class="themenliste">')
         for t in k["themen_meta"]:
             marken = "".join(f'<span class="marke-klein m-{"zusatz" if s.get("zusatz") else s["datei"][:-5]}">{e(s["titel"])}</span>'
-                             for s in t["seiten"][1:])
+                             for s in t["seiten"][1:] if not s.get("versteckt"))
             schl = " ".join(k for _, eintraege in themen_ziele(b, t) for k, _ in eintraege)
             stand = f' data-ziele="{schl}"' if schl else ""
             teile.append(f'<li{stand}><a href="{t["slug"]}/index.html"><span class="t-nr">{e(t["nr"])}</span> {e(t["titel"])}</a>{marken}</li>')
@@ -610,14 +611,17 @@ def themenseite(kurs, bereiche, b, t, seite, vorher, nachher):
     roh = rechnungen(lies(pfad))
     reiter = []
     for s in t["seiten"]:
-        aktiv = ' class="aktiv" aria-current="page"' if s is seite else ""
+        if s.get("versteckt"):
+            continue
+        ist = s is seite or (seite.get("versteckt") and s.get("sammel"))
+        aktiv = ' class="aktiv" aria-current="page"' if ist else ""
         z = ' <span class="zusatz-marke">interaktiv</span>' if s.get("zusatz") else ""
         anz = len(re.findall(r"<summary[^>]*>\s*Aufgabe\b", lies(os.path.join(INHALT, b["slug"], t["slug"], s["datei"]))))
         zahl = f' <span class="r-zahl">{anz}</span>' if anz and not s.get("zusatz") else ""
         reiter.append(f'<a{aktiv} href="{s["datei"]}">{e(s["titel"])}{zahl}{z}</a>')
     weiter = ""
     if seite["datei"] == "index.html" and len(t["seiten"]) > 1:
-        links = "".join(f'<a class="weiter-link" href="{s["datei"]}">{e(s["titel"])} →</a>' for s in t["seiten"][1:])
+        links = "".join(f'<a class="weiter-link" href="{s["datei"]}">{e(s["titel"])} →</a>' for s in t["seiten"][1:] if not s.get("versteckt"))
         weiter = f'<div class="weiter-kasten"><p><strong>Weiter mit diesem Thema</strong></p>{links}</div>'
     nav = '<nav class="blaettern" aria-label="Themen blättern">'
     nav += (f'<a class="zurueck" href="../{vorher["slug"]}/index.html"><small>← Vorheriges Thema</small>{e(themenname(vorher))}</a>' if vorher else "")
@@ -628,7 +632,7 @@ def themenseite(kurs, bereiche, b, t, seite, vorher, nachher):
 <h1><span class="h1-nr">{e(t["nr"])}</span> {e(t["titel"])}</h1>
 <nav class="reiter" aria-label="Teile dieses Themas">{"".join(reiter)}</nav>
 <div class="seiteninhalt{" immer-hell" if seite.get("zusatz") else ""}" id="seiteninhalt">
-{zusatz_leiste(seite) if seite.get("zusatz") else ""}
+{zusatz_leiste(seite) if seite.get("zusatz") and not seite.get("sammel") else ""}
 {roh}
 </div>
 {ziele_html(b, t) if seite["datei"] == "index.html" else ""}

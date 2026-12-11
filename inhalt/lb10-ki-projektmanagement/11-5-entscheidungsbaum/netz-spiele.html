@@ -16,12 +16,10 @@
     .klab-woerter { font-size: 0.92rem; color: var(--text-2, #555); }
 </style>
 
-<p>Zwei Visualisierungen aus dem Netz, beide ohne Anmeldung im Browser. In der ersten wächst ein Entscheidungsbaum Schritt für Schritt aus Daten. In der zweiten setzt du selbst Datenpunkte und lässt Bäume mit verschiedener Tiefe lernen. Zu jedem Angebot gibt es eine kurze Anleitung und eine Aufgabe.</p>
-
-<p class="klab-hefter-start" style="border-left:5px solid var(--akzent);background:var(--bg-weich);border-radius:8px;padding:.6rem 1rem"><strong>Hefter bereitlegen:</strong> Schreib die Überschrift der Seite in deinen Hefter. Die Antworten auf die Aufgaben auf dieser Seite schreibst du darunter – kurz, in ganzen Sätzen. Was davon das Wichtigste ist, steht ganz unten im Kasten „Das gehört in den Hefter“.</p>
+<p>Eine Visualisierung aus dem Netz, ohne Anmeldung im Browser. Darin wächst ein Entscheidungsbaum Schritt für Schritt aus Daten. Es gibt eine kurze Anleitung und eine Aufgabe.</p>
 
 <div class="klab">
-<h2>1. Ein Baum wächst (MLU-Explain)</h2>
+<h2 id="baum">Ein Baum wächst (MLU-Explain)</h2>
 <p><a href="https://mlu-explain.github.io/decision-tree/" target="_blank" rel="noopener">mlu-explain.github.io/decision-tree</a> <span class="klab-klein">| Sprache: Englisch | etwa 10 Minuten</span></p>
 <p>Eine Bildergeschichte zum Durchscrollen. Du siehst gleichzeitig den Baum und die Daten und findest heraus, was jeder Knoten mit den Daten macht.</p>
 <p class="klab-woerter">Wörter: <em>root node</em> = Wurzel | <em>decision node</em> = innerer Knoten | <em>leaf node</em> = Blatt | <em>split</em> = Aufteilung | <em>overfit</em> = Overfitting | <em>diameter</em> = Stammdurchmesser | <em>height</em> = Höhe | <em>apple, cherry, oak</em> = Apfelbaum, Kirschbaum, Eiche</p>
@@ -39,39 +37,4 @@
     <p class="klab-klein">Antwort in den Hefter.</p>
 </div>
 <p class="klab-klein">Quelle: „Decision Trees“ von Jared Wilber und Lucía Santamaría (MLU-Explain, Amazon), <a href="https://mlu-explain.github.io/decision-tree/" target="_blank" rel="noopener">mlu-explain.github.io/decision-tree</a>. Bildschirmfoto von der Seite.</p>
-</div>
-
-<div class="klab">
-<h2>2. Eigene Punkte, eigener Baum (ML Playground)</h2>
-<p><a href="https://ml-playground.com/" target="_blank" rel="noopener">ml-playground.com</a> <span class="klab-klein">| Sprache: Englisch (wenige Knöpfe) | etwa 15 Minuten</span></p>
-<p>Du setzt selbst Datenpunkte und lässt daraus einen Entscheidungsbaum lernen. Du findest heraus, was die Tiefe des Baums bewirkt.</p>
-<ol>
-    <li>Öffne die Seite und schließe die Einführung mit <strong>Skip</strong>.</li>
-    <li>Wähle rechts oben eines der beiden Farbquadrate (orange oder lila, über den Kacheln mit den Verfahren) und klicke in die weiße Fläche: Jeder Klick ist ein Datenpunkt dieser Klasse. Die Position links–rechts und oben–unten sind seine zwei Merkmale.</li>
-    <li>Setze etwa 15 orange Punkte in eine Ecke und etwa 15 lila Punkte in die gegenüberliegende Ecke. Setze dann drei „Ausreißer“: einzelne Punkte mitten in der Gruppe der anderen Farbe.</li>
-    <li>Wähle rechts <strong>Decision Tree</strong>, trage bei <strong>Max Tree Depth</strong> (größte Tiefe des Baums) die Zahl 1 ein und klicke auf <strong>Train</strong>. Die Fläche wird eingefärbt: So würde der Baum einen neuen Punkt an dieser Stelle einordnen.</li>
-    <li>Wiederhole das mit den Tiefen 2, 3 und 8: Zahl ändern und jedes Mal wieder auf <strong>Train</strong> klicken. Deine Punkte bleiben dabei liegen. <strong>Clear all</strong> löscht alle Punkte.</li>
-</ol>
-<div class="klab-paar">
-<figure class="klab-bild"><img src="../img/netz_baum_tiefe1.png" alt="ML Playground mit Decision Tree und Max Tree Depth 1: die Fläche ist durch eine senkrechte Grenze in eine orange und eine lila Hälfte geteilt, drei Punkte liegen in der falschen Hälfte" width="700" height="535" loading="lazy"><figcaption>Tiefe 1: eine einzige Grenze.</figcaption></figure>
-<figure class="klab-bild"><img src="../img/netz_baum_tiefe8.png" alt="ML Playground mit Decision Tree und Max Tree Depth 8: zusätzlich ein schmaler lila Streifen und ein oranges Rechteck um die einzelnen Punkte" width="700" height="535" loading="lazy"><figcaption>Tiefe 8 mit denselben Punkten.</figcaption></figure>
-</div>
-<div class="klab-aufgabe">
-    <p class="klab-titel">Aufgabe 2</p>
-    <p>Setze die Punkte wie in Schritt 3, also mit drei Ausreißern. Trainiere den Baum mit Max Tree Depth 1, 2, 3 und 8. Zähle nach jedem Training, wie viele deiner Punkte auf einer Fläche der falschen Farbe liegen (Fehlerzahl), und trage Tiefe und Fehlerzahl in eine Tabelle ein. Skizziere die Flächen für Tiefe 1 und Tiefe 8.</p>
-    <p><strong>Beurteile</strong></p>
-    <p>mithilfe deiner Tabelle und der beiden Skizzen, welche Tiefe für <em>neue</em> Datenpunkte am besten geeignet ist.</p>
-    <p class="klab-klein">Antwort in den Hefter.</p>
-</div>
-<p class="klab-klein">Quelle: „Machine Learning Playground“ von Joseph Chuang, <a href="https://ml-playground.com/" target="_blank" rel="noopener">ml-playground.com</a> (Quelltext: <a href="https://github.com/josephch405/ML-Playground" target="_blank" rel="noopener">github.com/josephch405/ML-Playground</a>). Bildschirmfotos vom Programm.</p>
-</div>
-
-<div class="klab-hefter" style="border:1px solid var(--linie);border-left:5px solid var(--akzent);background:var(--bg-weich);border-radius:8px;padding:.8rem 1.1rem;margin:1.6rem 0 1rem">
-  <strong>Das gehört in den Hefter</strong>
-  <ul style="margin:.4rem 0 0">
-    <li>Wichtig: Ein <strong>Entscheidungsbaum</strong> teilt die Trainingsdaten Schritt für Schritt auf. Jeder innere Knoten fragt ein Merkmal ab, bei Zahlen mit einem <strong>Schwellenwert</strong>. Jedes Blatt nennt eine Klasse (Seite 10.4, Abschnitte 2 und 3.3).</li>
-    <li>Wichtig: Die Tiefe des Baums bestimmt, wie fein er die Trainingsdaten aufteilt. Ob ein Baum gut ist, zeigt sich erst an neuen Daten (Abschnitt 4.2, Overfitting).</li>
-    <li>In den Hefter: ein kleiner Baum mit zwei Schwellenwerten und daneben das Diagramm mit den passenden Trennlinien – abgezeichnet aus einem der beiden Werkzeuge.</li>
-    <li>In den Hefter: deine Tabelle Tiefe | Fehlerzahl und ein Satz, wie man eine passende Tiefe findet.</li>
-  </ul>
 </div>
