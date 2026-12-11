@@ -379,6 +379,23 @@ def startseite(kurs, bereiche):
     return geruest(kurs, bereiche, "", kurs["titel"], inhalt)
 
 
+def hefter_kasten(b):
+    """Muster- und Lückenhefter (aus alle_bauen.ps1 nach <lernbereich>/material kopiert)."""
+    mat = os.path.join(INHALT, b["slug"], "material")
+    if not os.path.isdir(mat):
+        return ""
+    muster = sorted(f for f in os.listdir(mat) if f.startswith("musterhefter_") and f.endswith(".pdf"))
+    luecken = sorted(f for f in os.listdir(mat) if f.startswith("lueckenhefter_") and f.endswith(".pdf"))
+    if not muster:
+        return ""
+    links = []
+    if luecken:
+        links.append(f'<a href="material/{luecken[0]}" target="_blank" rel="noopener">Lückenhefter (PDF)</a> zum Ausfüllen')
+    links.append(f'<a href="material/{muster[0]}" target="_blank" rel="noopener">Musterhefter (PDF)</a> zum Abgleichen, nachdem du selbst geschrieben hast')
+    return ('<div class="bereich-einleitung" style="border-left:5px solid var(--akzent);padding:.6rem 1rem">'
+            '<p><strong>Dein Hefter:</strong> ' + " | ".join(links) + '.</p></div>')
+
+
 def bereichseite(kurs, bereiche, b):
     root = "../"
     teile = [f'<p class="pfad"><a href="{root}index.html">Überblick</a> › {e(b["nr"])}</p>',
@@ -388,6 +405,7 @@ def bereichseite(kurs, bereiche, b):
     if os.path.exists(einleitung):
         with open(einleitung, encoding="utf-8") as f:
             teile.append(f'<div class="bereich-einleitung">{f.read()}</div>')
+    teile.append(hefter_kasten(b))
     for i, k in enumerate(b["kapitel"]):
         teile.append(f'<details class="kap-block" data-kap="{b["slug"]}:{i}">'
                      f'<summary><h2><span class="h2-nr">{e(k["nr_anzeige"])}</span> {e(k["titel"])}</h2></summary><ul class="themenliste">')
