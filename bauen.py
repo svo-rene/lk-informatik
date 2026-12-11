@@ -176,7 +176,7 @@ def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(titel) if titel == kurs["titel"] else e(titel) + " – " + e(kurs["titel"])}</title>
-<script>try{{var t=localStorage.getItem("thema");if(t)document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}if(/[?&]vollseite/.test(location.search))document.documentElement.classList.add("vollseite")</script>
+<script>try{{var t=localStorage.getItem("thema");if(t)document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}if(/[?&]vollseite/.test(location.search))document.documentElement.classList.add("vollseite");if(/[?&]eingebettet/.test(location.search)){{document.documentElement.classList.add("eingebettet");document.documentElement.setAttribute("data-theme","light");document.addEventListener("DOMContentLoaded",function(){{var l=document.querySelectorAll("a:not([target])");for(var i=0;i<l.length;i++)l[i].target="_top"}})}}</script>
 <link rel="stylesheet" href="{root}assets/inhalt.css">
 <link rel="stylesheet" href="{root}assets/seite.css">
 <link rel="icon" href="{root}assets/icon.svg" type="image/svg+xml">
@@ -650,7 +650,7 @@ def themenseite(kurs, bereiche, b, t, seite, vorher, nachher):
 <h1><span class="h1-nr">{e(t["nr"])}</span> {e(t["titel"])}</h1>
 <nav class="reiter" aria-label="Teile dieses Themas">{"".join(reiter)}</nav>
 <div class="seiteninhalt{" immer-hell" if seite.get("zusatz") else ""}" id="seiteninhalt">
-{zusatz_leiste(seite) if seite.get("zusatz") and not seite.get("sammel") else ""}
+{zusatz_leiste(seite) if seite.get("zusatz") else ""}
 {roh}
 </div>
 {ziele_html(b, t) if seite["datei"] == "index.html" else ""}

@@ -1,15 +1,31 @@
 <style>
-  .sp-liste { display: grid; gap: .9rem; margin: 1rem 0 1.4rem; }
-  .sp-karte { display: block; border: 1px solid var(--linie); border-left: 5px solid var(--akzent); border-radius: 8px;
-              padding: .8rem 1.1rem; background: var(--bg-weich); color: var(--text); text-decoration: none; }
-  .sp-karte:hover { background: var(--bg); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-  .sp-art { font-size: .85rem; color: var(--text-2); }
-  .sp-titel { display: block; font-size: 1.15rem; font-weight: 700; color: var(--akzent); margin: .15rem 0 .3rem; }
-  .sp-weiter { display: block; margin-top: .4rem; font-weight: 700; color: var(--akzent); }
+  .sp-titel { margin: 2.2rem 0 .6rem; padding-top: 1.2rem; border-top: 3px solid var(--akzent); }
+  .sp-titel:first-of-type { margin-top: 1rem; }
+  .sp-rahmen { display: block; width: 100%; height: 900px; border: 0; }
 </style>
-<p>Vom einzelnen Neuron zum Netz.</p>
-<div class="sp-liste">
-<a class="sp-karte" href="nn-labor.html"><span class="sp-art">Spiel auf dieser Webseite</span><span class="sp-titel">Neuronen-Labor</span>Ein Neuron mit Reglern einstellen und einem Perzeptron beim Lernen zusehen.<span class="sp-weiter">Spiel öffnen →</span></a>
-<a class="sp-karte" href="netz-spiele.html#playground"><span class="sp-art">Spiel im Netz, mit Anleitung</span><span class="sp-titel">TensorFlow Playground</span>Ein Netz am XOR-Problem trainieren, mit und ohne versteckte Schicht.<span class="sp-weiter">Zur Anleitung und den Aufgaben →</span></a>
-</div>
-<p class="klab-klein">Zu jedem Spiel gehören Aufgaben. Sie stehen auf der Seite des Spiels.</p>
+<p>Vom einzelnen Neuron zum Netz. Zu jedem Spiel gehören Aufgaben – sie stehen direkt beim Spiel.</p>
+<h2 class="sp-titel">Neuronen-Labor</h2>
+<iframe class="sp-rahmen" src="nn-labor.html?vollseite&amp;eingebettet" title="Neuronen-Labor"></iframe>
+<h2 class="sp-titel">Aus dem Netz</h2>
+<iframe class="sp-rahmen" src="netz-spiele.html?vollseite&amp;eingebettet" title="Spiele aus dem Netz"></iframe>
+<script>
+(function () {
+    function passe(f) {
+        try {
+            var d = f.contentDocument;
+            if (!d || !d.body) { return; }
+            f.style.height = Math.ceil(d.body.getBoundingClientRect().height) + 20 + "px";
+        } catch (e) { }
+    }
+    function starte(f) {
+        f.addEventListener("load", function () {
+            passe(f);
+            if (window.ResizeObserver && f.contentDocument) {
+                new ResizeObserver(function () { passe(f); }).observe(f.contentDocument.body);
+            }
+        });
+    }
+    var rahmen = document.querySelectorAll("iframe.sp-rahmen");
+    for (var i = 0; i < rahmen.length; i++) { starte(rahmen[i]); }
+})();
+</script>

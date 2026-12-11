@@ -546,6 +546,14 @@ html.vollseite .rahmen { grid-template-columns: minmax(0, 1fr); min-height: 100v
 html.vollseite .haupt-rahmen, html.vollseite .mit-toc .haupt-rahmen { grid-template-columns: minmax(0, 1fr); padding: 16px 20px 32px; }
 html.vollseite .haupt { max-width: 1400px; justify-self: center; }
 html.vollseite .haupt h1 { font-size: 1.4rem; margin: 0 0 10px; }
+/* eingebettet (Sammelseite „Spiele“): nur der Inhalt der Spielseite, ohne Titel und Knopfleiste */
+html.eingebettet .haupt h1, html.eingebettet .zusatz-leiste, html.eingebettet .unterzeile { display: none !important; }
+html.eingebettet .rahmen { min-height: 0; }
+html.eingebettet .haupt-rahmen, html.eingebettet .mit-toc .haupt-rahmen { padding: 0; }
+html.eingebettet .haupt { max-width: none; }
+html.eingebettet, html.eingebettet body { height: auto; min-height: 0; background: transparent; }
+html.eingebettet .rahmen, html.eingebettet .haupt-rahmen, html.eingebettet .haupt { background: transparent; }
+html.eingebettet #seiteninhalt { margin: 0; border: 0; box-shadow: none; padding: 0; }
 /* Vollbild */
 #seiteninhalt:fullscreen { overflow: auto; padding: 24px 28px; border-radius: 0; background: var(--bg); }
 #seiteninhalt::backdrop { background: var(--bg); }
