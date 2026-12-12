@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wanderkarte</title>
+<style>
+:root{
+  --blau:#1d4ed8; --blau-h:#eef2ff; --gruen:#2f9e57; --gruen-h:#e9f9ee; --amber:#b45309; --amber-h:#fff4e0;
+  --rot:#c2410c; --rot-h:#fde8e1; --text:#1f2430; --grau:#5b6472; --linie:#d7dbe3; --bg:#f6f7f9; --weiss:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Calibri,Arial,sans-serif;font-size:17px;line-height:1.45}
+header{background:var(--weiss);border-bottom:4px solid var(--blau);padding:14px 16px}
+header h1{margin:0;font-size:1.5em;line-height:1.2}
+header p{margin:.3em 0 0;color:var(--grau)}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.leiste{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tabs{display:flex;gap:6px}
+button{font:inherit;cursor:pointer;border:2px solid var(--blau);background:var(--weiss);color:var(--blau);border-radius:8px;padding:.35em .8em;font-weight:600}
+button:hover{background:var(--blau-h)}
+button.an{background:var(--blau);color:#fff}
+button:disabled{opacity:.4;cursor:default;background:var(--weiss)}
+label.limit{display:flex;gap:6px;align-items:center;font-weight:600}
+select{font:inherit;padding:.25em .4em;border-radius:6px;border:2px solid var(--linie)}
+.raster{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.raster{grid-template-columns:1fr}}
+.karte,.kasten{background:var(--weiss);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.karte{padding:8px}
+.karte svg{width:100%;height:auto;display:block}
+.kasten{padding:12px 14px;margin-bottom:12px}
+.kasten h2{margin:0 0 .4em;font-size:.82em;text-transform:uppercase;letter-spacing:.05em;color:var(--amber)}
+.zeit{height:26px;border-radius:13px;background:#eceff4;position:relative;overflow:hidden}
+.zeit .balken{position:absolute;left:0;top:0;bottom:0;background:var(--blau);border-radius:13px;transition:width .35s}
+.zeit .text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9em;color:var(--text);mix-blend-mode:normal}
+.stapel{display:flex;flex-direction:column-reverse;gap:4px;min-height:40px}
+.stapel div{border:2px solid var(--blau);background:var(--blau-h);border-radius:8px;padding:.2em .6em;display:flex;justify-content:space-between;gap:8px;animation:rein .25s}
+.stapel div:last-child{border-color:var(--amber);background:var(--amber-h)}
+.stapel span.s{color:var(--grau);font-size:.9em}
+@keyframes rein{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+.meldung{border-left:5px solid var(--blau);padding:.5em .8em;background:var(--blau-h);border-radius:6px;min-height:6.9em;margin-top:10px}
+.meldung.ok{border-color:var(--gruen);background:var(--gruen-h)}
+.meldung.nein{border-color:var(--rot);background:var(--rot-h)}
+.zahlen{display:flex;gap:14px;flex-wrap:wrap;color:var(--grau);font-size:.92em;margin-top:.5em}
+.zahlen b{color:var(--text)}
+/* Spur unter der Karte */
+.spurkasten{margin-top:12px}
+.spurkasten svg{width:100%;height:auto;display:block}
+.legende{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--grau);font-size:.9em;margin:.2em 0 .5em}
+.legende b{font-weight:700}
+.chip rect{fill:var(--blau-h);stroke:var(--blau);stroke-width:2;transition:opacity .25s}
+.chip text{font-size:15px;dominant-baseline:central;fill:var(--text)}
+.chip text.t{font-weight:700;fill:var(--blau)}
+.chip.start rect{fill:var(--amber-h);stroke:var(--amber)}
+.chip.start text.t{fill:var(--amber)}
+.chip.ziel rect{fill:var(--gruen-h);stroke:var(--gruen)}
+.chip.ziel text.t{fill:var(--gruen)}
+.chip.nein rect{fill:var(--rot-h);stroke:var(--rot);stroke-dasharray:6 4}
+.chip.nein text.t{fill:var(--rot)}
+.chip.alt{opacity:.5}
+.chip.hier rect{stroke:var(--amber);stroke-width:4}
+.chip.beste rect{stroke:var(--gruen);stroke-width:4}
+.pf{fill:none;stroke-width:2.4}
+.pf.vor{stroke:var(--blau)}
+.pf.nein{stroke:var(--rot);stroke-dasharray:5 4}
+.pf.zurueck{stroke:var(--amber);stroke-dasharray:4 4}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600;color:var(--blau)}
+pre{margin:.5em 0 0;background:#f3f4f8;border-radius:8px;padding:.6em .8em;font-size:.88em;overflow:auto}
+pre span{display:block;padding:0 .3em;border-radius:4px}
+pre span.hl{background:#fff1a8}
+.steuer{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.steuer input[type=range]{width:110px}
+/* Karte */
+.kante{stroke:#1f2430;stroke-width:2.4}
+.kante.weg{stroke:var(--blau);stroke-width:5}
+.kante.zuweit{stroke:var(--rot);stroke-width:3;stroke-dasharray:7 6}
+.kante.zurueck{stroke:#aab1bf;stroke-dasharray:3 5}
+.gewicht{font-size:14px;font-weight:700;fill:var(--amber)}
+.knoten rect{fill:#fff;stroke:var(--blau);stroke-width:2.5;transition:fill .25s,stroke .25s}
+.knoten.ziel rect{fill:var(--gruen-h);stroke:var(--gruen)}
+.knoten.start rect{fill:var(--amber-h);stroke:var(--amber)}
+.knoten.weg rect{fill:var(--blau-h);stroke-width:3.5}
+.knoten.hier rect{fill:#ffd98a;stroke:var(--amber);stroke-width:4}
+.knoten.geschafft rect{fill:#bfeccc;stroke:var(--gruen);stroke-width:4}
+.knoten.wahl{cursor:pointer}
+.knoten.wahl rect{stroke-dasharray:6 4;animation:puls 1.2s infinite}
+.knoten.wahl:hover rect,.knoten.wahl:focus rect{fill:#fff6cc}
+.knoten:focus{outline:none}
+.knoten text{font-size:17px;text-anchor:middle;dominant-baseline:central;fill:var(--text);pointer-events:none}
+.knoten.start text{font-weight:700}
+.sum{font-size:13px;font-weight:700;fill:var(--blau)}
+@keyframes puls{50%{stroke-width:4.5}}
+.hinweis{color:var(--grau);font-size:.9em;margin:.5em 0 0}
+.versteckt{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Wanderkarte: Welche Touren passen in die Zeit?</h1>
+  <p>Vom Parkplatz aus führen Wege zu vier Zielen. Finde alle Touren, die in deine Zeit passen.</p>
+</header>
+<main>
+  <div class="leiste">
+    <div class="tabs" role="tablist">
+      <button id="tabSelbst" class="an" role="tab" aria-selected="true">Selbst wandern</button>
+      <button id="tabComputer" role="tab" aria-selected="false">Der Computer sucht</button>
+    </div>
+    <label class="limit">Zeit:
+      <select id="limit">
+        <option value="30">30 min</option>
+        <option value="40">40 min</option>
+        <option value="50">50 min</option>
+        <option value="55" selected>55 min</option>
+        <option value="60">60 min</option>
+      </select>
+    </label>
+    <button id="neu">Neu starten</button>
+  </div>
+
+  <div class="raster">
+    <div>
+      <div class="karte"><svg id="karte" viewBox="0 0 640 310" role="img" aria-label="Wanderkarte mit Wegen und Gehzeiten"></svg></div>
+      <div class="kasten spurkasten">
+        <h2>Spur der Suche</h2>
+        <div class="legende"><span><b style="color:var(--blau)">→</b> weiter</span><span><b style="color:var(--blau)">↘</b> neuer Weg</span><span><b style="color:var(--amber)">↶</b> zurück</span><span><b style="color:var(--rot)">✗</b> zu weit</span></div>
+        <svg id="spur" viewBox="0 0 760 60" role="img" aria-label="Spur der Suche"></svg>
+      </div>
+    </div>
+
+    <div>
+      <div class="kasten">
+        <h2>Verbrauchte Zeit</h2>
+        <div class="zeit"><div class="balken" id="balken"></div><div class="text" id="zeittext"></div></div>
+      </div>
+
+      <div class="kasten">
+        <h2 id="meldungTitel">Was passiert gerade?</h2>
+        <div id="selbstSteuer" class="steuer">
+          <button id="zurueck">◀ Einen Schritt zurück</button>
+        </div>
+        <div id="compSteuer" class="steuer versteckt">
+          <button id="schritt">Schritt ▶</button>
+          <button id="abspielen">Abspielen ▶▶</button>
+          <label>Tempo <input type="range" id="tempo" min="200" max="1800" step="100" value="900" aria-label="Tempo"></label>
+          <label>Gesucht: <select id="suchart"><option value="beste" selected>alle Touren, die in die Zeit passen</option><option value="erste">eine passende Tour</option></select></label>
+        </div>
+        <div class="meldung" id="meldung"></div>
+        <div class="zahlen"><span>geprüft: <b id="nGeprueft">0</b></span><span>zurückgegangen: <b id="nZurueck">0</b></span><span>Touren gefunden: <b id="beste">–</b></span></div>
+      </div>
+
+      <div class="kasten">
+        <h2>Dein Weg bisher</h2>
+        <div class="stapel" id="stapel"></div>
+        <p class="hinweis">Der neueste Punkt steht oben.</p>
+      </div>
+
+      <div class="kasten versteckt" id="denktKasten">
+        <details id="denkt" open>
+          <summary>Wie denkt der Computer?</summary>
+          <pre id="code"><span data-z="1">wandere(punkt):</span><span data-z="2" id="zeile2">    wenn punkt ein Ziel ist: Tour notieren</span><span data-z="3">    für jeden Weg ab punkt:</span><span data-z="4">        wenn Zeit + Gehzeit ≤ Limit:      # prüfen</span><span data-z="5">            nächsten Punkt auf den Weg   # hingehen</span><span data-z="6">            wandere(nächster Punkt)      # weitergehen</span><span data-z="7">            Punkt wieder vom Weg nehmen  # zurückgehen</span></pre>
+        </details>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- Wegenetz
+const PUNKTE = {
+  P:{name:"Parkplatz", x:320, y:30,  start:true},
+  W:{name:"Waldweg",   x:110, y:110},
+  U:{name:"Uferweg",   x:330, y:110},
+  B:{name:"Bergpfad",  x:540, y:110},
+  S:{name:"Schlucht",  x:110, y:190},
+  M:{name:"Mühle",     x:330, y:190},
+  G:{name:"Gipfel",    x:540, y:190, ziel:true},
+  F:{name:"Felsentor", x:110, y:270, ziel:true},
+  A:{name:"Wasserfall",x:270, y:270, ziel:true},
+  O:{name:"Bootssteg", x:395, y:270, ziel:true}
+};
+const WEGE = { P:[["W",15],["U",10],["B",25]], W:[["S",20]], U:[["M",15]], B:[["G",20]], S:[["F",25]], M:[["A",30],["O",10]] };
+const ELTERN = {};
+for (const von in WEGE) for (const [nach, min] of WEGE[von]) ELTERN[nach] = [von, min];
+
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const svg = $("karte");
+let limit = 40;
+let modus = "selbst";
+
+// ---------------------------------------------------------------- Zeichnen
+const kantenEl = {}, knotenEl = {}, summenEl = {};
+function el(tag, attr, eltern){ const e=document.createElementNS(NS, tag); for(const k in attr) e.setAttribute(k, attr[k]); (eltern||svg).appendChild(e); return e; }
+function aufbauen(){
+  svg.innerHTML = "";
+  const gK = el("g", {}), gG = el("g", {}), gN = el("g", {});
+  for (const von in WEGE) for (const [nach, min] of WEGE[von]){
+    const a = PUNKTE[von], b = PUNKTE[nach];
+    kantenEl[nach] = el("line", {class:"kante", x1:a.x, y1:a.y+17, x2:b.x, y2:b.y-17}, gK);
+    const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    const dx = b.x===a.x ? 26 : (b.x<a.x ? -22 : 22);
+    el("text", {class:"gewicht", x:mx+dx, y:my+4, "text-anchor":"middle"}, gG).textContent = min+" min";
+  }
+  for (const id in PUNKTE){
+    const p = PUNKTE[id];
+    const g = el("g", {class:"knoten"+(p.ziel?" ziel":"")+(p.start?" start":""), tabindex:"-1", "data-id":id, role:"button", "aria-label":p.name}, gN);
+    const w = p.name.length>9 ? 120 : 110;
+    el("rect", {x:p.x-w/2, y:p.y-17, width:w, height:34, rx:7}, g);
+    el("text", {x:p.x, y:p.y}, g).textContent = p.name;
+    const rechts = p.x < 480;   // am rechten Rand steht die Summe links vom Punkt
+    summenEl[id] = el("text", {class:"sum", x: rechts ? p.x+w/2+6 : p.x-w/2-6, y:p.y+5, "text-anchor": rechts ? "start" : "end"}, gN);
+    g.addEventListener("click", () => klick(id));
+    g.addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); klick(id); } });
+    knotenEl[id] = g;
+  }
+}
+
+// ---------------------------------------------------------------- Zustand
+let weg = ["P"], zeit = 0, geprueft = 0, zurueck = 0, zuweit = new Set(), besucht = new Set(), fertig = false, beste = null, touren = [];
+function zuruecksetzen(){
+  weg = ["P"]; zeit = 0; geprueft = 0; zurueck = 0; zuweit = new Set(); besucht = new Set(); fertig = false; beste = null; touren = [];
+  spurLeeren();
+}
+function summe(liste){ let s=0; for(let i=1;i<liste.length;i++) s += ELTERN[liste[i]][1]; return s; }
+
+function anzeigen(){
+  const hier = weg[weg.length-1];
+  for (const id in PUNKTE){
+    const g = knotenEl[id];
+    g.classList.toggle("weg", weg.includes(id));
+    g.classList.toggle("hier", id===hier && !fertig);
+    g.classList.toggle("geschafft", fertig && id===hier);
+    const wahl = modus==="selbst" && !fertig && ELTERN[id] && ELTERN[id][0]===hier;
+    g.classList.toggle("wahl", wahl);
+    g.setAttribute("tabindex", wahl ? "0" : "-1");
+    summenEl[id].textContent = weg.includes(id) && id!=="P" ? "= "+summe(weg.slice(0, weg.indexOf(id)+1))+" min" : "";
+  }
+  for (const id in kantenEl){
+    const k = kantenEl[id];
+    k.classList.toggle("weg", weg.includes(id));
+    k.classList.toggle("zuweit", zuweit.has(id));
+    k.classList.toggle("zurueck", !weg.includes(id) && besucht.has(id) && !zuweit.has(id));
+  }
+  $("balken").style.width = Math.min(100, zeit/limit*100)+"%";
+  $("balken").style.background = zeit>limit ? "var(--rot)" : "var(--blau)";
+  $("zeittext").textContent = zeit+" von "+limit+" min";
+  $("stapel").innerHTML = weg.map((id,i) => '<div><span>'+PUNKTE[id].name+'</span><span class="s">'+(i? "+"+ELTERN[id][1]+" min":"Start")+'</span></div>').join("");
+  $("nGeprueft").textContent = geprueft; $("nZurueck").textContent = zurueck;
+  $("beste").textContent = touren.length ? touren.length+" – "+touren.map(x => PUNKTE[x.id].name+" ("+x.t+" min)").join(", ") : "–";
+  $("zurueck").disabled = weg.length<2;
+  spurZeichnen();
+}
+function melden(text, art){ const m=$("meldung"); m.innerHTML=text; m.className="meldung"+(art?" "+art:""); }
+
+// ---------------------------------------------------------------- Spur der Suche
+// Jeder besuchte Punkt wird ein Kästchen: Spalte = wie tief im Baum, Zeile = welcher Versuch.
+// weiter = Pfeil nach rechts, neuer Weg = Pfeil schräg nach rechts unten, zurück = Bogen nach links.
+const CW = 150, CH = 34, GX = 46, RH = 54, OBEN = 26, LINKS = 8;
+let chips = [], pfeile = [], spurPfad = [], besteChip = null, besteKette = null;
+function spurLeeren(){
+  chips = [{id:"P", t:0, spalte:0, zeile:0, art:"start"}]; pfeile = []; spurPfad = [0]; besteChip = null; besteKette = null;
+}
+function spurBesteZeigen(){ if (besteKette) spurPfad = besteKette.slice(); }   // am Ende: beste Tour hervorheben
+function belegt(sp, ze){ return chips.some(c => c.spalte===sp && c.zeile===ze); }
+function spurVor(id, t, art){            // art: "ok" (betreten) oder "nein" (zu weit)
+  const vi = spurPfad[spurPfad.length-1], v = chips[vi];
+  let zeile = v.zeile;
+  if (belegt(v.spalte+1, zeile)) zeile = Math.max(...chips.map(c => c.zeile)) + 1;
+  chips.push({id, t, spalte:v.spalte+1, zeile, art});
+  const ni = chips.length-1;
+  pfeile.push({von:vi, nach:ni, typ: art==="nein" ? "nein" : "vor"});
+  if (art!=="nein") spurPfad.push(ni);
+}
+function spurZiel(besser){
+  const i = spurPfad[spurPfad.length-1]; chips[i].art = "ziel";
+  if (besser){ besteChip = i; besteKette = spurPfad.slice(); }
+}
+function spurZurueck(){
+  if (spurPfad.length<2) return;
+  const ni = spurPfad.pop();
+  pfeile.push({von:ni, nach:spurPfad[spurPfad.length-1], typ:"zurueck"});
+}
+function cx(c){ return LINKS + c.spalte*(CW+GX); }
+function cy(c){ return OBEN + c.zeile*RH + CH/2; }
+function spurZeichnen(){
+  const s = $("spur");
+  const zeilen = Math.max(...chips.map(c => c.zeile)) + 1;
+  s.setAttribute("viewBox", "0 0 760 "+(OBEN + zeilen*RH));
+  let o = '<defs>';
+  for (const [n, f] of [["vor","var(--blau)"],["nein","var(--rot)"],["zurueck","var(--amber)"]])
+    o += '<marker id="m'+n+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:'+f+'"/></marker>';
+  o += '</defs>';
+  for (const p of pfeile){
+    const a = chips[p.von], b = chips[p.nach];
+    let d;
+    if (p.typ==="zurueck"){
+      if (a.zeile===b.zeile){            // Bogen über dem Vorwärtspfeil nach links
+        const x1 = cx(a)+10, y1 = cy(a)-CH/2, x2 = cx(b)+CW-10, y2 = cy(b)-CH/2;
+        d = "M"+x1+","+y1+" Q"+((x1+x2)/2)+","+(y1-26)+" "+x2+","+y2;
+      } else {                           // aus einer tieferen Zeile schräg zurück nach links oben (neben dem Hinweg)
+        const x1 = cx(a)+10, y1 = cy(a)-CH/2, x2 = cx(b)+CW-4, y2 = cy(b)+CH/2+3;
+        d = "M"+x1+","+y1+" Q"+((x1+x2)/2+10)+","+((y1+y2)/2-6)+" "+x2+","+y2;
+      }
+    } else if (a.zeile===b.zeile){       // weiter: nach rechts
+      d = "M"+(cx(a)+CW)+","+cy(a)+" L"+(cx(b)-2)+","+cy(b);
+    } else {                             // neuer Weg: schräg nach rechts unten
+      d = "M"+(cx(a)+CW-34)+","+(cy(a)+CH/2)+" L"+(cx(b)-2)+","+cy(b);
+    }
+    o += '<path class="pf '+p.typ+'" d="'+d+'" marker-end="url(#m'+p.typ+')"/>';
+  }
+  const hier = spurPfad[spurPfad.length-1];
+  chips.forEach((c, i) => {
+    let k = "chip "+c.art;
+    if (c.art!=="nein" && c.art!=="start" && c.art!=="ziel" && !spurPfad.includes(i)) k += " alt";
+    if (c.art==="ziel") k += " beste";
+    else if (i===hier && chips.length>1) k += " hier";
+    const x = cx(c), y = cy(c);
+    o += '<g class="'+k+'"><rect x="'+x+'" y="'+(y-CH/2)+'" width="'+CW+'" height="'+CH+'" rx="8"/>'
+      + '<text x="'+(x+10)+'" y="'+y+'">'+PUNKTE[c.id].name+'</text>'
+      + '<text class="t" x="'+(x+CW-10)+'" y="'+y+'" text-anchor="end">'+c.t+(c.art==="nein" ? " ✗" : "")+'</text></g>';
+  });
+  s.innerHTML = o;
+}
+
+// ---------------------------------------------------------------- Selbst wandern
+function klick(id){
+  if (modus!=="selbst" || fertig) return;
+  const hier = weg[weg.length-1];
+  if (!ELTERN[id] || ELTERN[id][0]!==hier) return;
+  const min = ELTERN[id][1];
+  geprueft++;
+  besucht.add(id);
+  if (zeit+min > limit){
+    if (!zuweit.has(id)) spurVor(id, zeit+min, "nein");
+    zuweit.add(id);
+    melden("<b>"+PUNKTE[id].name+"</b>: "+zeit+" + "+min+" = "+(zeit+min)+" min – das ist mehr als "+limit+" min. Hier geht es nicht weiter. Was jetzt?", "nein");
+  } else {
+    weg.push(id); zeit += min;
+    spurVor(id, zeit, "ok");
+    if (PUNKTE[id].ziel){
+      fertig = true;
+      const neuTour = !touren.some(x => x.id===id);
+      if (neuTour) touren.push({id, t: zeit});
+      spurZiel(false);
+      melden("Ziel erreicht: <b>"+weg.map(x=>PUNKTE[x].name).join(" → ")+"</b> in "+zeit+" min. "
+        + (neuTour ? "Das ist deine "+touren.length+". Tour." : "Diese Tour hast du schon.")
+        + " Gibt es noch weitere? Geh zurück und probier andere Wege.", "ok");
+    } else {
+      melden("Du bist am Punkt <b>"+PUNKTE[id].name+"</b> ("+zeit+" min). Wähle den nächsten Weg – die gestrichelten Punkte kannst du anklicken.");
+    }
+  }
+  anzeigen();
+}
+function schrittZurueck(){
+  if (weg.length<2) return;
+  const weg_ = weg.pop(); zeit -= ELTERN[weg_][1]; zurueck++; fertig = false;
+  // Prüfungen unterhalb des verlassenen Punkts vergessen (sie gelten wieder als offen)
+  for (const id of [...zuweit]) if (unter(id, weg_)) zuweit.delete(id);
+  spurZurueck();
+  melden("Zurück am Punkt <b>"+PUNKTE[weg[weg.length-1]].name+"</b> ("+zeit+" min). Welcher Weg ist noch offen?");
+  anzeigen();
+}
+function unter(id, vorfahr){ let x=id; while(ELTERN[x]){ x=ELTERN[x][0]; if(x===vorfahr) return true; } return false; }
+
+// ---------------------------------------------------------------- Der Computer sucht
+let schritte = [], pos = 0, timer = null;
+function sucheVorbereiten(){
+  schritte = [];
+  const alle = $("suchart").value === "beste";
+  let gefunden = false, bestT = null;
+  function wandere(id, t, pfad){
+    if (PUNKTE[id].ziel){
+      const besser = !bestT || t > bestT.t;
+      if (besser) bestT = {pfad:[...pfad], t};
+      schritte.push({typ:"ziel", id, t, pfad:[...pfad], z:2, besser}); gefunden = true; return;
+    }
+    for (const [kind, min] of (WEGE[id]||[])){
+      if (gefunden && !alle) return;
+      const neu = t+min;
+      schritte.push({typ:"pruefen", id:kind, t:neu, ok:neu<=limit, pfad:[...pfad], z:4});
+      if (neu<=limit){
+        pfad.push(kind);
+        schritte.push({typ:"setzen", id:kind, t:neu, pfad:[...pfad], z:5});
+        wandere(kind, neu, pfad);
+        if (gefunden && !alle) return;
+        pfad.pop();
+        schritte.push({typ:"zuruecknehmen", id:kind, t, pfad:[...pfad], z:7});
+      }
+    }
+  }
+  wandere("P", 0, ["P"]);
+  schritte.push({typ:"ende", gefunden, beste: bestT, pfad: ["P"], z:0});
+  pos = 0;
+}
+function alleZiele(){ return $("suchart").value === "beste"; }
+function codeMarkieren(z){ document.querySelectorAll("#code span").forEach(s=>s.classList.toggle("hl", +s.dataset.z===z)); }
+function schrittAusfuehren(){
+  if (pos>=schritte.length){ anhalten(); return; }
+  const s = schritte[pos++];
+  const n = s.id ? PUNKTE[s.id].name : "";
+  weg = s.pfad.slice(); zeit = summe(weg);
+  if (s.typ==="pruefen"){
+    geprueft++; besucht.add(s.id);
+    if (s.ok){ melden("<b>prüfen:</b> "+n+" – "+s.t+" min, das reicht."); }
+    else { zuweit.add(s.id); spurVor(s.id, s.t, "nein"); melden("<b>prüfen:</b> "+n+" – "+s.t+" min, zu weit. Nicht hingehen.", "nein"); }
+  } else if (s.typ==="setzen"){
+    for (const id of [...zuweit]) if (unter(id, s.id)) zuweit.delete(id);
+    spurVor(s.id, s.t, "ok"); melden("<b>hingehen:</b> "+n+" kommt auf den Weg ("+s.t+" min) – <b>weitergehen</b> von dort.");
+  } else if (s.typ==="zuruecknehmen"){
+    zurueck++; spurZurueck();
+    if (PUNKTE[s.id].ziel) melden("<b>zurückgehen:</b> "+n+" kommt wieder vom Weg. Der Computer geht zurück und sucht weitere Wege.");
+    else melden("<b>zurückgehen:</b> Von "+n+" aus gibt es keinen weiteren Weg. "+n+" kommt wieder vom Weg.", "nein");
+  } else if (s.typ==="ziel"){
+    fertig = true;
+    touren.push({id: s.id, t: s.t});
+    spurZiel(false);
+    melden("<b>Ziel gefunden:</b> "+s.pfad.map(x=>PUNKTE[x].name).join(" → ")+" ("+s.t+" min)"
+      + (alleZiele() ? " – Tour "+touren.length+" notiert. Weiter suchen …" : ""), "ok");
+  } else if (s.typ==="ende"){
+    fertig = s.gefunden;
+    if (!s.gefunden){ melden("Alle Wege sind geprüft – mit "+limit+" min ist kein Ziel erreichbar.", "nein"); weg=["P"]; zeit=0; }
+    else if (alleZiele()){
+      melden("Alle Wege sind geprüft. <b>"+(touren.length===1 ? "Eine Tour passt" : touren.length+" Touren passen")+" in die Zeit:</b> "
+        + touren.map(x => PUNKTE[x.id].name+" ("+x.t+" min)").join(", ")+".", "ok");
+      weg = ["P"]; zeit = 0; fertig = true;
+    }
+    anhalten();
+  }
+  if (s.typ==="ziel" && alleZiele()) fertig = false;
+  codeMarkieren(s.z);
+  anzeigen();
+  if (pos>=schritte.length || (s.typ==="ziel" && !alleZiele())){ if (s.typ==="ziel") pos = schritte.length; anhalten(); }
+  $("schritt").disabled = pos>=schritte.length;
+  $("abspielen").disabled = pos>=schritte.length;
+}
+function abspielen(){
+  if (timer){ anhalten(); return; }
+  if (pos>=schritte.length) return;
+  $("abspielen").textContent = "Pause ❚❚";
+  const lauf = () => { schrittAusfuehren(); if (timer!==null && pos<schritte.length) timer = setTimeout(lauf, 2000 - +$("tempo").value); };
+  timer = setTimeout(lauf, 50);
+}
+function anhalten(){ if (timer){ clearTimeout(timer); } timer = null; $("abspielen").textContent = "Abspielen ▶▶"; }
+
+// ---------------------------------------------------------------- Modus, Start
+function start(){
+  anhalten(); zuruecksetzen(); limit = +$("limit").value; codeMarkieren(0);
+  if (modus==="selbst"){
+    $("meldungTitel").textContent = "Was passiert gerade?";
+    melden("Du stehst am <b>Parkplatz</b> und hast "+limit+" min. Finde alle Touren, die in die Zeit passen. Klicke einen gestrichelten Punkt an, um loszugehen.");
+  } else {
+    sucheVorbereiten();
+    $("meldungTitel").textContent = "Was macht der Computer?";
+    melden("Der Computer geht die Wege der Reihe nach durch – immer den <b>linken</b> zuerst"
+      + (alleZiele() ? " – und notiert jede Tour, die in die Zeit passt." : " – bis er eine passende Tour findet.")
+      + " Klicke auf <b>Schritt</b> oder <b>Abspielen</b>.");
+    $("schritt").disabled = false; $("abspielen").disabled = false;
+  }
+  anzeigen();
+}
+function modusSetzen(m){
+  modus = m;
+  $("tabSelbst").classList.toggle("an", m==="selbst"); $("tabSelbst").setAttribute("aria-selected", m==="selbst");
+  $("tabComputer").classList.toggle("an", m==="computer"); $("tabComputer").setAttribute("aria-selected", m==="computer");
+  $("selbstSteuer").classList.toggle("versteckt", m!=="selbst");
+  $("compSteuer").classList.toggle("versteckt", m!=="computer");
+  $("denktKasten").classList.toggle("versteckt", m!=="computer");
+  start();
+}
+$("tabSelbst").onclick = () => modusSetzen("selbst");
+$("tabComputer").onclick = () => modusSetzen("computer");
+$("neu").onclick = start;
+$("limit").onchange = start;
+$("suchart").onchange = () => {
+  $("zeile2").textContent = alleZiele() ? "    wenn punkt ein Ziel ist: Tour notieren" : "    wenn punkt ein Ziel ist: fertig";
+  if (modus==="computer") start();
+};
+$("zurueck").onclick = schrittZurueck;
+$("schritt").onclick = () => { anhalten(); schrittAusfuehren(); };
+$("abspielen").onclick = abspielen;
+aufbauen();
+modusSetzen("selbst");
+</script>
+</body>
+</html>

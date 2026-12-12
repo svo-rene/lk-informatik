@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11.2 Klassisches und agiles Projektmanagement – Spiel: Projekt-Puzzle – Leistungskurs Informatik</title>
+<script>try{var t=localStorage.getItem("thema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]vollseite/.test(location.search))document.documentElement.classList.add("vollseite");if(/[?&]eingebettet/.test(location.search)){document.documentElement.classList.add("eingebettet");document.documentElement.setAttribute("data-theme","light");document.addEventListener("DOMContentLoaded",function(){var l=document.querySelectorAll("a:not([target])");for(var i=0;i<l.length;i++)l[i].target="_top"})}</script>
+<link rel="stylesheet" href="../../assets/inhalt.css">
+<link rel="stylesheet" href="../../assets/seite.css">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+</head>
+<body class="mit-toc" data-root="../../">
+<header class="kopf">
+  <button class="menue-knopf" id="menue-knopf" aria-controls="leiste" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Themen</span></button>
+  <a class="marke" href="../../index.html" aria-label="Leistungskurs Informatik – Startseite"><span class="marke-wort">Informatik in Schule<span class="cursor" aria-hidden="true">_</span></span></a>
+  <div class="kopf-rechts">
+    <nav class="schnell" aria-label="Oft benötigte Links"><span class="schnell-titel">Oft benötigte Links:</span><a href="https://inf7.eu" target="_blank" rel="noopener" title="inf7.eu">inf7.eu</a><a href="https://git.inf7.eu" target="_blank" rel="noopener" title="Git-Server">Git</a><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener" title="JupyterLite im Browser">Jupyter</a><a href="https://beste.schule" target="_blank" rel="noopener" title="beste.schule">beste.schule</a><a href="https://www.schullogin.de" target="_blank" rel="noopener" title="Schullogin (OPAL, LernSax …)">Schullogin</a><a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener" title="Abitur in Sachsen: Operatoren, Hinweise, Musteraufgaben und alte Prüfungen (Kultusministerium)">Abitur</a></nav><details class="schnell-menue"><summary class="knopf-rund">Links</summary><div class="schnell-liste"><span class="schnell-titel">Oft benötigte Links</span><a href="https://inf7.eu" target="_blank" rel="noopener" title="inf7.eu">inf7.eu</a><a href="https://git.inf7.eu" target="_blank" rel="noopener" title="Git-Server">Git</a><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener" title="JupyterLite im Browser">Jupyter</a><a href="https://beste.schule" target="_blank" rel="noopener" title="beste.schule">beste.schule</a><a href="https://www.schullogin.de" target="_blank" rel="noopener" title="Schullogin (OPAL, LernSax …)">Schullogin</a><a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener" title="Abitur in Sachsen: Operatoren, Hinweise, Musteraufgaben und alte Prüfungen (Kultusministerium)">Abitur</a></div></details>
+    <button class="knopf-rund" id="thema-knopf" title="Hell oder dunkel" aria-label="Hell oder dunkel umschalten">
+      <span class="thema-dunkel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="thema-hell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+    </button>
+  </div>
+</header>
+<div class="rahmen">
+<nav class="leiste" id="leiste" aria-label="Lernbereiche">
+<div class="suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="filter" placeholder="Thema suchen …" aria-label="Thema suchen"></div>
+<a class="leiste-start" href="../../index.html">Überblick</a>
+<a class="leiste-start" href="../../werkzeuge.html">Werkzeuge</a>
+<a class="leiste-start" href="../../projekte.html">Lernprojekte</a>
+<details class="lb"><summary><span class="lb-nr">LB 1</span> Technische Informatik</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb1-technische-informatik/index.html">Überblick Technische Informatik</a>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:0"><summary class="kap"><span class="kap-nr">1</span> Grundlagen</summary><ul>
+<li><a href="../../lb1-technische-informatik/1-1-zahlenformate/index.html"><span class="t-nr">1.1</span> Zahlenformate</a></li>
+<li><a href="../../lb1-technische-informatik/1-2-zweierkomplement/index.html"><span class="t-nr">1.2</span> Zweierkomplement</a></li>
+<li><a href="../../lb1-technische-informatik/1-3-festkommazahlen/index.html"><span class="t-nr">1.3</span> Festkommazahlen</a></li>
+<li><a href="../../lb1-technische-informatik/1-4-zeichenkodierung/index.html"><span class="t-nr">1.4</span> Kodierung von Zeichen in der Informatik</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:1"><summary class="kap"><span class="kap-nr">2</span> Boolesche Algebra</summary><ul>
+<li><a href="../../lb1-technische-informatik/2-1-booleschealgebra/index.html"><span class="t-nr">2.1</span> Boolesche Algebra</a></li>
+<li><a href="../../lb1-technische-informatik/2-2-boolescheoperatoren/index.html"><span class="t-nr">2.2</span> Boolesche Operatoren</a></li>
+<li><a href="../../lb1-technische-informatik/2-3-formaleschreibweise/index.html"><span class="t-nr">2.3</span> Formale Schreibweise boolescher Operatoren</a></li>
+<li><a href="../../lb1-technische-informatik/2-4-implikationundaequivalenz/index.html"><span class="t-nr">2.4</span> Implikation und Äquivalenz</a></li>
+<li><a href="../../lb1-technische-informatik/2-5-gesetzeaussagenlogik/index.html"><span class="t-nr">2.5</span> Gesetze der Aussagenlogik</a></li>
+<li><a href="../../lb1-technische-informatik/2-6-kanonischenormalformen/index.html"><span class="t-nr">2.6</span> Kanonische Normalformen</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:2"><summary class="kap"><span class="kap-nr">3</span> Schaltnetze</summary><ul>
+<li><a href="../../lb1-technische-informatik/3-1-technischeumsetzung/index.html"><span class="t-nr">3.1</span> Boolesche Ausdrücke in Schaltungen</a></li>
+<li><a href="../../lb1-technische-informatik/3-2-schaltungsanalyse/index.html"><span class="t-nr">3.2</span> Schaltungsanalyse</a></li>
+<li><a href="../../lb1-technische-informatik/3-3-schaltungssynthese/index.html"><span class="t-nr">3.3</span> Schaltungssynthese</a></li>
+<li><a href="../../lb1-technische-informatik/3-4-kv-diagramme/index.html"><span class="t-nr">3.4</span> Karnaugh-Veitch-Diagramme</a></li>
+<li><a href="../../lb1-technische-informatik/3-5-standardschaltnetze/index.html"><span class="t-nr">3.5</span> Standardschaltnetze</a></li>
+<li><a href="../../lb1-technische-informatik/3-6-halbaddierer/index.html"><span class="t-nr">3.6</span> Halbaddierer</a></li>
+<li><a href="../../lb1-technische-informatik/3-7-volladdierer/index.html"><span class="t-nr">3.7</span> Volladdierer</a></li>
+<li><a href="../../lb1-technische-informatik/3-8-uebungsaufgaben/index.html"><span class="t-nr">3.8</span> Übungsaufgaben</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:3"><summary class="kap"><span class="kap-nr">4</span> Rechnerarchitektur</summary><ul>
+<li><a href="../../lb1-technische-informatik/4-1-neumann/index.html"><span class="t-nr">4.1</span> Rechnerarchitekturen</a></li>
+<li><a href="../../lb1-technische-informatik/4-2-prozessor/index.html"><span class="t-nr">4.2</span> Prozessoren</a></li>
+<li><a href="../../lb1-technische-informatik/4-3-speichersysteme/index.html"><span class="t-nr">4.3</span> Speichersysteme</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:4"><summary class="kap"><span class="kap-nr">5</span> Informatik und Gesellschaft</summary><ul>
+<li><a href="../../lb1-technische-informatik/5-1-systemsoftware/index.html"><span class="t-nr">5.1</span> Systemsoftware</a></li>
+<li><a href="../../lb1-technische-informatik/5-2-hardware-life/index.html"><span class="t-nr">5.2</span> Hardware-Lebenszyklus</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:5"><summary class="kap"><span class="kap-nr">6</span> Selbstcheck</summary><ul>
+<li><a href="../../lb1-technische-informatik/6-1-selbstcheck/index.html"><span class="t-nr">6.1</span> Selbstcheck</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 2/3</span> Programmieren und Algorithmen</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb2-programmieren-algorithmen/index.html">Überblick Programmieren und Algorithmen</a>
+<details class="kap-gruppe" data-kap="lb2-programmieren-algorithmen:0"><summary class="kap"><span class="kap-nr">2.1</span> Grundlagen</summary><ul>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-2-algorithmus/index.html"><span class="t-nr">2.1.2</span> Algorithmus und Kontrollstrukturen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-3-eva-python/index.html"><span class="t-nr">2.1.3</span> EVA in Python</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-4-array/index.html"><span class="t-nr">2.1.4</span> Array – eine Datenstruktur</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-5-unterprogramme/index.html"><span class="t-nr">2.1.5</span> Unterprogramme</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-6-parameter/index.html"><span class="t-nr">2.1.6</span> Parameter in Funktionen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-7-global-var/index.html"><span class="t-nr">2.1.7</span> Lokale und globale Variablen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-8-git-einstieg/index.html"><span class="t-nr">2.1.8</span> Versionen verwalten mit Git</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb2-programmieren-algorithmen:1"><summary class="kap"><span class="kap-nr">2.2</span> Algorithmen</summary><ul>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-1-algorithmen-komplexitaet/index.html"><span class="t-nr">2.2.1</span> Algorithmen und Komplexität</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-2-bubblesort/index.html"><span class="t-nr">2.2.2</span> Bubblesort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-3-einfuehrung-komplexitaet/index.html"><span class="t-nr">2.2.3</span> Einführung in Komplexität und die O-Notation</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-4-komplexitaetsklassen/index.html"><span class="t-nr">2.2.4</span> Komplexitätsklassen im Überblick</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-5-weitere-sortieralgorithmen/index.html"><span class="t-nr">2.2.5</span> Weitere Sortieralgorithmen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-6-darstellung/index.html"><span class="t-nr">2.2.6</span> Darstellung von Algorithmen (Modellierungshilfen)</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-7-rekursion/index.html"><span class="t-nr">2.2.7</span> Iteration und Rekursion</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-8-divide-and-conquer/index.html"><span class="t-nr">2.2.8</span> Divide and Conquer</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-9-effiziente-sortieralgorithmen/index.html"><span class="t-nr">2.2.9</span> Effiziente Sortieralgorithmen – Mergesort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-9b-quicksort/index.html"><span class="t-nr">2.2.9b</span> Effiziente Sortieralgorithmen – Quicksort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-10-berechenbarkeit/index.html"><span class="t-nr">2.2.10</span> Berechenbarkeit: technische und theoretische Grenzen</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 2/3</span> Datenstrukturen</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb3-datenstrukturen/index.html">Überblick Datenstrukturen</a>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:0"><summary class="kap"><span class="kap-nr">3.0.1–3.3</span> Listen, Schlange und Stapel</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-0-1-einfuegen/index.html"><span class="t-nr">3.0.1</span> Was kostet das Einfügen in eine Liste?</a></li>
+<li><a href="../../lb3-datenstrukturen/3-0-2-git-im-kurs/index.html"><span class="t-nr">3.0.2</span> Deine Lösungen mit Git verwalten</a></li>
+<li><a href="../../lb3-datenstrukturen/3-1-linkedlists/index.html"><span class="t-nr">3.1</span> Verkettete Listen (linked lists)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-2-queue/index.html"><span class="t-nr">3.2</span> Schlange (Queue)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-3-stack/index.html"><span class="t-nr">3.3</span> Stapel (Stack)</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:1"><summary class="kap"><span class="kap-nr">3.4–3.6b</span> Bäume</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-4-baum/index.html"><span class="t-nr">3.4</span> Datenstruktur Baum (Tree)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-5-bin-baum/index.html"><span class="t-nr">3.5</span> Binärbaum und binärer Suchbaum</a></li>
+<li><a href="../../lb3-datenstrukturen/3-6-traversierung/index.html"><span class="t-nr">3.6</span> Traversierung</a></li>
+<li><a href="../../lb3-datenstrukturen/3-6b-backtracking-baum/index.html"><span class="t-nr">3.6b</span> Backtracking 1: Suchen und zurückgehen im Baum</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:2"><summary class="kap"><span class="kap-nr">3.7–3.10</span> Graphen</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-7-graph/index.html"><span class="t-nr">3.7</span> Graphen</a></li>
+<li><a href="../../lb3-datenstrukturen/3-8-graph-code/index.html"><span class="t-nr">3.8</span> Implementierung eines Graphen mit Adjazenzlisten</a></li>
+<li><a href="../../lb3-datenstrukturen/3-9-dijkstra/index.html"><span class="t-nr">3.9</span> Kürzeste Wege: Moore und Dijkstra</a></li>
+<li><a href="../../lb3-datenstrukturen/3-10-backtracking/index.html"><span class="t-nr">3.10</span> Backtracking 2: Graphen und Belegungsprobleme</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 4/5</span> OOP und Softwareentwicklung</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb4-oop-softwareentwicklung/index.html">Überblick OOP und Softwareentwicklung</a>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:0"><summary class="kap"><span class="kap-nr">4.0–4.1</span> Paradigmen</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-0-klassifizierung/index.html"><span class="t-nr">4.0</span> Klassifizierung von Programmiersprachen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-1-programmierparadigmen/index.html"><span class="t-nr">4.1</span> Programmierparadigmen entdecken</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:1"><summary class="kap"><span class="kap-nr">4.2–4.7</span> Objekte und Klassen</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-2-objektorientierung/index.html"><span class="t-nr">4.2</span> Objektorientiertes Denken – vor dem Code</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-3-klassen/index.html"><span class="t-nr">4.3</span> Klassen als Baupläne</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-4-attribute/index.html"><span class="t-nr">4.4</span> Attribute im Detail</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-5-methoden/index.html"><span class="t-nr">4.5</span> Methoden schreiben und aufrufen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-6-kapselung/index.html"><span class="t-nr">4.6</span> Kapselung, Sichtbarkeit und kontrollierter Zugriff</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-7-typisierung/index.html"><span class="t-nr">4.7</span> Typisierung in Python: Klarheit im Code</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:2"><summary class="kap"><span class="kap-nr">4.8–4.11</span> Beziehungen und Vererbung</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-8-beziehungen/index.html"><span class="t-nr">4.8</span> Beziehungen zwischen Klassen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-9-multiplizitaeten/index.html"><span class="t-nr">4.9</span> Multiplizitäten in UML: Wie viele Objekte?</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-10-vererbung/index.html"><span class="t-nr">4.10</span> Vererbung</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-11-polymorphie/index.html"><span class="t-nr">4.11</span> Botschaften und Polymorphie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:3"><summary class="kap"><span class="kap-nr">5.1–5.4</span> Software im Team</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/5-1-vom-programm-zum-projekt/index.html"><span class="t-nr">5.1</span> Vom Klassenmodell zur Softwarearchitektur</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-2-vorgehensmodelle/index.html"><span class="t-nr">5.2</span> Vorgehensmodelle und Anforderungen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-3-testen/index.html"><span class="t-nr">5.3</span> Testen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-4-git-im-team/index.html"><span class="t-nr">5.4</span> Git im Team</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:4"><summary class="kap"><span class="kap-nr">5.5–5.6</span> Projekt</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/5-5-projektauftrag/index.html"><span class="t-nr">5.5</span> Projektauftrag und Themen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-6-projektleitfaden/index.html"><span class="t-nr">5.6</span> Projekt-Leitfaden</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 6</span> Sprachen und Automaten</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb6-sprachen-automaten/index.html">Überblick Sprachen und Automaten</a>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:0"><summary class="kap"><span class="kap-nr">6.1–6.6</span> Sprachen und Grammatiken</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-1-spracherkennung/index.html"><span class="t-nr">6.1</span> Wie Sprache für Maschinen verständlich wird – Einstieg in Sprachen und Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-2-formale-sprache/index.html"><span class="t-nr">6.2</span> Aufbau von Sprachen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-3-grammatik/index.html"><span class="t-nr">6.3</span> Grammatiken als formale Beschreibung von Sprachen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-4-woerter-ableiten/index.html"><span class="t-nr">6.4</span> Ableitung von Wörtern</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-5-bnf/index.html"><span class="t-nr">6.5</span> Backus-Naur-Form (BNF)</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-6-chomsky/index.html"><span class="t-nr">6.6</span> Die Chomsky-Hierarchie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:1"><summary class="kap"><span class="kap-nr">6.7–6.10</span> Endliche Automaten</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-7-dea/index.html"><span class="t-nr">6.7</span> Endliche Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-8-fangzustand/index.html"><span class="t-nr">6.8</span> Partielle Übergangsfunktion und Fangzustand (Trap-Zustand)</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-9-dea-nea/index.html"><span class="t-nr">6.9</span> NEA, ε-Übergänge und weitere Automatentypen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-10-potenzmengenkonstruktion/index.html"><span class="t-nr">6.10</span> Überführung von NEA in DEA (Potenzmengenkonstruktion)</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:2"><summary class="kap"><span class="kap-nr">6.11–6.13</span> Grammatik und Automat</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-11-grammatik-automat/index.html"><span class="t-nr">6.11</span> Überführung zwischen regulären Grammatiken und endlichen Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-12-epsilon-regeln/index.html"><span class="t-nr">6.12</span> Überführung einer Grammatik mit ε-Regeln in eine Grammatik ohne ε-Regeln</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-13-grenzen-automaten/index.html"><span class="t-nr">6.13</span> Grenzen von Automaten</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:3"><summary class="kap"><span class="kap-nr">6.14</span> Compiler</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-14-compiler/index.html"><span class="t-nr">6.14</span> Compiler und Interpreter – von der Theorie zur Praxis</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:4"><summary class="kap"><span class="kap-nr">6.15</span> Selbstcheck</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-15-selbstcheck/index.html"><span class="t-nr">6.15</span> Selbstcheck und Klausurvorbereitung: Sprachen und Automaten</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 7</span> Rechnernetze</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb7-rechnernetze/index.html">Überblick Rechnernetze</a>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:0"><summary class="kap"><span class="kap-nr">7.1–7.4</span> Grundlagen</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-1-topologien/index.html"><span class="t-nr">7.1</span> Topologien und Übertragungsmedien</a></li>
+<li><a href="../../lb7-rechnernetze/7-2-vermittlung-dienste/index.html"><span class="t-nr">7.2</span> Vermittlung und Dienste</a></li>
+<li><a href="../../lb7-rechnernetze/7-3-schichtenmodelle/index.html"><span class="t-nr">7.3</span> Schichtenmodelle (OSI und TCP/IP)</a></li>
+<li><a href="../../lb7-rechnernetze/7-4-netzzugangsschicht/index.html"><span class="t-nr">7.4</span> Netzzugangsschicht: MAC, Ethernet und Switch</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:1"><summary class="kap"><span class="kap-nr">7.5–7.8</span> Internetschicht</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-5-ip-adressierung-routing/index.html"><span class="t-nr">7.5</span> Internetschicht: IP-Adressierung und Routing</a></li>
+<li><a href="../../lb7-rechnernetze/7-6-subnetting-cidr/index.html"><span class="t-nr">7.6</span> Subnetting, CIDR und VLSM</a></li>
+<li><a href="../../lb7-rechnernetze/7-7-dhcp/index.html"><span class="t-nr">7.7</span> DHCP</a></li>
+<li><a href="../../lb7-rechnernetze/7-8-dns/index.html"><span class="t-nr">7.8</span> DNS und Namensauflösung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:2"><summary class="kap"><span class="kap-nr">7.9–7.10</span> Transport- und Anwendungsschicht</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-9-tcp-udp/index.html"><span class="t-nr">7.9</span> Transportschicht: TCP und UDP</a></li>
+<li><a href="../../lb7-rechnernetze/7-10-anwendungsschicht-protokolle/index.html"><span class="t-nr">7.10</span> Anwendungsschicht und Protokolle</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:3"><summary class="kap"><span class="kap-nr">7.13–7.16</span> Filius-Praxis</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-13-filius-gateway/index.html"><span class="t-nr">7.13</span> Filius-Praxis: Zwei Netzwerke verbinden</a></li>
+<li><a href="../../lb7-rechnernetze/7-14-filius-routingtabelle/index.html"><span class="t-nr">7.14</span> Filius-Praxis: Mehrere Router und Routingtabellen</a></li>
+<li><a href="../../lb7-rechnernetze/7-15-filius-dhcp/index.html"><span class="t-nr">7.15</span> Filius-Praxis: DHCP</a></li>
+<li><a href="../../lb7-rechnernetze/7-16-filius-dns-web/index.html"><span class="t-nr">7.16</span> Filius-Praxis: DNS, Webserver und Einstellungen über DHCP</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:4"><summary class="kap"><span class="kap-nr">7.17</span> Projekt</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-17-aufgabenstellung/index.html"><span class="t-nr">7.17</span> Projekt: Rechnernetze – Theorie, Praxis und Netzplanung</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 8</span> Informationssicherheit</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb8-informationssicherheit/index.html">Überblick Informationssicherheit</a>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:0"><summary class="kap"><span class="kap-nr">8.1–8.2</span> Grundlagen</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-1-sicherheitsziele/index.html"><span class="t-nr">8.1</span> Sicherheitsziele und Datenschutz</a></li>
+<li><a href="../../lb8-informationssicherheit/8-2-uebersicht-kryptologie/index.html"><span class="t-nr">8.2</span> Übersicht Kryptologie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:1"><summary class="kap"><span class="kap-nr">8.3–8.7</span> Symmetrische Verfahren</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-3-symmetrische-verfahren/index.html"><span class="t-nr">8.3</span> Symmetrische Verfahren</a></li>
+<li><a href="../../lb8-informationssicherheit/8-4-kasiski-test/index.html"><span class="t-nr">8.4</span> Kasiski-Test</a></li>
+<li><a href="../../lb8-informationssicherheit/8-5-one-time-pad/index.html"><span class="t-nr">8.5</span> One-Time-Pad</a></li>
+<li><a href="../../lb8-informationssicherheit/8-6-kryptoanalyse/index.html"><span class="t-nr">8.6</span> Kryptoanalyse</a></li>
+<li><a href="../../lb8-informationssicherheit/8-7-aes/index.html"><span class="t-nr">8.7</span> AES</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:2"><summary class="kap"><span class="kap-nr">8.8–8.11</span> Asymmetrische Verfahren</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-8-asymmetrische-verfahren/index.html"><span class="t-nr">8.8</span> Asymmetrische Verfahren</a></li>
+<li><a href="../../lb8-informationssicherheit/8-9-rsa/index.html"><span class="t-nr">8.9</span> RSA</a></li>
+<li><a href="../../lb8-informationssicherheit/8-10-diffie-hellman/index.html"><span class="t-nr">8.10</span> Diffie-Hellman-Schlüsselaustausch</a></li>
+<li><a href="../../lb8-informationssicherheit/8-11-hybride-verfahren/index.html"><span class="t-nr">8.11</span> Hybride Verfahren</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:3"><summary class="kap"><span class="kap-nr">8.12–8.14</span> Integrität und Authentizität</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-12-hashfunktionen/index.html"><span class="t-nr">8.12</span> Hashfunktionen</a></li>
+<li><a href="../../lb8-informationssicherheit/8-13-digitale-signatur/index.html"><span class="t-nr">8.13</span> Digitale Signatur</a></li>
+<li><a href="../../lb8-informationssicherheit/8-14-authentifizierung/index.html"><span class="t-nr">8.14</span> Authentifizierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:4"><summary class="kap"><span class="kap-nr">7.11–7.12</span> Netzsicherheit</summary><ul>
+<li><a href="../../lb8-informationssicherheit/7-11-tls-vpn/index.html"><span class="t-nr">7.11</span> Transportverschlüsselung: TLS und VPN</a></li>
+<li><a href="../../lb8-informationssicherheit/7-12-authentifizierung/index.html"><span class="t-nr">7.12</span> Identifizierung und Authentifizierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:5"><summary class="kap"><span class="kap-nr">8.15</span> Verfügbarkeit</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-15-datensicherung-raid/index.html"><span class="t-nr">8.15</span> Datensicherung und RAID</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 9</span> Datenmanagement</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb9-datenmanagement/index.html">Überblick Datenmanagement</a>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:0"><summary class="kap"><span class="kap-nr">1</span> Relationale Datenbanken</summary><ul>
+<li><a href="../../lb9-datenmanagement/1-1-datenbanken/index.html"><span class="t-nr">1.1</span> Datenmanagement</a></li>
+<li><a href="../../lb9-datenmanagement/1-2-relationale-db/index.html"><span class="t-nr">1.2</span> Das relationale Datenmodell</a></li>
+<li><a href="../../lb9-datenmanagement/1-3-sql-select/index.html"><span class="t-nr">1.3</span> SQL-Abfragen</a></li>
+<li><a href="../../lb9-datenmanagement/1-4-sql-where/index.html"><span class="t-nr">1.4</span> SQL WHERE- und LIKE-Klauseln</a></li>
+<li><a href="../../lb9-datenmanagement/1-5-sql-aggregation/index.html"><span class="t-nr">1.5</span> SQL-Aggregatfunktionen</a></li>
+<li><a href="../../lb9-datenmanagement/1-6-sql-joins/index.html"><span class="t-nr">1.6</span> SQL-Joins</a></li>
+<li><a href="../../lb9-datenmanagement/1-7-db-browser/index.html"><span class="t-nr">1.7</span> DB Browser (SQLite)</a></li>
+<li><a href="../../lb9-datenmanagement/1-8-crud/index.html"><span class="t-nr">1.8</span> CRUD: Create, (Read), Update und Delete in SQL</a></li>
+<li><a href="../../lb9-datenmanagement/1-9-sql-uebung/index.html"><span class="t-nr">1.9</span> SQL-Übungsaufgaben</a></li>
+<li><a href="../../lb9-datenmanagement/1-10-erm/index.html"><span class="t-nr">1.10</span> Das Entity-Relationship-Modell</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-relationenmodell/index.html"><span class="t-nr">1.11</span> Vom ER-Modell zum Relationenmodell und Relationenschemata</a></li>
+<li><a href="../../lb9-datenmanagement/1-12-uebung-modellierung/index.html"><span class="t-nr">1.12</span> Übungsaufgaben zur Modellierung von Datenbanken</a></li>
+<li><a href="../../lb9-datenmanagement/1-13-normalisierung/index.html"><span class="t-nr">1.13</span> Normalisierung und Anomalien</a></li>
+<li><a href="../../lb9-datenmanagement/1-14-erste-normalform/index.html"><span class="t-nr">1.14</span> Erste Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-15-zweite-normalform/index.html"><span class="t-nr">1.15</span> Zweite Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-16-dritte-normalform/index.html"><span class="t-nr">1.16</span> Dritte Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-17-uebung-normalformen/index.html"><span class="t-nr">1.17</span> Übungsaufgaben zu den Normalformen</a></li>
+<li><a href="../../lb9-datenmanagement/1-18-komplette-uebung/index.html"><span class="t-nr">1.18</span> Übung: ERM, Relationenmodell und Normalformen</a></li>
+<li><a href="../../lb9-datenmanagement/1-19-subselects/index.html"><span class="t-nr">1.19</span> Subselects in SQLite</a></li>
+<li><a href="../../lb9-datenmanagement/1-20-sql-uebung/index.html"><span class="t-nr">1.20</span> SQL-Übungen für DB Browser (SQLite) – Thema: Freizeitpark</a></li>
+<li><a href="../../lb9-datenmanagement/1-21-selbstcheck/index.html"><span class="t-nr">1.21</span> Selbstcheck: Datenbanken</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:1"><summary class="kap"><span class="kap-nr">2</span> NoSQL</summary><ul>
+<li><a href="../../lb9-datenmanagement/2-1-cap/index.html"><span class="t-nr">2.1</span> Das CAP-Theorem</a></li>
+<li><a href="../../lb9-datenmanagement/2-2-nosql-db/index.html"><span class="t-nr">2.2</span> NoSQL-Datenbanken</a></li>
+<li><a href="../../lb9-datenmanagement/2-3-key-value-db/index.html"><span class="t-nr">2.3</span> Key-Value-Datenbanken</a></li>
+<li><a href="../../lb9-datenmanagement/2-4-selbstcheck/index.html"><span class="t-nr">2.4</span> Selbstcheck: NoSQL-Datenbanken</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:2"><summary class="kap"><span class="kap-nr">3</span> Datenverarbeitung mit Python</summary><ul>
+<li><a href="../../lb9-datenmanagement/3-1-data-life-cycle/index.html"><span class="t-nr">3.1</span> Arbeit mit Daten: Der Data Life Cycle</a></li>
+<li><a href="../../lb9-datenmanagement/3-2-verschachtelte-datentypen/index.html"><span class="t-nr">3.2</span> Geschachtelte Datentypen</a></li>
+<li><a href="../../lb9-datenmanagement/3-3-einlesen/index.html"><span class="t-nr">3.3</span> Daten mit Python einlesen</a></li>
+<li><a href="../../lb9-datenmanagement/3-4-verarbeiten/index.html"><span class="t-nr">3.4</span> Verarbeitung eingelesener Daten in Python</a></li>
+<li><a href="../../lb9-datenmanagement/3-5-bereinigen/index.html"><span class="t-nr">3.5</span> Daten bereinigen und analysieren</a></li>
+<li><a href="../../lb9-datenmanagement/3-6-schreiben/index.html"><span class="t-nr">3.6</span> Daten in CSV-Dateien schreiben</a></li>
+<li><a href="../../lb9-datenmanagement/3-7-csv-in-dbbrowser/index.html"><span class="t-nr">3.7</span> CSV-Daten in DB Browser importieren und mit SQL auswerten</a></li>
+<li><a href="../../lb9-datenmanagement/3-8-visualisieren/index.html"><span class="t-nr">3.8</span> CSV-Dateien mit LibreOffice visualisieren</a></li>
+<li><a href="../../lb9-datenmanagement/3-9-data-life-cycle-csv/index.html"><span class="t-nr">3.9</span> Datenlebenszyklus mit CSV – Eigene Umfrage gestalten und auswerten</a></li>
+<li><a href="../../lb9-datenmanagement/3-10-json/index.html"><span class="t-nr">3.10</span> JSON: Ein aktuelles Standardformat</a></li>
+<li><a href="../../lb9-datenmanagement/3-11-api/index.html"><span class="t-nr">3.11</span> APIs verstehen und nutzen</a></li>
+<li><a href="../../lb9-datenmanagement/3-12-uebung-erm-daten-verarbeiten/index.html"><span class="t-nr">3.12</span> WÜ Datenmanagement</a></li>
+<li><a href="../../lb9-datenmanagement/3-13-datenmanagement-vertiefung/index.html"><span class="t-nr">3.13</span> Vertiefung des Datenmanagements</a></li>
+<li><a href="../../lb9-datenmanagement/3-14-iug/index.html"><span class="t-nr">3.14</span> Daten in der Gesellschaft: Ethische und kritische Betrachtungen</a></li>
+<li><a href="../../lb9-datenmanagement/3-15-selbstcheck/index.html"><span class="t-nr">3.15</span> Selbstcheck: Datenverarbeitung mit Python</a></li>
+</ul></details>
+</div></details>
+<details class="lb" open><summary><span class="lb-nr">LB 10/11</span> KI und Projektmanagement</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb10-ki-projektmanagement/index.html">Überblick KI und Projektmanagement</a>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:0"><summary class="kap"><span class="kap-nr">10.0–10.0b</span> KI-Kickstart</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-0-kickstart-sprachmodelle/index.html"><span class="t-nr">10.0</span> KI-Kickstart: Wie funktionieren Sprachmodelle?</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-0b-ki-als-lernpartner/index.html"><span class="t-nr">10.0b</span> KI als Lernpartner: Assistenten verstehen und selbst einstellen</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:1"><summary class="kap"><span class="kap-nr">10.1–10.3</span> KI-Grundlagen</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-1-begriff-ki/index.html"><span class="t-nr">10.1</span> Einführung in die Künstliche Intelligenz</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-2-wissens-datenbasierte-ki/index.html"><span class="t-nr">10.2</span> Wissensbasierte und datenbasierte Ansätze in der KI</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-3-ki-modelle-optimieren/index.html"><span class="t-nr">10.3</span> KI-Systeme: Training und Optimierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:2"><summary class="kap"><span class="kap-nr">10.4–10.9</span> Maschinelles Lernen</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-5-entscheidungsbaum/index.html"><span class="t-nr">10.4</span> Entscheidungsbäume</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-6-k-naechster-nachbar/index.html"><span class="t-nr">10.5</span> k-Nächste-Nachbarn-Algorithmus (k-NN)</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-4-lineare-regression/index.html"><span class="t-nr">10.6</span> Lineare Regression</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-7-k-means/index.html"><span class="t-nr">10.7</span> k-Means-Clustering</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-8-neuronale-netze/index.html"><span class="t-nr">10.8</span> Neuronale Netze und Deep Learning</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-9-genetische-algorithmen/index.html"><span class="t-nr">10.9</span> Genetische Algorithmen</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:3"><summary class="kap"><span class="kap-nr">10.10–10.11</span> Generative KI und Gesellschaft</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-10-generative-ki/index.html"><span class="t-nr">10.10</span> Generative KI und Sprachmodelle</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-11-ki-und-gesellschaft/index.html"><span class="t-nr">10.11</span> Gesellschaftliche Auswirkungen Künstlicher Intelligenz</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:4" open><summary class="kap"><span class="kap-nr">11.1–11.3</span> Projektmanagement</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/10-1-grundlagen/index.html"><span class="t-nr">11.1</span> Grundlagen des Projektmanagements</a></li>
+<li><a class="aktiv" aria-current="page" href="../../lb10-ki-projektmanagement/10-2-klassisch-vs-agil/index.html"><span class="t-nr">11.2</span> Klassisches und agiles Projektmanagement</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-3-versionsverwaltung-git/index.html"><span class="t-nr">11.3</span> Versionsverwaltung mit Git</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:5"><summary class="kap"><span class="kap-nr">11.4–11.6</span> KI-Projekt</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/10-4-tutorial-jupyter/index.html"><span class="t-nr">11.4</span> Maschinelles Lernen: Tutorials mit Jupyter</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-5-ki-projektmanagement/index.html"><span class="t-nr">11.5</span> Projektaufgabe: Künstliche Intelligenz mit Projektmanagement erarbeiten</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-6-ki-projekt-dokumentation/index.html"><span class="t-nr">11.6</span> Projektdokumentation: Künstliche Intelligenz (KI) &amp; Projektmanagement</a></li>
+</ul></details>
+</div></details>
+</nav>
+<div class="haupt-rahmen">
+<main class="haupt" id="inhalt">
+<p class="pfad"><a href="../../index.html">Überblick</a> › <a href="../index.html">LB 10/11 KI und Projektmanagement</a> › Spiel: Projekt-Puzzle</p>
+<h1><span class="h1-nr">11.2</span> Klassisches und agiles Projektmanagement</h1>
+<nav class="reiter" aria-label="Teile dieses Themas"><a href="index.html">Einführung <span class="r-zahl">2</span></a><a href="uebungen.html">Übungen <span class="r-zahl">4</span></a><a href="vertiefung.html">Vertiefung <span class="r-zahl">3</span></a><a class="aktiv" aria-current="page" href="spiele.html">Spiele <span class="zusatz-marke">interaktiv</span></a></nav>
+<div class="seiteninhalt immer-hell" id="seiteninhalt">
+<div class="zusatz-leiste">
+<span class="zusatz-leiste-text">Interaktiv: mehr Platz?</span>
+<button type="button" class="zusatz-knopf" id="vollbild-knopf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button>
+<a class="zusatz-knopf nur-im-kurs" href="projekt-puzzle.html?vollseite" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>In neuem Tab öffnen</span></a>
+<a class="zusatz-knopf nur-vollseite" href="projekt-puzzle.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Zur Kursseite</span></a>
+</div>
+<style>
+    /* nur für das Spiel „Projekt-Puzzle“ auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; margin: 0.5em 0; }
+    .klab button { font: inherit; font-size: 0.95rem; padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button:disabled { opacity: 0.45; cursor: default; }
+    .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
+    .klab-spalten > div { flex: 1 1 17em; min-width: 0; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.4em; }
+    .klab-meldung.rot { border-left-color: #b91c1c; }
+    .klab-meldung.gruen { border-left-color: #15803d; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+
+    /* Stufe 1: Karten */
+    .pp-karten { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0.5em 0; }
+    .klab button.pp-karte { text-align: left; color: var(--text, #222); border-color: var(--linie-stark, #c9ced8); padding: 0.4em 0.7em; max-width: 100%; }
+    .klab button.pp-karte strong { display: block; color: var(--akzent, #1d4ed8); }
+    .klab button.pp-karte.falsch { border-color: #b91c1c; background: rgba(185, 28, 28, 0.12); }
+    .pp-folge { margin: 0.4em 0; padding-left: 1.6em; }
+    .pp-folge li { margin: 0.15em 0; }
+
+    /* Gantt-Diagramm */
+    .pp-gantt { overflow-x: auto; max-width: 100%; border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; background: var(--bg, #fff); margin: 0.6em 0; }
+    .pp-zeile { display: flex; height: 34px; }
+    .pp-zeile.kopf { height: 22px; }
+    .pp-name { flex: 0 0 8.2em; width: 8.2em; position: sticky; left: 0; z-index: 3; background: var(--bg, #fff); border-right: 1px solid var(--linie-stark, #c9ced8); border-bottom: 1px solid var(--linie, #e2e2e2); font-size: 0.78rem; line-height: 1.15; padding: 2px 4px; display: flex; align-items: center; overflow: hidden; }
+    .pp-zeile.betroffen .pp-name { font-weight: 700; color: #b91c1c; }
+    .pp-spur { position: relative; flex: 0 0 auto; border-bottom: 1px solid var(--linie, #e2e2e2); background-image: repeating-linear-gradient(to right, transparent 0, transparent 21px, var(--linie, #e2e2e2) 21px, var(--linie, #e2e2e2) 22px); }
+    .pp-tag { position: absolute; top: 3px; width: 22px; text-align: center; font-size: 0.68rem; color: var(--text-2, #555); }
+    .pp-balken { position: absolute; top: 6px; height: 22px; border-radius: 4px; background: var(--akzent, #1d4ed8); color: #fff; font-size: 0.72rem; line-height: 22px; text-align: center; overflow: hidden; z-index: 2; box-sizing: border-box; }
+    .pp-balken.beweglich { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .pp-balken.gewaehlt { outline: 2px solid var(--text, #222); outline-offset: 1px; }
+    .pp-balken.kritisch { background: #b91c1c; }
+    .pp-puffer { position: absolute; top: 11px; height: 12px; border-radius: 0 4px 4px 0; background: var(--akzent, #1d4ed8); opacity: 0.25; z-index: 1; }
+    .pp-fest { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed #15803d; z-index: 1; }
+    .pp-raute { position: absolute; top: 10px; width: 12px; height: 12px; background: #b45309; transform: rotate(45deg); z-index: 3; }
+    .pp-legende { display: flex; flex-wrap: wrap; gap: 0.3em 1.1em; font-size: 0.82rem; color: var(--text-2, #555); }
+    .pp-legende span { display: inline-flex; align-items: center; gap: 0.35em; }
+    .pp-legende i { display: inline-block; width: 16px; height: 10px; border-radius: 2px; background: var(--akzent, #1d4ed8); }
+    .pp-legende i.k { background: #b91c1c; }
+    .pp-legende i.p { opacity: 0.25; }
+    .pp-legende i.r { width: 9px; height: 9px; background: #b45309; transform: rotate(45deg); border-radius: 0; }
+    .pp-legende i.f { width: 0; height: 12px; background: none; border-left: 2px dashed #15803d; border-radius: 0; }
+    .pp-stand { font-weight: 600; }
+
+    /* Stufe 3 */
+    .pp-ereignis { border: 2px solid #b45309; border-radius: 8px; background: var(--bg, #fff); padding: 0.6em 0.9em; margin: 0.6em 0; }
+    .pp-ereignis strong { color: #b45309; }
+    .pp-wahl { display: flex; flex-direction: column; gap: 0.45em; margin: 0.5em 0; }
+    .klab .pp-wahl button { text-align: left; }
+    .pp-dreieck { max-width: 300px; width: 100%; height: auto; display: block; color: var(--text, #222); }
+    .pp-dreieck text { fill: currentColor; font-size: 12px; }
+    .pp-hefter { border-left: 6px solid var(--akzent, #1d4ed8); }
+    .pp-hefter h3 { margin-top: 0; }
+</style>
+
+<p>Eure Schule feiert in <strong>4 Wochen</strong> ein Sommerfest, das sind 20 Schultage. Du leitest das Projekt. In drei Stufen findest du heraus, wie aus einem Haufen Aufgaben ein Plan wird – und was passiert, wenn etwas schiefgeht.</p>
+
+<p class="klab-klein"><strong>So teilt ihr die Zeit ein (zu zweit, etwa 15 Minuten):</strong> Stufe 1 etwa 3 Minuten, Stufe 2 etwa 6 Minuten, Stufe 3 etwa 5 Minuten. Die sechs Fragen für den Hefter stehen unter dem Spiel – lies sie einmal durch, bevor du anfängst, und beantworte jede, sobald du die passende Stufe gespielt hast.</p>
+
+<h2>Stufe 1: Zerlegen und ordnen</h2>
+
+<p>Das Projekt ist schon in zwölf <strong>Teilaufgaben (Arbeitspakete)</strong> zerlegt. Auf jeder Karte stehen die Dauer in Schultagen und die <strong>Vorgänger</strong>: Aufgaben, die vorher fertig sein müssen. Tippe die Karten in einer Reihenfolge an, in der eine Person sie nacheinander abarbeiten könnte.</p>
+
+<div class="klab" id="pp1"></div>
+
+<h2>Stufe 2: Das Gantt-Diagramm</h2>
+
+<p>Jetzt arbeitet ein ganzes Team, also darf vieles <strong>parallel</strong> laufen. Jede Teilaufgabe ist ein Balken, die Länge zeigt die Dauer. Ein Balken darf erst beginnen, wenn alle seine Vorgänger fertig sind. Dein Ziel: ein möglichst frühes Projektende (Frage 1).</p>
+
+<p><strong>So geht es:</strong> Balken antippen → über dem Diagramm steht, welche Vorgänger er braucht → mit „◀◀ bis zum Vorgänger“ (oder durch Ziehen) nach links schieben. Am schnellsten geht es, wenn du die Zeilen von oben nach unten durchgehst. Danach: „Kritischen Pfad zeigen“ anklicken und den Auftrag „Probiere es aus“ darunter bearbeiten.</p>
+
+<div class="klab" id="pp2"></div>
+
+<h2>Stufe 3: Störung!</h2>
+
+<p>Kein Projekt läuft genau nach Plan. Du bekommst vier Störungen. Sage zuerst vorher, ob sich das Projektende verschiebt. Wenn ja, wählst du eine Gegenmaßnahme – und jede kostet etwas im <strong>magischen Dreieck</strong> aus Zeit, Kosten und Leistung/Qualität.</p>
+
+<div class="klab" id="pp3"></div>
+
+<h3>Fragen für den Hefter</h3>
+<p>Beantworte diese Fragen im Hefter. In Klammern steht, nach welcher Stufe du die Antwort weißt.</p>
+<ol>
+    <li>(Stufe 1 und 2) Wie viele Tage dauert das Projekt, wenn eine Person alles nacheinander erledigt? Wie früh kann es fertig sein, wenn ein Team parallel arbeitet? Notiere beide Zahlen und die Reserve bis zum Fest.</li>
+    <li>(Stufe 2 und 3) Welche Teilaufgaben durften sich verspäten, ohne dass sich das Projektende verschoben hat? Nenne zwei mit ihrem Puffer in Tagen und erkläre, warum das bei diesen Aufgaben so ist. Welche Teilaufgaben dürfen sich gar nicht verspäten?</li>
+    <li>(Stufe 2) Was macht eine Teilaufgabe „kritisch“? „Bühne mieten“ und „Getränke bestellen“ dauern fast gleich lang und haben denselben Vorgänger – warum ist nur eine davon kritisch?</li>
+    <li>(Stufe 3) Welche Gegenmaßnahme hast du in Stufe 3 gewählt? Beschreibe, was sie im magischen Dreieck gekostet hat und was du beim nächsten Mal anders machen würdest.</li>
+    <li>(Stufe 1 und 2) In Stufe 1 hattest du eine Liste, in Stufe 2 ein Gantt-Diagramm. Nenne zwei Dinge, die du im Gantt-Diagramm sofort siehst und in der Liste nicht.</li>
+    <li>(Stufe 2) Die Genehmigung ist als Meilenstein markiert. Begründe, warum gerade dieser Zeitpunkt für die Projektleitung wichtig ist.</li>
+</ol>
+<script>
+(function () {
+    // Die Teilaufgaben des Projekts. d = Dauer in Schultagen, vor = Vorgänger.
+    // Reihenfolge im Feld: Jeder Vorgänger steht vor seinen Nachfolgern.
+    var AUFGABEN = [
+        { id: "prog", name: "Programm festlegen", d: 2, vor: [] },
+        { id: "gen", name: "Genehmigung beantragen", d: 6, vor: ["prog"] },
+        { id: "band", name: "Band anfragen", d: 4, vor: ["prog"] },
+        { id: "helfer", name: "Helfer einteilen", d: 2, vor: ["prog"] },
+        { id: "buehne", name: "Bühne mieten", d: 5, vor: ["gen"] },
+        { id: "getr", name: "Getränke bestellen", d: 4, vor: ["gen"] },
+        { id: "plg", name: "Plakate gestalten", d: 3, vor: ["band"] },
+        { id: "pld", name: "Plakate drucken", d: 3, vor: ["plg"] },
+        { id: "plh", name: "Plakate aufhängen", d: 1, vor: ["pld"] },
+        { id: "tech", name: "Technik abstimmen", d: 2, vor: ["band", "buehne"] },
+        { id: "aufbau", name: "Aufbau", d: 3, vor: ["buehne", "getr", "helfer"] },
+        { id: "probe", name: "Generalprobe", d: 2, vor: ["tech", "aufbau"] }
+    ];
+    var N = AUFGABEN.length;
+    var FEST = 20;          // Tag, an dem alles fertig sein muss
+    var MEILENSTEIN = 1;    // Index von „Genehmigung beantragen“
+    var W = 22;             // Breite eines Tages in Pixeln
+
+    // Störungen für Stufe 3: Aufgabe, zusätzliche Tage, Text, zwei Gegenmaßnahmen
+    var STOERUNGEN = [
+        { id: "band", plus: 3, text: "Die Band sagt ab. Eine neue Band zu finden dauert 3 Tage länger." },
+        { id: "pld", plus: 2, text: "In der Druckerei ist jemand krank. Der Druck der Plakate dauert 2 Tage länger." },
+        { id: "helfer", plus: 4, text: "Viele Klassen sind auf Exkursion. Das Einteilen der Helfer dauert 4 Tage länger." },
+        { id: "gen", plus: 2, text: "Das Amt verlangt ein Sicherheitskonzept. Die Genehmigung dauert 2 Tage länger.",
+            geld: "Eilantrag mit Gebühr stellen", umfang: "Auf das Lagerfeuer verzichten, dann geht es ohne Sicherheitskonzept" },
+        { id: "buehne", plus: 3, text: "Der Bühnenverleih ist ausgebucht. Die Bühne kommt 3 Tage später.",
+            geld: "Teureren Verleih nehmen, der sofort liefert", umfang: "Kleine Bühne ohne Lichtanlage nehmen" },
+        { id: "getr", plus: 3, text: "Der Getränkehändler hat Lieferprobleme. Die Bestellung dauert 3 Tage länger.",
+            geld: "Im Supermarkt kaufen statt beim Großhandel", umfang: "Nur Wasser und Saft anbieten, kein Cocktailstand" },
+        { id: "aufbau", plus: 1, text: "Beim Aufbau regnet es einen ganzen Tag. Der Aufbau dauert 1 Tag länger.",
+            geld: "Hausmeisterdienst als Verstärkung bezahlen", umfang: "Ohne Hüpfburg aufbauen" }
+    ];
+    var PREIS_JE_TAG = 150;     // Euro für jeden aufgeholten Tag
+    var BUDGET = 400;           // Reserve in Euro
+    var PUNKTE = 5;             // geplante Programmpunkte
+
+    // ---------- Hilfsfunktionen ----------
+    function nr(id) {
+        for (var i = 0; i < N; i++) {
+            if (AUFGABEN[i].id === id) { return i; }
+        }
+        return -1;
+    }
+    function tage(n) {
+        if (n === 1) { return "1 Tag"; }
+        return n + " Tage";
+    }
+    function tagen(n) {
+        if (n === 1) { return "1 Tag"; }
+        return n + " Tagen";
+    }
+    function name(i) { return "„" + AUFGABEN[i].name + "“"; }
+    function mischen(feld) {
+        for (var i = feld.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = feld[i]; feld[i] = feld[j]; feld[j] = t;
+        }
+        return feld;
+    }
+    function dauern() {
+        var d = [];
+        for (var i = 0; i < N; i++) { d.push(AUFGABEN[i].d); }
+        return d;
+    }
+
+    // Netzplan durchrechnen: vorwärts (FA, FE), rückwärts (SE, SA), Gesamtpuffer GP = SA − FA
+    function rechne(dauer) {
+        var fa = [], fe = [], sa = [], se = [], gp = [], ende = 0, i, j, v;
+        for (i = 0; i < N; i++) {
+            fa[i] = 0;
+            for (j = 0; j < AUFGABEN[i].vor.length; j++) {
+                v = nr(AUFGABEN[i].vor[j]);
+                if (fe[v] > fa[i]) { fa[i] = fe[v]; }
+            }
+            fe[i] = fa[i] + dauer[i];
+            if (fe[i] > ende) { ende = fe[i]; }
+        }
+        for (i = 0; i < N; i++) { se[i] = ende; }
+        for (i = N - 1; i >= 0; i--) {
+            sa[i] = se[i] - dauer[i];
+            gp[i] = sa[i] - fa[i];
+            for (j = 0; j < AUFGABEN[i].vor.length; j++) {
+                v = nr(AUFGABEN[i].vor[j]);
+                if (sa[i] < se[v]) { se[v] = sa[i]; }
+            }
+        }
+        return { fa: fa, fe: fe, sa: sa, se: se, gp: gp, ende: ende };
+    }
+
+    // Gantt-Diagramm als HTML. start und dauer sind Felder je Aufgabe.
+    // opt: tage (Spalten), netz (Ergebnis von rechne, für Puffer und kritischen Pfad),
+    //      zeigeKritisch, beweglich, gewaehlt, betroffen
+    function ganttHtml(start, dauer, opt) {
+        var breite = opt.tage * W, h = '<div class="pp-gantt"><div class="pp-zeile kopf"><div class="pp-name">Tag</div><div class="pp-spur" style="width:' + breite + 'px">';
+        var t, i;
+        for (t = 1; t <= opt.tage; t++) {
+            h += '<span class="pp-tag" style="left:' + ((t - 1) * W) + 'px">' + t + '</span>';
+        }
+        h += '</div></div>';
+        for (i = 0; i < N; i++) {
+            var kl = "pp-balken";
+            if (opt.beweglich) { kl += " beweglich"; }
+            if (opt.zeigeKritisch && opt.netz.gp[i] === 0) { kl += " kritisch"; }
+            if (opt.gewaehlt === i) { kl += " gewaehlt"; }
+            h += '<div class="pp-zeile' + (opt.betroffen === i ? " betroffen" : "") + '"><div class="pp-name">' + AUFGABEN[i].name + '</div>' +
+                '<div class="pp-spur" style="width:' + breite + 'px">' +
+                '<div class="pp-fest" style="left:' + (FEST * W - 1) + 'px"></div>';
+            var endeBalken = start[i] + dauer[i];
+            if (opt.zeigeKritisch && opt.netz.se[i] > endeBalken) {
+                h += '<div class="pp-puffer" style="left:' + (endeBalken * W - 3) + 'px;width:' + ((opt.netz.se[i] - endeBalken) * W + 2) + 'px"></div>';
+            }
+            h += '<div class="' + kl + '" data-i="' + i + '" style="left:' + (start[i] * W) + 'px;width:' + (dauer[i] * W - 1) + 'px">' + dauer[i] + '</div>';
+            if (i === MEILENSTEIN) {
+                h += '<div class="pp-raute" title="Meilenstein: Genehmigung da" style="left:' + (endeBalken * W - 6) + 'px"></div>';
+            }
+            h += '</div></div>';
+        }
+        h += '</div>';
+        return h;
+    }
+    function legendeHtml(mitKritisch) {
+        var h = '<div class="pp-legende"><span><i></i>Teilaufgabe (Zahl = Dauer in Tagen)</span>' +
+            '<span><i class="r"></i>Meilenstein „Genehmigung da“</span>' +
+            '<span><i class="f"></i>Ende von Tag ' + FEST + ': Dann muss alles fertig sein</span>';
+        if (mitKritisch) {
+            h += '<span><i class="k"></i>kritischer Pfad (Puffer 0)</span><span><i class="p"></i>Puffer</span>';
+        }
+        return h + '</div>';
+    }
+
+    // ---------- Stufe 1: Karten in eine mögliche Reihenfolge bringen ----------
+    var folge = [];             // Indizes in der gewählten Reihenfolge
+    var folgeFertig = false;
+
+    function stufe1() {
+        var box = document.getElementById("pp1");
+        var gemischt = [], fehler = 0, meldung = "Tippe eine Karte an, mit der das Projekt beginnen kann.", farbe = "", falschKarte = -1;
+        folge = []; folgeFertig = false;
+        for (var i = 0; i < N; i++) { gemischt.push(i); }
+        mischen(gemischt);
+
+        function gelegt(i) {
+            for (var k = 0; k < folge.length; k++) {
+                if (folge[k] === i) { return true; }
+            }
+            return false;
+        }
+        function zeichne() {
+            var h = '<div class="klab-spalten"><div><strong>Karten</strong><div class="pp-karten">', k, j, i, summe = 0;
+            for (k = 0; k < N; k++) {
+                i = gemischt[k];
+                if (gelegt(i)) { continue; }
+                var vor = "–";
+                if (AUFGABEN[i].vor.length > 0) {
+                    vor = "";
+                    for (j = 0; j < AUFGABEN[i].vor.length; j++) {
+                        if (j > 0) { vor += ", "; }
+                        vor += AUFGABEN[nr(AUFGABEN[i].vor[j])].name;
+                    }
+                }
+                h += '<button type="button" class="pp-karte' + (falschKarte === i ? " falsch" : "") + '" data-i="' + i + '"><strong>' + AUFGABEN[i].name + '</strong>' +
+                    '<span class="klab-klein">Dauer: ' + tage(AUFGABEN[i].d) + '<br>braucht vorher: ' + vor + '</span></button>';
+            }
+            if (folge.length === N) { h += '<span class="klab-klein">Alle Karten sind einsortiert.</span>'; }
+            h += '</div></div><div><strong>Deine Reihenfolge</strong><ol class="pp-folge">';
+            for (k = 0; k < folge.length; k++) {
+                summe = summe + AUFGABEN[folge[k]].d;
+                h += '<li>' + AUFGABEN[folge[k]].name + ' <span class="klab-klein">(' + tage(AUFGABEN[folge[k]].d) + ', fertig nach Tag ' + summe + ')</span></li>';
+            }
+            h += '</ol>';
+            if (folge.length === 0) { h += '<p class="klab-klein">Noch leer.</p>'; }
+            h += '<div class="klab-zeile"><button type="button" class="pp-zurueck"' + (folge.length === 0 ? " disabled" : "") + '>Letzte Karte zurück</button>' +
+                '<button type="button" class="pp-neu">Neu mischen</button></div>' +
+                '<p class="klab-klein">Abgelehnte Karten: ' + fehler + '</p></div></div>' +
+                '<div class="klab-meldung ' + farbe + '">' + meldung + '</div>';
+            box.innerHTML = h;
+        }
+
+        box.onclick = function (e) {
+            var ziel = e.target;
+            while (ziel && ziel !== box && ziel.tagName !== "BUTTON") { ziel = ziel.parentNode; }
+            if (!ziel || ziel === box) { return; }
+            if (ziel.className.indexOf("pp-neu") >= 0) { stufe1(); return; }
+            if (ziel.className.indexOf("pp-zurueck") >= 0) {
+                folge.pop(); folgeFertig = false; falschKarte = -1;
+                meldung = "Karte zurückgenommen."; farbe = "";
+                zeichne(); return;
+            }
+            var i = parseInt(ziel.getAttribute("data-i"), 10), j, fehlt = [];
+            for (j = 0; j < AUFGABEN[i].vor.length; j++) {
+                var v = nr(AUFGABEN[i].vor[j]);
+                if (!gelegt(v)) { fehlt.push(name(v)); }
+            }
+            if (fehlt.length > 0) {
+                fehler = fehler + 1; falschKarte = i; farbe = "rot";
+                meldung = name(i) + " geht noch nicht: Erst " + (fehlt.length === 1 ? "muss " : "müssen ") + fehlt.join(" und ") + " erledigt sein.";
+            } else {
+                folge.push(i); falschKarte = -1; farbe = "";
+                meldung = name(i) + " passt. Noch " + (N - folge.length) + (N - folge.length === 1 ? " Karte." : " Karten.");
+                if (folge.length === N) {
+                    var summe = 0;
+                    for (j = 0; j < N; j++) { summe = summe + AUFGABEN[j].d; }
+                    folgeFertig = true; farbe = "gruen";
+                    meldung = "<strong>Die Reihenfolge ist möglich.</strong> Aber: Nacheinander dauert alles " + summe + " Tage – ihr habt nur " + FEST + ". " +
+                        "Es gibt viele mögliche Reihenfolgen. Notiere die " + summe + " Tage für Frage 1. Weiter mit Stufe 2, dort steht dein Plan schon als Balken.";
+                    stufe2();
+                }
+            }
+            zeichne();
+        };
+        zeichne();
+    }
+
+    // ---------- Stufe 2: Balken im Gantt-Diagramm schieben ----------
+    function stufe2() {
+        var box = document.getElementById("pp2");
+        var dauer = dauern(), netz = rechne(dauer);
+        var start = [], i, t = 0, reihen = [];
+        var gewaehlt = -1, zeigeKritisch = false, geschafft = false, aufgeloest = false, hinweis = "", hinweisRot = false;
+        var TAGE = 40;
+
+        // Startplan: alles nacheinander, in der Reihenfolge aus Stufe 1 (sonst in Listenreihenfolge)
+        for (i = 0; i < N; i++) { reihen.push(folgeFertig ? folge[i] : i); }
+        for (i = 0; i < N; i++) { start[reihen[i]] = t; t = t + dauer[reihen[i]]; }
+
+        function fruehest(i) {
+            var f = 0, j, v;
+            for (j = 0; j < AUFGABEN[i].vor.length; j++) {
+                v = nr(AUFGABEN[i].vor[j]);
+                if (start[v] + dauer[v] > f) { f = start[v] + dauer[v]; }
+            }
+            return f;
+        }
+        function spaetesterVorgaenger(i) {
+            var f = -1, j, v, wer = -1;
+            for (j = 0; j < AUFGABEN[i].vor.length; j++) {
+                v = nr(AUFGABEN[i].vor[j]);
+                if (start[v] + dauer[v] > f) { f = start[v] + dauer[v]; wer = v; }
+            }
+            return wer;
+        }
+        // Nachfolger, die jetzt zu früh beginnen würden, rutschen nach rechts mit
+        function schiebeNach() {
+            var i, f, anzahl = 0;
+            for (i = 0; i < N; i++) {
+                f = fruehest(i);
+                if (start[i] < f) { start[i] = f; anzahl = anzahl + 1; }
+            }
+            return anzahl;
+        }
+        function ende() {
+            var e = 0, i;
+            for (i = 0; i < N; i++) {
+                if (start[i] + dauer[i] > e) { e = start[i] + dauer[i]; }
+            }
+            return e;
+        }
+        function pfadText() {
+            var teile = [], i;
+            for (i = 0; i < N; i++) {
+                if (netz.gp[i] === 0) { teile.push(AUFGABEN[i].name + " (" + dauer[i] + ")"); }
+            }
+            return teile.join(" → ");
+        }
+        function vorText(i) {
+            var teile = [], j;
+            for (j = 0; j < AUFGABEN[i].vor.length; j++) { teile.push(AUFGABEN[nr(AUFGABEN[i].vor[j])].name); }
+            if (teile.length === 0) { return "braucht vorher nichts"; }
+            return "braucht vorher: " + teile.join(", ");
+        }
+        function zeichne() {
+            var e = ende();
+            if (e === netz.ende && !aufgeloest) { geschafft = true; }
+
+            var stand, farbe = "";
+            if (e > FEST) {
+                stand = "Projektende: Tag " + e + " – das Fest wäre erst " + tage(e - FEST) + " nach dem Termin vorbereitet. Schiebe weiter nach links.";
+            } else if (e > netz.ende) {
+                stand = "Projektende: Tag " + e + " – rechtzeitig vor dem Fest. Aber es geht noch früher!";
+            } else {
+                stand = "Projektende: Tag " + e + " – früher geht es nicht. " + (aufgeloest && !geschafft ? "" : "Geschafft! ") + "Bis zum Fest bleiben " + tage(FEST - e) + " Reserve.";
+                farbe = "gruen";
+            }
+            var h = '<div class="klab-zeile"><span class="pp-stand">Projektende: Tag ' + e + '</span>' +
+                '<span class="klab-klein">' + (gewaehlt >= 0 ? "Gewählt: " + AUFGABEN[gewaehlt].name + " – " + vorText(gewaehlt) : "Kein Balken gewählt – tippe einen Balken an") + '</span></div>' +
+                '<div class="klab-zeile"><button type="button" class="pp-links"' + (gewaehlt < 0 ? " disabled" : "") + '>◀ 1 Tag früher</button>' +
+                '<button type="button" class="pp-rechts"' + (gewaehlt < 0 ? " disabled" : "") + '>1 Tag später ▶</button>' +
+                '<button type="button" class="pp-anschlag"' + (gewaehlt < 0 ? " disabled" : "") + '>◀◀ bis zum Vorgänger</button></div>' +
+                ganttHtml(start, dauer, { tage: TAGE, netz: netz, zeigeKritisch: zeigeKritisch, beweglich: true, gewaehlt: gewaehlt }) +
+                legendeHtml(zeigeKritisch) +
+                '<div class="klab-meldung ' + farbe + '">' + stand + (hinweis ? '<br><span' + (hinweisRot ? ' style="color:#b91c1c"' : '') + '>' + hinweis + '</span>' : '') + '</div>' +
+                '<div class="klab-zeile"><button type="button" class="pp-krit' + (zeigeKritisch ? " an" : "") + '"' + (geschafft || aufgeloest ? "" : " disabled") + '>Kritischen Pfad zeigen</button>' +
+                '<button type="button" class="pp-loesen">Ich komme nicht weiter: frühesten Plan zeigen</button>' +
+                '<button type="button" class="pp-start">Von vorn</button></div>';
+            if (zeigeKritisch) {
+                h += '<div class="klab-meldung"><strong>Kritischer Pfad:</strong> ' + pfadText() + ' = ' + netz.ende + ' Tage. ' +
+                    'Diese Kette hat keinen <strong>Puffer</strong>: Jeder Tag Verspätung verschiebt das Projektende. ' +
+                    'Die hellen Streifen zeigen den Puffer der anderen Teilaufgaben – so weit dürfen sie sich verschieben oder verlängern.<br>' +
+                    '<strong>Probiere es aus:</strong> Schiebe einen blauen Balken nach rechts – erst innerhalb seines hellen Streifens, dann darüber hinaus. Schiebe danach einen roten Balken einen Tag nach rechts. Was passiert jeweils mit dem Projektende?</div>';
+            } else if (!geschafft && !aufgeloest) {
+                h += '<p class="klab-klein">Der kritische Pfad wird freigeschaltet, sobald dein Plan das frühestmögliche Projektende erreicht.</p>';
+            }
+            h += '<p class="klab-klein">Die Raute ist ein <strong>Meilenstein</strong>: ein wichtiger Zeitpunkt ohne eigene Dauer. Hier heißt er „Genehmigung da“ – erst danach dürfen Bühne und Getränke bestellt werden.</p>';
+            var alt = box.querySelector(".pp-gantt"), scroll = alt ? alt.scrollLeft : 0;
+            box.innerHTML = h;
+            box.querySelector(".pp-gantt").scrollLeft = scroll;
+        }
+        // Balken auf einen neuen Starttag setzen.
+        // Nach links geht es höchstens bis an den spätesten Vorgänger, nach rechts rutschen die Nachfolger mit.
+        function setze(i, neu) {
+            var f = fruehest(i), k, alt = start.slice(0);
+            hinweis = ""; hinweisRot = false;
+            if (neu < f) {
+                if (f > 0) {
+                    hinweis = name(i) + " kann frühestens nach Tag " + f + " beginnen: Erst dann ist " + name(spaetesterVorgaenger(i)) + " fertig.";
+                    hinweisRot = true;
+                }
+                neu = f;
+            }
+            start[i] = neu;
+            k = schiebeNach();
+            if (ende() > TAGE) {
+                start = alt;
+                hinweis = "Weiter nach rechts geht es nicht: Das Diagramm endet bei Tag " + TAGE + ".";
+                hinweisRot = true;
+            } else if (k > 0) {
+                hinweis = "Nachfolger von " + name(i) + " sind mitgerutscht: Sie können erst danach beginnen.";
+            }
+        }
+
+        box.onclick = function (e) {
+            var ziel = e.target, kl = ziel.className || "";
+            if (ziel.tagName !== "BUTTON") { return; }
+            if (kl.indexOf("pp-links") >= 0 && gewaehlt >= 0) { setze(gewaehlt, start[gewaehlt] - 1); }
+            else if (kl.indexOf("pp-rechts") >= 0 && gewaehlt >= 0) { setze(gewaehlt, start[gewaehlt] + 1); }
+            else if (kl.indexOf("pp-anschlag") >= 0 && gewaehlt >= 0) { setze(gewaehlt, fruehest(gewaehlt)); }
+            else if (kl.indexOf("pp-krit") >= 0) { zeigeKritisch = !zeigeKritisch; }
+            else if (kl.indexOf("pp-loesen") >= 0) {
+                for (var i = 0; i < N; i++) { start[i] = netz.fa[i]; }
+                aufgeloest = true; hinweis = "So sieht der früheste Plan aus: Jeder Balken beginnt direkt nach seinem spätesten Vorgänger.";
+                hinweisRot = false;
+            }
+            else if (kl.indexOf("pp-start") >= 0) { stufe2(); return; }
+            else { return; }
+            zeichne();
+        };
+
+        // Ziehen mit Maus oder Finger (Pointer-Ereignisse)
+        var zug = null;
+        box.onpointerdown = function (e) {
+            var ziel = e.target;
+            if (!ziel.className || String(ziel.className).indexOf("pp-balken") < 0) { return; }
+            var i = parseInt(ziel.getAttribute("data-i"), 10);
+            zug = { i: i, x0: e.clientX, s0: start[i], el: ziel, neu: start[i] };
+            if (ziel.setPointerCapture) { ziel.setPointerCapture(e.pointerId); }
+            e.preventDefault();
+        };
+        box.onpointermove = function (e) {
+            if (!zug) { return; }
+            var neu = zug.s0 + Math.round((e.clientX - zug.x0) / W);
+            if (neu < 0) { neu = 0; }
+            if (neu + dauer[zug.i] > TAGE) { neu = TAGE - dauer[zug.i]; }
+            zug.neu = neu;
+            zug.el.style.left = (neu * W) + "px";
+        };
+        function loslassen() {
+            if (!zug) { return; }
+            var i = zug.i, neu = zug.neu;
+            zug = null;
+            gewaehlt = i;
+            if (neu !== start[i]) { setze(i, neu); } else { hinweis = ""; }
+            zeichne();
+        }
+        box.onpointerup = loslassen;
+        box.onpointercancel = loslassen;
+
+        zeichne();
+    }
+
+    // ---------- Stufe 3: Störungen und Gegenmaßnahmen ----------
+    function stufe3() {
+        var box = document.getElementById("pp3");
+        var dauer, netz, runde, liste, phase, kosten, punkte, treffer, meldung, farbe, betroffen, verschub, endeVorher, tipp, verlauf;
+        var TAGE = 30;
+
+        function neuesSpiel() {
+            var ohne = [], mit = [], i;
+            for (i = 0; i < STOERUNGEN.length; i++) {
+                if (STOERUNGEN[i].geld) { mit.push(STOERUNGEN[i]); } else { ohne.push(STOERUNGEN[i]); }
+            }
+            mischen(ohne); mischen(mit);
+            liste = mischen([ohne[0], ohne[1], mit[0], mit[1]]);
+            dauer = dauern(); netz = rechne(dauer);
+            runde = 0; phase = "start"; kosten = 0; punkte = PUNKTE; treffer = 0;
+            meldung = ""; farbe = ""; betroffen = -1; verschub = 0; verlauf = [];
+        }
+        function ampel(stufe) {
+            if (stufe === 0) { return "#15803d"; }
+            if (stufe === 1) { return "#b45309"; }
+            return "#b91c1c";
+        }
+        function dreieckHtml() {
+            var z = 0, k = 0, q = 0;
+            if (netz.ende > AUFGABEN_ENDE) { z = 1; }
+            if (netz.ende > FEST) { z = 2; }
+            if (kosten > 0) { k = 1; }
+            if (kosten > BUDGET) { k = 2; }
+            if (punkte < PUNKTE) { q = 1; }
+            if (punkte < PUNKTE - 1) { q = 2; }
+            var zeitText = "fertig nach Tag " + netz.ende;
+            if (netz.ende > FEST) { zeitText += " (zu spät!)"; }
+            return '<svg class="pp-dreieck" viewBox="0 0 300 200" role="img" aria-label="Magisches Dreieck mit Zeit, Kosten und Leistung/Qualität">' +
+                '<polygon points="150,48 60,150 240,150" fill="none" stroke="currentColor" stroke-width="2"/>' +
+                '<text x="150" y="122" text-anchor="middle" style="font-size:11px">Sommerfest</text>' +
+                '<circle cx="150" cy="48" r="' + (9 + 4 * z) + '" fill="' + ampel(z) + '"/>' +
+                '<circle cx="60" cy="150" r="' + (9 + 4 * k) + '" fill="' + ampel(k) + '"/>' +
+                '<circle cx="240" cy="150" r="' + (9 + 4 * q) + '" fill="' + ampel(q) + '"/>' +
+                '<text x="150" y="13" text-anchor="middle" font-weight="bold">Zeit</text>' +
+                '<text x="150" y="27" text-anchor="middle">' + zeitText + '</text>' +
+                '<text x="70" y="180" text-anchor="middle" font-weight="bold">Kosten</text>' +
+                '<text x="70" y="195" text-anchor="middle">+' + kosten + ' € (Reserve ' + BUDGET + ' €)</text>' +
+                '<text x="228" y="180" text-anchor="middle" font-weight="bold">Leistung/Qualität</text>' +
+                '<text x="228" y="195" text-anchor="middle">' + punkte + ' von ' + PUNKTE + ' Extras</text>' +
+                '</svg>';
+        }
+        function zeichne() {
+            var h = "", s;
+            if (phase === "start") {
+                h += '<p>Ausgangslage: der früheste Plan aus Stufe 2. Projektende ist Tag ' + netz.ende + ', das Fest braucht alles bis Ende von Tag ' + FEST + '. ' +
+                    'Ihr habt ' + BUDGET + ' € Reserve und ' + PUNKTE + ' Extras geplant (Lagerfeuer, Lichtanlage, Cocktailstand, Hüpfburg, Dekoration).</p>';
+            }
+            if (phase === "frage" || phase === "ergebnis" || phase === "gewaehlt") {
+                s = liste[runde];
+                h += '<div class="pp-ereignis"><strong>Störung ' + (runde + 1) + ' von ' + liste.length + ':</strong> ' + s.text + '</div>';
+            }
+            if (phase === "frage") {
+                h += '<p><strong>Verschiebt sich dadurch das Projektende?</strong> Schau im Diagramm nach, bevor du antwortest.</p>' +
+                    '<div class="klab-zeile"><button type="button" data-tipp="ja">Ja, es verschiebt sich</button>' +
+                    '<button type="button" data-tipp="nein">Nein, es bleibt bei Tag ' + netz.ende + '</button></div>';
+            }
+            if (meldung) { h += '<div class="klab-meldung ' + farbe + '">' + meldung + '</div>'; }
+            if (phase === "ergebnis" && verschub > 0) {
+                s = liste[runde];
+                h += '<p><strong>Wähle eine Gegenmaßnahme:</strong></p><div class="pp-wahl">' +
+                    '<button type="button" data-wahl="geld"><strong>Mehr Geld:</strong> ' + s.geld + '. Holt ' + tage(verschub) + ' auf, kostet ' + (verschub * PREIS_JE_TAG) + ' €.</button>' +
+                    '<button type="button" data-wahl="umfang"><strong>Weniger Umfang:</strong> ' + s.umfang + '. Holt ' + tage(verschub) + ' auf, ein Extra fällt weg.</button>' +
+                    '<button type="button" data-wahl="zeit"><strong>Später fertig:</strong> Nichts ändern. Das Projektende bleibt bei Tag ' + netz.ende + '.</button></div>';
+            }
+            if (phase === "ende") {
+                var urteil = [];
+                if (netz.ende > FEST) { urteil.push("<strong>Zeit:</strong> Am Ende von Tag " + FEST + " ist nicht alles fertig (erst nach Tag " + netz.ende + "). Das Fest muss verschoben werden."); }
+                else if (netz.ende > AUFGABEN_ENDE) { urteil.push("<strong>Zeit:</strong> Fertig nach Tag " + netz.ende + ". Das Fest findet statt, aber von der Reserve sind " + tage(netz.ende - AUFGABEN_ENDE) + " verbraucht."); }
+                else { urteil.push("<strong>Zeit:</strong> Fertig nach Tag " + netz.ende + ", wie geplant."); }
+                if (kosten > BUDGET) { urteil.push("<strong>Kosten:</strong> " + kosten + " € zusätzlich – die Reserve von " + BUDGET + " € ist überzogen."); }
+                else if (kosten > 0) { urteil.push("<strong>Kosten:</strong> " + kosten + " € zusätzlich, das deckt die Reserve."); }
+                else { urteil.push("<strong>Kosten:</strong> kein zusätzliches Geld ausgegeben."); }
+                if (punkte < PUNKTE) { urteil.push("<strong>Leistung/Qualität:</strong> Von " + PUNKTE + " Extras bleiben " + punkte + "."); }
+                else { urteil.push("<strong>Leistung/Qualität:</strong> Alle Extras finden statt."); }
+                h += '<div class="klab-meldung"><strong>Bilanz nach vier Störungen</strong><br>' + urteil.join("<br>") +
+                    '<br>Richtig vorhergesagt: ' + treffer + ' von ' + liste.length + '.</div>' +
+                    '<p class="klab-klein">Dein Verlauf: ' + verlauf.join(" | ") + '</p>' +
+                    '<p>Alle drei Ecken gleichzeitig grün zu halten ist kaum möglich: Wer an einer Ecke zieht, bewegt eine andere. Spiele noch einmal und entscheide anders.</p>';
+            }
+            h += '<div class="klab-zeile">';
+            if (phase === "start") { h += '<button type="button" data-weiter="1" class="an">Erste Störung ziehen</button>'; }
+            if ((phase === "ergebnis" && verschub === 0) || phase === "gewaehlt") {
+                h += '<button type="button" data-weiter="1" class="an">' + (runde + 1 < liste.length ? "Nächste Störung" : "Zur Bilanz") + '</button>';
+            }
+            if (phase === "ende") { h += '<button type="button" data-neu="1" class="an">Nochmal spielen</button>'; }
+            h += '</div><div class="klab-spalten"><div style="flex-basis:24em">' +
+                ganttHtml(netz.fa, dauer, { tage: TAGE, netz: netz, zeigeKritisch: true, betroffen: betroffen }) + legendeHtml(true) +
+                '</div><div style="flex-basis:14em;flex-grow:0">' + dreieckHtml() + '</div></div>';
+            box.innerHTML = h;
+        }
+
+        box.onclick = function (e) {
+            var ziel = e.target;
+            while (ziel && ziel !== box && ziel.tagName !== "BUTTON") { ziel = ziel.parentNode; }
+            if (!ziel || ziel === box) { return; }
+            var s, i;
+            if (ziel.getAttribute("data-neu")) { neuesSpiel(); zeichne(); return; }
+            if (ziel.getAttribute("data-weiter")) {
+                if (phase !== "start") { runde = runde + 1; }
+                meldung = ""; farbe = ""; betroffen = -1;
+                if (runde >= liste.length) { phase = "ende"; }
+                else { phase = "frage"; betroffen = nr(liste[runde].id); }
+                zeichne(); return;
+            }
+            if (ziel.getAttribute("data-tipp") && phase === "frage") {
+                tipp = ziel.getAttribute("data-tipp");
+                s = liste[runde]; i = nr(s.id);
+                var pufferVorher = netz.gp[i];
+                endeVorher = netz.ende;
+                dauer[i] = dauer[i] + s.plus;
+                netz = rechne(dauer);
+                verschub = netz.ende - endeVorher;
+                var richtig = (tipp === "ja") === (verschub > 0);
+                if (richtig) { treffer = treffer + 1; }
+                meldung = richtig ? "<strong>Richtig vorhergesagt.</strong> " : "<strong>Anders als vorhergesagt.</strong> ";
+                farbe = richtig ? "gruen" : "rot";
+                if (verschub === 0) {
+                    meldung += name(i) + " hatte " + tage(pufferVorher) + " Puffer. Die Verspätung von " + tagen(s.plus) + " passt hinein: Das Projektende bleibt bei Tag " + netz.ende +
+                        ". Übrig sind noch " + tage(netz.gp[i]) + " Puffer. Eine Gegenmaßnahme ist nicht nötig.";
+                    verlauf.push(AUFGABEN[i].name + " +" + s.plus + ": vom Puffer aufgefangen");
+                } else if (pufferVorher === 0) {
+                    meldung += name(i) + " liegt auf dem kritischen Pfad (Puffer 0). Jeder Tag Verspätung verschiebt das Projektende: von Tag " + endeVorher + " auf Tag " + netz.ende + ".";
+                } else {
+                    meldung += name(i) + " hatte nur " + tage(pufferVorher) + " Puffer. Von " + tagen(s.plus) + " Verspätung fängt der Puffer nur einen Teil auf: Das Projektende rutscht von Tag " +
+                        endeVorher + " auf Tag " + netz.ende + ". Der kritische Pfad läuft jetzt über diese Teilaufgabe.";
+                }
+                phase = "ergebnis";
+                zeichne(); return;
+            }
+            if (ziel.getAttribute("data-wahl") && phase === "ergebnis") {
+                var wahl = ziel.getAttribute("data-wahl");
+                s = liste[runde]; i = nr(s.id);
+                if (wahl === "geld") {
+                    dauer[i] = dauer[i] - verschub; kosten = kosten + verschub * PREIS_JE_TAG;
+                    meldung = "<strong>Mehr Geld:</strong> " + tage(verschub) + " aufgeholt, das Projektende ist wieder Tag " + endeVorher + ". Dafür steigen die Kosten um " + (verschub * PREIS_JE_TAG) + " €.";
+                    verlauf.push(AUFGABEN[i].name + " +" + s.plus + ": mehr Geld");
+                } else if (wahl === "umfang") {
+                    dauer[i] = dauer[i] - verschub; punkte = punkte - 1;
+                    meldung = "<strong>Weniger Umfang:</strong> " + tage(verschub) + " aufgeholt, das Projektende ist wieder Tag " + endeVorher + ". Dafür fällt ein Extra weg – das Fest wird etwas kleiner.";
+                    verlauf.push(AUFGABEN[i].name + " +" + s.plus + ": weniger Umfang");
+                } else {
+                    meldung = "<strong>Später fertig:</strong> Geld und Umfang bleiben, aber das Projektende ist jetzt Tag " + netz.ende + ".";
+                    if (netz.ende > FEST) { meldung += " Das ist nach dem Festtermin!"; }
+                    else if (netz.ende === FEST) { meldung += " Bis zum Fest bleibt keine Reserve mehr."; }
+                    else { meldung += " Bis zum Fest bleiben noch " + tage(FEST - netz.ende) + " Reserve."; }
+                    verlauf.push(AUFGABEN[i].name + " +" + s.plus + ": später fertig");
+                }
+                farbe = "";
+                netz = rechne(dauer);
+                phase = "gewaehlt";
+                zeichne(); return;
+            }
+        };
+
+        neuesSpiel();
+        zeichne();
+    }
+
+    var AUFGABEN_ENDE = rechne(dauern()).ende;   // frühestes Projektende ohne Störung
+
+    stufe1();
+    stufe2();
+    stufe3();
+})();
+</script>
+
+</div>
+
+
+<nav class="blaettern" aria-label="Themen blättern"><a class="zurueck" href="../10-1-grundlagen/index.html"><small>← Vorheriges Thema</small>11.1 Grundlagen des Projektmanagements</a><a class="vor" href="../10-3-versionsverwaltung-git/index.html"><small>Nächstes Thema →</small>11.3 Versionsverwaltung mit Git</a></nav>
+</main>
+<aside class="toc" id="toc" aria-label="Auf dieser Seite"></aside>
+</div>
+</div>
+<footer class="fuss">
+  <span>© 2026 René Richter und Anne Hermsdörfer · Inhalte: CC BY 4.0</span>
+  <a href="../../hinweise.html">Hinweise, Lizenzen und Bildnachweise</a>
+</footer>
+<script src="../../assets/prism.js"></script>
+<script src="../../assets/seite.js"></script>
+</body>
+</html>

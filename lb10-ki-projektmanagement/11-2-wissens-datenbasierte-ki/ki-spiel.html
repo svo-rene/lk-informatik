@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10.2 Wissensbasierte und datenbasierte Ansätze in der KI – Spiel: Du bist die KI – Leistungskurs Informatik</title>
+<script>try{var t=localStorage.getItem("thema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]vollseite/.test(location.search))document.documentElement.classList.add("vollseite");if(/[?&]eingebettet/.test(location.search)){document.documentElement.classList.add("eingebettet");document.documentElement.setAttribute("data-theme","light");document.addEventListener("DOMContentLoaded",function(){var l=document.querySelectorAll("a:not([target])");for(var i=0;i<l.length;i++)l[i].target="_top"})}</script>
+<link rel="stylesheet" href="../../assets/inhalt.css">
+<link rel="stylesheet" href="../../assets/seite.css">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+</head>
+<body class="mit-toc" data-root="../../">
+<header class="kopf">
+  <button class="menue-knopf" id="menue-knopf" aria-controls="leiste" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Themen</span></button>
+  <a class="marke" href="../../index.html" aria-label="Leistungskurs Informatik – Startseite"><span class="marke-wort">Informatik in Schule<span class="cursor" aria-hidden="true">_</span></span></a>
+  <div class="kopf-rechts">
+    <nav class="schnell" aria-label="Oft benötigte Links"><span class="schnell-titel">Oft benötigte Links:</span><a href="https://inf7.eu" target="_blank" rel="noopener" title="inf7.eu">inf7.eu</a><a href="https://git.inf7.eu" target="_blank" rel="noopener" title="Git-Server">Git</a><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener" title="JupyterLite im Browser">Jupyter</a><a href="https://beste.schule" target="_blank" rel="noopener" title="beste.schule">beste.schule</a><a href="https://www.schullogin.de" target="_blank" rel="noopener" title="Schullogin (OPAL, LernSax …)">Schullogin</a><a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener" title="Abitur in Sachsen: Operatoren, Hinweise, Musteraufgaben und alte Prüfungen (Kultusministerium)">Abitur</a></nav><details class="schnell-menue"><summary class="knopf-rund">Links</summary><div class="schnell-liste"><span class="schnell-titel">Oft benötigte Links</span><a href="https://inf7.eu" target="_blank" rel="noopener" title="inf7.eu">inf7.eu</a><a href="https://git.inf7.eu" target="_blank" rel="noopener" title="Git-Server">Git</a><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener" title="JupyterLite im Browser">Jupyter</a><a href="https://beste.schule" target="_blank" rel="noopener" title="beste.schule">beste.schule</a><a href="https://www.schullogin.de" target="_blank" rel="noopener" title="Schullogin (OPAL, LernSax …)">Schullogin</a><a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener" title="Abitur in Sachsen: Operatoren, Hinweise, Musteraufgaben und alte Prüfungen (Kultusministerium)">Abitur</a></div></details>
+    <button class="knopf-rund" id="thema-knopf" title="Hell oder dunkel" aria-label="Hell oder dunkel umschalten">
+      <span class="thema-dunkel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="thema-hell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+    </button>
+  </div>
+</header>
+<div class="rahmen">
+<nav class="leiste" id="leiste" aria-label="Lernbereiche">
+<div class="suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="filter" placeholder="Thema suchen …" aria-label="Thema suchen"></div>
+<a class="leiste-start" href="../../index.html">Überblick</a>
+<a class="leiste-start" href="../../werkzeuge.html">Werkzeuge</a>
+<a class="leiste-start" href="../../projekte.html">Lernprojekte</a>
+<details class="lb"><summary><span class="lb-nr">LB 1</span> Technische Informatik</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb1-technische-informatik/index.html">Überblick Technische Informatik</a>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:0"><summary class="kap"><span class="kap-nr">1</span> Grundlagen</summary><ul>
+<li><a href="../../lb1-technische-informatik/1-1-zahlenformate/index.html"><span class="t-nr">1.1</span> Zahlenformate</a></li>
+<li><a href="../../lb1-technische-informatik/1-2-zweierkomplement/index.html"><span class="t-nr">1.2</span> Zweierkomplement</a></li>
+<li><a href="../../lb1-technische-informatik/1-3-festkommazahlen/index.html"><span class="t-nr">1.3</span> Festkommazahlen</a></li>
+<li><a href="../../lb1-technische-informatik/1-4-zeichenkodierung/index.html"><span class="t-nr">1.4</span> Kodierung von Zeichen in der Informatik</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:1"><summary class="kap"><span class="kap-nr">2</span> Boolesche Algebra</summary><ul>
+<li><a href="../../lb1-technische-informatik/2-1-booleschealgebra/index.html"><span class="t-nr">2.1</span> Boolesche Algebra</a></li>
+<li><a href="../../lb1-technische-informatik/2-2-boolescheoperatoren/index.html"><span class="t-nr">2.2</span> Boolesche Operatoren</a></li>
+<li><a href="../../lb1-technische-informatik/2-3-formaleschreibweise/index.html"><span class="t-nr">2.3</span> Formale Schreibweise boolescher Operatoren</a></li>
+<li><a href="../../lb1-technische-informatik/2-4-implikationundaequivalenz/index.html"><span class="t-nr">2.4</span> Implikation und Äquivalenz</a></li>
+<li><a href="../../lb1-technische-informatik/2-5-gesetzeaussagenlogik/index.html"><span class="t-nr">2.5</span> Gesetze der Aussagenlogik</a></li>
+<li><a href="../../lb1-technische-informatik/2-6-kanonischenormalformen/index.html"><span class="t-nr">2.6</span> Kanonische Normalformen</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:2"><summary class="kap"><span class="kap-nr">3</span> Schaltnetze</summary><ul>
+<li><a href="../../lb1-technische-informatik/3-1-technischeumsetzung/index.html"><span class="t-nr">3.1</span> Boolesche Ausdrücke in Schaltungen</a></li>
+<li><a href="../../lb1-technische-informatik/3-2-schaltungsanalyse/index.html"><span class="t-nr">3.2</span> Schaltungsanalyse</a></li>
+<li><a href="../../lb1-technische-informatik/3-3-schaltungssynthese/index.html"><span class="t-nr">3.3</span> Schaltungssynthese</a></li>
+<li><a href="../../lb1-technische-informatik/3-4-kv-diagramme/index.html"><span class="t-nr">3.4</span> Karnaugh-Veitch-Diagramme</a></li>
+<li><a href="../../lb1-technische-informatik/3-5-standardschaltnetze/index.html"><span class="t-nr">3.5</span> Standardschaltnetze</a></li>
+<li><a href="../../lb1-technische-informatik/3-6-halbaddierer/index.html"><span class="t-nr">3.6</span> Halbaddierer</a></li>
+<li><a href="../../lb1-technische-informatik/3-7-volladdierer/index.html"><span class="t-nr">3.7</span> Volladdierer</a></li>
+<li><a href="../../lb1-technische-informatik/3-8-uebungsaufgaben/index.html"><span class="t-nr">3.8</span> Übungsaufgaben</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:3"><summary class="kap"><span class="kap-nr">4</span> Rechnerarchitektur</summary><ul>
+<li><a href="../../lb1-technische-informatik/4-1-neumann/index.html"><span class="t-nr">4.1</span> Rechnerarchitekturen</a></li>
+<li><a href="../../lb1-technische-informatik/4-2-prozessor/index.html"><span class="t-nr">4.2</span> Prozessoren</a></li>
+<li><a href="../../lb1-technische-informatik/4-3-speichersysteme/index.html"><span class="t-nr">4.3</span> Speichersysteme</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:4"><summary class="kap"><span class="kap-nr">5</span> Informatik und Gesellschaft</summary><ul>
+<li><a href="../../lb1-technische-informatik/5-1-systemsoftware/index.html"><span class="t-nr">5.1</span> Systemsoftware</a></li>
+<li><a href="../../lb1-technische-informatik/5-2-hardware-life/index.html"><span class="t-nr">5.2</span> Hardware-Lebenszyklus</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:5"><summary class="kap"><span class="kap-nr">6</span> Selbstcheck</summary><ul>
+<li><a href="../../lb1-technische-informatik/6-1-selbstcheck/index.html"><span class="t-nr">6.1</span> Selbstcheck</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 2/3</span> Programmieren und Algorithmen</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb2-programmieren-algorithmen/index.html">Überblick Programmieren und Algorithmen</a>
+<details class="kap-gruppe" data-kap="lb2-programmieren-algorithmen:0"><summary class="kap"><span class="kap-nr">2.1</span> Grundlagen</summary><ul>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-2-algorithmus/index.html"><span class="t-nr">2.1.2</span> Algorithmus und Kontrollstrukturen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-3-eva-python/index.html"><span class="t-nr">2.1.3</span> EVA in Python</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-4-array/index.html"><span class="t-nr">2.1.4</span> Array – eine Datenstruktur</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-5-unterprogramme/index.html"><span class="t-nr">2.1.5</span> Unterprogramme</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-6-parameter/index.html"><span class="t-nr">2.1.6</span> Parameter in Funktionen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-7-global-var/index.html"><span class="t-nr">2.1.7</span> Lokale und globale Variablen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-8-git-einstieg/index.html"><span class="t-nr">2.1.8</span> Versionen verwalten mit Git</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb2-programmieren-algorithmen:1"><summary class="kap"><span class="kap-nr">2.2</span> Algorithmen</summary><ul>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-1-algorithmen-komplexitaet/index.html"><span class="t-nr">2.2.1</span> Algorithmen und Komplexität</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-2-bubblesort/index.html"><span class="t-nr">2.2.2</span> Bubblesort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-3-einfuehrung-komplexitaet/index.html"><span class="t-nr">2.2.3</span> Einführung in Komplexität und die O-Notation</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-4-komplexitaetsklassen/index.html"><span class="t-nr">2.2.4</span> Komplexitätsklassen im Überblick</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-5-weitere-sortieralgorithmen/index.html"><span class="t-nr">2.2.5</span> Weitere Sortieralgorithmen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-6-darstellung/index.html"><span class="t-nr">2.2.6</span> Darstellung von Algorithmen (Modellierungshilfen)</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-7-rekursion/index.html"><span class="t-nr">2.2.7</span> Iteration und Rekursion</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-8-divide-and-conquer/index.html"><span class="t-nr">2.2.8</span> Divide and Conquer</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-9-effiziente-sortieralgorithmen/index.html"><span class="t-nr">2.2.9</span> Effiziente Sortieralgorithmen – Mergesort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-9b-quicksort/index.html"><span class="t-nr">2.2.9b</span> Effiziente Sortieralgorithmen – Quicksort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-10-berechenbarkeit/index.html"><span class="t-nr">2.2.10</span> Berechenbarkeit: technische und theoretische Grenzen</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 2/3</span> Datenstrukturen</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb3-datenstrukturen/index.html">Überblick Datenstrukturen</a>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:0"><summary class="kap"><span class="kap-nr">3.0.1–3.3</span> Listen, Schlange und Stapel</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-0-1-einfuegen/index.html"><span class="t-nr">3.0.1</span> Was kostet das Einfügen in eine Liste?</a></li>
+<li><a href="../../lb3-datenstrukturen/3-0-2-git-im-kurs/index.html"><span class="t-nr">3.0.2</span> Deine Lösungen mit Git verwalten</a></li>
+<li><a href="../../lb3-datenstrukturen/3-1-linkedlists/index.html"><span class="t-nr">3.1</span> Verkettete Listen (linked lists)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-2-queue/index.html"><span class="t-nr">3.2</span> Schlange (Queue)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-3-stack/index.html"><span class="t-nr">3.3</span> Stapel (Stack)</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:1"><summary class="kap"><span class="kap-nr">3.4–3.6b</span> Bäume</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-4-baum/index.html"><span class="t-nr">3.4</span> Datenstruktur Baum (Tree)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-5-bin-baum/index.html"><span class="t-nr">3.5</span> Binärbaum und binärer Suchbaum</a></li>
+<li><a href="../../lb3-datenstrukturen/3-6-traversierung/index.html"><span class="t-nr">3.6</span> Traversierung</a></li>
+<li><a href="../../lb3-datenstrukturen/3-6b-backtracking-baum/index.html"><span class="t-nr">3.6b</span> Backtracking 1: Suchen und zurückgehen im Baum</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:2"><summary class="kap"><span class="kap-nr">3.7–3.10</span> Graphen</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-7-graph/index.html"><span class="t-nr">3.7</span> Graphen</a></li>
+<li><a href="../../lb3-datenstrukturen/3-8-graph-code/index.html"><span class="t-nr">3.8</span> Implementierung eines Graphen mit Adjazenzlisten</a></li>
+<li><a href="../../lb3-datenstrukturen/3-9-dijkstra/index.html"><span class="t-nr">3.9</span> Kürzeste Wege: Moore und Dijkstra</a></li>
+<li><a href="../../lb3-datenstrukturen/3-10-backtracking/index.html"><span class="t-nr">3.10</span> Backtracking 2: Graphen und Belegungsprobleme</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 4/5</span> OOP und Softwareentwicklung</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb4-oop-softwareentwicklung/index.html">Überblick OOP und Softwareentwicklung</a>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:0"><summary class="kap"><span class="kap-nr">4.0–4.1</span> Paradigmen</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-0-klassifizierung/index.html"><span class="t-nr">4.0</span> Klassifizierung von Programmiersprachen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-1-programmierparadigmen/index.html"><span class="t-nr">4.1</span> Programmierparadigmen entdecken</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:1"><summary class="kap"><span class="kap-nr">4.2–4.7</span> Objekte und Klassen</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-2-objektorientierung/index.html"><span class="t-nr">4.2</span> Objektorientiertes Denken – vor dem Code</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-3-klassen/index.html"><span class="t-nr">4.3</span> Klassen als Baupläne</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-4-attribute/index.html"><span class="t-nr">4.4</span> Attribute im Detail</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-5-methoden/index.html"><span class="t-nr">4.5</span> Methoden schreiben und aufrufen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-6-kapselung/index.html"><span class="t-nr">4.6</span> Kapselung, Sichtbarkeit und kontrollierter Zugriff</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-7-typisierung/index.html"><span class="t-nr">4.7</span> Typisierung in Python: Klarheit im Code</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:2"><summary class="kap"><span class="kap-nr">4.8–4.11</span> Beziehungen und Vererbung</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-8-beziehungen/index.html"><span class="t-nr">4.8</span> Beziehungen zwischen Klassen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-9-multiplizitaeten/index.html"><span class="t-nr">4.9</span> Multiplizitäten in UML: Wie viele Objekte?</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-10-vererbung/index.html"><span class="t-nr">4.10</span> Vererbung</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-11-polymorphie/index.html"><span class="t-nr">4.11</span> Botschaften und Polymorphie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:3"><summary class="kap"><span class="kap-nr">5.1–5.4</span> Software im Team</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/5-1-vom-programm-zum-projekt/index.html"><span class="t-nr">5.1</span> Vom Klassenmodell zur Softwarearchitektur</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-2-vorgehensmodelle/index.html"><span class="t-nr">5.2</span> Vorgehensmodelle und Anforderungen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-3-testen/index.html"><span class="t-nr">5.3</span> Testen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-4-git-im-team/index.html"><span class="t-nr">5.4</span> Git im Team</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:4"><summary class="kap"><span class="kap-nr">5.5–5.6</span> Projekt</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/5-5-projektauftrag/index.html"><span class="t-nr">5.5</span> Projektauftrag und Themen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-6-projektleitfaden/index.html"><span class="t-nr">5.6</span> Projekt-Leitfaden</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 6</span> Sprachen und Automaten</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb6-sprachen-automaten/index.html">Überblick Sprachen und Automaten</a>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:0"><summary class="kap"><span class="kap-nr">6.1–6.6</span> Sprachen und Grammatiken</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-1-spracherkennung/index.html"><span class="t-nr">6.1</span> Wie Sprache für Maschinen verständlich wird – Einstieg in Sprachen und Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-2-formale-sprache/index.html"><span class="t-nr">6.2</span> Aufbau von Sprachen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-3-grammatik/index.html"><span class="t-nr">6.3</span> Grammatiken als formale Beschreibung von Sprachen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-4-woerter-ableiten/index.html"><span class="t-nr">6.4</span> Ableitung von Wörtern</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-5-bnf/index.html"><span class="t-nr">6.5</span> Backus-Naur-Form (BNF)</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-6-chomsky/index.html"><span class="t-nr">6.6</span> Die Chomsky-Hierarchie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:1"><summary class="kap"><span class="kap-nr">6.7–6.10</span> Endliche Automaten</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-7-dea/index.html"><span class="t-nr">6.7</span> Endliche Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-8-fangzustand/index.html"><span class="t-nr">6.8</span> Partielle Übergangsfunktion und Fangzustand (Trap-Zustand)</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-9-dea-nea/index.html"><span class="t-nr">6.9</span> NEA, ε-Übergänge und weitere Automatentypen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-10-potenzmengenkonstruktion/index.html"><span class="t-nr">6.10</span> Überführung von NEA in DEA (Potenzmengenkonstruktion)</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:2"><summary class="kap"><span class="kap-nr">6.11–6.13</span> Grammatik und Automat</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-11-grammatik-automat/index.html"><span class="t-nr">6.11</span> Überführung zwischen regulären Grammatiken und endlichen Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-12-epsilon-regeln/index.html"><span class="t-nr">6.12</span> Überführung einer Grammatik mit ε-Regeln in eine Grammatik ohne ε-Regeln</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-13-grenzen-automaten/index.html"><span class="t-nr">6.13</span> Grenzen von Automaten</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:3"><summary class="kap"><span class="kap-nr">6.14</span> Compiler</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-14-compiler/index.html"><span class="t-nr">6.14</span> Compiler und Interpreter – von der Theorie zur Praxis</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:4"><summary class="kap"><span class="kap-nr">6.15</span> Selbstcheck</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-15-selbstcheck/index.html"><span class="t-nr">6.15</span> Selbstcheck und Klausurvorbereitung: Sprachen und Automaten</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 7</span> Rechnernetze</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb7-rechnernetze/index.html">Überblick Rechnernetze</a>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:0"><summary class="kap"><span class="kap-nr">7.1–7.4</span> Grundlagen</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-1-topologien/index.html"><span class="t-nr">7.1</span> Topologien und Übertragungsmedien</a></li>
+<li><a href="../../lb7-rechnernetze/7-2-vermittlung-dienste/index.html"><span class="t-nr">7.2</span> Vermittlung und Dienste</a></li>
+<li><a href="../../lb7-rechnernetze/7-3-schichtenmodelle/index.html"><span class="t-nr">7.3</span> Schichtenmodelle (OSI und TCP/IP)</a></li>
+<li><a href="../../lb7-rechnernetze/7-4-netzzugangsschicht/index.html"><span class="t-nr">7.4</span> Netzzugangsschicht: MAC, Ethernet und Switch</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:1"><summary class="kap"><span class="kap-nr">7.5–7.8</span> Internetschicht</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-5-ip-adressierung-routing/index.html"><span class="t-nr">7.5</span> Internetschicht: IP-Adressierung und Routing</a></li>
+<li><a href="../../lb7-rechnernetze/7-6-subnetting-cidr/index.html"><span class="t-nr">7.6</span> Subnetting, CIDR und VLSM</a></li>
+<li><a href="../../lb7-rechnernetze/7-7-dhcp/index.html"><span class="t-nr">7.7</span> DHCP</a></li>
+<li><a href="../../lb7-rechnernetze/7-8-dns/index.html"><span class="t-nr">7.8</span> DNS und Namensauflösung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:2"><summary class="kap"><span class="kap-nr">7.9–7.10</span> Transport- und Anwendungsschicht</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-9-tcp-udp/index.html"><span class="t-nr">7.9</span> Transportschicht: TCP und UDP</a></li>
+<li><a href="../../lb7-rechnernetze/7-10-anwendungsschicht-protokolle/index.html"><span class="t-nr">7.10</span> Anwendungsschicht und Protokolle</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:3"><summary class="kap"><span class="kap-nr">7.13–7.16</span> Filius-Praxis</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-13-filius-gateway/index.html"><span class="t-nr">7.13</span> Filius-Praxis: Zwei Netzwerke verbinden</a></li>
+<li><a href="../../lb7-rechnernetze/7-14-filius-routingtabelle/index.html"><span class="t-nr">7.14</span> Filius-Praxis: Mehrere Router und Routingtabellen</a></li>
+<li><a href="../../lb7-rechnernetze/7-15-filius-dhcp/index.html"><span class="t-nr">7.15</span> Filius-Praxis: DHCP</a></li>
+<li><a href="../../lb7-rechnernetze/7-16-filius-dns-web/index.html"><span class="t-nr">7.16</span> Filius-Praxis: DNS, Webserver und Einstellungen über DHCP</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:4"><summary class="kap"><span class="kap-nr">7.17</span> Projekt</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-17-aufgabenstellung/index.html"><span class="t-nr">7.17</span> Projekt: Rechnernetze – Theorie, Praxis und Netzplanung</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 8</span> Informationssicherheit</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb8-informationssicherheit/index.html">Überblick Informationssicherheit</a>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:0"><summary class="kap"><span class="kap-nr">8.1–8.2</span> Grundlagen</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-1-sicherheitsziele/index.html"><span class="t-nr">8.1</span> Sicherheitsziele und Datenschutz</a></li>
+<li><a href="../../lb8-informationssicherheit/8-2-uebersicht-kryptologie/index.html"><span class="t-nr">8.2</span> Übersicht Kryptologie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:1"><summary class="kap"><span class="kap-nr">8.3–8.7</span> Symmetrische Verfahren</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-3-symmetrische-verfahren/index.html"><span class="t-nr">8.3</span> Symmetrische Verfahren</a></li>
+<li><a href="../../lb8-informationssicherheit/8-4-kasiski-test/index.html"><span class="t-nr">8.4</span> Kasiski-Test</a></li>
+<li><a href="../../lb8-informationssicherheit/8-5-one-time-pad/index.html"><span class="t-nr">8.5</span> One-Time-Pad</a></li>
+<li><a href="../../lb8-informationssicherheit/8-6-kryptoanalyse/index.html"><span class="t-nr">8.6</span> Kryptoanalyse</a></li>
+<li><a href="../../lb8-informationssicherheit/8-7-aes/index.html"><span class="t-nr">8.7</span> AES</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:2"><summary class="kap"><span class="kap-nr">8.8–8.11</span> Asymmetrische Verfahren</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-8-asymmetrische-verfahren/index.html"><span class="t-nr">8.8</span> Asymmetrische Verfahren</a></li>
+<li><a href="../../lb8-informationssicherheit/8-9-rsa/index.html"><span class="t-nr">8.9</span> RSA</a></li>
+<li><a href="../../lb8-informationssicherheit/8-10-diffie-hellman/index.html"><span class="t-nr">8.10</span> Diffie-Hellman-Schlüsselaustausch</a></li>
+<li><a href="../../lb8-informationssicherheit/8-11-hybride-verfahren/index.html"><span class="t-nr">8.11</span> Hybride Verfahren</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:3"><summary class="kap"><span class="kap-nr">8.12–8.14</span> Integrität und Authentizität</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-12-hashfunktionen/index.html"><span class="t-nr">8.12</span> Hashfunktionen</a></li>
+<li><a href="../../lb8-informationssicherheit/8-13-digitale-signatur/index.html"><span class="t-nr">8.13</span> Digitale Signatur</a></li>
+<li><a href="../../lb8-informationssicherheit/8-14-authentifizierung/index.html"><span class="t-nr">8.14</span> Authentifizierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:4"><summary class="kap"><span class="kap-nr">7.11–7.12</span> Netzsicherheit</summary><ul>
+<li><a href="../../lb8-informationssicherheit/7-11-tls-vpn/index.html"><span class="t-nr">7.11</span> Transportverschlüsselung: TLS und VPN</a></li>
+<li><a href="../../lb8-informationssicherheit/7-12-authentifizierung/index.html"><span class="t-nr">7.12</span> Identifizierung und Authentifizierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:5"><summary class="kap"><span class="kap-nr">8.15</span> Verfügbarkeit</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-15-datensicherung-raid/index.html"><span class="t-nr">8.15</span> Datensicherung und RAID</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 9</span> Datenmanagement</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb9-datenmanagement/index.html">Überblick Datenmanagement</a>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:0"><summary class="kap"><span class="kap-nr">1</span> Relationale Datenbanken</summary><ul>
+<li><a href="../../lb9-datenmanagement/1-1-datenbanken/index.html"><span class="t-nr">1.1</span> Datenmanagement</a></li>
+<li><a href="../../lb9-datenmanagement/1-2-relationale-db/index.html"><span class="t-nr">1.2</span> Das relationale Datenmodell</a></li>
+<li><a href="../../lb9-datenmanagement/1-3-sql-select/index.html"><span class="t-nr">1.3</span> SQL-Abfragen</a></li>
+<li><a href="../../lb9-datenmanagement/1-4-sql-where/index.html"><span class="t-nr">1.4</span> SQL WHERE- und LIKE-Klauseln</a></li>
+<li><a href="../../lb9-datenmanagement/1-5-sql-aggregation/index.html"><span class="t-nr">1.5</span> SQL-Aggregatfunktionen</a></li>
+<li><a href="../../lb9-datenmanagement/1-6-sql-joins/index.html"><span class="t-nr">1.6</span> SQL-Joins</a></li>
+<li><a href="../../lb9-datenmanagement/1-7-db-browser/index.html"><span class="t-nr">1.7</span> DB Browser (SQLite)</a></li>
+<li><a href="../../lb9-datenmanagement/1-8-crud/index.html"><span class="t-nr">1.8</span> CRUD: Create, (Read), Update und Delete in SQL</a></li>
+<li><a href="../../lb9-datenmanagement/1-9-sql-uebung/index.html"><span class="t-nr">1.9</span> SQL-Übungsaufgaben</a></li>
+<li><a href="../../lb9-datenmanagement/1-10-erm/index.html"><span class="t-nr">1.10</span> Das Entity-Relationship-Modell</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-relationenmodell/index.html"><span class="t-nr">1.11</span> Vom ER-Modell zum Relationenmodell und Relationenschemata</a></li>
+<li><a href="../../lb9-datenmanagement/1-12-uebung-modellierung/index.html"><span class="t-nr">1.12</span> Übungsaufgaben zur Modellierung von Datenbanken</a></li>
+<li><a href="../../lb9-datenmanagement/1-13-normalisierung/index.html"><span class="t-nr">1.13</span> Normalisierung und Anomalien</a></li>
+<li><a href="../../lb9-datenmanagement/1-14-erste-normalform/index.html"><span class="t-nr">1.14</span> Erste Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-15-zweite-normalform/index.html"><span class="t-nr">1.15</span> Zweite Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-16-dritte-normalform/index.html"><span class="t-nr">1.16</span> Dritte Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-17-uebung-normalformen/index.html"><span class="t-nr">1.17</span> Übungsaufgaben zu den Normalformen</a></li>
+<li><a href="../../lb9-datenmanagement/1-18-komplette-uebung/index.html"><span class="t-nr">1.18</span> Übung: ERM, Relationenmodell und Normalformen</a></li>
+<li><a href="../../lb9-datenmanagement/1-19-subselects/index.html"><span class="t-nr">1.19</span> Subselects in SQLite</a></li>
+<li><a href="../../lb9-datenmanagement/1-20-sql-uebung/index.html"><span class="t-nr">1.20</span> SQL-Übungen für DB Browser (SQLite) – Thema: Freizeitpark</a></li>
+<li><a href="../../lb9-datenmanagement/1-21-selbstcheck/index.html"><span class="t-nr">1.21</span> Selbstcheck: Datenbanken</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:1"><summary class="kap"><span class="kap-nr">2</span> NoSQL</summary><ul>
+<li><a href="../../lb9-datenmanagement/2-1-cap/index.html"><span class="t-nr">2.1</span> Das CAP-Theorem</a></li>
+<li><a href="../../lb9-datenmanagement/2-2-nosql-db/index.html"><span class="t-nr">2.2</span> NoSQL-Datenbanken</a></li>
+<li><a href="../../lb9-datenmanagement/2-3-key-value-db/index.html"><span class="t-nr">2.3</span> Key-Value-Datenbanken</a></li>
+<li><a href="../../lb9-datenmanagement/2-4-selbstcheck/index.html"><span class="t-nr">2.4</span> Selbstcheck: NoSQL-Datenbanken</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:2"><summary class="kap"><span class="kap-nr">3</span> Datenverarbeitung mit Python</summary><ul>
+<li><a href="../../lb9-datenmanagement/3-1-data-life-cycle/index.html"><span class="t-nr">3.1</span> Arbeit mit Daten: Der Data Life Cycle</a></li>
+<li><a href="../../lb9-datenmanagement/3-2-verschachtelte-datentypen/index.html"><span class="t-nr">3.2</span> Geschachtelte Datentypen</a></li>
+<li><a href="../../lb9-datenmanagement/3-3-einlesen/index.html"><span class="t-nr">3.3</span> Daten mit Python einlesen</a></li>
+<li><a href="../../lb9-datenmanagement/3-4-verarbeiten/index.html"><span class="t-nr">3.4</span> Verarbeitung eingelesener Daten in Python</a></li>
+<li><a href="../../lb9-datenmanagement/3-5-bereinigen/index.html"><span class="t-nr">3.5</span> Daten bereinigen und analysieren</a></li>
+<li><a href="../../lb9-datenmanagement/3-6-schreiben/index.html"><span class="t-nr">3.6</span> Daten in CSV-Dateien schreiben</a></li>
+<li><a href="../../lb9-datenmanagement/3-7-csv-in-dbbrowser/index.html"><span class="t-nr">3.7</span> CSV-Daten in DB Browser importieren und mit SQL auswerten</a></li>
+<li><a href="../../lb9-datenmanagement/3-8-visualisieren/index.html"><span class="t-nr">3.8</span> CSV-Dateien mit LibreOffice visualisieren</a></li>
+<li><a href="../../lb9-datenmanagement/3-9-data-life-cycle-csv/index.html"><span class="t-nr">3.9</span> Datenlebenszyklus mit CSV – Eigene Umfrage gestalten und auswerten</a></li>
+<li><a href="../../lb9-datenmanagement/3-10-json/index.html"><span class="t-nr">3.10</span> JSON: Ein aktuelles Standardformat</a></li>
+<li><a href="../../lb9-datenmanagement/3-11-api/index.html"><span class="t-nr">3.11</span> APIs verstehen und nutzen</a></li>
+<li><a href="../../lb9-datenmanagement/3-12-uebung-erm-daten-verarbeiten/index.html"><span class="t-nr">3.12</span> WÜ Datenmanagement</a></li>
+<li><a href="../../lb9-datenmanagement/3-13-datenmanagement-vertiefung/index.html"><span class="t-nr">3.13</span> Vertiefung des Datenmanagements</a></li>
+<li><a href="../../lb9-datenmanagement/3-14-iug/index.html"><span class="t-nr">3.14</span> Daten in der Gesellschaft: Ethische und kritische Betrachtungen</a></li>
+<li><a href="../../lb9-datenmanagement/3-15-selbstcheck/index.html"><span class="t-nr">3.15</span> Selbstcheck: Datenverarbeitung mit Python</a></li>
+</ul></details>
+</div></details>
+<details class="lb" open><summary><span class="lb-nr">LB 10/11</span> KI und Projektmanagement</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb10-ki-projektmanagement/index.html">Überblick KI und Projektmanagement</a>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:0"><summary class="kap"><span class="kap-nr">10.0–10.0b</span> KI-Kickstart</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-0-kickstart-sprachmodelle/index.html"><span class="t-nr">10.0</span> KI-Kickstart: Wie funktionieren Sprachmodelle?</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-0b-ki-als-lernpartner/index.html"><span class="t-nr">10.0b</span> KI als Lernpartner: Assistenten verstehen und selbst einstellen</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:1" open><summary class="kap"><span class="kap-nr">10.1–10.3</span> KI-Grundlagen</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-1-begriff-ki/index.html"><span class="t-nr">10.1</span> Einführung in die Künstliche Intelligenz</a></li>
+<li><a class="aktiv" aria-current="page" href="../../lb10-ki-projektmanagement/11-2-wissens-datenbasierte-ki/index.html"><span class="t-nr">10.2</span> Wissensbasierte und datenbasierte Ansätze in der KI</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-3-ki-modelle-optimieren/index.html"><span class="t-nr">10.3</span> KI-Systeme: Training und Optimierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:2"><summary class="kap"><span class="kap-nr">10.4–10.9</span> Maschinelles Lernen</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-5-entscheidungsbaum/index.html"><span class="t-nr">10.4</span> Entscheidungsbäume</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-6-k-naechster-nachbar/index.html"><span class="t-nr">10.5</span> k-Nächste-Nachbarn-Algorithmus (k-NN)</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-4-lineare-regression/index.html"><span class="t-nr">10.6</span> Lineare Regression</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-7-k-means/index.html"><span class="t-nr">10.7</span> k-Means-Clustering</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-8-neuronale-netze/index.html"><span class="t-nr">10.8</span> Neuronale Netze und Deep Learning</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-9-genetische-algorithmen/index.html"><span class="t-nr">10.9</span> Genetische Algorithmen</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:3"><summary class="kap"><span class="kap-nr">10.10–10.11</span> Generative KI und Gesellschaft</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-10-generative-ki/index.html"><span class="t-nr">10.10</span> Generative KI und Sprachmodelle</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-11-ki-und-gesellschaft/index.html"><span class="t-nr">10.11</span> Gesellschaftliche Auswirkungen Künstlicher Intelligenz</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:4"><summary class="kap"><span class="kap-nr">11.1–11.3</span> Projektmanagement</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/10-1-grundlagen/index.html"><span class="t-nr">11.1</span> Grundlagen des Projektmanagements</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-2-klassisch-vs-agil/index.html"><span class="t-nr">11.2</span> Klassisches und agiles Projektmanagement</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-3-versionsverwaltung-git/index.html"><span class="t-nr">11.3</span> Versionsverwaltung mit Git</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:5"><summary class="kap"><span class="kap-nr">11.4–11.6</span> KI-Projekt</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/10-4-tutorial-jupyter/index.html"><span class="t-nr">11.4</span> Maschinelles Lernen: Tutorials mit Jupyter</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-5-ki-projektmanagement/index.html"><span class="t-nr">11.5</span> Projektaufgabe: Künstliche Intelligenz mit Projektmanagement erarbeiten</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-6-ki-projekt-dokumentation/index.html"><span class="t-nr">11.6</span> Projektdokumentation: Künstliche Intelligenz (KI) &amp; Projektmanagement</a></li>
+</ul></details>
+</div></details>
+</nav>
+<div class="haupt-rahmen">
+<main class="haupt" id="inhalt">
+<p class="pfad"><a href="../../index.html">Überblick</a> › <a href="../index.html">LB 10/11 KI und Projektmanagement</a> › Spiel: Du bist die KI</p>
+<h1><span class="h1-nr">10.2</span> Wissensbasierte und datenbasierte Ansätze in der KI</h1>
+<nav class="reiter" aria-label="Teile dieses Themas"><a href="index.html">Einführung <span class="r-zahl">2</span></a><a href="uebungen.html">Übungen <span class="r-zahl">3</span></a><a href="selbsttest.html">Selbsttest</a><a href="vertiefung.html">Vertiefung <span class="r-zahl">2</span></a><a class="aktiv" aria-current="page" href="spiele.html">Spiele <span class="zusatz-marke">interaktiv</span></a></nav>
+<div class="seiteninhalt immer-hell" id="seiteninhalt">
+<div class="zusatz-leiste">
+<span class="zusatz-leiste-text">Interaktiv: mehr Platz?</span>
+<button type="button" class="zusatz-knopf" id="vollbild-knopf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button>
+<a class="zusatz-knopf nur-im-kurs" href="ki-spiel.html?vollseite" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>In neuem Tab öffnen</span></a>
+<a class="zusatz-knopf nur-vollseite" href="ki-spiel.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Zur Kursseite</span></a>
+</div>
+<style>
+    /* nur für das Spiel „Du bist die KI“ auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; margin: 0.5em 0; }
+    .klab button, .klab select { font: inherit; font-size: 0.95rem; }
+    .klab button { padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button:disabled { opacity: 0.45; cursor: default; }
+    .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
+    .klab-spalten > div { flex: 1 1 19em; min-width: 0; }
+    .klab table { display: block; max-width: 100%; overflow-x: auto; margin: 0.2rem 0; }
+    .klab table th, .klab table td { padding: 0.25em 0.55em; text-align: center; }
+    .klab td.ja, .klab td.dreieck { color: #15803d; font-weight: 600; }
+    .klab td.nein, .klab td.kreis { color: #b91c1c; font-weight: 600; }
+    .klab td.richtig { background: rgba(21, 128, 61, 0.16); }
+    .klab td.falsch { background: rgba(185, 28, 28, 0.16); }
+    .klab .wahl button { min-width: 3.2em; padding: 0.15em 0.6em; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.4em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+</style>
+
+<p>In diesem Spiel bist <strong>du</strong> das KI-System. Du bekommst Beispiele mit bekannter Antwort (die Trainingsdaten) und musst für neue Fälle (die Testdaten) eine Vorhersage treffen. Danach siehst du, was ein einfaches Lernverfahren aus denselben Daten vorhersagt – und was richtig gewesen wäre.</p>
+
+<h2>Runde 1: Findet das Sportfest draußen statt?</h2>
+
+<p>Die Schule hat in den letzten Jahren notiert, bei welchem Wetter das Sportfest draußen stattfand. Schau dir die Tabelle an und entscheide für die sechs neuen Tage: <strong>ja</strong> oder <strong>nein</strong>?</p>
+
+<div class="klab" id="ks1"></div>
+
+<h2>Runde 2: Dasselbe ohne Bedeutung</h2>
+
+<p>Jetzt verraten wir dir nicht, worum es geht. Es gibt nur zwei Merkmale und zwei Klassen, <strong>▲</strong> und <strong>●</strong>. Kannst du trotzdem vorhersagen?</p>
+
+<div class="klab" id="ks2"></div>
+
+<h3>Zum Nachdenken</h3>
+<ol>
+    <li>In Runde 2 wusstest du nicht, was die Zahlen bedeuten. Wie gut warst du trotzdem? Woran hast du dich orientiert?</li>
+    <li>Das Lernverfahren „weiß“ auch in Runde 1 nicht, was Regen oder Wind ist. Es vergleicht nur Zahlen mit den Trainingsdaten. Was folgt daraus für die Frage, ob eine KI etwas <em>versteht</em>?</li>
+    <li>Bei Fall F in Runde 2 haben vermutlich du und das Verfahren danebengelegen. Warum konnte das mit diesen Trainingsdaten kaum klappen?</li>
+    <li>Ein Fall wie „40 °C und kein Wind“ kommt in den Trainingsdaten nicht vor. Was macht das Verfahren trotzdem? Was würde ein Mensch tun?</li>
+</ol>
+
+<h2>Und bei Chatbots?</h2>
+
+<p>Ein Sprachmodell trifft dieselbe Art von Entscheidung, nur mit Wörtern: Aus sehr vielen Texten hat es gelernt, welche Wörter auf einen Textanfang folgen können, und wählt dann eines davon aus. Das kannst du mit dem Lernwerkzeug <a href="https://www.soekia.ch/GPT/" target="_blank" rel="noopener">SoekiaGPT</a> der Pädagogischen Hochschule Schwyz ausprobieren (läuft im Browser, ohne Anmeldung):</p>
+<ol>
+    <li>Gib einen Satzanfang ein, z. B. „Es war einmal“, und klicke auf <strong>start</strong>.</li>
+    <li>Beobachte rechts die <strong>Wortvorschläge</strong>: Aus welchen Wörtern wird gewählt? Erzeuge den Text mehrmals – bleibt er gleich?</li>
+    <li>Erkläre in einem Satz, warum der Text manchmal grammatisch richtig, aber inhaltlich falsch ist.</li>
+</ol>
+<script>
+(function () {
+    // Runde 1: Temperatur (°C), Regen (mm), Wind (km/h) -> draußen ja/nein
+    var R1 = {
+        merkmale: ["Temperatur in °C", "Regen in mm", "Wind in km/h"],
+        klassen: ["ja", "nein"], css: ["ja", "nein"],
+        train: [
+            [22, 0, 10, 0], [18, 0, 25, 0], [15, 1, 15, 0], [25, 0, 45, 1],
+            [20, 6, 10, 1], [9, 0, 10, 1], [14, 0, 30, 0], [24, 3, 20, 1],
+            [11, 0, 20, 1], [19, 0, 50, 1], [27, 0, 5, 0], [16, 4, 35, 1]
+        ],
+        test: [[21, 0, 15, 0], [17, 5, 10, 1], [13, 0, 20, 0], [23, 0, 55, 1], [8, 0, 5, 1], [40, 0, 0, 0]],
+        aufloesung: "Die Schule hatte eine feste Regel: draußen nur bei mindestens 12 °C, höchstens 2 mm Regen und Wind unter 40 km/h. " +
+            "Diese Regel stand nirgends – sie steckt nur in den Beispielen. Fall F mit 40 °C gab es in den Daten nie: Nach der Regel heißt es „ja“, das Verfahren sagt auch „ja“. Ein Mensch würde bei dieser Hitze wohl absagen – davon steht aber nichts in den Daten."
+    };
+    // Runde 2: zwei Merkmale ohne Bedeutung -> ▲ / ●
+    var R2 = {
+        merkmale: ["Merkmal 1", "Merkmal 2"],
+        klassen: ["▲", "●"], css: ["dreieck", "kreis"],
+        train: [
+            [45, 4, 1], [42, 3.5, 1], [48, 5, 1], [40, 3, 1], [50, 4.5, 1], [46, 6, 1],
+            [60, 12, 0], [75, 25, 0], [55, 9, 0], [90, 35, 0], [52, 7, 0], [65, 15, 0]
+        ],
+        test: [[44, 4.2, 1], [70, 20, 0], [53, 8, 0], [49, 5.5, 1], [58, 10, 0], [47, 5, 0]],
+        aufloesung: "Merkmal 1 war die Länge in cm, Merkmal 2 das Gewicht in kg. ▲ steht für Hund, ● für Katze. " +
+            "Fall F war ein Dackelwelpe: so klein wie eine Katze. Solche Tiere kamen in den Trainingsdaten nicht vor – deshalb liegt das Verfahren daneben."
+    };
+
+    // Lernverfahren: 3 nächste Nachbarn, jedes Merkmal auf 0 bis 1 umgerechnet
+    function vorhersage(R, fall) {
+        var n = R.merkmale.length, min = [], max = [], i, j;
+        for (j = 0; j < n; j++) {
+            min[j] = R.train[0][j]; max[j] = R.train[0][j];
+            for (i = 1; i < R.train.length; i++) {
+                if (R.train[i][j] < min[j]) { min[j] = R.train[i][j]; }
+                if (R.train[i][j] > max[j]) { max[j] = R.train[i][j]; }
+            }
+        }
+        var abstaende = [];
+        for (i = 0; i < R.train.length; i++) {
+            var summe = 0;
+            for (j = 0; j < n; j++) {
+                var d = (R.train[i][j] - fall[j]) / (max[j] - min[j]);
+                summe = summe + d * d;
+            }
+            abstaende.push({ d: summe, k: R.train[i][n] });
+        }
+        abstaende.sort(function (a, b) { return a.d - b.d; });
+        var stimmen = [0, 0];
+        for (i = 0; i < 3; i++) { stimmen[abstaende[i].k] = stimmen[abstaende[i].k] + 1; }
+        if (stimmen[0] > stimmen[1]) { return 0; }
+        return 1;
+    }
+
+    function baue(id, R) {
+        var box = document.getElementById(id), n = R.merkmale.length, i, j;
+        var wahl = [];
+        var h = '<div class="klab-spalten"><div><strong>Trainingsdaten</strong><table><tr>';
+        for (j = 0; j < n; j++) { h += '<th>' + R.merkmale[j] + '</th>'; }
+        h += '<th>Klasse</th></tr>';
+        for (i = 0; i < R.train.length; i++) {
+            h += '<tr>';
+            for (j = 0; j < n; j++) { h += '<td>' + String(R.train[i][j]).replace(".", ",") + '</td>'; }
+            var k = R.train[i][n];
+            h += '<td class="' + R.css[k] + '">' + R.klassen[k] + '</td></tr>';
+        }
+        h += '</table></div><div><strong>Neue Fälle – deine Vorhersage</strong><table><tr><th>Fall</th>';
+        for (j = 0; j < n; j++) { h += '<th>' + R.merkmale[j] + '</th>'; }
+        h += '<th>du</th><th class="sp-ki">Verfahren</th><th class="sp-ki">richtig</th></tr>';
+        for (i = 0; i < R.test.length; i++) {
+            wahl.push(-1);
+            h += '<tr><td><strong>' + "ABCDEF".charAt(i) + '</strong></td>';
+            for (j = 0; j < n; j++) { h += '<td>' + String(R.test[i][j]).replace(".", ",") + '</td>'; }
+            h += '<td class="wahl" data-i="' + i + '"><button type="button" data-k="0">' + R.klassen[0] + '</button> ' +
+                '<button type="button" data-k="1">' + R.klassen[1] + '</button></td>' +
+                '<td class="sp-ki" data-ki="' + i + '"></td><td class="sp-ki" data-wahr="' + i + '"></td></tr>';
+        }
+        h += '</table><div class="klab-zeile"><button type="button" class="sp-pruefen" disabled>Auflösen</button>' +
+            '<button type="button" class="sp-neu">Nochmal</button></div>' +
+            '<div class="klab-meldung">Wähle bei allen sechs Fällen eine Klasse.</div></div></div>';
+        box.innerHTML = h;
+
+        var meldung = box.querySelector(".klab-meldung"), pruefen = box.querySelector(".sp-pruefen");
+        var kiZellen = box.querySelectorAll(".sp-ki");
+
+        function zeigeKi(an) {
+            for (var z = 0; z < kiZellen.length; z++) { kiZellen[z].style.display = an ? "" : "none"; }
+        }
+        zeigeKi(false);
+
+        function alleGewaehlt() {
+            for (var z = 0; z < wahl.length; z++) { if (wahl[z] < 0) { return false; } }
+            return true;
+        }
+
+        box.addEventListener("click", function (e) {
+            var b = e.target;
+            if (b.tagName !== "BUTTON") { return; }
+            if (b.parentNode.className === "wahl" && !box.dataset.fertig) {
+                var nr = Number(b.parentNode.getAttribute("data-i"));
+                wahl[nr] = Number(b.getAttribute("data-k"));
+                var knoepfe = b.parentNode.querySelectorAll("button");
+                for (var z = 0; z < knoepfe.length; z++) { knoepfe[z].className = ""; }
+                b.className = "an";
+                pruefen.disabled = !alleGewaehlt();
+            } else if (b === pruefen) {
+                box.dataset.fertig = "1";
+                pruefen.disabled = true;
+                var du = 0, ki = 0;
+                for (var t = 0; t < R.test.length; t++) {
+                    var wahr = R.test[t][n], v = vorhersage(R, R.test[t]);
+                    var zKi = box.querySelector('[data-ki="' + t + '"]'), zW = box.querySelector('[data-wahr="' + t + '"]');
+                    var zDu = box.querySelector('[data-i="' + t + '"]');
+                    zKi.textContent = R.klassen[v];
+                    zKi.className = "sp-ki " + (v === wahr ? "richtig" : "falsch");
+                    zW.textContent = R.klassen[wahr];
+                    zW.className = "sp-ki " + R.css[wahr];
+                    zDu.className = "wahl " + (wahl[t] === wahr ? "richtig" : "falsch");
+                    if (wahl[t] === wahr) { du = du + 1; }
+                    if (v === wahr) { ki = ki + 1; }
+                }
+                zeigeKi(true);
+                meldung.innerHTML = "<strong>Du: " + du + " von 6 richtig. Verfahren: " + ki + " von 6 richtig.</strong> " +
+                    "Das Verfahren sucht zu jedem neuen Fall die drei ähnlichsten Trainingsbeispiele und übernimmt die Mehrheit. " + R.aufloesung;
+            } else if (b.className.indexOf("sp-neu") >= 0) {
+                baue(id, R);
+                delete document.getElementById(id).dataset.fertig;
+            }
+        });
+    }
+
+    baue("ks1", R1);
+    baue("ks2", R2);
+})();
+</script>
+
+</div>
+
+
+<nav class="blaettern" aria-label="Themen blättern"><a class="zurueck" href="../11-1-begriff-ki/index.html"><small>← Vorheriges Thema</small>10.1 Einführung in die Künstliche Intelligenz</a><a class="vor" href="../11-3-ki-modelle-optimieren/index.html"><small>Nächstes Thema →</small>10.3 KI-Systeme: Training und Optimierung</a></nav>
+</main>
+<aside class="toc" id="toc" aria-label="Auf dieser Seite"></aside>
+</div>
+</div>
+<footer class="fuss">
+  <span>© 2026 René Richter und Anne Hermsdörfer · Inhalte: CC BY 4.0</span>
+  <a href="../../hinweise.html">Hinweise, Lizenzen und Bildnachweise</a>
+</footer>
+<script src="../../assets/prism.js"></script>
+<script src="../../assets/seite.js"></script>
+</body>
+</html>

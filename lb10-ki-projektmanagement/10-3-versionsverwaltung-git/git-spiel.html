@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11.3 Versionsverwaltung mit Git – Spiel: Git zu dritt – Leistungskurs Informatik</title>
+<script>try{var t=localStorage.getItem("thema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]vollseite/.test(location.search))document.documentElement.classList.add("vollseite");if(/[?&]eingebettet/.test(location.search)){document.documentElement.classList.add("eingebettet");document.documentElement.setAttribute("data-theme","light");document.addEventListener("DOMContentLoaded",function(){var l=document.querySelectorAll("a:not([target])");for(var i=0;i<l.length;i++)l[i].target="_top"})}</script>
+<link rel="stylesheet" href="../../assets/inhalt.css">
+<link rel="stylesheet" href="../../assets/seite.css">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+</head>
+<body class="mit-toc" data-root="../../">
+<header class="kopf">
+  <button class="menue-knopf" id="menue-knopf" aria-controls="leiste" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Themen</span></button>
+  <a class="marke" href="../../index.html" aria-label="Leistungskurs Informatik – Startseite"><span class="marke-wort">Informatik in Schule<span class="cursor" aria-hidden="true">_</span></span></a>
+  <div class="kopf-rechts">
+    <nav class="schnell" aria-label="Oft benötigte Links"><span class="schnell-titel">Oft benötigte Links:</span><a href="https://inf7.eu" target="_blank" rel="noopener" title="inf7.eu">inf7.eu</a><a href="https://git.inf7.eu" target="_blank" rel="noopener" title="Git-Server">Git</a><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener" title="JupyterLite im Browser">Jupyter</a><a href="https://beste.schule" target="_blank" rel="noopener" title="beste.schule">beste.schule</a><a href="https://www.schullogin.de" target="_blank" rel="noopener" title="Schullogin (OPAL, LernSax …)">Schullogin</a><a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener" title="Abitur in Sachsen: Operatoren, Hinweise, Musteraufgaben und alte Prüfungen (Kultusministerium)">Abitur</a></nav><details class="schnell-menue"><summary class="knopf-rund">Links</summary><div class="schnell-liste"><span class="schnell-titel">Oft benötigte Links</span><a href="https://inf7.eu" target="_blank" rel="noopener" title="inf7.eu">inf7.eu</a><a href="https://git.inf7.eu" target="_blank" rel="noopener" title="Git-Server">Git</a><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener" title="JupyterLite im Browser">Jupyter</a><a href="https://beste.schule" target="_blank" rel="noopener" title="beste.schule">beste.schule</a><a href="https://www.schullogin.de" target="_blank" rel="noopener" title="Schullogin (OPAL, LernSax …)">Schullogin</a><a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener" title="Abitur in Sachsen: Operatoren, Hinweise, Musteraufgaben und alte Prüfungen (Kultusministerium)">Abitur</a></div></details>
+    <button class="knopf-rund" id="thema-knopf" title="Hell oder dunkel" aria-label="Hell oder dunkel umschalten">
+      <span class="thema-dunkel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="thema-hell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+    </button>
+  </div>
+</header>
+<div class="rahmen">
+<nav class="leiste" id="leiste" aria-label="Lernbereiche">
+<div class="suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="filter" placeholder="Thema suchen …" aria-label="Thema suchen"></div>
+<a class="leiste-start" href="../../index.html">Überblick</a>
+<a class="leiste-start" href="../../werkzeuge.html">Werkzeuge</a>
+<a class="leiste-start" href="../../projekte.html">Lernprojekte</a>
+<details class="lb"><summary><span class="lb-nr">LB 1</span> Technische Informatik</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb1-technische-informatik/index.html">Überblick Technische Informatik</a>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:0"><summary class="kap"><span class="kap-nr">1</span> Grundlagen</summary><ul>
+<li><a href="../../lb1-technische-informatik/1-1-zahlenformate/index.html"><span class="t-nr">1.1</span> Zahlenformate</a></li>
+<li><a href="../../lb1-technische-informatik/1-2-zweierkomplement/index.html"><span class="t-nr">1.2</span> Zweierkomplement</a></li>
+<li><a href="../../lb1-technische-informatik/1-3-festkommazahlen/index.html"><span class="t-nr">1.3</span> Festkommazahlen</a></li>
+<li><a href="../../lb1-technische-informatik/1-4-zeichenkodierung/index.html"><span class="t-nr">1.4</span> Kodierung von Zeichen in der Informatik</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:1"><summary class="kap"><span class="kap-nr">2</span> Boolesche Algebra</summary><ul>
+<li><a href="../../lb1-technische-informatik/2-1-booleschealgebra/index.html"><span class="t-nr">2.1</span> Boolesche Algebra</a></li>
+<li><a href="../../lb1-technische-informatik/2-2-boolescheoperatoren/index.html"><span class="t-nr">2.2</span> Boolesche Operatoren</a></li>
+<li><a href="../../lb1-technische-informatik/2-3-formaleschreibweise/index.html"><span class="t-nr">2.3</span> Formale Schreibweise boolescher Operatoren</a></li>
+<li><a href="../../lb1-technische-informatik/2-4-implikationundaequivalenz/index.html"><span class="t-nr">2.4</span> Implikation und Äquivalenz</a></li>
+<li><a href="../../lb1-technische-informatik/2-5-gesetzeaussagenlogik/index.html"><span class="t-nr">2.5</span> Gesetze der Aussagenlogik</a></li>
+<li><a href="../../lb1-technische-informatik/2-6-kanonischenormalformen/index.html"><span class="t-nr">2.6</span> Kanonische Normalformen</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:2"><summary class="kap"><span class="kap-nr">3</span> Schaltnetze</summary><ul>
+<li><a href="../../lb1-technische-informatik/3-1-technischeumsetzung/index.html"><span class="t-nr">3.1</span> Boolesche Ausdrücke in Schaltungen</a></li>
+<li><a href="../../lb1-technische-informatik/3-2-schaltungsanalyse/index.html"><span class="t-nr">3.2</span> Schaltungsanalyse</a></li>
+<li><a href="../../lb1-technische-informatik/3-3-schaltungssynthese/index.html"><span class="t-nr">3.3</span> Schaltungssynthese</a></li>
+<li><a href="../../lb1-technische-informatik/3-4-kv-diagramme/index.html"><span class="t-nr">3.4</span> Karnaugh-Veitch-Diagramme</a></li>
+<li><a href="../../lb1-technische-informatik/3-5-standardschaltnetze/index.html"><span class="t-nr">3.5</span> Standardschaltnetze</a></li>
+<li><a href="../../lb1-technische-informatik/3-6-halbaddierer/index.html"><span class="t-nr">3.6</span> Halbaddierer</a></li>
+<li><a href="../../lb1-technische-informatik/3-7-volladdierer/index.html"><span class="t-nr">3.7</span> Volladdierer</a></li>
+<li><a href="../../lb1-technische-informatik/3-8-uebungsaufgaben/index.html"><span class="t-nr">3.8</span> Übungsaufgaben</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:3"><summary class="kap"><span class="kap-nr">4</span> Rechnerarchitektur</summary><ul>
+<li><a href="../../lb1-technische-informatik/4-1-neumann/index.html"><span class="t-nr">4.1</span> Rechnerarchitekturen</a></li>
+<li><a href="../../lb1-technische-informatik/4-2-prozessor/index.html"><span class="t-nr">4.2</span> Prozessoren</a></li>
+<li><a href="../../lb1-technische-informatik/4-3-speichersysteme/index.html"><span class="t-nr">4.3</span> Speichersysteme</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:4"><summary class="kap"><span class="kap-nr">5</span> Informatik und Gesellschaft</summary><ul>
+<li><a href="../../lb1-technische-informatik/5-1-systemsoftware/index.html"><span class="t-nr">5.1</span> Systemsoftware</a></li>
+<li><a href="../../lb1-technische-informatik/5-2-hardware-life/index.html"><span class="t-nr">5.2</span> Hardware-Lebenszyklus</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:5"><summary class="kap"><span class="kap-nr">6</span> Selbstcheck</summary><ul>
+<li><a href="../../lb1-technische-informatik/6-1-selbstcheck/index.html"><span class="t-nr">6.1</span> Selbstcheck</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 2/3</span> Programmieren und Algorithmen</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb2-programmieren-algorithmen/index.html">Überblick Programmieren und Algorithmen</a>
+<details class="kap-gruppe" data-kap="lb2-programmieren-algorithmen:0"><summary class="kap"><span class="kap-nr">2.1</span> Grundlagen</summary><ul>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-2-algorithmus/index.html"><span class="t-nr">2.1.2</span> Algorithmus und Kontrollstrukturen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-3-eva-python/index.html"><span class="t-nr">2.1.3</span> EVA in Python</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-4-array/index.html"><span class="t-nr">2.1.4</span> Array – eine Datenstruktur</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-5-unterprogramme/index.html"><span class="t-nr">2.1.5</span> Unterprogramme</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-6-parameter/index.html"><span class="t-nr">2.1.6</span> Parameter in Funktionen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-7-global-var/index.html"><span class="t-nr">2.1.7</span> Lokale und globale Variablen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-8-git-einstieg/index.html"><span class="t-nr">2.1.8</span> Versionen verwalten mit Git</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb2-programmieren-algorithmen:1"><summary class="kap"><span class="kap-nr">2.2</span> Algorithmen</summary><ul>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-1-algorithmen-komplexitaet/index.html"><span class="t-nr">2.2.1</span> Algorithmen und Komplexität</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-2-bubblesort/index.html"><span class="t-nr">2.2.2</span> Bubblesort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-3-einfuehrung-komplexitaet/index.html"><span class="t-nr">2.2.3</span> Einführung in Komplexität und die O-Notation</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-4-komplexitaetsklassen/index.html"><span class="t-nr">2.2.4</span> Komplexitätsklassen im Überblick</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-5-weitere-sortieralgorithmen/index.html"><span class="t-nr">2.2.5</span> Weitere Sortieralgorithmen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-6-darstellung/index.html"><span class="t-nr">2.2.6</span> Darstellung von Algorithmen (Modellierungshilfen)</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-7-rekursion/index.html"><span class="t-nr">2.2.7</span> Iteration und Rekursion</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-8-divide-and-conquer/index.html"><span class="t-nr">2.2.8</span> Divide and Conquer</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-9-effiziente-sortieralgorithmen/index.html"><span class="t-nr">2.2.9</span> Effiziente Sortieralgorithmen – Mergesort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-9b-quicksort/index.html"><span class="t-nr">2.2.9b</span> Effiziente Sortieralgorithmen – Quicksort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-10-berechenbarkeit/index.html"><span class="t-nr">2.2.10</span> Berechenbarkeit: technische und theoretische Grenzen</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 2/3</span> Datenstrukturen</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb3-datenstrukturen/index.html">Überblick Datenstrukturen</a>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:0"><summary class="kap"><span class="kap-nr">3.0.1–3.3</span> Listen, Schlange und Stapel</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-0-1-einfuegen/index.html"><span class="t-nr">3.0.1</span> Was kostet das Einfügen in eine Liste?</a></li>
+<li><a href="../../lb3-datenstrukturen/3-0-2-git-im-kurs/index.html"><span class="t-nr">3.0.2</span> Deine Lösungen mit Git verwalten</a></li>
+<li><a href="../../lb3-datenstrukturen/3-1-linkedlists/index.html"><span class="t-nr">3.1</span> Verkettete Listen (linked lists)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-2-queue/index.html"><span class="t-nr">3.2</span> Schlange (Queue)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-3-stack/index.html"><span class="t-nr">3.3</span> Stapel (Stack)</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:1"><summary class="kap"><span class="kap-nr">3.4–3.6b</span> Bäume</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-4-baum/index.html"><span class="t-nr">3.4</span> Datenstruktur Baum (Tree)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-5-bin-baum/index.html"><span class="t-nr">3.5</span> Binärbaum und binärer Suchbaum</a></li>
+<li><a href="../../lb3-datenstrukturen/3-6-traversierung/index.html"><span class="t-nr">3.6</span> Traversierung</a></li>
+<li><a href="../../lb3-datenstrukturen/3-6b-backtracking-baum/index.html"><span class="t-nr">3.6b</span> Backtracking 1: Suchen und zurückgehen im Baum</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:2"><summary class="kap"><span class="kap-nr">3.7–3.10</span> Graphen</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-7-graph/index.html"><span class="t-nr">3.7</span> Graphen</a></li>
+<li><a href="../../lb3-datenstrukturen/3-8-graph-code/index.html"><span class="t-nr">3.8</span> Implementierung eines Graphen mit Adjazenzlisten</a></li>
+<li><a href="../../lb3-datenstrukturen/3-9-dijkstra/index.html"><span class="t-nr">3.9</span> Kürzeste Wege: Moore und Dijkstra</a></li>
+<li><a href="../../lb3-datenstrukturen/3-10-backtracking/index.html"><span class="t-nr">3.10</span> Backtracking 2: Graphen und Belegungsprobleme</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 4/5</span> OOP und Softwareentwicklung</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb4-oop-softwareentwicklung/index.html">Überblick OOP und Softwareentwicklung</a>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:0"><summary class="kap"><span class="kap-nr">4.0–4.1</span> Paradigmen</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-0-klassifizierung/index.html"><span class="t-nr">4.0</span> Klassifizierung von Programmiersprachen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-1-programmierparadigmen/index.html"><span class="t-nr">4.1</span> Programmierparadigmen entdecken</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:1"><summary class="kap"><span class="kap-nr">4.2–4.7</span> Objekte und Klassen</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-2-objektorientierung/index.html"><span class="t-nr">4.2</span> Objektorientiertes Denken – vor dem Code</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-3-klassen/index.html"><span class="t-nr">4.3</span> Klassen als Baupläne</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-4-attribute/index.html"><span class="t-nr">4.4</span> Attribute im Detail</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-5-methoden/index.html"><span class="t-nr">4.5</span> Methoden schreiben und aufrufen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-6-kapselung/index.html"><span class="t-nr">4.6</span> Kapselung, Sichtbarkeit und kontrollierter Zugriff</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-7-typisierung/index.html"><span class="t-nr">4.7</span> Typisierung in Python: Klarheit im Code</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:2"><summary class="kap"><span class="kap-nr">4.8–4.11</span> Beziehungen und Vererbung</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-8-beziehungen/index.html"><span class="t-nr">4.8</span> Beziehungen zwischen Klassen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-9-multiplizitaeten/index.html"><span class="t-nr">4.9</span> Multiplizitäten in UML: Wie viele Objekte?</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-10-vererbung/index.html"><span class="t-nr">4.10</span> Vererbung</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-11-polymorphie/index.html"><span class="t-nr">4.11</span> Botschaften und Polymorphie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:3"><summary class="kap"><span class="kap-nr">5.1–5.4</span> Software im Team</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/5-1-vom-programm-zum-projekt/index.html"><span class="t-nr">5.1</span> Vom Klassenmodell zur Softwarearchitektur</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-2-vorgehensmodelle/index.html"><span class="t-nr">5.2</span> Vorgehensmodelle und Anforderungen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-3-testen/index.html"><span class="t-nr">5.3</span> Testen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-4-git-im-team/index.html"><span class="t-nr">5.4</span> Git im Team</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:4"><summary class="kap"><span class="kap-nr">5.5–5.6</span> Projekt</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/5-5-projektauftrag/index.html"><span class="t-nr">5.5</span> Projektauftrag und Themen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-6-projektleitfaden/index.html"><span class="t-nr">5.6</span> Projekt-Leitfaden</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 6</span> Sprachen und Automaten</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb6-sprachen-automaten/index.html">Überblick Sprachen und Automaten</a>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:0"><summary class="kap"><span class="kap-nr">6.1–6.6</span> Sprachen und Grammatiken</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-1-spracherkennung/index.html"><span class="t-nr">6.1</span> Wie Sprache für Maschinen verständlich wird – Einstieg in Sprachen und Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-2-formale-sprache/index.html"><span class="t-nr">6.2</span> Aufbau von Sprachen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-3-grammatik/index.html"><span class="t-nr">6.3</span> Grammatiken als formale Beschreibung von Sprachen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-4-woerter-ableiten/index.html"><span class="t-nr">6.4</span> Ableitung von Wörtern</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-5-bnf/index.html"><span class="t-nr">6.5</span> Backus-Naur-Form (BNF)</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-6-chomsky/index.html"><span class="t-nr">6.6</span> Die Chomsky-Hierarchie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:1"><summary class="kap"><span class="kap-nr">6.7–6.10</span> Endliche Automaten</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-7-dea/index.html"><span class="t-nr">6.7</span> Endliche Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-8-fangzustand/index.html"><span class="t-nr">6.8</span> Partielle Übergangsfunktion und Fangzustand (Trap-Zustand)</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-9-dea-nea/index.html"><span class="t-nr">6.9</span> NEA, ε-Übergänge und weitere Automatentypen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-10-potenzmengenkonstruktion/index.html"><span class="t-nr">6.10</span> Überführung von NEA in DEA (Potenzmengenkonstruktion)</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:2"><summary class="kap"><span class="kap-nr">6.11–6.13</span> Grammatik und Automat</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-11-grammatik-automat/index.html"><span class="t-nr">6.11</span> Überführung zwischen regulären Grammatiken und endlichen Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-12-epsilon-regeln/index.html"><span class="t-nr">6.12</span> Überführung einer Grammatik mit ε-Regeln in eine Grammatik ohne ε-Regeln</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-13-grenzen-automaten/index.html"><span class="t-nr">6.13</span> Grenzen von Automaten</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:3"><summary class="kap"><span class="kap-nr">6.14</span> Compiler</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-14-compiler/index.html"><span class="t-nr">6.14</span> Compiler und Interpreter – von der Theorie zur Praxis</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:4"><summary class="kap"><span class="kap-nr">6.15</span> Selbstcheck</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-15-selbstcheck/index.html"><span class="t-nr">6.15</span> Selbstcheck und Klausurvorbereitung: Sprachen und Automaten</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 7</span> Rechnernetze</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb7-rechnernetze/index.html">Überblick Rechnernetze</a>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:0"><summary class="kap"><span class="kap-nr">7.1–7.4</span> Grundlagen</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-1-topologien/index.html"><span class="t-nr">7.1</span> Topologien und Übertragungsmedien</a></li>
+<li><a href="../../lb7-rechnernetze/7-2-vermittlung-dienste/index.html"><span class="t-nr">7.2</span> Vermittlung und Dienste</a></li>
+<li><a href="../../lb7-rechnernetze/7-3-schichtenmodelle/index.html"><span class="t-nr">7.3</span> Schichtenmodelle (OSI und TCP/IP)</a></li>
+<li><a href="../../lb7-rechnernetze/7-4-netzzugangsschicht/index.html"><span class="t-nr">7.4</span> Netzzugangsschicht: MAC, Ethernet und Switch</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:1"><summary class="kap"><span class="kap-nr">7.5–7.8</span> Internetschicht</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-5-ip-adressierung-routing/index.html"><span class="t-nr">7.5</span> Internetschicht: IP-Adressierung und Routing</a></li>
+<li><a href="../../lb7-rechnernetze/7-6-subnetting-cidr/index.html"><span class="t-nr">7.6</span> Subnetting, CIDR und VLSM</a></li>
+<li><a href="../../lb7-rechnernetze/7-7-dhcp/index.html"><span class="t-nr">7.7</span> DHCP</a></li>
+<li><a href="../../lb7-rechnernetze/7-8-dns/index.html"><span class="t-nr">7.8</span> DNS und Namensauflösung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:2"><summary class="kap"><span class="kap-nr">7.9–7.10</span> Transport- und Anwendungsschicht</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-9-tcp-udp/index.html"><span class="t-nr">7.9</span> Transportschicht: TCP und UDP</a></li>
+<li><a href="../../lb7-rechnernetze/7-10-anwendungsschicht-protokolle/index.html"><span class="t-nr">7.10</span> Anwendungsschicht und Protokolle</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:3"><summary class="kap"><span class="kap-nr">7.13–7.16</span> Filius-Praxis</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-13-filius-gateway/index.html"><span class="t-nr">7.13</span> Filius-Praxis: Zwei Netzwerke verbinden</a></li>
+<li><a href="../../lb7-rechnernetze/7-14-filius-routingtabelle/index.html"><span class="t-nr">7.14</span> Filius-Praxis: Mehrere Router und Routingtabellen</a></li>
+<li><a href="../../lb7-rechnernetze/7-15-filius-dhcp/index.html"><span class="t-nr">7.15</span> Filius-Praxis: DHCP</a></li>
+<li><a href="../../lb7-rechnernetze/7-16-filius-dns-web/index.html"><span class="t-nr">7.16</span> Filius-Praxis: DNS, Webserver und Einstellungen über DHCP</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:4"><summary class="kap"><span class="kap-nr">7.17</span> Projekt</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-17-aufgabenstellung/index.html"><span class="t-nr">7.17</span> Projekt: Rechnernetze – Theorie, Praxis und Netzplanung</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 8</span> Informationssicherheit</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb8-informationssicherheit/index.html">Überblick Informationssicherheit</a>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:0"><summary class="kap"><span class="kap-nr">8.1–8.2</span> Grundlagen</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-1-sicherheitsziele/index.html"><span class="t-nr">8.1</span> Sicherheitsziele und Datenschutz</a></li>
+<li><a href="../../lb8-informationssicherheit/8-2-uebersicht-kryptologie/index.html"><span class="t-nr">8.2</span> Übersicht Kryptologie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:1"><summary class="kap"><span class="kap-nr">8.3–8.7</span> Symmetrische Verfahren</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-3-symmetrische-verfahren/index.html"><span class="t-nr">8.3</span> Symmetrische Verfahren</a></li>
+<li><a href="../../lb8-informationssicherheit/8-4-kasiski-test/index.html"><span class="t-nr">8.4</span> Kasiski-Test</a></li>
+<li><a href="../../lb8-informationssicherheit/8-5-one-time-pad/index.html"><span class="t-nr">8.5</span> One-Time-Pad</a></li>
+<li><a href="../../lb8-informationssicherheit/8-6-kryptoanalyse/index.html"><span class="t-nr">8.6</span> Kryptoanalyse</a></li>
+<li><a href="../../lb8-informationssicherheit/8-7-aes/index.html"><span class="t-nr">8.7</span> AES</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:2"><summary class="kap"><span class="kap-nr">8.8–8.11</span> Asymmetrische Verfahren</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-8-asymmetrische-verfahren/index.html"><span class="t-nr">8.8</span> Asymmetrische Verfahren</a></li>
+<li><a href="../../lb8-informationssicherheit/8-9-rsa/index.html"><span class="t-nr">8.9</span> RSA</a></li>
+<li><a href="../../lb8-informationssicherheit/8-10-diffie-hellman/index.html"><span class="t-nr">8.10</span> Diffie-Hellman-Schlüsselaustausch</a></li>
+<li><a href="../../lb8-informationssicherheit/8-11-hybride-verfahren/index.html"><span class="t-nr">8.11</span> Hybride Verfahren</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:3"><summary class="kap"><span class="kap-nr">8.12–8.14</span> Integrität und Authentizität</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-12-hashfunktionen/index.html"><span class="t-nr">8.12</span> Hashfunktionen</a></li>
+<li><a href="../../lb8-informationssicherheit/8-13-digitale-signatur/index.html"><span class="t-nr">8.13</span> Digitale Signatur</a></li>
+<li><a href="../../lb8-informationssicherheit/8-14-authentifizierung/index.html"><span class="t-nr">8.14</span> Authentifizierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:4"><summary class="kap"><span class="kap-nr">7.11–7.12</span> Netzsicherheit</summary><ul>
+<li><a href="../../lb8-informationssicherheit/7-11-tls-vpn/index.html"><span class="t-nr">7.11</span> Transportverschlüsselung: TLS und VPN</a></li>
+<li><a href="../../lb8-informationssicherheit/7-12-authentifizierung/index.html"><span class="t-nr">7.12</span> Identifizierung und Authentifizierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:5"><summary class="kap"><span class="kap-nr">8.15</span> Verfügbarkeit</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-15-datensicherung-raid/index.html"><span class="t-nr">8.15</span> Datensicherung und RAID</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 9</span> Datenmanagement</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb9-datenmanagement/index.html">Überblick Datenmanagement</a>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:0"><summary class="kap"><span class="kap-nr">1</span> Relationale Datenbanken</summary><ul>
+<li><a href="../../lb9-datenmanagement/1-1-datenbanken/index.html"><span class="t-nr">1.1</span> Datenmanagement</a></li>
+<li><a href="../../lb9-datenmanagement/1-2-relationale-db/index.html"><span class="t-nr">1.2</span> Das relationale Datenmodell</a></li>
+<li><a href="../../lb9-datenmanagement/1-3-sql-select/index.html"><span class="t-nr">1.3</span> SQL-Abfragen</a></li>
+<li><a href="../../lb9-datenmanagement/1-4-sql-where/index.html"><span class="t-nr">1.4</span> SQL WHERE- und LIKE-Klauseln</a></li>
+<li><a href="../../lb9-datenmanagement/1-5-sql-aggregation/index.html"><span class="t-nr">1.5</span> SQL-Aggregatfunktionen</a></li>
+<li><a href="../../lb9-datenmanagement/1-6-sql-joins/index.html"><span class="t-nr">1.6</span> SQL-Joins</a></li>
+<li><a href="../../lb9-datenmanagement/1-7-db-browser/index.html"><span class="t-nr">1.7</span> DB Browser (SQLite)</a></li>
+<li><a href="../../lb9-datenmanagement/1-8-crud/index.html"><span class="t-nr">1.8</span> CRUD: Create, (Read), Update und Delete in SQL</a></li>
+<li><a href="../../lb9-datenmanagement/1-9-sql-uebung/index.html"><span class="t-nr">1.9</span> SQL-Übungsaufgaben</a></li>
+<li><a href="../../lb9-datenmanagement/1-10-erm/index.html"><span class="t-nr">1.10</span> Das Entity-Relationship-Modell</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-relationenmodell/index.html"><span class="t-nr">1.11</span> Vom ER-Modell zum Relationenmodell und Relationenschemata</a></li>
+<li><a href="../../lb9-datenmanagement/1-12-uebung-modellierung/index.html"><span class="t-nr">1.12</span> Übungsaufgaben zur Modellierung von Datenbanken</a></li>
+<li><a href="../../lb9-datenmanagement/1-13-normalisierung/index.html"><span class="t-nr">1.13</span> Normalisierung und Anomalien</a></li>
+<li><a href="../../lb9-datenmanagement/1-14-erste-normalform/index.html"><span class="t-nr">1.14</span> Erste Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-15-zweite-normalform/index.html"><span class="t-nr">1.15</span> Zweite Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-16-dritte-normalform/index.html"><span class="t-nr">1.16</span> Dritte Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-17-uebung-normalformen/index.html"><span class="t-nr">1.17</span> Übungsaufgaben zu den Normalformen</a></li>
+<li><a href="../../lb9-datenmanagement/1-18-komplette-uebung/index.html"><span class="t-nr">1.18</span> Übung: ERM, Relationenmodell und Normalformen</a></li>
+<li><a href="../../lb9-datenmanagement/1-19-subselects/index.html"><span class="t-nr">1.19</span> Subselects in SQLite</a></li>
+<li><a href="../../lb9-datenmanagement/1-20-sql-uebung/index.html"><span class="t-nr">1.20</span> SQL-Übungen für DB Browser (SQLite) – Thema: Freizeitpark</a></li>
+<li><a href="../../lb9-datenmanagement/1-21-selbstcheck/index.html"><span class="t-nr">1.21</span> Selbstcheck: Datenbanken</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:1"><summary class="kap"><span class="kap-nr">2</span> NoSQL</summary><ul>
+<li><a href="../../lb9-datenmanagement/2-1-cap/index.html"><span class="t-nr">2.1</span> Das CAP-Theorem</a></li>
+<li><a href="../../lb9-datenmanagement/2-2-nosql-db/index.html"><span class="t-nr">2.2</span> NoSQL-Datenbanken</a></li>
+<li><a href="../../lb9-datenmanagement/2-3-key-value-db/index.html"><span class="t-nr">2.3</span> Key-Value-Datenbanken</a></li>
+<li><a href="../../lb9-datenmanagement/2-4-selbstcheck/index.html"><span class="t-nr">2.4</span> Selbstcheck: NoSQL-Datenbanken</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:2"><summary class="kap"><span class="kap-nr">3</span> Datenverarbeitung mit Python</summary><ul>
+<li><a href="../../lb9-datenmanagement/3-1-data-life-cycle/index.html"><span class="t-nr">3.1</span> Arbeit mit Daten: Der Data Life Cycle</a></li>
+<li><a href="../../lb9-datenmanagement/3-2-verschachtelte-datentypen/index.html"><span class="t-nr">3.2</span> Geschachtelte Datentypen</a></li>
+<li><a href="../../lb9-datenmanagement/3-3-einlesen/index.html"><span class="t-nr">3.3</span> Daten mit Python einlesen</a></li>
+<li><a href="../../lb9-datenmanagement/3-4-verarbeiten/index.html"><span class="t-nr">3.4</span> Verarbeitung eingelesener Daten in Python</a></li>
+<li><a href="../../lb9-datenmanagement/3-5-bereinigen/index.html"><span class="t-nr">3.5</span> Daten bereinigen und analysieren</a></li>
+<li><a href="../../lb9-datenmanagement/3-6-schreiben/index.html"><span class="t-nr">3.6</span> Daten in CSV-Dateien schreiben</a></li>
+<li><a href="../../lb9-datenmanagement/3-7-csv-in-dbbrowser/index.html"><span class="t-nr">3.7</span> CSV-Daten in DB Browser importieren und mit SQL auswerten</a></li>
+<li><a href="../../lb9-datenmanagement/3-8-visualisieren/index.html"><span class="t-nr">3.8</span> CSV-Dateien mit LibreOffice visualisieren</a></li>
+<li><a href="../../lb9-datenmanagement/3-9-data-life-cycle-csv/index.html"><span class="t-nr">3.9</span> Datenlebenszyklus mit CSV – Eigene Umfrage gestalten und auswerten</a></li>
+<li><a href="../../lb9-datenmanagement/3-10-json/index.html"><span class="t-nr">3.10</span> JSON: Ein aktuelles Standardformat</a></li>
+<li><a href="../../lb9-datenmanagement/3-11-api/index.html"><span class="t-nr">3.11</span> APIs verstehen und nutzen</a></li>
+<li><a href="../../lb9-datenmanagement/3-12-uebung-erm-daten-verarbeiten/index.html"><span class="t-nr">3.12</span> WÜ Datenmanagement</a></li>
+<li><a href="../../lb9-datenmanagement/3-13-datenmanagement-vertiefung/index.html"><span class="t-nr">3.13</span> Vertiefung des Datenmanagements</a></li>
+<li><a href="../../lb9-datenmanagement/3-14-iug/index.html"><span class="t-nr">3.14</span> Daten in der Gesellschaft: Ethische und kritische Betrachtungen</a></li>
+<li><a href="../../lb9-datenmanagement/3-15-selbstcheck/index.html"><span class="t-nr">3.15</span> Selbstcheck: Datenverarbeitung mit Python</a></li>
+</ul></details>
+</div></details>
+<details class="lb" open><summary><span class="lb-nr">LB 10/11</span> KI und Projektmanagement</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb10-ki-projektmanagement/index.html">Überblick KI und Projektmanagement</a>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:0"><summary class="kap"><span class="kap-nr">10.0–10.0b</span> KI-Kickstart</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-0-kickstart-sprachmodelle/index.html"><span class="t-nr">10.0</span> KI-Kickstart: Wie funktionieren Sprachmodelle?</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-0b-ki-als-lernpartner/index.html"><span class="t-nr">10.0b</span> KI als Lernpartner: Assistenten verstehen und selbst einstellen</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:1"><summary class="kap"><span class="kap-nr">10.1–10.3</span> KI-Grundlagen</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-1-begriff-ki/index.html"><span class="t-nr">10.1</span> Einführung in die Künstliche Intelligenz</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-2-wissens-datenbasierte-ki/index.html"><span class="t-nr">10.2</span> Wissensbasierte und datenbasierte Ansätze in der KI</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-3-ki-modelle-optimieren/index.html"><span class="t-nr">10.3</span> KI-Systeme: Training und Optimierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:2"><summary class="kap"><span class="kap-nr">10.4–10.9</span> Maschinelles Lernen</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-5-entscheidungsbaum/index.html"><span class="t-nr">10.4</span> Entscheidungsbäume</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-6-k-naechster-nachbar/index.html"><span class="t-nr">10.5</span> k-Nächste-Nachbarn-Algorithmus (k-NN)</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-4-lineare-regression/index.html"><span class="t-nr">10.6</span> Lineare Regression</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-7-k-means/index.html"><span class="t-nr">10.7</span> k-Means-Clustering</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-8-neuronale-netze/index.html"><span class="t-nr">10.8</span> Neuronale Netze und Deep Learning</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-9-genetische-algorithmen/index.html"><span class="t-nr">10.9</span> Genetische Algorithmen</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:3"><summary class="kap"><span class="kap-nr">10.10–10.11</span> Generative KI und Gesellschaft</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-10-generative-ki/index.html"><span class="t-nr">10.10</span> Generative KI und Sprachmodelle</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-11-ki-und-gesellschaft/index.html"><span class="t-nr">10.11</span> Gesellschaftliche Auswirkungen Künstlicher Intelligenz</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:4" open><summary class="kap"><span class="kap-nr">11.1–11.3</span> Projektmanagement</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/10-1-grundlagen/index.html"><span class="t-nr">11.1</span> Grundlagen des Projektmanagements</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-2-klassisch-vs-agil/index.html"><span class="t-nr">11.2</span> Klassisches und agiles Projektmanagement</a></li>
+<li><a class="aktiv" aria-current="page" href="../../lb10-ki-projektmanagement/10-3-versionsverwaltung-git/index.html"><span class="t-nr">11.3</span> Versionsverwaltung mit Git</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:5"><summary class="kap"><span class="kap-nr">11.4–11.6</span> KI-Projekt</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/10-4-tutorial-jupyter/index.html"><span class="t-nr">11.4</span> Maschinelles Lernen: Tutorials mit Jupyter</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-5-ki-projektmanagement/index.html"><span class="t-nr">11.5</span> Projektaufgabe: Künstliche Intelligenz mit Projektmanagement erarbeiten</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-6-ki-projekt-dokumentation/index.html"><span class="t-nr">11.6</span> Projektdokumentation: Künstliche Intelligenz (KI) &amp; Projektmanagement</a></li>
+</ul></details>
+</div></details>
+</nav>
+<div class="haupt-rahmen">
+<main class="haupt" id="inhalt">
+<p class="pfad"><a href="../../index.html">Überblick</a> › <a href="../index.html">LB 10/11 KI und Projektmanagement</a> › Spiel: Git zu dritt</p>
+<h1><span class="h1-nr">11.3</span> Versionsverwaltung mit Git</h1>
+<nav class="reiter" aria-label="Teile dieses Themas"><a href="index.html">Einführung <span class="r-zahl">2</span></a><a href="uebungen.html">Übungen <span class="r-zahl">3</span></a><a href="vertiefung.html">Vertiefung <span class="r-zahl">2</span></a><a class="aktiv" aria-current="page" href="git-spiel.html">Spiel: Git zu dritt <span class="zusatz-marke">interaktiv</span></a></nav>
+<div class="seiteninhalt immer-hell" id="seiteninhalt">
+<div class="zusatz-leiste">
+<span class="zusatz-leiste-text">Interaktiv: mehr Platz?</span>
+<button type="button" class="zusatz-knopf" id="vollbild-knopf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button>
+<a class="zusatz-knopf nur-im-kurs" href="git-spiel.html?vollseite" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>In neuem Tab öffnen</span></a>
+<a class="zusatz-knopf nur-vollseite" href="git-spiel.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Zur Kursseite</span></a>
+</div>
+<style>
+    /* nur für das Git-Spiel auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.5em 0.6em; align-items: center; margin: 0.5em 0; }
+    .klab button, .klab input, .klab textarea { font: inherit; font-size: 0.95rem; }
+    .klab button { padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button:disabled { opacity: 0.45; cursor: default; }
+    .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
+    .klab-spalten > div { flex: 1 1 17em; min-width: 0; }
+    .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.4em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .klab.gs-hefter { border: 2px solid var(--akzent, #1d4ed8); }
+    .klab.gs-hefter h3 { margin-top: 0; }
+    .gs-kasten { border: 1px solid var(--linie, #e2e2e2); border-radius: 8px; background: var(--bg, #fff); padding: 0.6em 0.8em; margin: 0.5em 0; min-width: 0; }
+    .gs-kasten.gs-ich { border: 2px solid var(--akzent, #1d4ed8); }
+    .gs-titel { font-weight: 600; margin: 0 0 0.3em 0; }
+    .gs-kette { overflow-x: auto; max-width: 100%; }
+    .gs-kette svg { display: block; }
+    .gs-kette g.gs-c { cursor: pointer; }
+    .gs-kette circle.gs-puls { opacity: 0; animation: gs-puls 0.6s ease-in-out 4; }
+    @keyframes gs-puls { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
+    .gs-ziele { list-style: none; margin: 0.3em 0 0 0; padding: 0; }
+    .gs-ziele li { padding-left: 1.6em; position: relative; margin: 0.15em 0; }
+    .gs-ziele li:before { content: "○"; position: absolute; left: 0.2em; color: var(--text-2, #555); }
+    .gs-ziele li.ok { color: #15803d; }
+    .gs-ziele li.ok:before { content: "✓"; color: #15803d; font-weight: 700; }
+    .gs-datei { font-family: Consolas, "Courier New", monospace; font-size: 0.85rem; margin: 0.3em 0; }
+    .gs-datei div { padding: 0.05em 0.4em; white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid transparent; }
+    .gs-datei div.plus { background: rgba(21, 128, 61, 0.14); border-left-color: #15803d; }
+    .gs-datei div.minus { background: rgba(185, 28, 28, 0.12); border-left-color: #b91c1c; }
+    .gs-editor input { display: block; width: 100%; box-sizing: border-box; margin: 0.15em 0; padding: 0.2em 0.45em; font-family: Consolas, "Courier New", monospace; font-size: 0.9rem; border: 1px solid var(--linie, #e2e2e2); border-left: 4px solid var(--linie, #e2e2e2); border-radius: 4px; background: var(--bg, #fff); color: var(--text, #222); }
+    .gs-editor input.neu { border-left-color: var(--akzent, #1d4ed8); background: var(--bg-weich, #f8f9fb); }
+    .gs-feld { display: block; width: 100%; box-sizing: border-box; padding: 0.3em 0.5em; border: 1px solid var(--linie-stark, #c9ced8); border-radius: 4px; background: var(--bg, #fff); color: var(--text, #222); }
+    .gs-meter { height: 8px; border-radius: 4px; background: var(--linie, #e2e2e2); margin: 0.3em 0 0.15em 0; overflow: hidden; }
+    .gs-meter span { display: block; height: 100%; width: 0; background: #b91c1c; transition: width 0.2s; }
+    .gs-log-liste { list-style: none; margin: 0.3em 0; padding: 0; }
+    .gs-log-liste li { margin: 0.2em 0; }
+    .gs-log-liste button { display: block; width: 100%; text-align: left; border-color: var(--linie, #e2e2e2); color: var(--text, #222); overflow-wrap: anywhere; }
+    .gs-log-liste button.an { color: #fff; border-color: var(--akzent, #1d4ed8); }
+    .gs-log-liste code { font-size: 0.85em; }
+    .gs-leer { color: var(--text-2, #555); font-style: italic; }
+    .gs-kommentare { list-style: none; margin: 0.3em 0; padding: 0; }
+    .gs-kommentare li { border-left: 3px solid var(--linie-stark, #c9ced8); padding: 0.1em 0.6em; margin: 0.3em 0; overflow-wrap: anywhere; }
+</style>
+
+<p>Deine Gruppe schreibt gemeinsam an einer Datei: dem Pizzarezept für das Schulfest. Die Datei <code>rezept.md</code> liegt im Repository auf dem Server. Du, Alex und Sam arbeitet so wie im KI-Projekt: Datei herunterladen, ändern, wieder hochladen und mit einer Commit-Nachricht committen. Probiere aus, was dabei passiert – und warum plötzlich eine Änderung verschwindet. Kaputtgehen kann nichts: Es ist eine Simulation, und jede Stufe lässt sich neu starten.</p>
+
+<div class="klab" id="gs">
+    <p class="klab-klein" style="margin:0 0 0.4em 0"><strong>So spielst du:</strong> Wähle eine Stufe und lies den Auftrag. Tippen und klicken kannst du nur im blau umrandeten Kasten „Dein Laptop“. Schau nach jedem Klick, was sich auf dem Server und bei Alex und Sam geändert hat. Unter deinem Laptop steht jedes Mal, was gerade passiert ist. Ein Haken vor einem Ziel heißt: erreicht.</p>
+    <div class="klab-zeile" id="gs-stufen"></div>
+
+    <div class="gs-kasten">
+        <p class="gs-titel" id="gs-auftrag-titel"></p>
+        <div id="gs-auftrag"></div>
+        <ul class="gs-ziele" id="gs-ziele"></ul>
+    </div>
+
+    <div class="klab-spalten">
+        <div>
+            <div class="gs-kasten">
+                <p class="gs-titel">Server: das gemeinsame Repository</p>
+                <div class="gs-kette" id="gs-k-server"></div>
+                <p class="klab-klein" style="margin:0.2em 0">Jeder Kreis ist ein Commit (<strong>D</strong> = du, <strong>A</strong> = Alex, <strong>S</strong> = Sam), der neueste steht rechts. Unter einem Kreis steht, wer gerade eine Kopie genau dieses Standes auf dem Laptop hat. Tippe einen Kreis an, um den Commit anzusehen.</p>
+                <p class="klab-klein" style="margin:0.5em 0 0 0"><strong>rezept.md</strong> auf dem Server, neuester Stand:</p>
+                <div class="gs-datei" id="gs-d-server"></div>
+            </div>
+            <div class="gs-kasten" id="gs-issue" style="display:none">
+                <p class="gs-titel">Issue #7: Rezept abschmecken <span class="klab-klein">– zuständig: Sam</span></p>
+                <ul class="gs-kommentare" id="gs-kommentare"></ul>
+                <label class="klab-klein" for="gs-kommentar">Dein Kommentar:</label>
+                <input type="text" class="gs-feld" id="gs-kommentar" maxlength="120" autocomplete="off" placeholder="Was soll geändert werden?">
+                <div class="klab-zeile"><button type="button" id="gs-kommentieren">Kommentieren</button></div>
+            </div>
+            <div class="gs-kasten" id="gs-verlauf-kasten">
+                <p class="gs-titel">Verlauf von rezept.md auf dem Server (Historie)</p>
+                <ul class="gs-log-liste" id="gs-log"></ul>
+                <div id="gs-commit"></div>
+            </div>
+            <div class="klab-spalten">
+                <div class="gs-kasten">
+                    <p class="gs-titel">Laptop von Alex</p>
+                    <div class="gs-datei" id="gs-d-alex"></div>
+                    <div class="klab-klein" id="gs-s-alex"></div>
+                </div>
+                <div class="gs-kasten">
+                    <p class="gs-titel">Laptop von Sam</p>
+                    <div class="gs-datei" id="gs-d-sam"></div>
+                    <div class="klab-klein" id="gs-s-sam"></div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="gs-kasten gs-ich">
+                <p class="gs-titel">Dein Laptop</p>
+                <p class="klab-klein" id="gs-s-ich" style="margin:0.2em 0"></p>
+                <div class="gs-editor" id="gs-editor"></div>
+                <label class="klab-klein" for="gs-nachricht" style="display:block;margin-top:0.5em">Commit-Nachricht für das Hochladen:</label>
+                <input type="text" class="gs-feld" id="gs-nachricht" maxlength="90" autocomplete="off" placeholder="Was hast du geändert?">
+                <div class="gs-meter"><span id="gs-meter"></span></div>
+                <div class="klab-klein" id="gs-meter-text"></div>
+                <div class="klab-zeile">
+                    <button type="button" id="gs-runter">Herunterladen</button>
+                    <button type="button" id="gs-hoch">Hochladen und committen</button>
+                    <button type="button" id="gs-verlauf">Verlauf</button>
+                </div>
+                <p class="klab-klein" style="margin:0.3em 0 0 0">Im echten Repository sind das die Klicks: Datei mit dem Pfeil herunterladen | „Datei hinzufügen“ → „Datei hochladen“ → „Änderungen committen“ | „… Commits“ für den Verlauf.</p>
+            </div>
+            <div class="klab-meldung" id="gs-meldung" aria-live="polite"></div>
+        </div>
+    </div>
+</div>
+
+<h3>Zum Nachdenken</h3>
+<p>Beantworte die Fragen im Hefter und schreib die Nummer der Frage davor. <strong>Pflicht: Fragen 1 und 4.</strong> Die anderen nach dem Nachlesen oder wenn du schneller fertig bist.</p>
+<ol>
+    <li>In Stufe 2 ist eine Änderung verschwunden, obwohl niemand etwas gelöscht hat. Erkläre mit der Commit-Kette und den Namen unter den Kreisen, wie es dazu kam.</li>
+    <li>Der Server hat beim Hochladen nicht gewarnt. Woran hättest du vor dem Hochladen selbst erkennen können, dass deine Kopie veraltet war?</li>
+    <li>Vergleiche im Verlauf von Stufe 3 die Commit-Nachrichten. Welche haben dir bei der Suche geholfen, welche nicht? Formuliere eine Regel für eure Gruppe – und sag, wozu die Issue-Nummer in der Nachricht gut ist.</li>
+    <li>„Verloren ist nichts.“ Begründe diesen Satz mit dem, was du in Stufe 3 getan hast.</li>
+    <li>In Stufe 4 durfte nur Sam die Datei ändern. Warum kann mit dieser Absprache keine Änderung mehr verschwinden? Was kostet sie euch?</li>
+    <li>Im KI-Projekt hat jede Person ein eigenes Notebook. Übertrage, was du im Spiel beobachtet hast: Was würde passieren, wenn ihr zu dritt in einem gemeinsamen Notebook arbeitet?</li>
+</ol>
+<script>
+(function () {
+    var N = 7, BACK = 1, GEH = 2, MEHL = 3, WASSER = 4, HEFE = 5, SALZ = 6;
+    var NAMEN = { D: "Du", A: "Alex", S: "Sam" };
+    var STANDARD = "Dateien nach „/“ hochladen";
+    var S = null;          // Zustand der laufenden Stufe
+    var geschafft = [false, false, false, false];
+    var zaehler = 7;
+
+    function $(id) { return document.getElementById(id); }
+    function esc(t) {
+        return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function kopie(a) { var b = [], i; for (i = 0; i < a.length; i++) { b.push(a[i]); } return b; }
+    function gleich(a, b) {
+        for (var i = 0; i < a.length; i++) { if (a[i] !== b[i]) { return false; } }
+        return true;
+    }
+    function hat(text, teil) { return text.indexOf(teil) >= 0; }
+
+    function neueId() {
+        var hex = "0123456789abcdef", s = "", i;
+        zaehler = (zaehler * 7919 + 104729) % 268435399;
+        var z = zaehler;
+        for (i = 0; i < 7; i++) { s += hex.charAt(z % 16); z = Math.floor(z / 16) + 3 * (i + 1); }
+        return s;
+    }
+
+    function grundtext() {
+        return ["# Pizzateig für das Schulfest", "Backen: 12 min bei 250 °C", "Gehzeit: noch offen",
+            "Mehl: 500 g", "Wasser: 300 ml", "Hefe: 1 Würfel", "Salz: 10 g"];
+    }
+
+    // legt einen Commit auf dem Server an und gibt seine Kennung zurück
+    function commitNeu(autor, msg, zeilen) {
+        var id = neueId();
+        S.commits[id] = { id: id, autor: autor, msg: msg, zeilen: kopie(zeilen) };
+        S.server.push(id);
+        return id;
+    }
+    function kopf() { return S.server[S.server.length - 1]; }
+    function kopfZeilen() { return S.commits[kopf()].zeilen; }
+    function alle(basis) {
+        S.ich = { basis: basis, zeilen: kopie(S.commits[basis].zeilen) };
+        S.alex = { basis: basis, zeilen: kopie(S.commits[basis].zeilen) };
+        S.sam = { basis: basis, zeilen: kopie(S.commits[basis].zeilen) };
+    }
+
+    var STUFEN = [
+        {
+            name: "1 Allein",
+            titel: "Stufe 1: Allein – herunterladen, ändern, hochladen",
+            auftrag: "Sam hat das Rezept angelegt. In Issue #2 steht deine Aufgabe: Die Gehzeit fehlt noch, der Teig soll 60 min gehen. Hol dir die Datei, trag die Gehzeit ein und lade die Datei mit einer Commit-Nachricht wieder hoch. Probiere ruhig auch eine schlechte Nachricht aus und schau, was die Anzeige dazu sagt.",
+            ziele: ["Die Datei herunterladen", "Eine Zeile ändern", "Hochladen mit einer Commit-Nachricht, die sagt, was geändert wurde", "Den Verlauf öffnen und deinen Commit ansehen"],
+            start: function () {
+                var a = commitNeu("S", "Rezept angelegt: Grundteig für vier Pizzen (#1)", grundtext());
+                alle(a);
+                S.ich = { basis: null, zeilen: null };
+            }
+        },
+        {
+            name: "2 Zu dritt",
+            titel: "Stufe 2: Zu dritt – alle arbeiten an derselben Datei",
+            auftrag: "Du hast rezept.md gestern heruntergeladen. Heute kommt Issue #4 dazu: Es kommen mehr Gäste, in der Mehl-Zeile sollen 1000 g stehen. Ändere die Zeile und lade die Datei hoch. Behalte dabei den Server und den Laptop von Alex im Auge.",
+            ziele: ["Mehl-Zeile ändern und die Datei hochladen", "Herausfinden, was mit der Änderung von Alex passiert ist", "Auf dem Server stehen beide Änderungen: deine und die von Alex"],
+            start: function () {
+                var z = grundtext();
+                commitNeu("S", "Rezept angelegt: Grundteig für vier Pizzen (#1)", z);
+                z[GEH] = "Gehzeit: 60 min";
+                var b = commitNeu("D", "Gehzeit 60 min eingetragen (#2)", z);
+                alle(b);
+            }
+        },
+        {
+            name: "3 Spurensuche",
+            titel: "Stufe 3: Spurensuche – was fehlt hier, und seit wann?",
+            auftrag: "Beim Probebacken reichte der Teig nur für vier statt für acht Pizzen, und der Boden war zu dunkel. Dabei hattet ihr das längst geändert! Finde im Verlauf den Commit, in dem die Änderungen verschwunden sind. Stelle dann eine Fassung her, in der nichts mehr fehlt, und lade sie hoch (Issue #8). Was seitdem neu dazukam, soll erhalten bleiben.",
+            ziele: ["Den Commit finden, in dem Änderungen verschwunden sind (im Verlauf öffnen und dort markieren)", "Auf dem Server steht wieder alles: die verschwundenen Änderungen und alles, was danach kam", "Die Commit-Nachricht der Reparatur sagt, was passiert ist"],
+            start: function () {
+                var z = grundtext();
+                commitNeu("S", "Rezept angelegt: Grundteig für vier Pizzen (#1)", z);
+                z[GEH] = "Gehzeit: 60 min";
+                commitNeu("A", "Gehzeit 60 min eingetragen (#2)", z);
+                var alt = kopie(z);
+                z[MEHL] = "Mehl: 1000 g"; z[WASSER] = "Wasser: 600 ml";
+                commitNeu("D", "Mehl und Wasser verdoppelt: reicht jetzt für acht Pizzen (#4)", z);
+                z[BACK] = "Backen: 10 min bei 250 °C";
+                commitNeu("A", "Backzeit auf 10 min verkürzt, der Boden war zu dunkel (#5)", z);
+                alt[HEFE] = "Hefe: 2 Würfel";
+                S.verlust = commitNeu("S", "Update", alt);
+                alt[0] = "# Pizzateig für das Schulfest (acht Pizzen)";
+                var f = commitNeu("A", "Überschrift: Anzahl der Pizzen ergänzt (#6)", alt);
+                alle(f);
+            }
+        },
+        {
+            name: "4 Mit Absprache",
+            titel: "Stufe 4: Mit Absprache – eine Person ist verantwortlich",
+            auftrag: "Ihr habt aus dem Durcheinander gelernt und vereinbart: Für rezept.md ist Sam verantwortlich. Du findest, der Teig braucht mehr Salz: 12 g statt 10 g. Bring deinen Wunsch so ein, dass keine Änderung verschwinden kann. Prüfe danach im Verlauf, ob alles angekommen ist.",
+            ziele: ["Deinen Änderungswunsch so einbringen, dass nichts verschwinden kann", "Im Verlauf den Commit ansehen, der die Wünsche einträgt"],
+            start: function () {
+                var z = grundtext();
+                commitNeu("S", "Rezept angelegt: Grundteig für vier Pizzen (#1)", z);
+                z[GEH] = "Gehzeit: 60 min";
+                commitNeu("A", "Gehzeit 60 min eingetragen (#2)", z);
+                z[MEHL] = "Mehl: 1000 g"; z[WASSER] = "Wasser: 600 ml";
+                var c = commitNeu("S", "Mehl und Wasser verdoppelt: reicht jetzt für acht Pizzen (#4)", z);
+                alle(c);
+                S.kommentare = [{ wer: "S", text: "Ich bin für rezept.md verantwortlich. Schreibt eure Wünsche hier hinein, ich trage sie ein." }];
+            }
+        }
+    ];
+
+    // ---------- Stufe starten ----------
+    function starte(nr) {
+        S = { nr: nr, commits: {}, server: [], ziele: [], gezeigt: null, logOffen: false, ereignis: false, verlust: null, kommentare: [], wunschCommit: null, samAlt: false, neuKreis: null };
+        var i;
+        STUFEN[nr].start();
+        for (i = 0; i < STUFEN[nr].ziele.length; i++) { S.ziele.push(false); }
+        S.statusAlex = "Hat den neuesten Stand."; S.statusSam = "Hat den neuesten Stand.";
+        $("gs-nachricht").value = ""; $("gs-kommentar").value = "";
+        zeigeMeter();
+        melde(nr === 0 ? "Auf dem Server liegt der erste Commit. Dein Laptop hat die Datei noch nicht." : "Alle drei Laptops haben eine Kopie des neuesten Standes. Lies den Auftrag und leg los.");
+        baueEditor();
+        zeichne();
+    }
+
+    // ---------- Anzeige ----------
+    function melde(text) { $("gs-meldung").innerHTML = "<strong>Was ist gerade passiert?</strong> " + text; }
+
+    function kette() {
+        var dx = 54, x0 = 28, y0 = 30, i, c, x, n = S.server.length;
+        var w = 2 * x0 + (n - 1) * dx, h = y0 + 58;
+        var s = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Commit-Kette mit ' + n + ' Commits">';
+        if (n > 1) { s += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + (x0 + (n - 1) * dx) + '" y2="' + y0 + '" stroke="var(--text-2, #555)" stroke-width="2"/>'; }
+        for (i = 0; i < n; i++) {
+            c = S.commits[S.server[i]];
+            x = x0 + i * dx;
+            var fuell, rand, schrift;
+            if (c.autor === "D") { fuell = "var(--akzent, #1d4ed8)"; rand = "var(--akzent, #1d4ed8)"; schrift = "#fff"; }
+            else if (c.autor === "A") { fuell = "var(--bg, #fff)"; rand = "var(--akzent, #1d4ed8)"; schrift = "var(--akzent, #1d4ed8)"; }
+            else { fuell = "var(--text-2, #555)"; rand = "var(--text-2, #555)"; schrift = "var(--bg, #fff)"; }
+            s += '<g class="gs-c" data-c="' + c.id + '"><title>' + esc(c.id + " – " + NAMEN[c.autor] + ": " + c.msg) + '</title>';
+            if (S.gezeigt === c.id) {
+                s += '<rect x="' + (x - 18) + '" y="' + (y0 - 18) + '" width="36" height="36" rx="6" fill="none" stroke="var(--text, #222)" stroke-width="1.5"/>';
+            }
+            if (S.neuKreis === c.id) {
+                s += '<circle class="gs-puls" cx="' + x + '" cy="' + y0 + '" r="18" fill="none" stroke="#b45309" stroke-width="4"/>';
+            }
+            s += '<circle cx="' + x + '" cy="' + y0 + '" r="13" fill="' + fuell + '" stroke="' + rand + '" stroke-width="2"/>';
+            s += '<text x="' + x + '" y="' + (y0 + 5) + '" text-anchor="middle" font-size="13" font-weight="700" fill="' + schrift + '">' + c.autor + '</text></g>';
+            var wer = [], k;
+            if (S.ich.basis === c.id) { wer.push("Du"); }
+            if (S.alex.basis === c.id) { wer.push("Alex"); }
+            if (S.sam.basis === c.id) { wer.push("Sam"); }
+            for (k = 0; k < wer.length; k++) {
+                s += '<text x="' + x + '" y="' + (y0 + 32 + k * 12) + '" text-anchor="middle" font-size="11" fill="var(--text, #222)">' + wer[k] + '</text>';
+            }
+        }
+        return s + '</svg>';
+    }
+
+    function dateiHtml(zeilen) {
+        var h = "", i;
+        for (i = 0; i < zeilen.length; i++) { h += "<div>" + esc(zeilen[i]) + "</div>"; }
+        return h;
+    }
+
+    // Wer nicht mehr den neuesten Stand hat, bekommt das auch im Text gesagt.
+    function status(laptop, text) {
+        if (laptop.basis !== kopf() && text === "Hat den neuesten Stand.") { return "Hat noch eine ältere Kopie."; }
+        return text;
+    }
+
+    // rollt einen Teil des Spiels ins Bild, falls er gerade nicht zu sehen ist
+    function zeig(id) {
+        var e = $(id);
+        if (e && e.scrollIntoView) {
+            try { e.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (fehler) { e.scrollIntoView(false); }
+        }
+    }
+
+    function zeichne() {
+        var st = STUFEN[S.nr], i, h = "";
+        for (i = 0; i < STUFEN.length; i++) {
+            h += '<button type="button" data-stufe="' + i + '"' + (i === S.nr ? ' class="an"' : '') + '>' + STUFEN[i].name + (geschafft[i] ? " ✓" : "") + '</button>';
+        }
+        h += '<button type="button" data-stufe="neu">Stufe neu starten</button>';
+        $("gs-stufen").innerHTML = h;
+        $("gs-auftrag-titel").textContent = st.titel;
+        $("gs-auftrag").textContent = st.auftrag;
+        h = "";
+        for (i = 0; i < st.ziele.length; i++) { h += '<li' + (S.ziele[i] ? ' class="ok"' : '') + '>' + st.ziele[i] + '</li>'; }
+        $("gs-ziele").innerHTML = h;
+        var k = $("gs-k-server");
+        k.innerHTML = kette();
+        k.scrollLeft = k.scrollWidth;
+        $("gs-d-server").innerHTML = dateiHtml(kopfZeilen());
+        $("gs-d-alex").innerHTML = dateiHtml(S.alex.zeilen);
+        $("gs-d-sam").innerHTML = dateiHtml(S.sam.zeilen);
+        $("gs-s-alex").textContent = status(S.alex, S.statusAlex);
+        $("gs-s-sam").textContent = status(S.sam, S.statusSam);
+        if (S.ich.basis === null) { $("gs-s-ich").innerHTML = "Noch keine Datei auf dem Laptop."; }
+        else { $("gs-s-ich").innerHTML = "<strong>rezept.md</strong> – deine Kopie, heruntergeladen vom Stand <code>" + S.ich.basis + "</code>. Tippe in eine Zeile, um sie zu ändern:"; }
+        $("gs-hoch").disabled = (S.ich.basis === null);
+        $("gs-issue").style.display = (S.nr === 3) ? "" : "none";
+        h = "";
+        for (i = 0; i < S.kommentare.length; i++) { h += "<li><strong>" + NAMEN[S.kommentare[i].wer] + ":</strong> " + esc(S.kommentare[i].text) + "</li>"; }
+        $("gs-kommentare").innerHTML = h;
+        zeichneLog();
+    }
+
+    function zeichneLog() {
+        var liste = $("gs-log"), feld = $("gs-commit"), i, c, h = "";
+        if (!S.logOffen) {
+            liste.innerHTML = '<li class="gs-leer">Noch zu. Öffne den Verlauf mit dem Knopf „Verlauf“ auf deinem Laptop.</li>';
+            feld.innerHTML = "";
+            return;
+        }
+        for (i = S.server.length - 1; i >= 0; i--) {
+            c = S.commits[S.server[i]];
+            h += '<li><button type="button" data-c="' + c.id + '"' + (S.gezeigt === c.id ? ' class="an"' : '') + '><code>' + c.id + '</code> ' + NAMEN[c.autor] + ': ' + esc(c.msg) + '</button></li>';
+        }
+        liste.innerHTML = h;
+        if (!S.gezeigt) {
+            feld.innerHTML = '<p class="gs-leer">Tippe einen Commit an. Du siehst dann die Fassung der Datei zu diesem Zeitpunkt und den Vergleich mit dem Commit davor.</p>';
+            return;
+        }
+        c = S.commits[S.gezeigt];
+        var nr = S.server.indexOf(c.id), vor = nr > 0 ? S.commits[S.server[nr - 1]].zeilen : null, anders = 0;
+        h = '<p style="margin:0.2em 0"><strong>Commit <code>' + c.id + '</code></strong> von ' + NAMEN[c.autor] + '<br>„' + esc(c.msg) + '“</p><div class="gs-datei">';
+        for (i = 0; i < c.zeilen.length; i++) {
+            if (vor && vor[i] !== c.zeilen[i]) {
+                h += '<div class="minus">- ' + esc(vor[i]) + '</div><div class="plus">+ ' + esc(c.zeilen[i]) + '</div>';
+                anders = anders + 1;
+            } else {
+                h += '<div>  ' + esc(c.zeilen[i]) + '</div>';
+            }
+        }
+        h += '</div><p class="klab-klein">';
+        if (!vor) { h += 'Das ist der erste Commit: Die Datei wurde neu angelegt.'; }
+        else { h += 'Vergleich mit dem Commit davor: Rot mit „-“ stand vorher da, Grün mit „+“ steht seit diesem Commit da. Geänderte Zeilen: ' + anders + '.'; }
+        h += '</p>';
+        if ((S.nr === 1 && S.ziele[0] && !S.ziele[1]) || (S.nr === 2 && !S.ziele[0])) {
+            h += '<p class="klab-klein" style="margin:0.4em 0 0.2em 0">Deine Vermutung: Ist in diesem Commit etwas verschwunden, das nicht verschwinden sollte?</p><button type="button" data-verlust="' + c.id + '">Ja, hier ist etwas verschwunden</button>';
+        }
+        feld.innerHTML = h;
+    }
+
+    // Eingabefelder für die Zeilen neu aufbauen
+    function baueEditor() {
+        var ed = $("gs-editor"), h = "", i;
+        if (S.ich.basis === null) {
+            ed.innerHTML = '<p class="gs-leer">Hol dir die Datei mit „Herunterladen“.</p>';
+            return;
+        }
+        var alt = S.commits[S.ich.basis].zeilen;
+        for (i = 0; i < N; i++) {
+            h += '<input type="text" data-z="' + i + '" maxlength="60" autocomplete="off" spellcheck="false" aria-label="Zeile ' + (i + 1) + '" value="' + esc(S.ich.zeilen[i]) + '"' + (S.ich.zeilen[i] !== alt[i] ? ' class="neu"' : '') + '>';
+        }
+        ed.innerHTML = h;
+    }
+
+    // ---------- Commit-Nachricht bewerten ----------
+    function bewerte(msg) {
+        var m = msg.replace(/^\s+|\s+$/g, ""), klein = m.toLowerCase();
+        var leer = ["update", "fertig", "änderung", "änderungen", "aenderung", "fix", "test", "asdf", "neu", "commit", "geändert", "rezept", "rezept geändert", "datei geändert", "kleine änderung", "neue version", "final", "ok", "hochgeladen", "datei hochgeladen", "rezept.md hochgeladen", "update rezept.md"];
+        if (m === "") { return { s: 0, t: "Leer. Der Server trägt dann nur „" + STANDARD + "“ ein." }; }
+        var ohneNr = m.replace(/\(?#\d+\)?/g, "").replace(/^\s+|\s+$/g, "");
+        if (leer.indexOf(ohneNr.toLowerCase()) >= 0 || leer.indexOf(klein) >= 0 || ohneNr.length < 10) { return { s: 1, t: "Sagt fast nichts: Daran erkennt später niemand, was geändert wurde." }; }
+        if (ohneNr.split(/\s+/).length < 3) { return { s: 2, t: "Schon besser. Sag noch genauer, was sich geändert hat." }; }
+        if (/#\d+/.test(m)) { return { s: 4, t: "Sehr gut: sagt, was geändert wurde, und nennt das Issue. Der Commit erscheint damit auch im Issue." }; }
+        return { s: 3, t: "Gut: Man versteht, was geändert wurde. Mit der Nummer des Issues (z. B. #2) am Ende erscheint der Commit auch dort." };
+    }
+    function zeigeMeter() {
+        var b = bewerte($("gs-nachricht").value), balken = $("gs-meter");
+        var farbe = ["#b91c1c", "#b91c1c", "#b45309", "#15803d", "#15803d"];
+        balken.style.width = (b.s * 25) + "%";
+        balken.style.background = farbe[b.s];
+        $("gs-meter-text").textContent = b.t;
+    }
+
+    // ---------- Ziele ----------
+    function ziel(i) { S.ziele[i] = true; }
+    function pruefeFertig() {
+        var i;
+        for (i = 0; i < S.ziele.length; i++) { if (!S.ziele[i]) { return ""; } }
+        if (geschafft[S.nr]) { return ""; }
+        geschafft[S.nr] = true;
+        if (S.nr < 3) { return " <strong>Stufe geschafft!</strong> Weiter mit Stufe " + (S.nr + 2) + " (Knopf oben)."; }
+        return " <strong>Alle vier Stufen geschafft!</strong> Beantworte jetzt die Fragen unter dem Spiel.";
+    }
+
+    // ---------- Aktionen ----------
+    function herunterladen() {
+        var hatteAenderung = S.ich.basis !== null && !gleich(S.ich.zeilen, S.commits[S.ich.basis].zeilen);
+        var warNeu = S.ich.basis === kopf();
+        S.ich = { basis: kopf(), zeilen: kopie(kopfZeilen()) };
+        if (S.nr === 0) { ziel(0); }
+        var t = "Dein Laptop hat jetzt eine Kopie des neuesten Standes <code>" + kopf() + "</code>. Auf dem Server ändert das Herunterladen nichts.";
+        if (hatteAenderung) { t += " Achtung: Deine noch nicht hochgeladene Änderung ist damit überschrieben – trag sie noch einmal ein. (Ein echter Browser hätte die neue Datei rezept(1).md genannt und die alte liegen lassen.)"; }
+        else if (warNeu) { t = "Du hattest den neuesten Stand schon. Die Kopie ist dieselbe wie vorher."; }
+        melde(t);
+        baueEditor(); zeichne();
+    }
+
+    // Stufe 2: Während du schreibst, lädt Alex seine Änderung hoch.
+    function ereignisAlex() {
+        if (S.nr !== 1 || S.ereignis) { return; }
+        S.ereignis = true;
+        S.alex.zeilen = kopie(kopfZeilen());
+        S.alex.zeilen[BACK] = "Backen: 10 min bei 250 °C";
+        S.alex.basis = commitNeu("A", "Backzeit auf 10 min verkürzt, der Boden war zu dunkel (#3)", S.alex.zeilen);
+        S.statusAlex = "Hat gerade seine Fassung hochgeladen.";
+        // den neuen Kreis kurz hervorheben, damit man ihn beim Tippen nicht übersieht
+        var stufe = S;
+        S.neuKreis = S.alex.basis;
+        setTimeout(function () { stufe.neuKreis = null; }, 2600);
+        melde("Während du schreibst, hat Alex die Backzeit geändert und seine Datei hochgeladen. Auf dem Server gibt es einen neuen Commit.");
+        zeichne();
+    }
+
+    function hochladen() {
+        if (S.ich.basis === null) { return; }
+        var alt = kopie(kopfZeilen()), vorher = kopf(), i;
+        if (gleich(S.ich.zeilen, alt)) {
+            melde("Deine Datei ist genau gleich der Datei auf dem Server. Es gibt nichts zu committen – ändere erst eine Zeile.");
+            return;
+        }
+        var m = $("gs-nachricht").value.replace(/^\s+|\s+$/g, ""), b = bewerte(m);
+        if (m === "") { m = STANDARD; }
+        var veraltet = S.ich.basis !== vorher;
+        // Welche Zeilen gehen verloren? Zeilen, die auf dem Server neuer sind als in meiner Kopie und die ich nicht angefasst habe.
+        var basis = S.commits[S.ich.basis].zeilen, weg = 0;
+        for (i = 0; i < N; i++) { if (alt[i] !== basis[i] && S.ich.zeilen[i] === basis[i]) { weg = weg + 1; } }
+        var id = commitNeu("D", m, S.ich.zeilen);
+        S.ich.basis = id;
+        $("gs-nachricht").value = ""; zeigeMeter();
+        var t = "Der Server hat deine Datei angenommen und als Commit <code>" + id + "</code> gespeichert. Die hochgeladene Datei hat die bisherige Fassung <strong>vollständig ersetzt</strong>.";
+        if (b.s < 3) { t += " Die Commit-Nachricht „" + esc(m) + "“ ist allerdings schwach: Daran erkennt später niemand, was geändert wurde."; }
+        var z = S.ich.zeilen;
+
+        if (S.nr === 0) {
+            if (b.s >= 3) { ziel(2); } else { t += " Ändere noch eine Kleinigkeit (zum Beispiel „60 min“ in „60 Minuten“) und lade mit einer besseren Nachricht hoch."; }
+            S.alex = { basis: id, zeilen: kopie(z) }; S.sam = { basis: id, zeilen: kopie(z) };
+            S.statusAlex = "Hat deinen Stand heruntergeladen."; S.statusSam = "Hat deinen Stand heruntergeladen.";
+        } else if (S.nr === 1) {
+            if (z[MEHL] !== "Mehl: 500 g") { ziel(0); }
+            if (weg > 0 && veraltet) {
+                S.verlust = id;
+                t += " Eine Warnung gab es nicht. Vergleiche jetzt die Datei auf dem Server mit dem Laptop von Alex. Öffne dann den Verlauf, tippe die Commits an und markiere den, in dem etwas verschwunden ist.";
+            } else if (S.ziele[0] && hat(z[BACK], "10 min")) {
+                ziel(2);
+                if (!S.ziele[1] && S.verlust === null) {
+                    ziel(1);
+                    t += " Du hast vor dem Ändern den neuesten Stand geholt, deshalb ist die Änderung von Alex erhalten geblieben. Gut aufgepasst! Starte die Stufe ruhig neu und probiere, was passiert, wenn du deine alte Kopie hochlädst.";
+                } else {
+                    t += " Jetzt stehen beide Änderungen auf dem Server.";
+                    if (!S.ziele[1]) { t += " Zeig noch im Verlauf, in welchem Commit die Änderung von Alex verschwunden war."; }
+                }
+            }
+        } else if (S.nr === 2) {
+            var komplett = hat(z[MEHL], "1000") && hat(z[WASSER], "600") && hat(z[BACK], "10 min") && hat(z[HEFE], "2") && hat(z[0], "acht");
+            if (komplett) {
+                ziel(1);
+                if (b.s >= 3) { ziel(2); } else { t += " Inhaltlich stimmt jetzt alles. Lade noch einmal mit einer Nachricht hoch, die sagt, was repariert wurde (ändere dazu eine Kleinigkeit)."; }
+            } else {
+                t += " Noch stimmt nicht alles: Vergleiche im Verlauf, was vor dem fehlerhaften Commit in der Datei stand und was danach dazukam. Was Sam in dem Commit eigentlich ändern wollte, soll auch bleiben.";
+            }
+        } else if (S.nr === 3) {
+            if (!S.samAlt) {
+                S.samAlt = true;
+                S.sam.zeilen[HEFE] = "Hefe: 2 Würfel";
+                S.sam.basis = commitNeu("S", "Hefe verdoppelt, passend zur doppelten Mehlmenge (#6)", S.sam.zeilen);
+                S.statusSam = "Hat gerade seine Fassung hochgeladen.";
+                t += " Kurz danach hat Sam seine eigene Fassung hochgeladen. Er wusste nichts von deinem Upload – sieh nach, was aus deiner Änderung geworden ist. Für diese Datei ist Sam verantwortlich: Es gibt einen Weg, bei dem das nicht passieren kann.";
+            } else {
+                t += " Für rezept.md ist aber Sam verantwortlich. Wenn zwei Personen dieselbe Datei hochladen, gewinnt immer der letzte Upload. Lies, was Sam in Issue #7 (unter dem Server) geschrieben hat.";
+            }
+        }
+        melde(t + pruefeFertig());
+        baueEditor(); zeichne();
+    }
+
+    function verlauf() {
+        S.logOffen = true;
+        if (S.nr === 0 && S.gezeigt && S.commits[S.gezeigt].autor === "D") { ziel(3); }
+        melde("Der Verlauf zeigt alle Commits der Datei, den neuesten oben: Kennung, Person und Commit-Nachricht. Tippe einen Commit an und du siehst, was er geändert hat. Am Server ändert das Ansehen nichts." + pruefeFertig());
+        zeichne();
+        zeig("gs-verlauf-kasten");
+    }
+
+    function zeigeCommit(id) {
+        S.logOffen = true;
+        S.gezeigt = id;
+        var extra = "";
+        if (S.nr === 0 && S.commits[id].autor === "D") { ziel(3); extra = pruefeFertig(); }
+        if (S.nr === 3 && id === S.wunschCommit) { ziel(1); extra = " Ein einziger Commit von Sam enthält beide Wünsche – und weil nur Sam die Datei hochlädt, konnte keiner den anderen überschreiben." + pruefeFertig(); }
+        melde("Du siehst Commit <code>" + id + "</code>: die Fassung der Datei nach diesem Commit und den Vergleich mit dem Commit davor." + extra);
+        zeichne();
+        zeig(extra === "" ? "gs-commit" : "gs-meldung");
+    }
+
+    function meldeVerlust(id) {
+        var c = S.commits[id];
+        if (id === S.verlust) {
+            if (S.nr === 1) {
+                ziel(1);
+                melde("Richtig – und es ist dein eigener Commit. Du wolltest nur die Mehl-Zeile ändern, aber der Vergleich zeigt zwei geänderte Zeilen: Deine Kopie stammte von einem älteren Stand, in dem die Backzeit von Alex noch nicht stand. Beim Hochladen hat deine ganze Datei die Fassung auf dem Server ersetzt. Verloren ist nichts: Die Backzeit von Alex steht noch im Verlauf. Trag sie auf deinem Laptop wieder ein und lade hoch.");
+            } else {
+                ziel(0);
+                melde("Richtig: In Commit <code>" + id + "</code> wollte Sam nur die Hefe ändern. Seine Kopie war aber veraltet, und so sind gleich mehrere Zeilen auf den alten Stand zurückgefallen. Die Nachricht „" + esc(c.msg) + "“ hat nichts davon verraten. Der alte Stand ist nicht verloren, du siehst ihn im Verlauf. Trag die fehlenden Werte wieder ein und lade hoch – aber Vorsicht: Was nach diesem Commit kam, soll bleiben.");
+            }
+        } else {
+            melde("Nein, in Commit <code>" + id + "</code> („" + esc(c.msg) + "“) ist nichts verschwunden: Die geänderten Zeilen passen zur Commit-Nachricht. Suche einen Commit, der mehr Zeilen ändert, als seine Nachricht sagt.");
+        }
+        zeichne();
+        zeig("gs-meldung");
+    }
+
+    function kommentiere() {
+        var feld = $("gs-kommentar"), text = feld.value.replace(/^\s+|\s+$/g, "");
+        if (text.length < 8) {
+            melde("Schreib in den Kommentar, was genau geändert werden soll – so, dass Sam es ohne Nachfragen eintragen kann.");
+            return;
+        }
+        feld.value = "";
+        S.kommentare.push({ wer: "D", text: text });
+        if (S.wunschCommit) {
+            melde("Dein Kommentar steht im Issue. Sam liest ihn beim nächsten Mal.");
+            zeichne();
+            return;
+        }
+        S.kommentare.push({ wer: "A", text: "Bitte auch die Backzeit auf 10 min verkürzen, der Boden war zu dunkel." });
+        var z = kopie(kopfZeilen());
+        z[SALZ] = "Salz: 12 g"; z[BACK] = "Backen: 10 min bei 250 °C";
+        // Hat Sam vorher schon selbst hochgeladen, bleibt auch seine Hefe-Änderung erhalten.
+        if (S.samAlt) { z[HEFE] = "Hefe: 2 Würfel"; }
+        S.sam.zeilen = z;
+        S.wunschCommit = commitNeu("S", "Salz 12 g und Backzeit 10 min: Wünsche aus dem Issue eingetragen (#7)", z);
+        S.sam.basis = S.wunschCommit;
+        S.samAlt = true;
+        S.statusSam = "Hat den neuesten Stand geholt, die Wünsche eingetragen und hochgeladen.";
+        S.kommentare.push({ wer: "S", text: "Erledigt, beide Wünsche stehen im Rezept." });
+        ziel(0);
+        melde("Dein Wunsch steht als Kommentar im Issue, und Alex hat auch einen dazugeschrieben. Sam hat den neuesten Stand heruntergeladen, beides eingetragen und hochgeladen. Sieh dir seinen Commit im Verlauf an.");
+        zeichne();
+    }
+
+    // ---------- Ereignisse ----------
+    var box = $("gs");
+
+    box.addEventListener("click", function (ev) {
+        var b = ev.target, g = ev.target;
+        while (g && g !== box) {
+            if (g.getAttribute && g.getAttribute("class") === "gs-c") { zeigeCommit(g.getAttribute("data-c")); return; }
+            g = g.parentNode;
+        }
+        while (b && b !== box && b.tagName !== "BUTTON") { b = b.parentNode; }
+        if (!b || b === box) { return; }
+        if (b.getAttribute("data-stufe") !== null) {
+            var s = b.getAttribute("data-stufe");
+            starte(s === "neu" ? S.nr : Number(s));
+        }
+        else if (b.id === "gs-runter") { herunterladen(); }
+        else if (b.id === "gs-hoch") { hochladen(); }
+        else if (b.id === "gs-verlauf") { verlauf(); }
+        else if (b.id === "gs-kommentieren") { kommentiere(); }
+        else if (b.getAttribute("data-verlust")) { meldeVerlust(b.getAttribute("data-verlust")); }
+        else if (b.getAttribute("data-c")) { zeigeCommit(b.getAttribute("data-c")); }
+    });
+
+    $("gs-editor").addEventListener("input", function (ev) {
+        var f = ev.target;
+        if (f.tagName !== "INPUT") { return; }
+        var i = Number(f.getAttribute("data-z"));
+        S.ich.zeilen[i] = f.value;
+        f.className = (f.value !== S.commits[S.ich.basis].zeilen[i]) ? "neu" : "";
+        if (S.nr === 0 && !S.ziele[1] && f.className === "neu") { ziel(1); zeichne(); }
+        ereignisAlex();
+    });
+
+    $("gs-nachricht").addEventListener("input", zeigeMeter);
+    $("gs-nachricht").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { hochladen(); } });
+    $("gs-kommentar").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { kommentiere(); } });
+
+    starte(0);
+})();
+</script>
+
+</div>
+
+
+<nav class="blaettern" aria-label="Themen blättern"><a class="zurueck" href="../10-2-klassisch-vs-agil/index.html"><small>← Vorheriges Thema</small>11.2 Klassisches und agiles Projektmanagement</a><a class="vor" href="../10-4-tutorial-jupyter/index.html"><small>Nächstes Thema →</small>11.4 Maschinelles Lernen: Tutorials mit Jupyter</a></nav>
+</main>
+<aside class="toc" id="toc" aria-label="Auf dieser Seite"></aside>
+</div>
+</div>
+<footer class="fuss">
+  <span>© 2026 René Richter und Anne Hermsdörfer · Inhalte: CC BY 4.0</span>
+  <a href="../../hinweise.html">Hinweise, Lizenzen und Bildnachweise</a>
+</footer>
+<script src="../../assets/prism.js"></script>
+<script src="../../assets/seite.js"></script>
+</body>
+</html>
