@@ -328,8 +328,50 @@ def projekteseite(kurs, bereiche):
 <h1>Lernprojekte</h1>
 <p class="unterzeile">Spiele, die für diesen Kurs entstanden sind. Sie üben genau die Inhalte des Kurses, nur anders: mit Fragen im Spiel oder mit Programmieren als Spielmechanik.</p>
 {"".join(teile)}
-<p class="werkzeug-hinweis">Die Spiele liegen auf eigenen Seiten und öffnen sich in einem neuen Tab. Ein Klick auf ein Bild zeigt es groß.</p>"""
+<p class="werkzeug-hinweis">Die Spiele liegen auf eigenen Seiten und öffnen sich in einem neuen Tab. Ein Klick auf ein Bild zeigt es groß.</p>
+{rueckmeldeformular(kurs)}"""
     return geruest(kurs, bereiche, "", "Lernprojekte", inhalt, aktiv_bereich="projekte")
+
+
+def rueckmeldeformular(kurs):
+    """Rückmeldung zu den Lernprojekten. Ohne Server: Das Formular öffnet eine fertige Mail im Mailprogramm.
+    Die Adresse steht nicht am Stück im Quelltext, sie wird erst beim Absenden zusammengesetzt (gegen Adress-Sammler)."""
+    optionen = "".join(f"<option>{e(p['titel'])}</option>" for p in kurs.get("lernprojekte") or [])
+    html = """<section class="projekt rueckmeldung" id="rueckmeldung">
+  <h2>Rückmeldung zu den Lernprojekten</h2>
+  <p class="projekt-fuss" style="font-size:0.95rem;color:var(--text-2)">Was macht Spaß, was ist unklar, wo hängt es? Rückmeldungen helfen, die Spiele besser zu machen.</p>
+  <form id="rm-form">
+    <div class="rm-zeile">
+      <label>Spiel <select id="rm-spiel">__OPTIONEN__<option>Allgemein / Webseite</option></select></label>
+      <label>Ich bin <select id="rm-rolle"><option>Schülerin / Schüler</option><option>Lehrkraft</option><option>etwas anderes</option></select></label>
+    </div>
+    <label>Deine Rückmeldung <textarea id="rm-text" rows="6" required placeholder="Zum Beispiel: Im Scanner-Training war mir nicht klar, …"></textarea></label>
+    <button type="submit" class="projekt-los">Rückmeldung als Mail öffnen</button>
+  </form>
+  <p class="projekt-fuss">Beim Absenden öffnet sich dein Mailprogramm mit dem fertigen Text. Verschickt wird erst, wenn du dort auf Senden drückst. Die Seite selbst speichert und überträgt nichts.</p>
+  <p class="projekt-fuss" id="rm-ersatz" hidden></p>
+</section>
+<script>
+(function () {
+  var f = document.getElementById("rm-form");
+  if (location.search.indexOf("spiel=") >= 0) {
+    var s = decodeURIComponent(location.search.split("spiel=")[1].split("&")[0]);
+    Array.prototype.forEach.call(document.getElementById("rm-spiel").options, function (o) { if (o.text === s) o.selected = true; });
+  }
+  f.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var t = ["richter", "gdpie", "lernsax", "de"], adr = t[0] + String.fromCharCode(64) + t.slice(1).join(".");
+    var spiel = document.getElementById("rm-spiel").value, rolle = document.getElementById("rm-rolle").value;
+    var text = document.getElementById("rm-text").value.trim();
+    var ersatz = document.getElementById("rm-ersatz");
+    ersatz.hidden = false;
+    ersatz.textContent = "Falls sich kein Mailprogramm öffnet: Kopiere deinen Text und schicke ihn an " + adr + ".";
+    location.href = "mai" + "lto:" + adr + "?subject=" + encodeURIComponent("Rückmeldung: " + spiel) +
+      "&body=" + encodeURIComponent("Spiel: " + spiel + "\\nIch bin: " + rolle + "\\n\\n" + text);
+  });
+})();
+</script>"""
+    return html.replace("__OPTIONEN__", optionen)
 
 
 def slug_klein(s):
