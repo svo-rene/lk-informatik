@@ -306,22 +306,28 @@ def werkzeugseite(kurs, bereiche):
 
 
 def projekteseite(kurs, bereiche):
-    """Lernprojekte: eigene Spiele zum Kurs (kurs.json: "lernprojekte"), je mit Bildern, Spielidee und Lerninhalten."""
+    """Lernprojekte: eigene Spiele zum Kurs (kurs.json: "lernprojekte"), je mit Bildern, Spielbeschreibung, Inhalt und Lernziel."""
     teile = []
     for p in kurs.get("lernprojekte") or []:
         bilder = "".join(
             f'<a href="assets/projekte/{e(d)}" target="_blank" rel="noopener"><img src="assets/projekte/{e(d)}" alt="{e(alt)}" '
             f'title="{e(alt)}" loading="lazy" width="800" height="500"></a>' for d, alt in p.get("bilder", []))
+        merkmale = "".join(f"<li>{e(m)}</li>" for m in p.get("merkmale", []))
         teile.append(f"""<section class="projekt">
   <div class="projekt-kopf">
     <div><span class="karte-nr">{e(p.get("bereich", ""))}</span><h2>{e(p["titel"])}</h2></div>
     <a class="projekt-los" href="{e(p["url"])}" target="_blank" rel="noopener">Spielen ↗</a>
   </div>
+  <p class="projekt-aufhaenger">{e(p.get("aufhaenger", ""))}</p>
   <div class="projekt-galerie">{bilder}</div>
   <div class="projekt-text">
-    <div><h3>Worum es geht</h3><p>{e(p.get("worum", ""))}</p></div>
-    <div><h3>So lernst du dabei</h3><p>{e(p.get("lernen", ""))}</p></div>
+    <p>{e(p.get("worum", ""))}</p>
+    <ul class="projekt-merkmale">{merkmale}</ul>
   </div>
+  <dl class="projekt-lernen">
+    <div><dt>Inhalt</dt><dd>{e(p.get("inhalt", ""))}</dd></div>
+    <div><dt>Lernziel</dt><dd>{e(p.get("ziel", ""))}</dd></div>
+  </dl>
   <p class="projekt-fuss">{e(p.get("fuss", "läuft im Browser"))}</p>
 </section>""")
     inhalt = f"""<p class="pfad"><a href="index.html">Überblick</a> › Lernprojekte</p>
