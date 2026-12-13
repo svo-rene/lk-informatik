@@ -306,7 +306,7 @@ def werkzeugseite(kurs, bereiche):
 
 
 def projekteseite(kurs, bereiche):
-    """Lernprojekte: eigene Spiele zum Kurs (kurs.json: "lernprojekte"), je mit Bildern und kurzer Beschreibung."""
+    """Lernprojekte: eigene Spiele zum Kurs (kurs.json: "lernprojekte"), je mit Bildern, Spielidee und Lerninhalten."""
     teile = []
     for p in kurs.get("lernprojekte") or []:
         bilder = "".join(
@@ -319,14 +319,14 @@ def projekteseite(kurs, bereiche):
   </div>
   <div class="projekt-galerie">{bilder}</div>
   <div class="projekt-text">
-    <div><h3>Worum es geht</h3><p>{e(p.get("worum", p.get("text", "")))}</p></div>
+    <div><h3>Worum es geht</h3><p>{e(p.get("worum", ""))}</p></div>
     <div><h3>So lernst du dabei</h3><p>{e(p.get("lernen", ""))}</p></div>
   </div>
   <p class="projekt-fuss">{e(p.get("fuss", "läuft im Browser"))}</p>
 </section>""")
     inhalt = f"""<p class="pfad"><a href="index.html">Überblick</a> › Lernprojekte</p>
 <h1>Lernprojekte</h1>
-<p class="unterzeile">Spiele, die für diesen Kurs entstanden sind. Sie üben genau die Inhalte des Kurses, nur anders: mit Fragen im Spiel oder mit Programmieren als Spielmechanik.</p>
+<p class="unterzeile">Spiele, die für diesen Kurs entstanden sind. Sie üben die Inhalte des Kurses auf andere Weise: mit Fragen mitten im Spiel oder mit Programmieren als Spielmechanik.</p>
 {"".join(teile)}
 <p class="werkzeug-hinweis">Die Spiele liegen auf eigenen Seiten und öffnen sich in einem neuen Tab. Ein Klick auf ein Bild zeigt es groß.</p>
 {rueckmeldeformular(kurs)}"""
@@ -415,7 +415,7 @@ def startseite(kurs, bereiche):
 <a class="karte" href="werkzeuge.html"><span class="karte-nr">alle Themen</span><span class="karte-titel">Werkzeuge</span>
 <span class="karte-text">Selbst gebaute Simulationen und Labore: Zeiger-Werkstatt, Dijkstra-Simulator, Sortierlabor.</span></a>
 <a class="karte projekt-karte" href="projekte.html"><span class="karte-nr">Spiele</span><span class="karte-titel">Lernprojekte</span>
-<span class="karte-text">{e(aufzaehlung([p["titel"] for p in kurs.get("lernprojekte") or []]))}: Spiele, die genau die Inhalte des Kurses üben.</span></a>
+<span class="karte-text">{e(aufzaehlung([p["titel"] for p in kurs.get("lernprojekte") or []]))}: Spiele, mit denen du die Kursinhalte übst.</span></a>
 </div>
 """
     return geruest(kurs, bereiche, "", kurs["titel"], inhalt)
