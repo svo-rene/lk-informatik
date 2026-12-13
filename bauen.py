@@ -306,12 +306,16 @@ def werkzeugseite(kurs, bereiche):
 
 
 def projekteseite(kurs, bereiche):
-    """Lernprojekte: eigene Spiele zum Kurs (kurs.json: "lernprojekte"), je mit Bildern, Spielbeschreibung, Inhalt und Lernziel."""
+    """Lernprojekte: eigene Spiele zum Kurs (kurs.json: "lernprojekte"), je mit Bildern, Spielbeschreibung, Inhalt, Lernziel und didaktischem Hintergrund."""
     teile = []
     for p in kurs.get("lernprojekte") or []:
         bilder = "".join(
             f'<a href="assets/projekte/{e(d)}" target="_blank" rel="noopener"><img src="assets/projekte/{e(d)}" alt="{e(alt)}" '
             f'title="{e(alt)}" loading="lazy" width="800" height="500"></a>' for d, alt in p.get("bilder", []))
+        didaktik = ""
+        if p.get("didaktik"):
+            punkte = "".join(f"<div><dt>{e(b)}</dt><dd>{e(t)}</dd></div>" for b, t in p["didaktik"])
+            didaktik = f'<details class="projekt-didaktik"><summary>Warum das Spiel so gebaut ist</summary><dl>{punkte}</dl></details>'
         merkmale = "".join(f"<li>{e(m)}</li>" for m in p.get("merkmale", []))
         teile.append(f"""<section class="projekt">
   <div class="projekt-kopf">
@@ -328,11 +332,12 @@ def projekteseite(kurs, bereiche):
     <div><dt>Inhalt</dt><dd>{e(p.get("inhalt", ""))}</dd></div>
     <div><dt>Lernziel</dt><dd>{e(p.get("ziel", ""))}</dd></div>
   </dl>
+  {didaktik}
   <p class="projekt-fuss">{e(p.get("fuss", "läuft im Browser"))}</p>
 </section>""")
     inhalt = f"""<p class="pfad"><a href="index.html">Überblick</a> › Lernprojekte</p>
 <h1>Lernprojekte</h1>
-<p class="unterzeile">Spiele, die für diesen Kurs entstanden sind. Sie üben die Inhalte des Kurses auf andere Weise: mit Fragen mitten im Spiel oder mit Programmieren als Spielmechanik.</p>
+<p class="unterzeile">Spiele, die für diesen Kurs entstanden sind. Sie üben die Inhalte des Kurses auf andere Weise: mit Fragen mitten im Spiel oder mit Programmieren als Spielmechanik. Unter „Warum das Spiel so gebaut ist“ steht jeweils, welche didaktischen Ideen dahinterstecken.</p>
 {"".join(teile)}
 <p class="werkzeug-hinweis">Die Spiele liegen auf eigenen Seiten und öffnen sich in einem neuen Tab. Ein Klick auf ein Bild zeigt es groß.</p>
 {rueckmeldeformular(kurs)}"""
