@@ -19,17 +19,26 @@
     .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
 </style>
 
-<p>In diesem Spiel bist <strong>du</strong> das KI-System. Du bekommst Beispiele mit bekannter Antwort (die Trainingsdaten) und musst für neue Fälle (die Testdaten) eine Vorhersage treffen. Danach siehst du, was ein einfaches Lernverfahren aus denselben Daten vorhersagt – und was richtig gewesen wäre.</p>
+<p>In diesem Spiel bist <strong>du</strong> das KI-System. Niemand sagt dir eine Regel. Du bekommst nur Beispiele, bei denen die Antwort schon bekannt ist (die <strong>Trainingsdaten</strong>), und sollst für neue Fälle (die <strong>Testdaten</strong>) die Antwort vorhersagen. Danach siehst du, was ein Computerverfahren aus denselben Beispielen vorhersagt – und was richtig gewesen wäre.</p>
+
+<p><strong>Worum es geht:</strong> Du findest heraus, wie man aus Beispielen etwas lernen kann, ohne dass jemand die Regel verrät – und wo das an Grenzen stößt.</p>
+
+<p><strong>So spielst du jede Runde:</strong></p>
+<ol>
+    <li>Schau dir links die Trainingsdaten an. In der letzten Spalte steht die bekannte Antwort. Überlege: Wann heißt es „ja“, wann „nein“?</li>
+    <li>Klicke rechts bei jedem der sechs neuen Fälle A bis F auf eine Antwort.</li>
+    <li>Sind alle sechs gewählt, klicke auf <strong>Auflösen</strong>. Jetzt erscheinen zwei neue Spalten: was das Verfahren vorhersagt und was richtig ist (grün = richtig, rot = falsch). Darunter steht, wie das Verfahren arbeitet und welche Regel wirklich dahintersteckte.</li>
+</ol>
 
 <h2>Runde 1: Findet das Sportfest draußen statt?</h2>
 
-<p>Die Schule hat in den letzten Jahren notiert, bei welchem Wetter das Sportfest draußen stattfand. Schau dir die Tabelle an und entscheide für die sechs neuen Tage: <strong>ja</strong> oder <strong>nein</strong>?</p>
+<p>Die Schule hat in den letzten Jahren notiert, bei welchem Wetter das Sportfest draußen stattfand (Klasse „ja“) und wann es abgesagt wurde („nein“). Entscheide für die sechs neuen Tage: <strong>ja</strong> oder <strong>nein</strong>?</p>
 
 <div class="klab" id="ks1"></div>
 
 <h2>Runde 2: Dasselbe ohne Bedeutung</h2>
 
-<p>Jetzt verraten wir dir nicht, worum es geht. Es gibt nur zwei Merkmale und zwei Klassen, <strong>▲</strong> und <strong>●</strong>. Kannst du trotzdem vorhersagen?</p>
+<p>Jetzt verraten wir dir nicht, worum es geht. Es gibt nur zwei Zahlen (Merkmal 1 und 2) und zwei Klassen, <strong>▲</strong> und <strong>●</strong>. Kannst du trotzdem vorhersagen? Vorgehen wie in Runde 1.</p>
 
 <div class="klab" id="ks2"></div>
 
@@ -128,7 +137,7 @@
         }
         h += '</table><div class="klab-zeile"><button type="button" class="sp-pruefen" disabled>Auflösen</button>' +
             '<button type="button" class="sp-neu">Nochmal</button></div>' +
-            '<div class="klab-meldung">Wähle bei allen sechs Fällen eine Klasse.</div></div></div>';
+            '<div class="klab-meldung">Noch 6 von 6 Fällen offen. Wähle bei jedem Fall eine Antwort, dann wird „Auflösen“ klickbar.</div></div></div>';
         box.innerHTML = h;
 
         var meldung = box.querySelector(".klab-meldung"), pruefen = box.querySelector(".sp-pruefen");
@@ -154,6 +163,10 @@
                 for (var z = 0; z < knoepfe.length; z++) { knoepfe[z].className = ""; }
                 b.className = "an";
                 pruefen.disabled = !alleGewaehlt();
+                var offen = 0;
+                for (var o = 0; o < wahl.length; o++) { if (wahl[o] < 0) { offen = offen + 1; } }
+                if (offen > 0) { meldung.textContent = "Noch " + offen + " von 6 Fällen offen."; }
+                else { meldung.innerHTML = "Alle sechs gewählt. Klicke auf <strong>Auflösen</strong>."; }
             } else if (b === pruefen) {
                 box.dataset.fertig = "1";
                 pruefen.disabled = true;
@@ -172,7 +185,7 @@
                 }
                 zeigeKi(true);
                 meldung.innerHTML = "<strong>Du: " + du + " von 6 richtig. Verfahren: " + ki + " von 6 richtig.</strong> " +
-                    "Das Verfahren sucht zu jedem neuen Fall die drei ähnlichsten Trainingsbeispiele und übernimmt die Mehrheit. " + R.aufloesung;
+                    "<br>So arbeitet das Verfahren: Es sucht zu jedem neuen Fall die drei Trainingsbeispiele mit den ähnlichsten Zahlen und übernimmt deren Mehrheit. Was die Zahlen bedeuten, weiß es nicht. " + R.aufloesung;
             } else if (b.className.indexOf("sp-neu") >= 0) {
                 baue(id, R);
                 delete document.getElementById(id).dataset.fertig;

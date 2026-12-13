@@ -5,16 +5,22 @@
     .klab button, .klab select, .klab input { font: inherit; font-size: 0.95rem; }
     .klab button { padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
     .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
+    .klab button.rm-haupt { background: var(--akzent, #1d4ed8); color: #fff; font-weight: 700; padding: 0.45em 1.1em; }
     .klab button:disabled { opacity: 0.45; cursor: default; }
     .klab select { padding: 0.2em 0.3em; border: 1px solid var(--linie-stark, #c9ced8); border-radius: 6px; background: var(--bg, #fff); color: var(--text, #222); max-width: 100%; }
     .klab input[type=range] { flex: 1 1 9em; max-width: 14em; }
-    .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
-    .klab-spalten > div { flex: 1 1 19em; min-width: 0; }
-    .rm-regel { border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; padding: 0.35em 0.6em; margin: 0.3em 0; background: var(--bg, #fff); }
-    .rm-regel.feuert { border-color: #15803d; background: rgba(21, 128, 61, 0.14); }
-    .rm-regel.schon { opacity: 0.6; }
-    .rm-regel .rm-name { font-weight: 700; margin-right: 0.4em; }
-    .rm-regel .rm-weg { float: right; padding: 0 0.5em; }
+    .klab h3 { margin: 1em 0 0.3em; font-size: 1rem; }
+    .rm-regel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 0.45em; border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; padding: 0.35em 0.6em; margin: 0.3em 0; background: var(--bg, #fff); }
+    .rm-regel.feuert { border: 2px solid #15803d; background: rgba(21, 128, 61, 0.12); }
+    .rm-regel .rm-name { font-weight: 700; min-width: 2em; }
+    .rm-regel .rm-wort { font-weight: 700; font-size: 0.85rem; color: var(--text-2, #555); }
+    .rm-bed { border-radius: 4px; padding: 0.05em 0.45em; border: 1px solid var(--linie-stark, #c9ced8); }
+    .rm-bed.ok { border-color: #15803d; background: rgba(21, 128, 61, 0.14); }
+    .rm-bed.ok::after { content: " ✓"; color: #15803d; font-weight: 700; }
+    .rm-folg { font-weight: 600; }
+    .rm-status { margin-left: auto; font-size: 0.85rem; color: var(--text-2, #555); }
+    .rm-regel.feuert .rm-status { color: #15803d; font-weight: 700; }
+    .rm-regel .rm-weg { padding: 0 0.5em; }
     .rm-fakt { display: inline-block; border: 1px solid var(--linie-stark, #c9ced8); border-radius: 999px; padding: 0.1em 0.7em; margin: 0.15em 0.2em 0.15em 0; background: var(--bg, #fff); }
     .rm-fakt.neu { border-color: #15803d; background: rgba(21, 128, 61, 0.18); font-weight: 600; }
     .rm-fakt.gemessen { border-style: dashed; }
@@ -23,11 +29,19 @@
     .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
 </style>
 
-<p>Die Schulleitung will automatisch entscheiden lassen, ob die große Pause auf dem Hof oder im Gebäude stattfindet. Der Hausmeister kennt sich aus und hat seine Erfahrung als <strong>Wenn-dann-Regeln</strong> aufgeschrieben. Die Maschine kennt nur diese Regeln und die gemessenen Werte – sonst nichts.</p>
+<p>Die Schulleitung will automatisch entscheiden lassen, ob die große Pause auf dem <strong>Hof</strong> oder <strong>im Gebäude</strong> stattfindet. Der Hausmeister kennt sich aus und hat seine Erfahrung als <strong>Wenn-dann-Regeln</strong> aufgeschrieben, zum Beispiel: „Wenn es regnet, dann ist der Hof nass.“ Die Maschine kennt nur diese Regeln und die gemessenen Wetterwerte – sonst nichts.</p>
 
-<h2>1. Die Maschine schließen lassen</h2>
+<p><strong>Worum es geht:</strong> Du beobachtest, wie die Maschine aus den Messwerten und den Regeln Schritt für Schritt zu einer Entscheidung kommt. Achte darauf, woher ihr Wissen stammt.</p>
 
-<p>Stelle das Wetter ein und klicke dann auf <strong>Nächster Durchgang</strong>. In jedem Durchgang prüft die Maschine alle Regeln: Ist die Bedingung erfüllt, kommt die Folgerung als neuer Fakt dazu. Sie hört auf, wenn kein neuer Fakt mehr entsteht.</p>
+<h2>1. Die Maschine entscheiden lassen</h2>
+
+<p><strong>So bedienst du die Maschine:</strong></p>
+<ol>
+    <li>Stelle oben das Wetter ein: Temperatur, Wind, Niederschlag.</li>
+    <li>Klicke auf <strong>▶ Nächster Durchgang</strong>. Die Maschine liest einmal alle Regeln durch. Ist bei einer Regel alles hinter „Wenn“ erfüllt, <strong>feuert</strong> die Regel: Das, was hinter „dann“ steht, kommt als neuer <strong>Fakt</strong> dazu (grün).</li>
+    <li>Klicke immer wieder auf <strong>▶ Nächster Durchgang</strong>. Mit den neuen Fakten können jetzt weitere Regeln feuern. Die Maschine ist fertig, wenn in einem Durchgang keine Regel mehr etwas Neues liefert. Erst dann steht unten die Entscheidung.</li>
+</ol>
+<p class="klab-klein">Bei jeder Regel siehst du, welche Bedingung gerade erfüllt ist (grün mit ✓). Eine Regel, deren Bedingungen gerade erst durch einen neuen Fakt erfüllt wurden, feuert erst im nächsten Durchgang. Änderst du das Wetter, beginnt die Maschine von vorn.</p>
 
 <div class="klab">
     <div class="klab-zeile">
@@ -46,36 +60,33 @@
         <button type="button" class="rm-nied" data-n="Regen">Regen</button>
         <button type="button" class="rm-nied" data-n="Schnee">Schnee</button>
     </div>
-    <div class="klab-spalten">
-        <div>
-            <strong>Wissensbasis: die Regeln</strong>
-            <div id="rm-regeln"></div>
-        </div>
-        <div>
-            <strong>Fakten</strong> <span class="klab-klein">(gestrichelt = gemessen, grün = in diesem Durchgang neu)</span>
-            <div id="rm-fakten" style="margin:0.3em 0 0.6em"></div>
-            <div class="klab-zeile">
-                <button type="button" id="rm-schritt">Nächster Durchgang</button>
-                <button type="button" id="rm-alles">Bis zum Ende</button>
-                <button type="button" id="rm-neu">Von vorn</button>
-            </div>
-            <div class="klab-meldung" id="rm-meldung"></div>
-            <div class="rm-ergebnis" id="rm-ergebnis"></div>
-        </div>
+    <div class="klab-zeile">
+        <button type="button" id="rm-schritt" class="rm-haupt">▶ Nächster Durchgang</button>
+        <button type="button" id="rm-alles">Bis zum Ende</button>
+        <button type="button" id="rm-neu">Von vorn</button>
     </div>
+    <div class="klab-meldung" id="rm-meldung"></div>
+    <div class="rm-ergebnis" id="rm-ergebnis"></div>
+
+    <h3>Fakten: was die Maschine gerade weiß</h3>
+    <div class="klab-klein">gestrichelt = gemessen, grün = in diesem Durchgang neu hinzugekommen</div>
+    <div id="rm-fakten" style="margin:0.3em 0 0.6em"></div>
+
+    <h3>Wissensbasis: die Regeln des Hausmeisters</h3>
+    <div id="rm-regeln"></div>
 </div>
 
 <h3>Zum Ausprobieren</h3>
 <ol>
-    <li>Stelle −4 °C, wenig Wind und Regen ein. Geh Durchgang für Durchgang vor. Wie viele Durchgänge braucht die Maschine, bis sie fertig ist? Warum kann R5 nicht schon im ersten Durchgang feuern?</li>
-    <li>Zwei verschiedene Regeln haben die Folgerung „Pause im Gebäude“. Finde für jede der beiden ein Wetter, bei dem sie feuert. Was passiert, wenn beide Bedingungen zugleich erfüllt sind? (Eine Regel feuert nur, wenn ihr Fakt noch nicht da ist.)</li>
-    <li>Stelle Schnee bei 1 °C und Windstille ein. Die Maschine schickt alle auf den Hof – findest du das richtig? Was fehlt in der Wissensbasis?</li>
-    <li>Die Maschine kann begründen, <em>warum</em> sie so entschieden hat. Schreib für Aufgabe 1 die Begründungskette auf („weil … und weil …“).</li>
+    <li>Stelle −4 °C, Wind 10 km/h und Regen ein. Klicke so lange auf „Nächster Durchgang“, bis die Maschine fertig ist. Notiere für jeden Durchgang, welche Regel feuert und welcher Fakt neu dazukommt. Warum kann R5 nicht schon im ersten Durchgang feuern?</li>
+    <li>Zwei Regeln haben die Folgerung „Pause = im Gebäude“. Finde für jede der beiden ein Wetter, bei dem sie feuert. Was passiert, wenn bei einem Wetter beide Bedingungen erfüllt sind? (Eine Regel feuert nur, wenn ihr Fakt noch nicht da ist.)</li>
+    <li>Stelle Schnee bei 1 °C und Windstille ein. Die Maschine schickt alle auf den Hof. Findest du das richtig? Was fehlt in der Wissensbasis?</li>
+    <li>Die Maschine kann begründen, <em>warum</em> sie so entschieden hat. Schreib für Aufgabe 1 die Begründung als einen Satz auf: „Pause im Gebäude, weil … und weil …“</li>
 </ol>
 
 <h2>2. Selbst Fachperson sein: eigene Regeln</h2>
 
-<p>Ergänze die Wissensbasis. Wähle eine oder zwei Bedingungen und eine Folgerung und füge die Regel hinzu. Danach rechnet die Maschine von vorn.</p>
+<p>Jetzt bist du der Hausmeister. Wähle eine oder zwei Bedingungen und eine Folgerung und füge die Regel hinzu. Sie erscheint in Teil 1 als letzte Regel in der Wissensbasis. Teste sie dort: passendes Wetter einstellen, dann wieder „Nächster Durchgang“.</p>
 
 <div class="klab">
     <div class="klab-zeile">
@@ -89,8 +100,7 @@
         <select id="rm-f"></select>
         <button type="button" id="rm-dazu">Regel hinzufügen</button>
     </div>
-    <div class="klab-meldung" id="rm-dazu-info">Noch keine eigene Regel.</div>
-    <p class="klab-klein">Deine Regeln erscheinen oben in Teil 1 in der Wissensbasis und lassen sich dort mit × wieder entfernen. Stelle oben das passende Wetter ein und klicke auf „Nächster Durchgang“, um deine Regel zu testen.</p>
+    <div class="klab-meldung" id="rm-dazu-info">Noch keine eigene Regel. Eigene Regeln lassen sich in Teil 1 mit × wieder entfernen.</div>
 </div>
 
 <h3>Aufträge</h3>
@@ -134,7 +144,7 @@
         { b: ["nass", "nichtkalt"], a: "Hinweis", w: "Regenjacke mitnehmen" },
         { b: ["heiss", "-"], a: "Hinweis", w: "Schatten suchen und trinken" }
     ];
-    var regeln = [], fakten, neuIn, gefeuert, durchgang, fertig, niederschlag = "keiner", i;
+    var regeln = [], fakten, neuIn, gefeuert, durchgang, fertig, protokoll, niederschlag = "keiner", i;
     for (i = 0; i < START.length; i++) { regeln.push({ b: START[i].b, a: START[i].a, w: START[i].w, eigen: false }); }
 
     var el = function (id) { return document.getElementById(id); };
@@ -145,14 +155,19 @@
         return t + ", dann " + r.a + " = " + r.w + ".";
     }
 
+    // eine Bedingung als Kästchen, grün mit Haken, wenn sie mit den aktuellen Fakten erfüllt ist
+    function bedHtml(id) {
+        return '<span class="rm-bed' + (BED[id].f(fakten) ? " ok" : "") + '">' + BED[id].t + '</span>';
+    }
+
     // abgeleitete Fakten: je Merkmal eine Liste, denn der Hof kann zugleich nass und glatt sein
     var ABGELEITET = ["Hof", "Wetter", "Pause", "Hinweis"];
     function hat(F, a, w) { return F[a].indexOf(w) >= 0; }
 
     function zuruecksetzen() {
         fakten = { Temperatur: Number(el("rm-temp").value), Wind: Number(el("rm-wind").value), Niederschlag: niederschlag, Hof: [], Wetter: [], Pause: [], Hinweis: [] };
-        neuIn = {}; gefeuert = {}; durchgang = 0; fertig = false;
-        el("rm-meldung").textContent = "Noch kein Durchgang. Die Maschine kennt nur die gemessenen Werte.";
+        neuIn = {}; gefeuert = {}; durchgang = 0; fertig = false; protokoll = [];
+        el("rm-meldung").innerHTML = "Die Maschine kennt bisher nur die drei gemessenen Werte. Klicke auf <strong>▶ Nächster Durchgang</strong>.";
         el("rm-ergebnis").textContent = "";
         zeichne();
     }
@@ -161,11 +176,12 @@
         if (fertig) { return; }
         durchgang = durchgang + 1;
         // erst alle Regeln mit dem alten Stand prüfen, dann die neuen Fakten eintragen
-        var neue = [], namen = [];
+        var neue = [], namen = [], texte = [];
         for (var r = 0; r < regeln.length; r++) {
             var R = regeln[r];
             if (BED[R.b[0]].f(fakten) && BED[R.b[1]].f(fakten) && !hat(fakten, R.a, R.w)) {
                 neue.push(R); namen.push("R" + (r + 1));
+                texte.push("R" + (r + 1) + " → " + R.a + " = " + R.w);
                 gefeuert[r] = durchgang;
             }
         }
@@ -176,11 +192,17 @@
         }
         if (neue.length === 0) {
             fertig = true;
-            el("rm-meldung").innerHTML = "<strong>Durchgang " + durchgang + ":</strong> Keine Regel liefert einen neuen Fakt. Die Maschine ist fertig.";
-            if (hat(fakten, "Pause", "im Gebäude")) { el("rm-ergebnis").textContent = "Entscheidung: Pause im Gebäude"; }
-            else { el("rm-ergebnis").textContent = "Entscheidung: Pause auf dem Hof (keine Regel sagt „im Gebäude“)"; }
+            el("rm-meldung").innerHTML = "<strong>Durchgang " + durchgang + ":</strong> Keine Regel liefert einen neuen Fakt. Die Maschine ist fertig." +
+                (protokoll.length > 0 ? "<br>Gefeuert haben: " + protokoll.join(" · ") : "<br>Bei diesem Wetter hat keine einzige Regel gefeuert.");
+            var e;
+            if (hat(fakten, "Pause", "im Gebäude")) { e = "Entscheidung: Pause im Gebäude"; }
+            else { e = "Entscheidung: Pause auf dem Hof (das ist der Normalfall, denn keine Regel hat „Pause = im Gebäude“ geliefert)"; }
+            if (fakten.Hinweis.length > 0) { e = e + " · Hinweis: " + fakten.Hinweis.join(", "); }
+            el("rm-ergebnis").textContent = e;
         } else {
-            el("rm-meldung").innerHTML = "<strong>Durchgang " + durchgang + ":</strong> Es feuert " + namen.join(", ") + ".";
+            protokoll.push("Durchgang " + durchgang + ": " + namen.join(", "));
+            el("rm-meldung").innerHTML = "<strong>Durchgang " + durchgang + ":</strong> " + texte.join("; ") +
+                " (neu, grün). Mit dem neuen Fakt kann vielleicht eine weitere Regel feuern – klicke noch einmal auf <strong>▶ Nächster Durchgang</strong>.";
         }
         zeichne();
     }
@@ -188,11 +210,18 @@
     function zeichne() {
         var h = "";
         for (var r = 0; r < regeln.length; r++) {
-            var cls = "rm-regel";
-            if (gefeuert[r] === durchgang && durchgang > 0) { cls = cls + " feuert"; }
-            else if (gefeuert[r]) { cls = cls + " schon"; }
-            h += '<div class="' + cls + '"><span class="rm-name">R' + (r + 1) + '</span>' + regelText(regeln[r]) +
-                (regeln[r].eigen ? ' <button type="button" class="rm-weg" data-r="' + r + '" title="Regel entfernen">×</button>' : "") + '</div>';
+            var R = regeln[r], cls = "rm-regel", status = "";
+            if (gefeuert[r] === durchgang && durchgang > 0) { cls = cls + " feuert"; status = "feuert in diesem Durchgang"; }
+            else if (gefeuert[r]) { status = "hat in Durchgang " + gefeuert[r] + " gefeuert"; }
+            else if (!fertig && BED[R.b[0]].f(fakten) && BED[R.b[1]].f(fakten) && !hat(fakten, R.a, R.w)) {
+                status = "alles erfüllt – feuert im nächsten Durchgang";
+            }
+            h += '<div class="' + cls + '"><span class="rm-name">R' + (r + 1) + '</span>' +
+                '<span class="rm-wort">WENN</span>' + bedHtml(R.b[0]) +
+                (R.b[1] !== "-" ? '<span class="rm-wort">UND</span>' + bedHtml(R.b[1]) : "") +
+                '<span class="rm-wort">DANN</span><span class="rm-folg">' + R.a + " = " + R.w + '</span>' +
+                '<span class="rm-status">' + status + '</span>' +
+                (R.eigen ? '<button type="button" class="rm-weg" data-r="' + r + '" title="Regel entfernen">×</button>' : "") + '</div>';
         }
         el("rm-regeln").innerHTML = h;
         var f = '<span class="rm-fakt gemessen">Temperatur = ' + fakten.Temperatur + ' °C</span>' +
@@ -243,8 +272,8 @@
         var f = FOLG[Number(el("rm-f").value)];
         regeln.push({ b: [el("rm-b1").value, el("rm-b2").value], a: f[0], w: f[1], eigen: true });
         zuruecksetzen();
-        el("rm-meldung").innerHTML = "Neue Regel R" + regeln.length + " ist in der Wissensbasis. Die Maschine rechnet von vorn.";
-        el("rm-dazu-info").textContent = "Hinzugefügt als R" + regeln.length + ": " + regelText(regeln[regeln.length - 1]) + " Teste sie oben in Teil 1.";
+        el("rm-meldung").innerHTML = "Neue Regel R" + regeln.length + " steht unten in der Wissensbasis. Stelle ein passendes Wetter ein und klicke auf <strong>▶ Nächster Durchgang</strong>.";
+        el("rm-dazu-info").textContent = "Hinzugefügt als R" + regeln.length + ": " + regelText(regeln[regeln.length - 1]) + " Teste sie in Teil 1.";
     });
 
     zuruecksetzen();
