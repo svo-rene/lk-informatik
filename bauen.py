@@ -821,6 +821,19 @@ def veroeffentlichen():
     mail = subprocess.run(["git", "config", "user.email"], cwd=HIER, capture_output=True, text=True).stdout.strip()
     stand = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=HIER, capture_output=True, text=True).stdout.strip()
 
+    # gh-pages wird per Force-Push ersetzt. Fehlen lokal Änderungen, die schon auf GitHub (main) liegen,
+    # würde die Seite mit einem alten Stand überschrieben. Dann lieber abbrechen.
+    if subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=HIER).returncode == 0:
+        fehlt = subprocess.run(["git", "log", "--oneline", "HEAD..FETCH_HEAD"], cwd=HIER, capture_output=True,
+                               text=True).stdout.strip()
+        if fehlt:
+            print("Nicht veröffentlicht: Auf GitHub (main) liegen Änderungen, die hier noch fehlen:")
+            print(fehlt)
+            print("Erst  git pull origin main  ausführen, dann erneut veröffentlichen.")
+            sys.exit(1)
+    else:
+        print("Hinweis: GitHub nicht erreichbar, Stand von main nicht geprüft.")
+
     def git(*args):
         subprocess.run(["git", "-c", f"user.name={name}", "-c", f"user.email={mail}", *args], cwd=SITE, check=True)
     git("init", "-q", "-b", "gh-pages")
