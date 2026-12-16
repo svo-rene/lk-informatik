@@ -306,27 +306,38 @@ def werkzeugseite(kurs, bereiche):
 
 
 def projekteseite(kurs, bereiche):
-    """Lernprojekte: eigene Spiele zum Kurs (kurs.json: "lernprojekte"), je mit Bildern und kurzer Beschreibung."""
+    """Lernprojekte: eigene Spiele zum Kurs (kurs.json: "lernprojekte"), je mit Bildern, Spielbeschreibung, Inhalt, Lernziel und didaktischem Hintergrund."""
     teile = []
     for p in kurs.get("lernprojekte") or []:
         bilder = "".join(
             f'<a href="assets/projekte/{e(d)}" target="_blank" rel="noopener"><img src="assets/projekte/{e(d)}" alt="{e(alt)}" '
             f'title="{e(alt)}" loading="lazy" width="800" height="500"></a>' for d, alt in p.get("bilder", []))
+        didaktik = ""
+        if p.get("didaktik"):
+            punkte = "".join(f"<div><dt>{e(b)}</dt><dd>{e(t)}</dd></div>" for b, t in p["didaktik"])
+            didaktik = f'<details class="projekt-didaktik"><summary>Warum das Spiel so gebaut ist</summary><dl>{punkte}</dl></details>'
+        merkmale = "".join(f"<li>{e(m)}</li>" for m in p.get("merkmale", []))
         teile.append(f"""<section class="projekt">
   <div class="projekt-kopf">
     <div><span class="karte-nr">{e(p.get("bereich", ""))}</span><h2>{e(p["titel"])}</h2></div>
     <a class="projekt-los" href="{e(p["url"])}" target="_blank" rel="noopener">Spielen ↗</a>
   </div>
+  <p class="projekt-aufhaenger">{e(p.get("aufhaenger", ""))}</p>
   <div class="projekt-galerie">{bilder}</div>
   <div class="projekt-text">
-    <div><h3>Worum es geht</h3><p>{e(p.get("worum", p.get("text", "")))}</p></div>
-    <div><h3>So lernst du dabei</h3><p>{e(p.get("lernen", ""))}</p></div>
+    <p>{e(p.get("worum", ""))}</p>
+    <ul class="projekt-merkmale">{merkmale}</ul>
   </div>
+  <dl class="projekt-lernen">
+    <div><dt>Inhalt</dt><dd>{e(p.get("inhalt", ""))}</dd></div>
+    <div><dt>Lernziel</dt><dd>{e(p.get("ziel", ""))}</dd></div>
+  </dl>
+  {didaktik}
   <p class="projekt-fuss">{e(p.get("fuss", "läuft im Browser"))}</p>
 </section>""")
     inhalt = f"""<p class="pfad"><a href="index.html">Überblick</a> › Lernprojekte</p>
 <h1>Lernprojekte</h1>
-<p class="unterzeile">Spiele, die für diesen Kurs entstanden sind. Sie üben genau die Inhalte des Kurses, nur anders: mit Fragen im Spiel oder mit Programmieren als Spielmechanik.</p>
+<p class="unterzeile">Spiele, die für diesen Kurs entstanden sind. Sie üben die Inhalte des Kurses auf andere Weise: mit Fragen mitten im Spiel oder mit Programmieren als Spielmechanik. Unter „Warum das Spiel so gebaut ist“ steht jeweils, welche didaktischen Ideen dahinterstecken.</p>
 {"".join(teile)}
 <p class="werkzeug-hinweis">Die Spiele liegen auf eigenen Seiten und öffnen sich in einem neuen Tab. Ein Klick auf ein Bild zeigt es groß.</p>
 {rueckmeldeformular(kurs)}"""
@@ -415,7 +426,7 @@ def startseite(kurs, bereiche):
 <a class="karte" href="werkzeuge.html"><span class="karte-nr">alle Themen</span><span class="karte-titel">Werkzeuge</span>
 <span class="karte-text">Selbst gebaute Simulationen und Labore: Zeiger-Werkstatt, Dijkstra-Simulator, Sortierlabor.</span></a>
 <a class="karte projekt-karte" href="projekte.html"><span class="karte-nr">Spiele</span><span class="karte-titel">Lernprojekte</span>
-<span class="karte-text">{e(aufzaehlung([p["titel"] for p in kurs.get("lernprojekte") or []]))}: Spiele, die genau die Inhalte des Kurses üben.</span></a>
+<span class="karte-text">{e(aufzaehlung([p["titel"] for p in kurs.get("lernprojekte") or []]))}: Spiele, mit denen du die Kursinhalte übst.</span></a>
 </div>
 """
     return geruest(kurs, bereiche, "", kurs["titel"], inhalt)
@@ -809,6 +820,19 @@ def veroeffentlichen():
     name = subprocess.run(["git", "config", "user.name"], cwd=HIER, capture_output=True, text=True).stdout.strip()
     mail = subprocess.run(["git", "config", "user.email"], cwd=HIER, capture_output=True, text=True).stdout.strip()
     stand = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=HIER, capture_output=True, text=True).stdout.strip()
+
+    # gh-pages wird per Force-Push ersetzt. Fehlen lokal Änderungen, die schon auf GitHub (main) liegen,
+    # würde die Seite mit einem alten Stand überschrieben. Dann lieber abbrechen.
+    if subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=HIER).returncode == 0:
+        fehlt = subprocess.run(["git", "log", "--oneline", "HEAD..FETCH_HEAD"], cwd=HIER, capture_output=True,
+                               text=True).stdout.strip()
+        if fehlt:
+            print("Nicht veröffentlicht: Auf GitHub (main) liegen Änderungen, die hier noch fehlen:")
+            print(fehlt)
+            print("Erst  git pull origin main  ausführen, dann erneut veröffentlichen.")
+            sys.exit(1)
+    else:
+        print("Hinweis: GitHub nicht erreichbar, Stand von main nicht geprüft.")
 
     def git(*args):
         subprocess.run(["git", "-c", f"user.name={name}", "-c", f"user.email={mail}", *args], cwd=SITE, check=True)

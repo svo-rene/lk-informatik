@@ -652,9 +652,20 @@ html.vollseite .toc-mobil { display: none !important; }
 .projekt-galerie a { display: block; border-radius: 9px; overflow: hidden; border: 1px solid var(--linie); }
 .projekt-galerie img { display: block; margin: 0; max-width: none; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; transition: transform 0.2s; }
 .projekt-galerie a:hover img { transform: scale(1.04); }
-.projekt-text { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.4em; }
-.projekt-text h3 { margin: 0.2em 0 0.2em; font-size: 1rem; }
-.projekt-text p { margin: 0 0 0.6em; font-size: 0.95rem; color: var(--text-2); }
+.projekt-aufhaenger { margin: 0.35em 0 0; font-size: 1.12rem; font-weight: 600; font-style: italic; color: var(--text); }
+.projekt-text { display: grid; grid-template-columns: 3fr 2fr; gap: 0 1.6em; align-items: start; }
+.projekt-text p { margin: 0 0 0.6em; font-size: 0.98rem; line-height: 1.55; color: var(--text-2); }
+.projekt-merkmale { margin: 0 0 0.6em; padding: 0; list-style: none; font-size: 0.92rem; color: var(--text-2); }
+.projekt-merkmale li { position: relative; padding-left: 1.2em; margin: 0 0 0.35em; }
+.projekt-merkmale li::before { content: "▸"; position: absolute; left: 0; color: var(--akzent); }
+.projekt-lernen { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4em 1.4em; margin: 0.3em 0 0.7em; padding: 0.7em 0.9em; border-radius: 10px; background: var(--beispiel-bg); border-left: 3px solid var(--beispiel); font-size: 0.9rem; }
+.projekt-lernen dt { font-weight: 700; color: var(--beispiel); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.projekt-lernen dd { margin: 0.1em 0 0; color: var(--text-2); }
+.projekt-didaktik { margin: 0 0 0.7em; border: 1px solid var(--linie); border-radius: 10px; padding: 0.5em 0.9em; font-size: 0.9rem; }
+.projekt-didaktik summary { cursor: pointer; font-weight: 700; color: var(--text); }
+.projekt-didaktik dl { margin: 0.6em 0 0.2em; display: grid; gap: 0.55em; }
+.projekt-didaktik dt { font-weight: 700; color: var(--beispiel); }
+.projekt-didaktik dd { margin: 0.1em 0 0; color: var(--text-2); line-height: 1.5; }
 .projekt-fuss { margin: 0.2em 0 0; font-size: 0.8rem; color: var(--text-3); }
 .rueckmeldung h2 { margin: 0.1em 0 0.3em; border: none; padding: 0; }
 .rueckmeldung form { display: grid; gap: 0.7em; margin: 0.8em 0; }
@@ -663,7 +674,7 @@ html.vollseite .toc-mobil { display: none !important; }
 .rueckmeldung select, .rueckmeldung textarea { font: inherit; font-weight: 400; color: var(--text); background: var(--bg); border: 1px solid var(--linie-stark); border-radius: 8px; padding: 0.4em 0.6em; }
 .rueckmeldung textarea { width: 100%; resize: vertical; }
 .rueckmeldung button { justify-self: start; border: none; cursor: pointer; font: inherit; font-weight: 700; }
-@media (max-width: 720px) { .projekt-galerie { grid-template-columns: 1fr 1fr; } .projekt-galerie a:first-child { grid-column: span 2; } .projekt-text { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .projekt-galerie { grid-template-columns: 1fr 1fr; } .projekt-galerie a:first-child { grid-column: span 2; } .projekt-text, .projekt-lernen { grid-template-columns: 1fr; } }
 
 /* Kurzer Einstieg auf der Bereichsseite (einleitung.html) */
 .bereich-einleitung { margin: 1.2em 0 1.8em; }
