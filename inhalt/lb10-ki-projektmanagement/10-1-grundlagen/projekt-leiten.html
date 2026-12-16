@@ -1,0 +1,820 @@
+<style>
+    /* nur für das Planspiel „Projekt leiten“ auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .pl-titel { font-size: 1.25rem; font-weight: 650; line-height: 1.3; margin: 0 0 0.5em; }
+    .pl-titel.unten { margin-top: 1.4em; }
+    .klab button { font: inherit; border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; background: var(--bg, #fff); color: var(--text, #222); cursor: pointer; }
+    .klab button:hover:not(:disabled), .klab button:focus-visible { border-color: var(--akzent, #2350c8); background: var(--akzent-weich, #eaf0fd); }
+    .klab button:disabled { opacity: 0.5; cursor: default; }
+    .klab button.pl-haupt { background: #2350c8; border-color: #2350c8; color: #fff; padding: 0.5em 1.2em; font-weight: 600; }
+    .klab button.pl-haupt:hover { background: #1f47b3; }
+    .klab button.pl-neben { padding: 0.5em 1.2em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .klab-aufgabe { border: 1px solid var(--linie, #e2e2e2); border-left: 5px solid var(--akzent, #2350c8); background: var(--bg, #fff); border-radius: 6px; padding: 0.6em 0.9em; margin: 0.9em 0; }
+    .klab-aufgabe > h3 { margin: 0 0 0.4em; font-size: 1.05rem; }
+    .klab-aufgabe > :last-child { margin-bottom: 0; }
+
+    .pl-auswahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(14.5em, 1fr)); gap: 0.8em; margin: 0.8em 0; }
+    .klab button.pl-projekt { text-align: left; padding: 0.8em 1em; }
+    .pl-projekt strong { display: block; font-size: 1.1rem; margin-bottom: 0.2em; }
+    .pl-projekt .pl-rolle { display: block; font-size: 0.9rem; color: var(--text-2, #555); margin-top: 0.4em; }
+
+    .pl-spiel { display: grid; grid-template-columns: 16.5em minmax(0, 1fr); gap: 1.3em; align-items: start; }
+    .pl-stand { position: sticky; top: 120px; }
+    @media (max-width: 760px) { .pl-stand { position: static; } .pl-spiel { grid-template-columns: minmax(0, 1fr); } }
+    .pl-stand { border: 1px solid var(--linie, #e2e2e2); border-radius: 8px; background: var(--bg, #fff); padding: 0.8em 0.9em; }
+    .pl-stand svg { display: block; width: 100%; max-width: 15em; height: auto; margin: 0 auto 0.4em; }
+    .pl-netz { fill: none; stroke: var(--linie-stark, #c9ced8); stroke-width: 1; }
+    .pl-vorher { fill: none; stroke: var(--text-3, #6b7280); stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .pl-flaeche { fill: rgba(35, 80, 200, 0.28); stroke: var(--akzent, #2350c8); stroke-width: 2.5; stroke-linejoin: round; }
+    .pl-ecke { fill: var(--text, #222); font-size: 13px; font-weight: 600; text-anchor: middle; }
+    .pl-wert { margin: 0.55em 0; }
+    .pl-wert-kopf { display: flex; justify-content: space-between; gap: 0.5em; font-size: 0.95rem; }
+    .pl-wert-kopf b { white-space: nowrap; }
+    .pl-balken { height: 9px; border-radius: 5px; background: var(--bg-tief, #eef0f3); overflow: hidden; margin-top: 0.15em; }
+    .pl-balken i { display: block; height: 100%; border-radius: 5px; background: #2350c8; transition: width 0.5s; }
+    .pl-balken i.knapp { background: #c2410c; }
+
+    .pl-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2em 1em; font-size: 0.9rem; color: var(--text-2, #555); margin-bottom: 0.4em; }
+    .pl-wissen { border-left: 4px solid #0f766e; background: var(--praxis-bg, #f0faf8); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.8em 0; font-size: 0.95rem; }
+    .pl-optionen { display: grid; gap: 0.6em; margin: 0.9em 0 0.2em; }
+    .klab button.pl-option { text-align: left; padding: 0.65em 0.9em; width: 100%; }
+    .pl-option strong { display: block; }
+    .pl-bekannt { display: block; margin-top: 0.25em; font-size: 0.9rem; font-weight: 600; color: var(--akzent-text, #1f47b3); }
+    .pl-folge { border-left: 4px solid var(--akzent, #2350c8); background: var(--bg, #fff); border-radius: 6px; padding: 0.7em 1em; margin: 0.8em 0; }
+    .pl-folge.krise { border-left-color: #b91c1c; }
+    .pl-folge > :first-child { margin-top: 0; }
+    .pl-folge > :last-child { margin-bottom: 0; }
+    .pl-marken { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0.6em 0; padding: 0; list-style: none; }
+    .pl-marken li { border-radius: 999px; padding: 0.15em 0.8em; font-weight: 600; font-size: 0.95rem; background: #e5e7eb; color: #1f2937; margin: 0; }
+    .pl-marken li.plus { background: #dcfce7; color: #14532d; }
+    .pl-marken li.minus { background: #fee2e2; color: #7f1d1d; }
+    .pl-label { display: inline-block; border-radius: 5px; padding: 0.05em 0.6em; font-size: 0.85rem; font-weight: 600; background: #fef3c7; color: #78350f; margin-bottom: 0.4em; }
+    .pl-label.krise { background: #fee2e2; color: #7f1d1d; }
+    .pl-tabelle { overflow-x: auto; }
+    .pl-tabelle table { font-size: 0.9rem; margin: 0.5em 0; }
+    .pl-tabelle td, .pl-tabelle th { vertical-align: top; }
+    .pl-stimmen { list-style: none; padding: 0; margin: 0.6em 0; }
+    .pl-stimmen li { margin: 0.5em 0; }
+    .pl-stimmen b { display: block; font-size: 0.9rem; }
+    .pl-knoepfe { display: flex; flex-wrap: wrap; gap: 0.6em; margin: 0.9em 0 0.2em; }
+    .pl-priori { display: grid; grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); gap: 0.6em; margin: 0.7em 0; }
+</style>
+
+<p><strong>Worum es geht:</strong> Du leitest ein Projekt und bringst es ins Ziel. Dabei hast du nie genug Geld, Zeit und Qualität auf einmal. Finde heraus, was passiert, wenn du an einer Stelle sparst.</p>
+
+<p><strong>So spielst du</strong> (allein oder zu zweit, etwa 10 Minuten je Projekt):</p>
+<ol>
+    <li>Wähle ein Projekt. Fang mit der <strong>Abifeier</strong> an. Lies, wer du bist und was schon feststeht.</li>
+    <li>Triff zehn Entscheidungen. Was eine Möglichkeit an <strong>Geld und Zeit</strong> kostet, steht dabei. Was sie für die <strong>Qualität</strong> bedeutet, musst du selbst einschätzen.</li>
+    <li>Schau nach jeder Entscheidung auf das Dreieck: Die gestrichelte Linie zeigt den Stand davor. Manche Folgen kommen erst später.</li>
+</ol>
+
+<div class="klab" id="pl"></div>
+
+<div class="klab-aufgabe">
+    <h3>Aufgabe 1: Wer bezahlt?</h3>
+    <p>Am Ende des Spiels steht im Protokoll, wie sich Geld, Zeit und Qualität bei jeder Entscheidung verändert haben. Wähle daraus <strong>zwei Entscheidungen</strong> aus: eine, die du wieder so treffen würdest, und eine, die du bereust. Notiere jeweils die drei Werte davor und danach.</p>
+    <p><strong>Erkläre</strong></p>
+    <p>für beide Entscheidungen, welche Größe du verbessert hast und welche dafür schlechter geworden ist. Wenn eine Folge erst später kam, gehört sie dazu.</p>
+</div>
+
+<div class="klab-aufgabe">
+    <h3>Aufgabe 2: Ein Projekt aus dem Beruf</h3>
+    <p>Spiele nun die Bäckerei-Kassen oder die Turnhalle. Auch hier gibt es einen festen Termin und ein festes Budget, aber andere Folgen.</p>
+    <p><strong>Vergleiche</strong></p>
+    <p>das Projekt mit der Abifeier: Bei welcher der drei Größen konntest du am ehesten nachgeben, und bei welcher auf keinen Fall? Begründe mit den Menschen, die mit dem Ergebnis leben müssen.</p>
+</div>
+
+<p class="klab-klein">Schon fertig? Spiele dasselbe Projekt noch einmal mit einem anderen Ziel. Unter dem Ergebnis stehen deine Durchgänge nebeneinander.</p>
+<p class="klab-klein">Alle Personen, Firmen und Beträge sind erfunden, die Größenordnungen vereinfacht. Spielidee angeregt durch „Project Pulse“ (Melpermo Space).</p>
+
+<script>
+(function () {
+    // ======================================================================
+    //  Die drei Projekte
+    //  e: [Geld in Euro, Zeit in Tagen, Qualität in Punkten] – plus ist gut, minus ist schlecht
+    //  merke: Stichwort, an das sich das Spiel für Spätfolgen erinnert
+    //  wenn: Karte kommt nur, wenn die Funktion true liefert (m = gemerkte Stichwörter)
+    //  chance: Karte kommt nur mit dieser Wahrscheinlichkeit
+    // ======================================================================
+    var PROJEKTE = [
+    {
+        id: "abi", name: "Die Abifeier", kurz: "320 Gäste, ein Abend, eine Stufenkasse.", rolle: "Du leitest das Abikomitee.",
+        geld: 2500, zeit: 14, quali: 50,
+        einleitung: [
+            "Du leitest das Abikomitee: sechs Leute, die nebenbei noch Prüfungen schreiben. In zwölf Wochen feiern 84 Abiturientinnen und Abiturienten mit Familien und Lehrkräften, zusammen 320 Gäste.",
+            "<strong>Termin:</strong> Der Samstag nach der Zeugnisausgabe. Er steht fest, die Großeltern haben schon Zugtickets.",
+            "<strong>Geld:</strong> 16.000 € aus Kartenverkauf und Stufenkasse. 13.500 € sind für das Nötigste verplant, <strong>2.500 € Reserve</strong> bleiben.",
+            "<strong>Zeit:</strong> Wenn alles glattgeht, seid ihr <strong>14 Tage vor der Feier</strong> fertig. Das ist euer Puffer.",
+            "<strong>Qualität</strong> heißt hier: Wie gern denken die Gäste in zehn Jahren an den Abend zurück?"
+        ],
+        qualiWort: "Wie gut wird der Abend?",
+        krise: {
+            euroJeTag: 130, euroJePunkt: 65, tagInEuro: 260, tagInPunkten: 3,
+            geldZeit: "Kuchenbasar und Autowaschen: Das bringt Geld, kostet aber eure Nachmittage.",
+            geldQuali: "Das Programm zusammenstreichen und absagen, was noch nicht bezahlt ist.",
+            zeitGeld: "Expresszuschläge zahlen und Aufgaben an Firmen abgeben.",
+            zeitQuali: "Programmpunkte streichen, für die keine Zeit mehr bleibt.",
+            qualiGeld: "Geld in die Hand nehmen und die größten Schwachstellen beheben.",
+            qualiZeit: "Alle zusammentrommeln und gemeinsam nacharbeiten.",
+            aus: "Das Komitee sagt die Feier ab. Die Gäste bekommen ihr Kartengeld zurück."
+        },
+        karten: [
+            { phase: "Planen", titel: "Wo wird gefeiert?",
+              text: "Drei Angebote liegen auf dem Tisch. Der Festsaal will bis morgen eine Antwort, es gibt noch andere Interessenten. Die Schulleiterin würde euch die Sporthalle geben, „aber sauber zurück“.",
+              wissen: "Beliebte Säle sind oft ein Jahr im Voraus ausgebucht. In Räumen mit mehr als 200 Gästen gelten strengere Regeln für Rettungswege und Brandschutz. In einem Festsaal ist das schon geklärt, in einer Sporthalle müsst ihr euch selbst kümmern.",
+              optionen: [
+                { text: "Festsaal am Elbufer mit Tischen, Bühne und Personal", e: [-1500, 2, 14], folge: "Alle sind begeistert, als das Foto in der Stufengruppe landet. Tische, Bühne und Brandschutz sind erledigt. Die Reserve ist dafür mehr als halbiert.", merke: "saal" },
+                { text: "Sporthalle der Schule, fast umsonst", e: [1200, -6, -6], folge: "Ihr spart viel Geld. Dafür müsst ihr den Hallenboden abdecken, 320 Stühle leihen und das Sicherheitskonzept schreiben. Und es riecht ein bisschen nach Turnschuh.", merke: "halle" },
+                { text: "Wiese am Bootshaus, Feiern unter freiem Himmel", e: [300, -2, 9], folge: "Sonnenuntergang über der Elbe: Die Idee kommt sehr gut an. Strom und Toiletten müsst ihr noch organisieren. Über das Wetter spricht keiner.", merke: "draussen" }
+              ] },
+            { phase: "Planen", titel: "Wer macht was?",
+              text: "Erstes Treffen. Alle reden durcheinander, zwei müssen gleich zum Training. Jemand sagt: „Läuft schon, wir haben doch die Gruppe im Messenger.“",
+              wissen: "In echten Projekten gibt es für jede Aufgabe genau eine verantwortliche Person und einen Termin. Das aufzuschreiben kostet am Anfang Zeit, in der scheinbar nichts vorangeht.",
+              optionen: [
+                { text: "Aufgabenliste mit Namen und Terminen, jede Woche ein kurzes Treffen", e: [0, -3, 4], folge: "Die ersten Tage gehen nur für das Planen drauf. Dafür weiß jetzt jeder, was er zu tun hat.", merke: "plan" },
+                { text: "Absprachen laufen über die Messenger-Gruppe", e: [0, 1, 0], folge: "Ihr legt sofort los. Nach zwei Tagen stehen 140 neue Nachrichten in der Gruppe.", merke: "chaos" },
+                { text: "Du nimmst das meiste selbst in die Hand", e: [0, 2, 3], folge: "Keine Diskussionen, keine Missverständnisse. Es geht schnell voran, solange du durchhältst.", merke: "allein" }
+              ] },
+            { phase: "Planen", titel: "Was gibt es zu essen?",
+              text: "320 Menschen haben Hunger, 41 davon essen kein Fleisch. Mehrere Eltern haben angeboten zu helfen. Ein Caterer aus Pieschen macht ein Angebot mit warmem Buffet.",
+              wissen: "Essen ist bei Feiern meist der größte Posten. Wer selbst kocht, muss Kühlung, Transport, Geschirr und Allergien im Blick haben.",
+              optionen: [
+                { text: "Caterer mit warmem Buffet und Geschirr", e: [-900, 0, 10], folge: "Das Probeessen überzeugt. Um Geschirr und Kühlung müsst ihr euch nicht kümmern." },
+                { text: "Mitbring-Buffet: Jede Familie steuert etwas bei", e: [1400, -4, -3], folge: "Das entlastet die Kasse enorm. Nur: 84 Familien wollen gefragt, erinnert und koordiniert werden.", merke: "buffet" },
+                { text: "Zwei Foodtrucks, die Gäste zahlen selbst", e: [600, -1, 2], folge: "Wenig Aufwand, gutes Essen. Einige Eltern finden es nicht schön, dass sie nach dem Kartenkauf noch einmal zahlen.", merke: "trucks" }
+              ] },
+            { wenn: function (m) { return m.chaos; }, zwischenfall: true, phase: "Vorbereiten", titel: "Zwei Verträge, keine Toiletten",
+              text: "Zwei Leute haben unabhängig voneinander eine Tonanlage gemietet. Um die Toilettenwagen und die zusätzlichen Stühle hat sich dagegen niemand gekümmert, „das stand doch in der Gruppe“.",
+              grund: "Spätfolge: Bei euch war nie festgelegt, wer wofür verantwortlich ist.", e: [-450, -4, -2] },
+            { wenn: function (m) { return m.allein; }, zwischenfall: true, phase: "Vorbereiten", titel: "Du liegst mit Fieber im Bett",
+              text: "Fünf Tage geht gar nichts. Die anderen wollen helfen, aber alle Absprachen, Passwörter und Telefonnummern sind nur in deinem Kopf.",
+              grund: "Spätfolge: Du hast das meiste allein gemacht. Niemand konnte für dich einspringen.", e: [0, -6, -2] },
+            { phase: "Vorbereiten", titel: "Wer macht die Musik?",
+              text: "Die Band von Jannes’ Bruder hätte Zeit. Eine Discjockey aus der Neustadt auch. Und Samir sagt, seine Playlist reicht völlig.",
+              wissen: "Bei öffentlichen Feiern fallen Gebühren an die GEMA an, egal ob Band oder Playlist. Eine Band braucht außerdem Bühne, Soundcheck und Pausen.",
+              optionen: [
+                { text: "Liveband, danach Discjockey", e: [-1300, -2, 13], folge: "Das wird das Gesprächsthema auf dem Schulhof. Ihr müsst noch Bühnenplan und Soundcheck abstimmen." },
+                { text: "Nur die Discjockey mit eigener Anlage", e: [-450, 0, 6], folge: "Sie bringt alles mit und hat schon dreißig Abifeiern hinter sich. Solide Lösung." },
+                { text: "Samirs Playlist und geliehene Boxen", e: [300, -1, -6], folge: "Günstig. Auf die Frage nach dem Eröffnungswalzer für die Eltern antwortet Samir: „Was für ein Walzer?“", merke: "playlist" }
+              ] },
+            { phase: "Vorbereiten", titel: "Die Kasse gefällt dir nicht",
+              text: "Eure Kassenwartin zeigt dir die Zahlen und fragt, ob ihr noch etwas einnehmen wollt. Eine Karte kostet bisher 38 €. Manche Familien kaufen fünf davon.",
+              wissen: "Mehr Geld bekommt man auf zwei Wegen: höhere Preise oder mehr Arbeit. Höhere Preise treffen zuerst die Familien, die wenig haben.",
+              optionen: [
+                { text: "Kartenpreis auf 43 € erhöhen", e: [1300, 0, -8], folge: "Das Geld ist sofort da. Drei Familien sagen ab, in der Stufe gibt es Streit.", merke: "teuer" },
+                { text: "Sponsoren suchen und Kuchen verkaufen", e: [900, -5, 0], folge: "Eine Fahrschule und eine Apotheke geben etwas dazu, der Kuchen ist nach einer Pause weg. Dafür habt ihr eine Woche lang kaum etwas anderes geschafft." },
+                { text: "Alles so lassen und sparsam bleiben", e: [0, 0, 0], folge: "Die Preise bleiben, der Frieden auch. Das Geld wird dadurch nicht mehr." }
+              ] },
+            { phase: "Vorbereiten", titel: "Falsche Uhrzeit auf 320 Einladungen",
+              text: "Die Einladungen sind gedruckt und wunderschön. Nur steht darauf „Einlass 8 Uhr“ statt „18 Uhr“. Keiner hat vor dem Druck noch einmal drübergeschaut.",
+              wissen: "Einen Fehler vor dem Druck zu korrigieren dauert eine Minute. Nach dem Druck kostet derselbe Fehler Geld, Zeit oder Ansehen.",
+              optionen: [
+                { text: "Über Nacht neu drucken lassen", e: [-350, -1, 2], folge: "Die Druckerei liefert am nächsten Nachmittag. Diesmal haben vier Leute Korrektur gelesen." },
+                { text: "Alle 320 Karten mit der Hand ausbessern", e: [0, -4, -1], folge: "Drei Abende mit Lineal und schwarzem Stift. Man sieht es, wenn man genau hinschaut." },
+                { text: "Eine Rundmail schicken, das merkt schon jeder", e: [0, 0, -8], folge: "Die Mail erreicht nicht alle. Mehrere Großeltern rufen im Sekretariat an, und die Schulleiterin ruft dich an." }
+              ] },
+            { wenn: function (m) { return m.buffet && !m.plan; }, zwischenfall: true, phase: "Vorbereiten", titel: "Vierzehn Nudelsalate",
+              text: "Die Rückmeldungen für das Buffet sind da: vierzehnmal Nudelsalat, zweimal Brot, kein einziges warmes Gericht. Ihr müsst nachkaufen.",
+              grund: "Spätfolge: Ein Mitbring-Buffet ohne Liste. Niemand wusste, was die anderen bringen.", e: [-400, -2, -5] },
+            { wenn: function (m) { return m.buffet && m.plan; }, zwischenfall: true, phase: "Vorbereiten", titel: "Die Liste zahlt sich aus",
+              text: "Weil auf eurer Aufgabenliste auch das Buffet stand, sind alle Gerichte verteilt, sogar mit Angaben zu Allergien. Zwei Väter übernehmen den Grill.",
+              grund: "Spätfolge: Die Zeit, die ihr am Anfang in die Aufgabenliste gesteckt habt, spart jetzt Arbeit.", e: [0, 1, 5] },
+            { phase: "Vorbereiten", titel: "Was, wenn etwas passiert?",
+              text: "Der Vater einer Mitschülerin arbeitet bei einer Versicherung und fragt, wer haftet, wenn jemand stürzt oder eine Tür zu Bruch geht. Stille am Tisch.",
+              wissen: "Wer eine Feier veranstaltet, kann für Schäden haften. Eine Veranstalterhaftpflicht gibt es schon für wenig Geld. Man zahlt für etwas, das hoffentlich nie gebraucht wird.",
+              optionen: [
+                { text: "Versicherung und zwei Leute vom Sicherheitsdienst", e: [-750, -1, 6], folge: "Die Schulleiterin ist sichtlich erleichtert. Am Abend muss keiner von euch den Türsteher spielen.", merke: "sicher" },
+                { text: "Nur die Versicherung abschließen", e: [-200, 0, 1], folge: "Schnell erledigt. Den Einlass müsst ihr selbst machen.", merke: "sicher" },
+                { text: "Es darauf ankommen lassen", e: [0, 0, -3], folge: "Ihr spart das Geld. Ein paar Eltern runzeln die Stirn.", merke: "ohne" }
+              ] },
+            { phase: "Umsetzen", titel: "Wie soll es aussehen?",
+              text: "Das Motto lautet „Letzte Runde“. Lina hat ein Moodboard mit Lichterketten, Spielkarten und einem drei Meter hohen Würfel gebaut. Alle wollen den Würfel.",
+              wissen: "Selbst machen ist selten umsonst: Es kostet Material und vor allem Arbeitszeit. Im Beruf wird diese Zeit als Kosten mitgerechnet.",
+              optionen: [
+                { text: "Dekofirma beauftragen", e: [-850, 1, 8], folge: "Ein Anruf, ein Termin, fertig. Der Würfel wird sogar beleuchtet." },
+                { text: "Alles selbst bauen", e: [-150, -5, 9], folge: "Der Kunstraum sieht eine Woche lang aus wie ein Sägewerk. Der Würfel ist schief, und alle lieben ihn." },
+                { text: "Luftballons und Servietten in Schulfarben", e: [-50, 0, -4], folge: "In zwanzig Minuten eingekauft. Lina sagt nichts, aber man sieht es ihr an." }
+              ] },
+            { phase: "Umsetzen", titel: "Noch ein Wunsch, kurz vor Schluss",
+              text: "Der Elternrat meldet sich zehn Tage vor der Feier: Eine Fotobox wäre doch schön. Und um Mitternacht ein Feuerwerk! „Das kann ja nicht so schwer sein.“",
+              wissen: "Späte Zusatzwünsche kommen in fast jedem Projekt vor. Jeder einzelne klingt klein. Ein Feuerwerk außerhalb von Silvester braucht aber eine Genehmigung.",
+              optionen: [
+                { text: "Fotobox und Feuerwerk, wenn schon, denn schon", e: [-1000, -4, 9], folge: "Der Antrag beim Amt frisst Nerven, aber das wird ein großer Moment." },
+                { text: "Nur die Fotobox", e: [-300, -1, 4], folge: "Ein guter Kompromiss. Der Elternrat gibt sich zufrieden." },
+                { text: "Freundlich ablehnen", e: [0, 0, -3], folge: "Zwei Eltern sind enttäuscht. Dein Team atmet auf." }
+              ] },
+            { wenn: function (m) { return m.draussen; }, zwischenfall: true, phase: "Umsetzen", titel: "Die Wetter-App zeigt Wolken",
+              text: "Noch drei Tage. Für den Samstagabend sind jetzt 50 Prozent Regenwahrscheinlichkeit gemeldet, dazu Gewitter. Alle schauen dich an.",
+              grund: "Spätfolge: Ihr feiert draußen und habt keinen Plan für schlechtes Wetter.",
+              optionen: [
+                { text: "Großes Zelt mieten", e: [-1100, -1, 2], folge: "Kurz vor dem Termin sind Zelte teuer. Dafür könnt ihr wieder schlafen.", merke: "zelt" },
+                { text: "In die Sporthalle umziehen", e: [0, -4, -9], folge: "Ihr plant in drei Tagen alles um. Der Sonnenuntergang findet ohne euch statt.", merke: "umzug" },
+                { text: "Hoffen, dass es hält", e: [0, 0, 0], folge: "Ihr lasst alles, wie es ist.", merke: "gehofft",
+                  zufall: { p: 0.5, gut: { text: "Am Samstagmittag reißt der Himmel auf. Es wird der wärmste Abend des Jahres. Ihr hattet Glück.", e: [0, 0, 6] },
+                            schlecht: { text: "Um 20:40 Uhr kommt der Wolkenbruch. Die Gäste flüchten ins Bootshaus, die geliehene Technik steht im Wasser.", e: [-600, 0, -22] } } }
+              ] },
+            { phase: "Umsetzen", titel: "Wer baut auf?",
+              text: "Freitag, 14 Uhr. Tische, Bühne, Licht, Deko: Das sind etwa 60 Arbeitsstunden. Viele aus der Stufe sind „leider schon verabredet“.",
+              wissen: "60 Arbeitsstunden heißt: 6 Leute brauchen 10 Stunden, 30 Leute nur 2. Aber 30 Leute muss man auch einteilen.",
+              optionen: [
+                { text: "Eine Firma für Auf- und Abbau bezahlen", e: [-650, 3, 4], folge: "Vier Profis mit Sackkarren. Nach drei Stunden steht alles, und es wackelt nichts." },
+                { text: "Die ganze Stufe einteilen, in Schichten", e: [0, -3, 2], folge: "Das Einteilen dauert länger als der Aufbau selbst. Am Ende packen 31 Leute an." },
+                { text: "Nachtschicht zu sechst", e: [0, 0, -8], folge: "Um drei Uhr früh hängt die letzte Lichterkette. Auf der eigenen Feier schlaft ihr fast ein.", merke: "muede" }
+              ] },
+            { wenn: function (m) { return m.ohne; }, chance: 0.5, glueck: "unversichert", zwischenfall: true, phase: "Die Feier", titel: "Eine Glastür geht zu Bruch",
+              text: "Beim Tanzen stolpert jemand rückwärts in die Tür. Verletzt ist niemand, aber die Rechnung geht an euch als Veranstalter.",
+              grund: "Spätfolge: Ihr habt auf die Versicherung verzichtet.", e: [-900, 0, -3] }
+        ],
+        ende: function (m, s) {
+            var a = [];
+            if (s.quali >= 75) { a.push(["Oma Renate, 81", "„Ich war auf drei Abibällen. Das war der schönste. Und ich habe getanzt!“"]); }
+            else if (s.quali >= 50) { a.push(["Oma Renate, 81", "„Ein netter Abend. Das Wichtigste war doch, dass alle da waren.“"]); }
+            else { a.push(["Oma Renate, 81", "„Ach, es war … die Zeugnisausgabe war sehr schön.“"]); }
+            if (s.geld >= 1250) { a.push(["Kassenwartin", "„Wir haben noch " + euro(s.geld) + " übrig. Soll das in die Klassentreffen-Kasse?“"]); }
+            else { a.push(["Kassenwartin", "„Es ging gerade so auf. Noch eine Rechnung, und ich hätte meine Eltern anrufen müssen.“"]); }
+            if (m.muede) { a.push(["Lina aus dem Komitee", "„Vom Abend weiß ich nicht viel. Ich bin um zehn auf den Jacken eingeschlafen.“"]); }
+            else if (s.zeit >= 7) { a.push(["Lina aus dem Komitee", "„Am Tag vorher war ich beim Friseur. Entspannter ging es nicht.“"]); }
+            else { a.push(["Lina aus dem Komitee", "„Nie wieder. Na gut, vielleicht zum Klassentreffen.“"]); }
+            if (m.playlist) { a.push(["Samir", "„Okay, die Werbung zwischen den Liedern hätte ich vorher abschalten können.“"]); }
+            if (m.teuer) { a.push(["Eine Mitschülerin", "„Mein Onkel ist nicht gekommen. 43 Euro für eine Karte waren ihm zu viel.“"]); }
+            if (m.unversichert) { a.push(["Der Vater von der Versicherung", "„Nichts passiert? Da habt ihr Glück gehabt. Planen nennt man das nicht.“"]); }
+            return a;
+        }
+    },
+    {
+        id: "kasse", name: "Neue Kassen für die Bäckerei", kurz: "12 Filialen, 70 Beschäftigte, und bald ist Weihnachten.", rolle: "Du leitest IT-Projekte in einem Softwarehaus.",
+        geld: 15000, zeit: 24, quali: 55,
+        einleitung: [
+            "Du leitest Projekte in einem kleinen Dresdner Softwarehaus. Euer Kunde ist die Bäckerei Krustenreich mit 12 Filialen und 70 Beschäftigten im Verkauf. Die alten Kassen stürzen ab und werden nicht mehr repariert.",
+            "<strong>Termin:</strong> Am 1. Dezember beginnt das Weihnachtsgeschäft. Dann müssen alle neuen Kassen laufen.",
+            "<strong>Geld:</strong> 90.000 € hat der Kunde bewilligt. 75.000 € sind verplant, <strong>15.000 € Reserve</strong> bleiben.",
+            "<strong>Zeit:</strong> Nach Plan seid ihr <strong>24 Arbeitstage vorher</strong> fertig. Das ist euer Puffer.",
+            "<strong>Qualität</strong> heißt hier: Wie zuverlässig läuft die Kasse, und wie schnell kommt man damit zurecht, wenn morgens um sieben 15 Leute anstehen?"
+        ],
+        qualiWort: "Wie gut laufen die Kassen?",
+        krise: {
+            euroJeTag: 600, euroJePunkt: 330, tagInEuro: 1100, tagInPunkten: 3,
+            geldZeit: "Aufträge an andere Firmen zurückziehen und alles selbst machen. Das dauert länger.",
+            geldQuali: "Funktionen streichen, die noch nicht fertig programmiert sind.",
+            zeitGeld: "Zwei zusätzliche Fachleute für einige Tage einkaufen.",
+            zeitQuali: "Funktionen streichen und weniger testen.",
+            qualiGeld: "Eine andere Firma die schlimmsten Fehler beheben lassen.",
+            qualiZeit: "Alles anhalten und im Team Fehler beheben.",
+            aus: "Der Kunde kündigt den Vertrag. Die Filialen verkaufen im Advent mit Taschenrechner und Geldkassette."
+        },
+        karten: [
+            { phase: "Planen", titel: "Was soll die Kasse können?",
+              text: "Der Geschäftsführer hat eine Liste mit 30 Wünschen geschickt. Du fragst dich, ob er selbst schon einmal an der Kasse gestanden hat.",
+              wissen: "Wer eine Software bezahlt, ist oft nicht der, der sie benutzt. Viele IT-Projekte scheitern nicht am Programmieren, sondern an falsch verstandenen Anforderungen.",
+              optionen: [
+                { text: "Eine Woche lang in zwei Filialen hinter der Theke zuschauen", e: [-1500, -5, 12], folge: "Nach einer Stunde im Morgenansturm weißt du, worauf es ankommt: große Tasten, wenige Schritte, Bedienung mit einer Hand." },
+                { text: "Kurzer Fragebogen an alle 70 Beschäftigten", e: [-300, -3, 6], folge: "38 Antworten kommen zurück. Die häufigste: „Bitte nicht noch komplizierter!“" },
+                { text: "Die Liste des Geschäftsführers genügt", e: [0, 0, 0], folge: "Ihr könnt sofort anfangen. Mit den Verkäuferinnen und Verkäufern hat niemand gesprochen.", merke: "chefliste" }
+              ] },
+            { phase: "Planen", titel: "Kaufen oder selbst programmieren?",
+              text: "Es gibt fertige Kassensoftware. Dein Entwicklungsteam würde am liebsten alles neu schreiben: „Dann passt es genau.“",
+              wissen: "Elektronische Kassen brauchen in Deutschland eine zertifizierte technische Sicherheitseinrichtung, damit niemand Umsätze nachträglich löscht. Fertige Produkte bringen das meist schon mit.",
+              optionen: [
+                { text: "Fertige Software ohne Änderungen", e: [2000, 3, -4], folge: "Schnell installiert. Für „halbes Brot, geschnitten“ braucht man jetzt fünf Klicks." },
+                { text: "Fertige Software an die Bäckerei anpassen", e: [-3000, -4, 8], folge: "Ihr ändert Tasten und Abläufe. Der Rest ist erprobt." },
+                { text: "Alles selbst entwickeln", e: [-7000, -8, 16], folge: "Es wird genau die Kasse, die der Kunde braucht. Die Zertifizierung dauert, und jeder Fehler ist jetzt euer Fehler." }
+              ] },
+            { phase: "Planen", titel: "Auf welchen Geräten läuft sie?",
+              text: "Ihr braucht 24 Geräte. Im Laden ist es warm, es staubt Mehl, und manchmal landet ein Kaffee auf der Theke.",
+              wissen: "Der Kaufpreis ist nur ein Teil der Kosten. Geräte, die ausfallen, kosten jedes Mal Ersatz, Anfahrt und verärgerte Kundschaft.",
+              optionen: [
+                { text: "Robuste Kassengeräte mit fünf Jahren Garantie", e: [-4000, 0, 9], folge: "Schwer, hässlich, unkaputtbar. Genau richtig." },
+                { text: "Normale Tablets mit Halterung", e: [2500, -1, -2], folge: "Sieht modern aus und schont das Budget. Im Datenblatt steht „nicht für staubige Umgebungen“.", merke: "tablets" },
+                { text: "Gebrauchte, überholte Kassengeräte", e: [1000, -3, 1], folge: "Gute Geräte, aber vier verschiedene Modelle. Jedes muss einzeln eingerichtet werden." }
+              ] },
+            { wenn: function (m) { return m.chefliste; }, zwischenfall: true, phase: "Umsetzen", titel: "„Damit kann ich nicht arbeiten“",
+              text: "Du zeigst den ersten Stand in einer Filiale. Die Verkäuferin tippt zweimal und legt das Gerät weg: Es gibt keine Taste für Brötchen vom Vortag, und der Pfandbon fehlt ganz. Beides braucht sie hundertmal am Tag.",
+              grund: "Spätfolge: Ihr habt nur den Geschäftsführer gefragt, nicht die Menschen an der Kasse.", e: [-2500, -5, -3] },
+            { phase: "Umsetzen", titel: "Deine wichtigste Entwicklerin fällt aus",
+              text: "Sie kennt die Schnittstelle zur Buchhaltung als Einzige und ist drei Wochen krankgeschrieben. Der Rest des Teams schaut betreten auf den Plan.",
+              wissen: "Neue Leute helfen nicht sofort: Sie müssen sich einarbeiten, und jemand muss ihnen alles erklären. Ein Freelancer kostet in der IT schnell mehrere Hundert Euro am Tag.",
+              optionen: [
+                { text: "Einen Freelancer holen", e: [-4500, -1, 2], folge: "Teuer, aber gut. Nach zwei Tagen Einarbeitung läuft es wieder." },
+                { text: "Das Team macht Überstunden", e: [-800, -1, -3], folge: "Alle ziehen mit. Nach zehn Tagen liegen überall Pizzakartons, und die Fehler im Code werden mehr.", merke: "ueberstunden" },
+                { text: "Warten, bis sie wieder da ist", e: [0, -8, 0], folge: "Kein Stress, keine Mehrkosten. Der Puffer schmilzt jeden Tag." }
+              ] },
+            { phase: "Umsetzen", titel: "Der Chef hat eine Idee",
+              text: "Der Geschäftsführer war auf einer Messe. Jetzt will er eine Kundenkarte mit Treuepunkten, natürlich noch vor Weihnachten. „Das ist doch nur ein Knopf mehr, oder?“",
+              wissen: "Neue Wünsche mitten im Projekt nennt man Änderungsanforderungen. Profis sagen weder sofort Ja noch Nein, sondern nennen den Preis in Geld und Tagen.",
+              optionen: [
+                { text: "Zusagen und einbauen", e: [-3500, -5, 8], folge: "Aus dem einen Knopf werden eine Datenbank, eine Datenschutzerklärung und ein Kartendrucker. Der Kunde ist glücklich." },
+                { text: "Kleine Lösung: Treuestempel auf dem Kassenbon", e: [-700, -2, 3], folge: "Zehn Bons, ein Brot gratis. Überraschend beliebt." },
+                { text: "Auf die zweite Version im Frühjahr verschieben", e: [0, 0, -2], folge: "Er brummt, aber er versteht es. Das Weihnachtsgeschäft geht vor." }
+              ] },
+            { wenn: function (m) { return m.ueberstunden; }, zwischenfall: true, phase: "Umsetzen", titel: "Der Nächste meldet sich krank",
+              text: "Nach zwei Wochen mit Elf-Stunden-Tagen bleibt auch dein zweiter Entwickler zu Hause. Seine letzten Änderungen müsst ihr wieder ausbauen.",
+              grund: "Spätfolge: Überstunden sehen im Plan kostenlos aus. Bezahlt hat sie das Team.", e: [0, -5, -4] },
+            { phase: "Umsetzen", titel: "Wie gründlich wird getestet?",
+              text: "Die Software läuft bei euch im Büro. Dort drückt aber niemand mit Mehl an den Fingern fünf Tasten gleichzeitig.",
+              wissen: "Testen bringt keine neuen Funktionen. Deshalb wird es als Erstes gekürzt, wenn die Zeit knapp wird. Fehler, die erst beim Kunden auffallen, sind am teuersten.",
+              optionen: [
+                { text: "Zwei Wochen Probebetrieb in zwei Filialen", e: [-1500, -7, 13], folge: "Ihr findet 23 Fehler, drei davon hätten im Advent alles lahmgelegt." },
+                { text: "Zwei Tage testen im Büro", e: [-200, -2, 3], folge: "Die offensichtlichen Fehler sind weg. Den Morgenansturm habt ihr nicht nachgestellt." },
+                { text: "Testen überspringen, es läuft ja", e: [0, 2, -6], folge: "Ihr gewinnt Zeit. Ein Entwickler fragt leise, ob das dein Ernst ist.", merke: "ungetestet" }
+              ] },
+            { phase: "Umsetzen", titel: "Passwort: baecker123",
+              text: "Für die Fernwartung nutzen alle Kassen dasselbe Passwort. Wer es kennt, kommt an jede Kasse in jeder Filiale.",
+              wissen: "Eine Sicherheitslücke merkt man nicht, solange niemand sie ausnutzt. Deshalb wirkt Sicherheit im Projekt oft wie unnötiger Aufwand.",
+              optionen: [
+                { text: "Sicherheitsfirma mit einer Prüfung beauftragen", e: [-1800, -2, 7], folge: "Sie kommt in 20 Minuten in euer System. Danach wisst ihr genau, was zu tun ist." },
+                { text: "Selbst eine Checkliste abarbeiten", e: [0, -3, 4], folge: "Jede Kasse bekommt ein eigenes Passwort, unnötige Zugänge sind abgeschaltet." },
+                { text: "Nach Weihnachten kümmern", e: [0, 0, -2], folge: "Es kommt auf die Liste „später“. Dort steht schon einiges.", merke: "unsicher" }
+              ] },
+            { wenn: function (m) { return m.tablets; }, zwischenfall: true, phase: "Umsetzen", titel: "Mehl im Ladeanschluss",
+              text: "Schon beim Aufbau fallen drei Tablets aus. Zwei laden nicht mehr, eines ist neben dem Ofen zu heiß geworden. Ihr kauft Schutzhüllen und Ersatzgeräte.",
+              grund: "Spätfolge: Die Tablets waren günstig, aber nicht für eine Bäckerei gebaut.", e: [-1800, -2, -3] },
+            { phase: "Einführen", titel: "Wer erklärt es den 70 Leuten?",
+              text: "Manche freuen sich auf die neue Kasse. Frau Seidel arbeitet seit 31 Jahren mit der alten und sagt: „Die Neue fass ich nicht an.“",
+              wissen: "Eine gute Software, die niemand bedienen will, ist ein gescheitertes Projekt. Zeit für Schulungen wird in Plänen gern vergessen.",
+              optionen: [
+                { text: "Schulung in jeder Filiale, mit Üben an der echten Kasse", e: [-3000, -3, 10], folge: "Nach einer halben Stunde erklärt Frau Seidel den anderen, wie man storniert." },
+                { text: "Fünf kurze Videos drehen", e: [-900, -2, 4], folge: "Die Videos sind gut. Wie viele sie wirklich ansehen, weißt du nicht." },
+                { text: "Anleitung als PDF verschicken, 48 Seiten", e: [0, 0, -6], folge: "Drei Leute öffnen die Datei. Einer druckt sie aus.", merke: "pdf" }
+              ] },
+            { phase: "Einführen", titel: "Die Bondrucker stecken im Zoll",
+              text: "24 Drucker sollten heute ankommen. Die Spedition sagt: „Vielleicht nächste Woche, vielleicht auch nicht.“ Ohne Drucker gibt es keinen Kassenbon, und die alten passen nicht zur neuen Software.",
+              wissen: "Lieferungen kann man nicht beschleunigen, indem man sich ärgert. Für so etwas ist der Puffer da, wenn man ihn noch hat.",
+              optionen: [
+                { text: "Bei einem anderen Händler per Express bestellen", e: [-1700, 0, 1], folge: "Am nächsten Morgen sind sie da. Die anderen schickt ihr später zurück." },
+                { text: "Warten", e: [0, -5, 0], folge: "Nach fünf Tagen klingelt die Spedition. Es fehlt nur ein Karton." },
+                { text: "Die alten Drucker anschließen", e: [0, -1, -5], folge: "Ein Entwickler bastelt einen Tag lang einen Adapter. Jeder zwanzigste Bon kommt halb leer heraus." }
+              ] },
+            { phase: "Einführen", titel: "Alle auf einmal oder nacheinander?",
+              text: "Jetzt wird umgestellt. Der Kunde drängt: „Einmal nachts alle zwölf, dann haben wir es hinter uns.“",
+              wissen: "Alles auf einen Schlag umzustellen geht schnell. Wenn aber etwas nicht funktioniert, funktioniert es überall gleichzeitig nicht.",
+              optionen: [
+                { text: "Jede Nacht eine Filiale, mit Betreuung am Morgen", e: [-1300, -5, 8], folge: "In Filiale 1 klemmt einiges, in Filiale 5 noch wenig, ab Filiale 7 läuft es von allein." },
+                { text: "Erst eine Filiale, eine Woche später den Rest", e: [-500, -3, 4], folge: "Die Generalprobe klappt fast. Ihr bessert nach und stellt dann alle um." },
+                { text: "Alle zwölf in einer Nacht", e: [0, 2, -4], folge: "Um vier Uhr früh sind alle Kassen angeschlossen. Um sechs öffnen die Läden.", merke: "alle" }
+              ] },
+            { wenn: function (m) { return m.ungetestet; }, zwischenfall: true, phase: "Betrieb", titel: "Drei Brötchen für 0,00 €",
+              text: "Am ersten Samstag rechnet die Kasse den Mengenrabatt falsch. Bis es jemand merkt, sind 600 Bons falsch, und ihr müsst alles nachbuchen.",
+              grund: "Spätfolge: Beim Testen wäre der Fehler nach fünf Minuten aufgefallen.", e: [-2800, -3, -7] },
+            { wenn: function (m) { return m.unsicher; }, chance: 0.5, glueck: "offen", zwischenfall: true, phase: "Betrieb", titel: "Jemand war an der Kasse",
+              text: "In Filiale 3 steht morgens auf dem Display: „Schönes Passwort!“ Gestohlen wurde nichts, aber ihr müsst alle Geräte prüfen und den Vorfall dokumentieren.",
+              grund: "Spätfolge: Das gemeinsame Passwort war bekannt und wurde nie geändert.", e: [-2000, -3, -7] },
+            { wenn: function (m) { return m.pdf; }, zwischenfall: true, phase: "Betrieb", titel: "Das Telefon steht nicht still",
+              text: "„Wie storniere ich?“ – „Wo ist der Kaffee?“ – „Das Ding piept!“ Zwei Leute aus deinem Team machen tagelang nur noch Telefondienst.",
+              grund: "Spätfolge: Niemand hat die 48 Seiten gelesen.", e: [-1000, -3, -2] }
+        ],
+        ende: function (m, s) {
+            var a = [];
+            if (s.quali >= 75) { a.push(["Frau Seidel, Verkäuferin", "„Ich sag’s ungern, aber die neue Kasse ist besser als die alte. Viel besser.“"]); }
+            else if (s.quali >= 50) { a.push(["Frau Seidel, Verkäuferin", "„Man gewöhnt sich dran. Beim Storno fluche ich noch.“"]); }
+            else { a.push(["Frau Seidel, Verkäuferin", "„Ich habe den alten Taschenrechner unter der Theke. Den brauche ich täglich.“"]); }
+            if (s.geld >= 7500) { a.push(["Geschäftsführer", "„Unter dem Budget geblieben? Das hatte ich noch nie. Sie rufe ich wieder an.“"]); }
+            else { a.push(["Geschäftsführer", "„Das Geld ist aufgebraucht. Für die zweite Version müssen wir erst einmal Brötchen verkaufen.“"]); }
+            if (s.zeit >= 12) { a.push(["Dein Entwicklungsteam", "„Zum ersten Mal fertig, bevor jemand nervös wird. Können wir das immer so machen?“"]); }
+            else { a.push(["Dein Entwicklungsteam", "„Wir sind am 30. November um 23 Uhr fertig geworden. Das steht auf keiner Rechnung.“"]); }
+            if (m.alle) { a.push(["Filialleiter", "„In der Umstellungsnacht habe ich kein Auge zugemacht. Bei Ihnen brannte auch noch Licht.“"]); }
+            if (m.offen) { a.push(["Eine Freundin aus der IT-Sicherheit", "„Baecker123 ist immer noch aktiv? Dann ist bisher nur nichts passiert.“"]); }
+            return a;
+        }
+    },
+    {
+        id: "halle", name: "Turnhalle in den Sommerferien", kurz: "Ein Gebäude von 1978, sechs Wochen, viele Handwerker.", rolle: "Du bist Bauleiterin oder Bauleiter.",
+        geld: 50000, zeit: 18, quali: 55,
+        einleitung: [
+            "Du arbeitest in einem Ingenieurbüro und leitest die Sanierung einer Schulturnhalle von 1978. Auftraggeber ist die Stadt. Das Dach tropft, der Boden ist stumpf, das Licht flackert.",
+            "<strong>Termin:</strong> Am ersten Schultag nach den Sommerferien haben 18 Klassen Sport. Abends warten fünf Vereine.",
+            "<strong>Geld:</strong> 490.000 € hat der Stadtrat beschlossen. 440.000 € sind verplant, <strong>50.000 € Reserve</strong> bleiben.",
+            "<strong>Zeit:</strong> Nach Plan seid ihr <strong>18 Tage vor Schulbeginn</strong> fertig. Das ist euer Puffer.",
+            "<strong>Qualität</strong> heißt hier: Wie sicher und wie gut nutzbar ist die Halle, und wie viele Jahre hält sie?"
+        ],
+        qualiWort: "Wie gut wird die Halle?",
+        krise: {
+            euroJeTag: 2600, euroJePunkt: 1250, tagInEuro: 4600, tagInPunkten: 3,
+            geldZeit: "Günstigere Angebote einholen und neu verhandeln. Das dauert.",
+            geldQuali: "Arbeiten streichen und einfacheres Material nehmen.",
+            zeitGeld: "Zusätzliche Kolonnen und Wochenendarbeit bezahlen.",
+            zeitQuali: "Arbeiten weglassen, die man von außen nicht sieht.",
+            qualiGeld: "Mangelhafte Teile von einer Fachfirma erneuern lassen.",
+            qualiZeit: "Die Baustelle anhalten und Mängel nacharbeiten.",
+            aus: "Die Stadt stoppt den Bau. Der Sportunterricht findet bis auf Weiteres im Stadtpark statt."
+        },
+        karten: [
+            { phase: "Planen", titel: "Wer bekommt den Auftrag?",
+              text: "Drei Firmen haben sich beworben. Die günstigste liegt weit unter den anderen. Dein Chef sagt: „Schau dir an, warum.“",
+              wissen: "Städte müssen Bauaufträge ausschreiben. Den Zuschlag bekommt das wirtschaftlichste Angebot, nicht automatisch das billigste. Auch Erfahrung und Termintreue dürfen zählen.",
+              optionen: [
+                { text: "Die günstigste Firma", e: [14000, 0, -7], folge: "Die Stadtkämmerin freut sich. Am ersten Tag kommen drei statt acht Leute.", merke: "billig" },
+                { text: "Die Firma aus der Region mit guten Referenzen", e: [-5000, 0, 8], folge: "Du kennst zwei ihrer Hallen. Beide sehen nach zehn Jahren noch gut aus." },
+                { text: "Die große Firma mit eigenen Leuten für alles", e: [-15000, 5, 8], folge: "Dach, Boden, Elektrik aus einer Hand. Keiner muss auf den anderen warten." }
+              ] },
+            { phase: "Planen", titel: "Was steckt unter dem alten Boden?",
+              text: "Das Gebäude ist von 1978. Aus dieser Zeit gibt es keine vollständigen Unterlagen mehr. Ein Labor könnte vor dem Start Proben nehmen.",
+              wissen: "In Gebäuden aus dieser Zeit findet man manchmal Asbest, zum Beispiel in Bodenklebern. Er darf nur von Fachfirmen entfernt werden. Seit 1993 ist Asbest in Deutschland verboten.",
+              optionen: [
+                { text: "Gründliche Untersuchung mit Proben aus allen Räumen", e: [-5000, -3, 4], folge: "Drei Tage lang passiert auf der Baustelle scheinbar nichts. Dann kommt der Laborbericht.", merke: "gruendlich" },
+                { text: "Zwei Stichproben", e: [-1500, -1, 1], folge: "Beide Proben sind unauffällig. Sie stammen allerdings nur aus der Umkleide.", merke: "stichprobe" },
+                { text: "Verzichten, es wird schon nichts sein", e: [0, 0, -2], folge: "Die Bagger können gleich anfangen.", merke: "keineprobe" }
+              ] },
+            { wenn: function (m) { return m.gruendlich; }, zwischenfall: true, phase: "Planen", titel: "Asbest im Kleber, rechtzeitig entdeckt",
+              text: "Im Kleber unter dem Hallenboden ist Asbest. Weil ihr es vor dem Start wisst, plant ihr die Fachfirma gleich ein. Am Dach kann parallel gearbeitet werden.",
+              grund: "Die Untersuchung hat das Problem nicht verhindert, aber billiger und kürzer gemacht.", e: [-7000, -1, 0] },
+            { wenn: function (m) { return m.stichprobe || m.keineprobe; }, zwischenfall: true, phase: "Umsetzen", titel: "Baustopp: Asbest im Kleber",
+              text: "Als der alte Boden schon halb herausgerissen ist, hält ein Arbeiter inne. Das Labor bestätigt: Asbest. Die Halle wird gesperrt, und eine Fachfirma muss kurzfristig kommen.",
+              grund: "Spätfolge: Vor dem Start wurde nicht gründlich untersucht.", e: [-15000, -6, -2] },
+            { phase: "Umsetzen", titel: "Ein Dach, durch das es tropft",
+              text: "Der Dachdecker zeigt dir Fotos. Drei Stellen sind undicht. „Flicken kann ich das. Aber in fünf Jahren sehen wir uns wieder.“",
+              wissen: "Öffentliche Gebäude werden über Jahrzehnte genutzt. Wer heute beim Dach spart, verschiebt die Kosten oft nur auf später.",
+              optionen: [
+                { text: "Das ganze Dach erneuern und dämmen", e: [-14000, -4, 13], folge: "Die nächsten 30 Jahre ist Ruhe, und die Heizkosten sinken." },
+                { text: "Die Hälfte erneuern, den Rest später", e: [-7000, -2, 6], folge: "Die schlimmste Seite ist neu. Auf den Rest legt ihr eine Schutzschicht." },
+                { text: "Nur die drei Stellen flicken", e: [0, 0, -5], folge: "In zwei Stunden erledigt. Du hoffst auf einen trockenen Sommer.", merke: "geflickt" }
+              ] },
+            { phase: "Umsetzen", titel: "Welcher Sportboden?",
+              text: "Die Sportlehrkräfte wünschen sich einen Boden, der beim Springen nachgibt. Der Vertreter hat Muster dabei, du darfst hüpfen.",
+              wissen: "Ein federnder Boden schont die Gelenke und verringert Verletzungen. Den Unterschied sieht man auf keinem Foto, man spürt ihn jeden Tag.",
+              optionen: [
+                { text: "Federnder Holzboden", e: [-12000, -3, 13], folge: "Der Volleyballverein fragt schon jetzt, wann er hineindarf." },
+                { text: "Kunststoffboden auf dünner Dämmung", e: [-3000, -1, 5], folge: "Ordentlich, pflegeleicht, unauffällig." },
+                { text: "Den einfachsten Belag, der zugelassen ist", e: [8000, 1, -8], folge: "Er erfüllt die Vorschrift. Nach der ersten Probestunde reibt sich eine Lehrerin die Knie." }
+              ] },
+            { phase: "Umsetzen", titel: "Der Estrich ist noch feucht",
+              text: "Unter dem Sportboden liegt frischer Estrich. Das Messgerät sagt: noch zu nass. Die Bodenleger stehen mit laufendem Motor vor der Tür.",
+              wissen: "Manche Vorgänge lassen sich kaum beschleunigen. Estrich trocknet über Wochen. Legt man zu früh einen Boden darauf, kann er sich wölben.",
+              optionen: [
+                { text: "Warten, bis er trocken ist", e: [0, -6, 4], folge: "Die Bodenleger fahren wieder. Du schaust jeden Morgen auf das Messgerät." },
+                { text: "Bautrockner aufstellen", e: [-5500, -2, 2], folge: "Zwölf Geräte dröhnen Tag und Nacht. Der Stromzähler dreht sich, der Estrich trocknet." },
+                { text: "Den Boden trotzdem verlegen", e: [0, 0, -3], folge: "Der Bodenleger lässt sich schriftlich geben, dass du das angeordnet hast.", merke: "feucht" }
+              ] },
+            { wenn: function (m) { return m.geflickt; }, chance: 0.5, glueck: "trocken", zwischenfall: true, phase: "Umsetzen", titel: "Sommergewitter",
+              text: "40 Liter Regen in einer Stunde. An einer vierten Stelle läuft das Wasser herein, genau auf die frisch verputzte Wand.",
+              grund: "Spätfolge: Das Dach wurde nur geflickt.", e: [-7000, -3, -6] },
+            { phase: "Umsetzen", titel: "Der Verein möchte klettern",
+              text: "Der größte Sportverein hat Mitglieder im Stadtrat. Er schlägt eine Kletterwand vor, „wenn die Halle sowieso zu ist“.",
+              wissen: "Auf dem Bau sind Änderungen nach dem Start besonders teuer, weil Pläne, Statik und Aufträge angepasst werden müssen.",
+              optionen: [
+                { text: "Kletterwand einbauen", e: [-9000, -3, 9], folge: "Der Statiker rechnet zwei Tage. Dann hängt die Wand, und die Zeitung kommt zum Fototermin." },
+                { text: "Nur die Befestigungen vorbereiten", e: [-1800, -1, 3], folge: "Die Wand kann später ohne Umbau dazukommen. Der Verein sammelt Spenden." },
+                { text: "Ablehnen", e: [0, 0, -2], folge: "Der Vereinsvorsitzende grüßt dich nicht mehr. Dein Plan bleibt, wie er ist." }
+              ] },
+            { phase: "Umsetzen", titel: "Wie kommt man hinein?",
+              text: "Am Eingang sind vier Stufen, die Duschen haben hohe Kanten. Ein Schüler der siebten Klasse sitzt im Rollstuhl und kam bisher nur durch den Hintereingang herein.",
+              wissen: "Bei öffentlichen Gebäuden ist Barrierefreiheit in der Regel vorgeschrieben. Wer davon abweicht, muss das begründen.",
+              optionen: [
+                { text: "Rampe und barrierefreie Duschen", e: [-8000, -3, 11], folge: "Auch der Seniorensport und Eltern mit Kinderwagen profitieren davon." },
+                { text: "Erst einmal nur die Rampe", e: [-3000, -1, 5], folge: "Alle kommen durch den Haupteingang. Die Duschen bleiben ein Problem." },
+                { text: "Auf die nächste Sanierung verschieben", e: [0, 0, -7], folge: "Du schreibst die Begründung. Wohl ist dir dabei nicht.", merke: "stufen" }
+              ] },
+            { phase: "Umsetzen", titel: "Die Maler kommen zu spät",
+              text: "Die Malerfirma hängt auf einer anderen Baustelle fest. Elektriker, Maler und Bodenleger wollen jetzt alle in derselben Woche in die Halle.",
+              wissen: "Auf dem Bau hat jede Firma ihren Platz in der Reihenfolge. Arbeiten alle gleichzeitig, geht es schneller, aber sie stehen sich im Weg.",
+              optionen: [
+                { text: "Samstagsarbeit bezahlen", e: [-6000, 3, 1], folge: "Mit Zuschlag geht es auch am Wochenende. Die Nachbarn hören es." },
+                { text: "Die Reihenfolge einhalten und warten", e: [0, -4, 2], folge: "Einer nach dem anderen, sauber und ruhig. Der Kalender rückt näher." },
+                { text: "Alle gleichzeitig hineinlassen", e: [0, 2, -5], folge: "Es ist laut, eng und schnell. Auf dem neuen Boden steht eine Leiter ohne Unterlage.", merke: "gedraenge" }
+              ] },
+            { wenn: function (m) { return m.feucht; }, zwischenfall: true, phase: "Umsetzen", titel: "Der Boden schlägt Wellen",
+              text: "Nach zwei Wochen wölbt sich der neue Boden an der Mittellinie. Ein Drittel muss wieder heraus, trocknen und neu verlegt werden.",
+              grund: "Spätfolge: Der Estrich war noch feucht, als der Boden verlegt wurde.", e: [-9000, -5, -9] },
+            { phase: "Abschluss", titel: "Das Licht",
+              text: "Die alten Leuchten flackern und brauchen viel Strom. Der Elektriker hat zwei Angebote für LED-Leuchten mitgebracht.",
+              wissen: "Teurere Technik kann sich über niedrigere Stromkosten bezahlt machen. Das Geld spart dann aber die Stadt in den nächsten Jahren, nicht dein Projekt.",
+              optionen: [
+                { text: "LED, die sich nach Tageslicht selbst regelt", e: [-7000, -1, 8], folge: "Gleichmäßiges Licht, kein Blenden beim Aufschlag, deutlich weniger Strom." },
+                { text: "Einfache LED-Leuchten", e: [-2500, 0, 4], folge: "Hell und sparsam. Reicht für den Unterricht." },
+                { text: "Alte Leuchten putzen und neue Röhren einsetzen", e: [1500, 0, -6], folge: "Es flackert jetzt seltener." }
+              ] },
+            { phase: "Abschluss", titel: "Die Abnahme",
+              text: "Ihr geht mit der Stadt durch die Halle. Auf der Liste stehen 31 Mängel: ein wackelndes Geländer, fehlende Fugen, Farbkleckse, eine Tür, die klemmt.",
+              wissen: "Mit der Abnahme übernimmt der Auftraggeber das Bauwerk. Vorher muss die Baufirma beweisen, dass alles stimmt. Danach muss der Auftraggeber beweisen, dass etwas nicht stimmt.",
+              optionen: [
+                { text: "Erst alle 31 Mängel beheben lassen", e: [-3500, -4, 9], folge: "Es dauert und kostet Aufsicht. Am Ende klemmt nichts mehr." },
+                { text: "Alles beheben, was die Sicherheit betrifft", e: [-1000, -1, 3], folge: "Das Geländer ist fest. Die Farbkleckse werden Geschichte schreiben." },
+                { text: "Unterschreiben und fertig", e: [0, 1, -8], folge: "Alle schütteln sich die Hände. Die Liste verschwindet in einem Ordner.", merke: "unterschrieben" }
+              ] },
+            { wenn: function (m) { return m.billig; }, zwischenfall: true, phase: "Abschluss", titel: "Die Firma ist nicht mehr erreichbar",
+              text: "Zwei Duschen laufen nicht ab. Die günstige Firma geht nicht mehr ans Telefon. Eine andere muss die Rohre noch einmal freilegen.",
+              grund: "Spätfolge: Du hast das billigste Angebot genommen.", e: [-8000, -3, -5] }
+        ],
+        ende: function (m, s) {
+            var a = [];
+            if (s.quali >= 75) { a.push(["Sportlehrerin", "„Ich unterrichte seit 20 Jahren. So eine Halle hatte ich noch nie.“"]); }
+            else if (s.quali >= 50) { a.push(["Sportlehrerin", "„Dicht, hell, benutzbar. Mehr hatte ich ehrlich gesagt nicht erwartet.“"]); }
+            else { a.push(["Sportlehrerin", "„Neu gestrichen ist sie. Den Rest merken die Kinder auch.“"]); }
+            if (s.geld >= 25000) { a.push(["Stadtkämmerin", "„" + euro(s.geld) + " bleiben übrig. Davon richten wir den Schulhof her.“"]); }
+            else { a.push(["Stadtkämmerin", "„Das Budget ist ausgeschöpft. Der Schulhof muss warten.“"]); }
+            if (s.zeit >= 9) { a.push(["Schulleiter", "„Die Halle war vor den Stundenplänen fertig. Das glaubt mir niemand.“"]); }
+            else { a.push(["Schulleiter", "„Am letzten Ferientag wurde noch gestrichen. Die ersten Klassen hatten bunte Turnschuhe.“"]); }
+            if (m.stufen) { a.push(["Der Schüler aus der Siebten", "„Neue Halle, alter Hintereingang. Schade.“"]); }
+            if (m.trocken) { a.push(["Dachdecker", "„Trockener Sommer, Glück gehabt. Ich speichere Ihre Nummer trotzdem.“"]); }
+            if (m.unterschrieben) { a.push(["Hausmeister", "„Das Geländer wackelt. Die Firma sagt, ich soll beweisen, dass es vorher schon so war.“"]); }
+            if (m.gedraenge) { a.push(["Bodenleger", "„Sehen Sie den Kratzer da? Das war die Leiter vom Elektriker.“"]); }
+            return a;
+        }
+    }
+    ];
+
+    var ZIELE = {
+        geld: ["Kosten", "Am Ende soll noch Geld übrig sein."],
+        zeit: ["Zeit", "Wir wollen ohne Hektik fertig werden."],
+        quali: ["Qualität", "Das Ergebnis soll richtig gut werden."]
+    };
+
+    // ---------- Spielstand ----------
+    var kiste = document.getElementById("pl");
+    var P = null;           // aktuelles Projekt
+    var s = null;           // Werte: geld, zeit, quali
+    var vor = null;         // Werte vor der letzten Änderung
+    var m = {};             // gemerkte Stichwörter
+    var nr = -1;            // Index der aktuellen Karte
+    var zaehler = 0;        // wievielte Entscheidung
+    var ziel = "quali";
+    var protokoll = [];
+    var krisen = 0;
+    var durchgaenge = [];
+
+    // ---------- Hilfsfunktionen ----------
+    function zahl(n) {
+        var t = String(Math.abs(n)), r = "";
+        while (t.length > 3) { r = "." + t.slice(-3) + r; t = t.slice(0, -3); }
+        return t + r;
+    }
+    function euro(n) { return (n < 0 ? "−" : "") + zahl(n) + " €"; }
+    function tage(n) { return (n < 0 ? "−" : "") + Math.abs(n) + (Math.abs(n) === 1 ? " Tag" : " Tage"); }
+    function kopie(w) { return { geld: w.geld, zeit: w.zeit, quali: w.quali }; }
+    function grenze(w, a, b) { return Math.max(a, Math.min(b, w)); }
+    function entscheidungen() {
+        var n = 0;
+        for (var i = 0; i < P.karten.length; i++) { if (!P.karten[i].zwischenfall) { n++; } }
+        return n;
+    }
+    function bekannt(e) {
+        var t = [];
+        if (e[0] < 0) { t.push("kostet " + euro(-e[0])); }
+        if (e[0] > 0) { t.push("spart " + euro(e[0])); }
+        if (e[1] < 0) { t.push("kostet " + tage(-e[1])); }
+        if (e[1] > 0) { t.push("spart " + tage(e[1])); }
+        if (t.length === 0) { return "kostet weder Geld noch Zeit"; }
+        return t.join(" | ");
+    }
+    function marken(e) {
+        var h = '<ul class="pl-marken">';
+        function marke(text, w, wert) {
+            h += '<li class="' + (w > 0 ? "plus" : (w < 0 ? "minus" : "")) + '">' + text + ": " + (w === 0 ? "unverändert" : (w > 0 ? "+" : "") + wert) + "</li>";
+        }
+        marke("Geld", e[0], euro(e[0]));
+        marke("Zeit", e[1], tage(e[1]));
+        marke("Qualität", e[2], (e[2] < 0 ? "−" : "") + Math.abs(e[2]));
+        return h + "</ul>";
+    }
+
+    // Werte ändern und ins Protokoll schreiben
+    function wende(e, titel, wahl) {
+        vor = kopie(s);
+        s.geld += e[0];
+        s.zeit += e[1];
+        s.quali = grenze(s.quali + e[2], 0, 100);
+        protokoll.push({ titel: titel, wahl: wahl, vor: kopie(vor), nach: kopie(s) });
+        return [s.geld - vor.geld, s.zeit - vor.zeit, s.quali - vor.quali];
+    }
+
+    // ---------- Anzeige: Dreieck und Balken ----------
+    function anteil(w) {
+        return {
+            geld: grenze(w.geld / (P.geld * 1.5), 0.03, 1),
+            zeit: grenze(w.zeit / (P.zeit * 1.5), 0.03, 1),
+            quali: grenze(w.quali / 100, 0.03, 1)
+        };
+    }
+    function dreieck(a) {
+        // Mittelpunkt (110, 112), Ecken: Qualität oben, Kosten links unten, Zeit rechts unten
+        var R = 84;
+        return (110) + "," + (112 - R * a.quali).toFixed(1) + " " +
+            (110 - R * 0.866 * a.geld).toFixed(1) + "," + (112 + R * 0.5 * a.geld).toFixed(1) + " " +
+            (110 + R * 0.866 * a.zeit).toFixed(1) + "," + (112 + R * 0.5 * a.zeit).toFixed(1);
+    }
+    function standHtml() {
+        var a = anteil(s), h = '<div class="pl-stand"><svg viewBox="0 0 220 186" role="img" aria-label="Dreieck mit den Ecken Qualität, Kosten und Zeit: je weiter die Fläche in eine Ecke reicht, desto besser steht es dort">';
+        for (var i = 1; i <= 3; i++) {
+            h += '<polygon class="pl-netz" points="' + dreieck({ geld: i / 3, zeit: i / 3, quali: i / 3 }) + '"/>';
+        }
+        h += '<polygon class="pl-flaeche" points="' + dreieck(a) + '"/>';
+        if (vor) { h += '<polygon class="pl-vorher" points="' + dreieck(anteil(vor)) + '"/>'; }
+        h += '<text class="pl-ecke" x="110" y="20">Qualität</text><text class="pl-ecke" x="34" y="174">Kosten</text><text class="pl-ecke" x="186" y="174">Zeit</text></svg>';
+        function balken(name, text, teil, knapp) {
+            h += '<div class="pl-wert"><div class="pl-wert-kopf"><span>' + name + "</span><b>" + text + '</b></div><div class="pl-balken"><i class="' + (knapp ? "knapp" : "") + '" style="width:' + Math.round(teil * 100) + '%"></i></div></div>';
+        }
+        balken("Geldreserve", euro(s.geld), a.geld, s.geld < P.geld * 0.25);
+        balken("Zeitpuffer", tage(s.zeit), a.zeit, s.zeit < P.zeit * 0.25);
+        balken("Qualität", s.quali + " von 100", a.quali, s.quali < 35);
+        h += '<p class="klab-klein" style="margin:.6em 0 0">Qualität: ' + P.qualiWort + "<br>Dein Ziel: " + ZIELE[ziel][0] + "</p></div>";
+        return h;
+    }
+    function zeichne(inhalt) {
+        kiste.innerHTML = '<div class="pl-spiel">' + standHtml() + '<div class="pl-karte" aria-live="polite">' + inhalt + "</div></div>";
+        oben();
+    }
+    // Nach einem Klick den Anfang des Spiels zeigen, falls er aus dem Bild gerutscht ist
+    function oben() {
+        var y = kiste.getBoundingClientRect().top;
+        if (y < 110) { window.scrollBy(0, y - 120); }
+    }
+    function klick(auswahl, aktion) {
+        var k = kiste.querySelectorAll(auswahl);
+        for (var i = 0; i < k.length; i++) {
+            k[i].addEventListener("click", function () { aktion(this.getAttribute("data-i")); });
+        }
+    }
+
+    // ---------- Start: Projekt wählen, Lage lesen ----------
+    function auswahl() {
+        var h = '<div class=pl-titel role=heading aria-level=3>Welches Projekt übernimmst du?</div><div class="pl-auswahl">';
+        for (var i = 0; i < PROJEKTE.length; i++) {
+            h += '<button type="button" class="pl-projekt" data-i="' + i + '"><strong>' + PROJEKTE[i].name + "</strong>" + PROJEKTE[i].kurz + '<span class="pl-rolle">' + PROJEKTE[i].rolle + "</span></button>";
+        }
+        kiste.innerHTML = h + "</div>" + durchgangHtml();
+        oben();
+        klick(".pl-projekt", function (i) { einleitung(PROJEKTE[i]); });
+    }
+    function einleitung(projekt) {
+        P = projekt;
+        var h = "<div class=pl-titel role=heading aria-level=3>" + P.name + "</div>", k;
+        for (var i = 0; i < P.einleitung.length; i++) { h += "<p>" + P.einleitung[i] + "</p>"; }
+        h += "<p><strong>Was soll am Ende auf jeden Fall stimmen?</strong> Wähle dein Ziel, dann geht es los.</p><div class=\"pl-priori\">";
+        for (k in ZIELE) {
+            h += '<button type="button" class="pl-option pl-ziel" data-i="' + k + '"><strong>' + ZIELE[k][0] + "</strong>" + ZIELE[k][1] + "</button>";
+        }
+        kiste.innerHTML = h + '</div><div class="pl-knoepfe"><button type="button" class="pl-neben pl-zurueck">Anderes Projekt</button></div>';
+        oben();
+        klick(".pl-ziel", function (z) { ziel = z; start(); });
+        klick(".pl-zurueck", auswahl);
+    }
+    function start() {
+        s = { geld: P.geld, zeit: P.zeit, quali: P.quali };
+        vor = null; m = {}; nr = -1; zaehler = 0; protokoll = []; krisen = 0;
+        naechste();
+    }
+
+    // ---------- Karten ----------
+    function naechste() {
+        if (pruefeKrise()) { return; }
+        nr++;
+        if (nr >= P.karten.length) { ende(false); return; }
+        var k = P.karten[nr];
+        if (k.wenn && !k.wenn(m)) { naechste(); return; }
+        if (k.chance && Math.random() >= k.chance) {
+            if (k.glueck) { m[k.glueck] = true; }
+            naechste(); return;
+        }
+        if (!k.zwischenfall) { zaehler++; }
+        if (k.optionen) { frage(k); } else { ereignis(k); }
+    }
+    function kopfHtml(k) {
+        return '<div class="pl-kopf"><span>' + P.name + " | " + k.phase + "</span><span>" +
+            (k.zwischenfall ? "" : "Entscheidung " + zaehler + " von " + entscheidungen()) + "</span></div>" +
+            (k.zwischenfall ? '<span class="pl-label">Zwischenfall</span>' : "") + "<div class=pl-titel role=heading aria-level=3>" + k.titel + "</div><p>" + k.text + "</p>";
+    }
+    function frage(k) {
+        var h = kopfHtml(k);
+        vor = null;
+        if (k.grund) { h += '<div class="pl-wissen">' + k.grund + "</div>"; }
+        if (k.wissen) { h += '<div class="pl-wissen"><strong>Gut zu wissen:</strong> ' + k.wissen + "</div>"; }
+        h += '<div class="pl-optionen">';
+        for (var i = 0; i < k.optionen.length; i++) {
+            h += '<button type="button" class="pl-option" data-i="' + i + '"><strong>' + k.optionen[i].text + '</strong><span class="pl-bekannt">' + bekannt(k.optionen[i].e) + "</span></button>";
+        }
+        zeichne(h + "</div>");
+        klick(".pl-option", function (i) { gewaehlt(k, k.optionen[i]); });
+    }
+    function gewaehlt(k, o) {
+        var e = o.e, text = "<p>" + o.folge + "</p>";
+        if (o.merke) { m[o.merke] = true; }
+        if (o.zufall) {
+            var z = Math.random() < o.zufall.p ? o.zufall.gut : o.zufall.schlecht;
+            e = [e[0] + z.e[0], e[1] + z.e[1], e[2] + z.e[2]];
+            text += "<p>" + z.text + "</p>";
+        }
+        var d = wende(e, k.titel, o.text);
+        zeichne(kopfKurz(k) + '<div class="pl-folge"><p><strong>Deine Wahl: ' + o.text + "</strong></p>" + text + marken(d) + "</div>" + weiterHtml());
+        klick(".pl-weiter", naechste);
+    }
+    function kopfKurz(k) {
+        return '<div class="pl-kopf"><span>' + P.name + " | " + k.phase + "</span><span>" +
+            (k.zwischenfall ? "" : "Entscheidung " + zaehler + " von " + entscheidungen()) + "</span></div><div class=pl-titel role=heading aria-level=3>" + k.titel + "</div>";
+    }
+    function ereignis(k) {
+        var d = wende(k.e, k.titel, "Zwischenfall");
+        zeichne(kopfHtml(k) + '<div class="pl-folge"><p>' + k.grund + "</p>" + marken(d) + "</div>" + weiterHtml());
+        klick(".pl-weiter", naechste);
+    }
+    function weiterHtml() {
+        return '<p class="klab-klein">Vergleiche im Dreieck: gestrichelt = davor, blau = jetzt.</p><div class="pl-knoepfe"><button type="button" class="pl-haupt pl-weiter">Weiter</button></div>';
+    }
+
+    // ---------- Krise: Eine Ecke ist überzogen, eine andere muss bezahlen ----------
+    function pruefeKrise() {
+        var K = P.krise, o = [], titel, text, fehlt;
+        if (s.geld < 0) {
+            fehlt = -s.geld + Math.round(P.geld * 0.3 / 10) * 10;
+            titel = "Krise: Das Geld ist alle";
+            text = "Es fehlen " + euro(-s.geld) + ". Ohne Geld geht es nicht weiter. Was gibst du dafür her?";
+            o.push({ text: K.geldZeit, e: [fehlt, -Math.ceil(fehlt / K.euroJeTag), 0] });
+            o.push({ text: K.geldQuali, e: [fehlt, 0, -Math.ceil(fehlt / K.euroJePunkt)] });
+        } else if (s.zeit < 0) {
+            fehlt = -s.zeit + Math.round(P.zeit * 0.2);
+            titel = "Krise: Der Termin ist in Gefahr";
+            text = "Ihr liegt " + tage(-s.zeit) + " hinter dem Plan. Der Termin lässt sich nicht verschieben. Was gibst du dafür her?";
+            o.push({ text: K.zeitGeld, e: [-fehlt * K.tagInEuro, fehlt, 0] });
+            o.push({ text: K.zeitQuali, e: [0, fehlt, -fehlt * K.tagInPunkten] });
+        } else if (s.quali < 20) {
+            fehlt = 30 - s.quali;
+            titel = "Krise: So kann das nicht bleiben";
+            text = "Die Qualität ist so schlecht, dass das Projekt auf der Kippe steht. Womit besserst du nach?";
+            o.push({ text: K.qualiGeld, e: [-Math.ceil(fehlt * K.euroJePunkt * 1.5 / 10) * 10, 0, fehlt] });
+            o.push({ text: K.qualiZeit, e: [0, -Math.ceil(fehlt / K.tagInPunkten * 1.5), fehlt] });
+        } else { return false; }
+
+        var moeglich = 0, h, i;
+        krisen++;
+        vor = null;
+        h = '<div class="pl-kopf"><span>' + P.name + '</span></div><div class=pl-titel role=heading aria-level=3>' + titel + "</div><p>" + text + '</p><div class="pl-optionen">';
+        for (i = 0; i < o.length; i++) {
+            // Eine Lösung zählt nur, wenn sie nicht sofort die nächste Ecke überzieht
+            o[i].geht = (o[i].e[0] >= 0 || s.geld + o[i].e[0] >= 0) && (o[i].e[1] >= 0 || s.zeit + o[i].e[1] >= 0) && (o[i].e[2] >= 0 || s.quali + o[i].e[2] >= 20);
+            if (o[i].geht) { moeglich++; }
+            h += '<button type="button" class="pl-option" data-i="' + i + '"' + (o[i].geht ? "" : " disabled") + "><strong>" + o[i].text + '</strong><span class="pl-bekannt">' +
+                bekanntKrise(o[i].e) + (o[i].geht ? "" : " – dafür reicht es nicht mehr") + "</span></button>";
+        }
+        h += "</div>";
+        if (moeglich === 0) { h += '<div class="pl-knoepfe"><button type="button" class="pl-haupt pl-aus">Weiter</button></div>'; }
+        zeichne(h);
+        klick(".pl-option", function (j) {
+            var d = wende(o[j].e, titel, o[j].text);
+            zeichne('<div class="pl-kopf"><span>' + P.name + '</span></div><div class=pl-titel role=heading aria-level=3>' + titel + '</div><div class="pl-folge krise"><p><strong>Deine Wahl: ' + o[j].text + "</strong></p>" + marken(d) + "</div>" + weiterHtml());
+            klick(".pl-weiter", naechste);
+        });
+        klick(".pl-aus", function () { ende(true); });
+        return true;
+    }
+    function bekanntKrise(e) {
+        var t = [];
+        if (e[0] > 0) { t.push("bringt " + euro(e[0])); }
+        if (e[1] > 0) { t.push("bringt " + tage(e[1])); }
+        if (e[2] > 0) { t.push("bringt " + e[2] + " Punkte Qualität"); }
+        if (e[0] < 0) { t.push("kostet " + euro(-e[0])); }
+        if (e[1] < 0) { t.push("kostet " + tage(-e[1])); }
+        if (e[2] < 0) { t.push("kostet " + (-e[2]) + " Punkte Qualität"); }
+        return t.join(" | ");
+    }
+
+    // ---------- Ende ----------
+    function stufe(k) {
+        var w = s[k];
+        if (k === "quali") { return w >= 75 ? 2 : (w >= 45 ? 1 : 0); }
+        var teil = w / P[k];
+        return teil >= 0.5 ? 2 : (teil >= 0.1 ? 1 : 0);
+    }
+    function ende(abbruch) {
+        var h, i, st, WORT = ["auf der Strecke geblieben", "gerade so gehalten", "gut gehalten"];
+        vor = { geld: P.geld, zeit: P.zeit, quali: P.quali };
+        durchgaenge.push({ name: P.name, ziel: ZIELE[ziel][0], geld: s.geld, zeit: s.zeit, quali: s.quali, krisen: krisen, abbruch: abbruch });
+        h = '<div class="pl-kopf"><span>' + P.name + " | Rückblick</span></div>";
+        if (abbruch) {
+            h += "<div class=pl-titel role=heading aria-level=3>Das Projekt ist gescheitert</div><div class=\"pl-folge krise\"><p>" + P.krise.aus + "</p></div><p>Im Protokoll siehst du, ab wann es eng wurde.</p>";
+        } else {
+            h += "<div class=pl-titel role=heading aria-level=3>Geschafft. Und wie war es?</div><ul class=\"pl-stimmen\">";
+            st = P.ende(m, s);
+            for (i = 0; i < st.length; i++) { h += "<li><b>" + st[i][0] + "</b>" + st[i][1] + "</li>"; }
+            h += "</ul><p><strong>Dein Ziel war " + ZIELE[ziel][0] + ":</strong> " + WORT[stufe(ziel)] + ".</p><ul>";
+            for (i in ZIELE) {
+                h += "<li>" + ZIELE[i][0] + ": " + WORT[stufe(i)] + " (" + (i === "geld" ? euro(s.geld) + " Reserve übrig" : (i === "zeit" ? tage(s.zeit) + " Puffer übrig" : s.quali + " von 100")) + ")</li>";
+            }
+            h += "</ul><p>" + (krisen === 0 ? "Du bist ohne Krise durchgekommen." : "Krisen unterwegs: " + krisen + ".") + "</p>";
+        }
+        h += '<p class="klab-klein">Gut gehalten heißt: mindestens die Hälfte der Reserve oder des Puffers ist übrig, bei der Qualität mindestens 75 von 100. Im Dreieck: gestrichelt = Start, blau = Ende.</p><div class="pl-knoepfe"><button type="button" class="pl-haupt pl-nochmal">Dieses Projekt noch einmal</button><button type="button" class="pl-neben pl-anderes">Anderes Projekt</button></div>';
+        zeichne(h);
+        kiste.insertAdjacentHTML("beforeend", protokollHtml() + durchgangHtml());
+        klick(".pl-nochmal", function () { einleitung(P); });
+        klick(".pl-anderes", auswahl);
+    }
+    function protokollHtml() {
+        var h = '<div class="pl-titel unten" role="heading" aria-level="3">Protokoll: alle Entscheidungen, davor → danach</div><div class="pl-tabelle"><table><thead><tr><th>Worum ging es?</th><th>Deine Wahl</th><th>Geldreserve</th><th>Zeitpuffer</th><th>Qualität</th></tr></thead><tbody>';
+        for (var i = 0; i < protokoll.length; i++) {
+            var z = protokoll[i];
+            h += "<tr><td>" + z.titel + "</td><td>" + z.wahl + "</td><td>" + euro(z.vor.geld) + " → " + euro(z.nach.geld) + "</td><td>" + tage(z.vor.zeit) + " → " + tage(z.nach.zeit) + "</td><td>" + z.vor.quali + " → " + z.nach.quali + "</td></tr>";
+        }
+        return h + "</tbody></table></div>";
+    }
+    function durchgangHtml() {
+        if (durchgaenge.length === 0) { return ""; }
+        var h = '<div class="pl-titel unten" role="heading" aria-level="3">Deine Durchgänge</div><div class="pl-tabelle"><table><thead><tr><th>Projekt</th><th>Ziel</th><th>Geldreserve</th><th>Zeitpuffer</th><th>Qualität</th><th>Krisen</th></tr></thead><tbody>';
+        for (var i = 0; i < durchgaenge.length; i++) {
+            var d = durchgaenge[i];
+            h += "<tr><td>" + d.name + (d.abbruch ? " (gescheitert)" : "") + "</td><td>" + d.ziel + "</td><td>" + euro(d.geld) + "</td><td>" + tage(d.zeit) + "</td><td>" + d.quali + "</td><td>" + d.krisen + "</td></tr>";
+        }
+        return h + "</tbody></table></div>";
+    }
+
+    auswahl();
+})();
+</script>
