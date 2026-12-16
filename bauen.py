@@ -127,6 +127,8 @@ def kapitel_nummern(b):
     for k, a in zip(b["kapitel"], anf):
         if k.get("nr"):
             k["nr_anzeige"] = k["nr"]
+        elif k.get("ohne_nr"):      # Themennummern nicht fortlaufend
+            k["nr_anzeige"] = ""
         elif eindeutig:
             k["nr_anzeige"] = a
         else:
@@ -135,6 +137,12 @@ def kapitel_nummern(b):
 
 
 # ---------------------------------------------------------------------------
+def paket_marke(k, t):
+    """Arbeitspaket zum Thema („pakete“ beim Kapitel in bereich.json)."""
+    text = k.get("pakete", {}).get(t["slug"])
+    return f' <span class="marke-klein m-paket">{e(text)}</span>' if text else ""
+
+
 def seitenleiste(bereiche, root, aktiv_bereich=None, aktiv_thema=None):
     z = ['<nav class="leiste" id="leiste" aria-label="Lernbereiche">',
          '<div class="suche">' + SVG_LUPE + '<input type="search" id="filter" placeholder="Thema suchen …" aria-label="Thema suchen"></div>',
@@ -153,7 +161,7 @@ def seitenleiste(bereiche, root, aktiv_bereich=None, aktiv_thema=None):
             for t in k["themen_meta"]:
                 cls = ' class="aktiv" aria-current="page"' if t is aktiv_thema else ""
                 z.append(f'<li><a{cls} href="{root}{b["slug"]}/{t["slug"]}/index.html">'
-                         f'<span class="t-nr">{e(t["nr"])}</span> {e(t["titel"])}</a></li>')
+                         f'<span class="t-nr">{e(t["nr"])}</span> {e(t["titel"])}{paket_marke(k, t)}</a></li>')
             z.append("</ul></details>")
         z.append("</div></details>")
     z.append("</nav>")
@@ -467,7 +475,7 @@ def bereichseite(kurs, bereiche, b):
                              for s in t["seiten"][1:] if not s.get("versteckt"))
             schl = " ".join(k for _, eintraege in themen_ziele(b, t) for k, _ in eintraege)
             stand = f' data-ziele="{schl}"' if schl else ""
-            teile.append(f'<li{stand}><a href="{t["slug"]}/index.html"><span class="t-nr">{e(t["nr"])}</span> {e(t["titel"])}</a>{marken}</li>')
+            teile.append(f'<li{stand}><a href="{t["slug"]}/index.html"><span class="t-nr">{e(t["nr"])}</span> {e(t["titel"])}</a>{paket_marke(k, t)}{marken}</li>')
         teile.append("</ul></details>")
     teile.append(lehrplan_uebersicht(b))
     return geruest(kurs, bereiche, root, f'{b["nr"]} {b["titel"]}', "\n".join(teile), aktiv_bereich=b)
