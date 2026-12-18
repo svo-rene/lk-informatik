@@ -37,6 +37,9 @@ KURZLINKS = {
 # Lernspiel Pythonia (eigenes Repo) wird als Kopie unter /pythonia/ mit ausgeliefert,
 # damit im Unterricht nur die Schuladresse zu sehen ist.
 PYTHONIA = os.path.join(HIER, "..", "..", "..", "..", "pythonia")
+# Weihnachts-Escape Physik 7 (14.12.2026): Rätsel 4 "Wichtelwerkstatt" für die iPads unter
+# informatikinschule.de/weihnachten (und wie bisher /wichtel) – die Datei liegt im Physikkurs, hier wird sie nur mitkopiert.
+WICHTEL = os.path.join(HIER, "..", "..", "..", "PHY", "7_physik", "lehrer", "escape-wichtelwerkstatt.html")
 
 # Schnellzugriff oben rechts in der Kopfzeile (Text, Adresse, Tooltip)
 SCHNELLZUGRIFF = [
@@ -786,6 +789,13 @@ def bauen():
                  '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">'
                  f'<meta http-equiv="refresh" content="0; url=../{ziel_seite}"><meta name="robots" content="noindex">'
                  f'<title>Weiterleitung</title></head><body><p><a href="../{ziel_seite}">Weiter</a></p></body></html>')
+    if os.path.isfile(WICHTEL):
+        for ziel in ("weihnachten", "wichtel"):
+            os.makedirs(os.path.join(SITE, ziel), exist_ok=True)
+            shutil.copy2(WICHTEL, os.path.join(SITE, ziel, "index.html"))
+        print("Wichtelwerkstatt nach weihnachten/ und wichtel/ kopiert.")
+    else:
+        print("Hinweis: Wichtelwerkstatt nicht gefunden –", WICHTEL)
     anzahl = 5
     for b in bereiche:
         quelle = os.path.join(INHALT, b["slug"])

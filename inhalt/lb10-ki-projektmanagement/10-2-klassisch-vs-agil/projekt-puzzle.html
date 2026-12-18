@@ -1,22 +1,54 @@
 <style>
     /* nur für das Spiel „Projekt-Puzzle“ auf dieser Seite */
-    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    #pp { --bg: #1e293b; --bg-weich: #273449; --text: #e2e8f0; --text-2: #9aa9bf; --linie: #34435a; --linie-stark: #4a5b75; --akzent: #3b82f6;
+          position: relative; background: #0f172a; color: var(--text); border-radius: 12px; margin: 1.2rem 0; display: flex; flex-direction: column;
+          min-height: 760px; font-size: 15px; line-height: 1.4; }
+    #pp:fullscreen { border-radius: 0; margin: 0; height: 100vh; font-size: 17px; }
+    #pp .pp-top { display: flex; align-items: center; gap: 0.5em 1.2em; flex-wrap: wrap; padding: 0.55em 1em; background: #1e293b; border-bottom: 1px solid var(--linie); border-radius: 12px 12px 0 0; flex: none; }
+    #pp:fullscreen .pp-top { border-radius: 0; }
+    #pp.gross { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 100000; border-radius: 0; margin: 0; font-size: 17px; }
+    #pp.gross .pp-top, #pp.gross .pp-fuss { border-radius: 0; }
+    #pp.gross .pp-buehne { min-height: 0; }
+    .pp-logo { font-weight: 800; font-size: 1.1em; }
+    .pp-logo span { color: var(--akzent); }
+    .pp-levelwahl { display: flex; gap: 0.35em; flex-wrap: wrap; }
+    .pp-rechts { margin-left: auto; display: flex; gap: 0.35em; }
+    #pp .pp-top button { font: inherit; font-size: 0.92em; cursor: pointer; background: #273449; color: var(--text); border: 1px solid var(--linie-stark); border-radius: 8px; padding: 0.3em 0.8em; }
+    #pp .pp-top button:hover { border-color: var(--akzent); }
+    #pp .pp-top button.an { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+    #pp .pp-top button .ok { color: #22c55e; font-weight: 700; }
+    #pp .pp-top button.an .ok { color: #fff; }
+    .pp-buehne { flex: 1; overflow: auto; padding: 0.9em 1.1em; }
+    #pp:fullscreen .pp-buehne { min-height: 0; }
+    .pp-level[hidden] { display: none; }
+    .pp-auftrag { background: rgba(59, 130, 246, 0.12); border-left: 4px solid var(--akzent); border-radius: 8px; padding: 0.6em 0.9em; margin-bottom: 0.8em; }
+    .pp-auftrag .pp-ltitel { font-size: 1.35em; font-weight: 700; margin: 0 0 0.25em; }
+    .pp-auftrag p { margin: 0.3em 0; }
+    .pp-fuss { display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; padding: 0.6em 1em; border-top: 1px solid var(--linie); background: #1e293b; border-radius: 0 0 12px 12px; flex: none; }
+    #pp:fullscreen .pp-fuss { border-radius: 0; }
+    .pp-fuss span { color: var(--text-2); font-size: 0.9em; }
+    #pp .pp-fuss button { font: inherit; cursor: pointer; border-radius: 8px; padding: 0.45em 1.2em; background: var(--akzent); color: #fff; border: 1px solid var(--akzent); font-weight: 700; margin-left: auto; }
+    #pp .pp-fuss button:disabled { background: #273449; border-color: var(--linie-stark); color: var(--text-2); font-weight: 400; cursor: default; }
+
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 0.6rem 0; background: var(--bg-weich, #f8f9fb); }
     .klab-zeile { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; margin: 0.5em 0; }
-    .klab button { font: inherit; font-size: 0.95rem; padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: var(--akzent, #1d4ed8); cursor: pointer; }
+    .klab button { font: inherit; font-size: 0.95em; padding: 0.3em 0.8em; border: 1px solid var(--akzent, #1d4ed8); border-radius: 6px; background: var(--bg, #fff); color: #93c5fd; cursor: pointer; }
     .klab button.an { background: var(--akzent, #1d4ed8); color: #fff; }
     .klab button:disabled { opacity: 0.45; cursor: default; }
     .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
     .klab-spalten > div { flex: 1 1 17em; min-width: 0; }
     .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.4em; }
-    .klab-meldung.rot { border-left-color: #b91c1c; }
-    .klab-meldung.gruen { border-left-color: #15803d; }
-    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .klab-meldung.rot { border-left-color: #ef4444; }
+    .klab-meldung.gruen { border-left-color: #22c55e; }
+    .klab-klein { font-size: 0.9em; color: var(--text-2, #555); }
+    #pp strong { color: inherit; }
 
-    /* Stufe 1: Karten */
+    /* Level 1: Karten */
     .pp-karten { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0.5em 0; }
     .klab button.pp-karte { text-align: left; color: var(--text, #222); border-color: var(--linie-stark, #c9ced8); padding: 0.4em 0.7em; max-width: 100%; }
-    .klab button.pp-karte strong { display: block; color: var(--akzent, #1d4ed8); }
-    .klab button.pp-karte.falsch { border-color: #b91c1c; background: rgba(185, 28, 28, 0.12); }
+    .klab button.pp-karte:hover { border-color: var(--akzent); }
+    .klab button.pp-karte strong { display: block; color: #93c5fd; }
+    .klab button.pp-karte.falsch { border-color: #ef4444; background: rgba(239, 68, 68, 0.15); }
     .pp-folge { margin: 0.4em 0; padding-left: 1.6em; }
     .pp-folge li { margin: 0.15em 0; }
 
@@ -25,69 +57,84 @@
     .pp-zeile { display: flex; height: 34px; }
     .pp-zeile.kopf { height: 22px; }
     .pp-name { flex: 0 0 8.2em; width: 8.2em; position: sticky; left: 0; z-index: 3; background: var(--bg, #fff); border-right: 1px solid var(--linie-stark, #c9ced8); border-bottom: 1px solid var(--linie, #e2e2e2); font-size: 0.78rem; line-height: 1.15; padding: 2px 4px; display: flex; align-items: center; overflow: hidden; }
-    .pp-zeile.betroffen .pp-name { font-weight: 700; color: #b91c1c; }
+    .pp-zeile.betroffen .pp-name { font-weight: 700; color: #f87171; }
     .pp-spur { position: relative; flex: 0 0 auto; border-bottom: 1px solid var(--linie, #e2e2e2); background-image: repeating-linear-gradient(to right, transparent 0, transparent 21px, var(--linie, #e2e2e2) 21px, var(--linie, #e2e2e2) 22px); }
     .pp-tag { position: absolute; top: 3px; width: 22px; text-align: center; font-size: 0.68rem; color: var(--text-2, #555); }
     .pp-balken { position: absolute; top: 6px; height: 22px; border-radius: 4px; background: var(--akzent, #1d4ed8); color: #fff; font-size: 0.72rem; line-height: 22px; text-align: center; overflow: hidden; z-index: 2; box-sizing: border-box; }
     .pp-balken.beweglich { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
-    .pp-balken.gewaehlt { outline: 2px solid var(--text, #222); outline-offset: 1px; }
-    .pp-balken.kritisch { background: #b91c1c; }
-    .pp-puffer { position: absolute; top: 11px; height: 12px; border-radius: 0 4px 4px 0; background: var(--akzent, #1d4ed8); opacity: 0.25; z-index: 1; }
-    .pp-fest { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed #15803d; z-index: 1; }
-    .pp-raute { position: absolute; top: 10px; width: 12px; height: 12px; background: #b45309; transform: rotate(45deg); z-index: 3; }
+    .pp-balken.gewaehlt { outline: 2px solid #fff; outline-offset: 1px; }
+    .pp-balken.kritisch { background: #dc2626; }
+    .pp-puffer { position: absolute; top: 11px; height: 12px; border-radius: 0 4px 4px 0; background: var(--akzent, #1d4ed8); opacity: 0.35; z-index: 1; }
+    .pp-fest { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed #22c55e; z-index: 1; }
+    .pp-raute { position: absolute; top: 10px; width: 12px; height: 12px; background: #f59e0b; transform: rotate(45deg); z-index: 3; }
     .pp-legende { display: flex; flex-wrap: wrap; gap: 0.3em 1.1em; font-size: 0.82rem; color: var(--text-2, #555); }
     .pp-legende span { display: inline-flex; align-items: center; gap: 0.35em; }
     .pp-legende i { display: inline-block; width: 16px; height: 10px; border-radius: 2px; background: var(--akzent, #1d4ed8); }
-    .pp-legende i.k { background: #b91c1c; }
-    .pp-legende i.p { opacity: 0.25; }
-    .pp-legende i.r { width: 9px; height: 9px; background: #b45309; transform: rotate(45deg); border-radius: 0; }
-    .pp-legende i.f { width: 0; height: 12px; background: none; border-left: 2px dashed #15803d; border-radius: 0; }
+    .pp-legende i.k { background: #dc2626; }
+    .pp-legende i.p { opacity: 0.35; }
+    .pp-legende i.r { width: 9px; height: 9px; background: #f59e0b; transform: rotate(45deg); border-radius: 0; }
+    .pp-legende i.f { width: 0; height: 12px; background: none; border-left: 2px dashed #22c55e; border-radius: 0; }
     .pp-stand { font-weight: 600; }
 
-    /* Stufe 3 */
-    .pp-ereignis { border: 2px solid #b45309; border-radius: 8px; background: var(--bg, #fff); padding: 0.6em 0.9em; margin: 0.6em 0; }
-    .pp-ereignis strong { color: #b45309; }
+    /* Level 3 */
+    .pp-ereignis { border: 2px solid #f59e0b; border-radius: 8px; background: var(--bg, #fff); padding: 0.6em 0.9em; margin: 0.6em 0; }
+    .pp-ereignis strong { color: #fbbf24 !important; }
     .pp-wahl { display: flex; flex-direction: column; gap: 0.45em; margin: 0.5em 0; }
-    .klab .pp-wahl button { text-align: left; }
+    .klab .pp-wahl button { text-align: left; color: var(--text); }
     .pp-dreieck { max-width: 300px; width: 100%; height: auto; display: block; color: var(--text, #222); }
     .pp-dreieck text { fill: currentColor; font-size: 12px; }
-    .pp-hefter { border-left: 6px solid var(--akzent, #1d4ed8); }
-    .pp-hefter h3 { margin-top: 0; }
 </style>
 
-<p>Eure Schule feiert in <strong>4 Wochen</strong> ein Sommerfest, das sind 20 Schultage. Du leitest das Projekt. In drei Stufen findest du heraus, wie aus einem Haufen Aufgaben ein Plan wird – und was passiert, wenn etwas schiefgeht.</p>
+<p><strong>Worum es geht:</strong> Eure Schule feiert in <strong>4 Wochen</strong> ein Sommerfest, das sind 20 Schultage. Du leitest das Projekt. In drei Leveln findest du heraus, wie aus einem Haufen Aufgaben ein Plan wird und was passiert, wenn etwas schiefgeht.</p>
 
-<p class="klab-klein"><strong>So teilt ihr die Zeit ein (zu zweit, etwa 15 Minuten):</strong> Stufe 1 etwa 3 Minuten, Stufe 2 etwa 6 Minuten, Stufe 3 etwa 5 Minuten. Die sechs Fragen für den Hefter stehen unter dem Spiel – lies sie einmal durch, bevor du anfängst, und beantworte jede, sobald du die passende Stufe gespielt hast.</p>
+<p><strong>So spielst du</strong> (zu zweit, etwa 15 Minuten, am besten im Vollbild: Knopf „⛶ Vollbild“ oben rechts im Spiel): Level 1 etwa 3 Minuten, Level 2 etwa 6 Minuten, Level 3 etwa 5 Minuten. Lies die sechs Fragen unter dem Spiel einmal durch, bevor du anfängst, und beantworte jede, sobald du das passende Level gespielt hast. Oben im Spiel wechselst du jederzeit zwischen den Leveln.</p>
 
-<h2>Stufe 1: Zerlegen und ordnen</h2>
-
-<p>Das Projekt ist schon in zwölf <strong>Teilaufgaben (Arbeitspakete)</strong> zerlegt. Auf jeder Karte stehen die Dauer in Schultagen und die <strong>Vorgänger</strong>: Aufgaben, die vorher fertig sein müssen. Tippe die Karten in einer Reihenfolge an, in der eine Person sie nacheinander abarbeiten könnte.</p>
-
-<div class="klab" id="pp1"></div>
-
-<h2>Stufe 2: Das Gantt-Diagramm</h2>
-
-<p>Jetzt arbeitet ein ganzes Team, also darf vieles <strong>parallel</strong> laufen. Jede Teilaufgabe ist ein Balken, die Länge zeigt die Dauer. Ein Balken darf erst beginnen, wenn alle seine Vorgänger fertig sind. Dein Ziel: ein möglichst frühes Projektende (Frage 1).</p>
-
-<p><strong>So geht es:</strong> Balken antippen → über dem Diagramm steht, welche Vorgänger er braucht → mit „◀◀ bis zum Vorgänger“ (oder durch Ziehen) nach links schieben. Am schnellsten geht es, wenn du die Zeilen von oben nach unten durchgehst. Danach: „Kritischen Pfad zeigen“ anklicken und den Auftrag „Probiere es aus“ darunter bearbeiten.</p>
-
-<div class="klab" id="pp2"></div>
-
-<h2>Stufe 3: Störung!</h2>
-
-<p>Kein Projekt läuft genau nach Plan. Du bekommst vier Störungen. Sage zuerst vorher, ob sich das Projektende verschiebt. Wenn ja, wählst du eine Gegenmaßnahme – und jede kostet etwas im <strong>magischen Dreieck</strong> aus Zeit, Kosten und Leistung/Qualität.</p>
-
-<div class="klab" id="pp3"></div>
+<div id="pp" tabindex="-1">
+    <div class="pp-top">
+        <span class="pp-logo">Projekt-<span>Puzzle</span></span>
+        <span class="pp-levelwahl">
+            <button type="button" data-zu="1">1 Zerlegen und ordnen <span class="ok"></span></button>
+            <button type="button" data-zu="2">2 Gantt-Diagramm <span class="ok"></span></button>
+            <button type="button" data-zu="3">3 Störung! <span class="ok"></span></button>
+        </span>
+        <span class="pp-rechts"><button type="button" data-gross="1" title="Spiel füllt das ganze Fenster (Esc beendet)">⤢ Großbild</button><button type="button" data-voll="1" title="ganzer Bildschirm">⛶ Vollbild</button><button type="button" data-tab="1" title="Spiel allein in einem neuen Tab öffnen">↗ Neuer Tab</button></span>
+    </div>
+    <div class="pp-buehne">
+        <section class="pp-level" data-level="1">
+            <div class="pp-auftrag">
+                <p class="pp-ltitel">Level 1: Zerlegen und ordnen</p>
+                <p>Das Projekt ist schon in zwölf <strong>Teilaufgaben (Arbeitspakete)</strong> zerlegt. Auf jeder Karte stehen die Dauer in Schultagen und die <strong>Vorgänger</strong>: Aufgaben, die vorher fertig sein müssen. Tippe die Karten in einer Reihenfolge an, in der eine Person sie nacheinander abarbeiten könnte.</p>
+            </div>
+            <div class="klab" id="pp1"></div>
+        </section>
+        <section class="pp-level" data-level="2" hidden>
+            <div class="pp-auftrag">
+                <p class="pp-ltitel">Level 2: Das Gantt-Diagramm</p>
+                <p>Jetzt arbeitet ein ganzes Team, also darf vieles <strong>parallel</strong> laufen. Jede Teilaufgabe ist ein Balken, die Länge zeigt die Dauer. Ein Balken darf erst beginnen, wenn alle seine Vorgänger fertig sind. Dein Ziel: ein möglichst frühes Projektende (Frage 1).</p>
+                <p><strong>So geht es:</strong> Balken antippen → über dem Diagramm steht, welche Vorgänger er braucht → mit „◀◀ bis zum Vorgänger“ (oder durch Ziehen) nach links schieben. Am schnellsten geht es, wenn du die Zeilen von oben nach unten durchgehst. Danach: „Kritischen Pfad zeigen“ anklicken und den Auftrag „Probiere es aus“ darunter bearbeiten.</p>
+            </div>
+            <div class="klab" id="pp2"></div>
+        </section>
+        <section class="pp-level" data-level="3" hidden>
+            <div class="pp-auftrag">
+                <p class="pp-ltitel">Level 3: Störung!</p>
+                <p>Kein Projekt läuft genau nach Plan. Du bekommst vier Störungen. Sage zuerst vorher, ob sich das Projektende verschiebt. Wenn ja, wählst du eine Gegenmaßnahme, und jede kostet etwas im <strong>magischen Dreieck</strong> aus Zeit, Kosten und Leistung/Qualität.</p>
+            </div>
+            <div class="klab" id="pp3"></div>
+        </section>
+    </div>
+    <div class="pp-fuss"><span id="pp-fussText"></span><button type="button" id="pp-weiter" data-weiter="1" disabled>Weiter</button></div>
+</div>
 
 <h3>Fragen für den Hefter</h3>
-<p>Beantworte diese Fragen im Hefter. In Klammern steht, nach welcher Stufe du die Antwort weißt.</p>
+<p>Beantworte diese Fragen im Hefter. In Klammern steht, nach welchem Level du die Antwort weißt.</p>
 <ol>
-    <li>(Stufe 1 und 2) Wie viele Tage dauert das Projekt, wenn eine Person alles nacheinander erledigt? Wie früh kann es fertig sein, wenn ein Team parallel arbeitet? Notiere beide Zahlen und die Reserve bis zum Fest.</li>
-    <li>(Stufe 2 und 3) Welche Teilaufgaben durften sich verspäten, ohne dass sich das Projektende verschoben hat? Nenne zwei mit ihrem Puffer in Tagen und erkläre, warum das bei diesen Aufgaben so ist. Welche Teilaufgaben dürfen sich gar nicht verspäten?</li>
-    <li>(Stufe 2) Was macht eine Teilaufgabe „kritisch“? „Bühne mieten“ und „Getränke bestellen“ dauern fast gleich lang und haben denselben Vorgänger – warum ist nur eine davon kritisch?</li>
-    <li>(Stufe 3) Welche Gegenmaßnahme hast du in Stufe 3 gewählt? Beschreibe, was sie im magischen Dreieck gekostet hat und was du beim nächsten Mal anders machen würdest.</li>
-    <li>(Stufe 1 und 2) In Stufe 1 hattest du eine Liste, in Stufe 2 ein Gantt-Diagramm. Nenne zwei Dinge, die du im Gantt-Diagramm sofort siehst und in der Liste nicht.</li>
-    <li>(Stufe 2) Die Genehmigung ist als Meilenstein markiert. Begründe, warum gerade dieser Zeitpunkt für die Projektleitung wichtig ist.</li>
+    <li>(Level 1 und 2) Wie viele Tage dauert das Projekt, wenn eine Person alles nacheinander erledigt? Wie früh kann es fertig sein, wenn ein Team parallel arbeitet? Notiere beide Zahlen und die Reserve bis zum Fest.</li>
+    <li>(Level 2 und 3) Welche Teilaufgaben durften sich verspäten, ohne dass sich das Projektende verschoben hat? Nenne zwei mit ihrem Puffer in Tagen und erkläre, warum das bei diesen Aufgaben so ist. Welche Teilaufgaben dürfen sich gar nicht verspäten?</li>
+    <li>(Level 2) Was macht eine Teilaufgabe „kritisch“? „Bühne mieten“ und „Getränke bestellen“ dauern fast gleich lang und haben denselben Vorgänger – warum ist nur eine davon kritisch?</li>
+    <li>(Level 3) Welche Gegenmaßnahme hast du in Level 3 gewählt? Beschreibe, was sie im magischen Dreieck gekostet hat und was du beim nächsten Mal anders machen würdest.</li>
+    <li>(Level 1 und 2) In Level 1 hattest du eine Liste, in Level 2 ein Gantt-Diagramm. Nenne zwei Dinge, die du im Gantt-Diagramm sofort siehst und in der Liste nicht.</li>
+    <li>(Level 2) Die Genehmigung ist als Meilenstein markiert. Begründe, warum gerade dieser Zeitpunkt für die Projektleitung wichtig ist.</li>
 </ol>
 <script>
 (function () {
@@ -298,7 +345,8 @@
                     for (j = 0; j < N; j++) { summe = summe + AUFGABEN[j].d; }
                     folgeFertig = true; farbe = "gruen";
                     meldung = "<strong>Die Reihenfolge ist möglich.</strong> Aber: Nacheinander dauert alles " + summe + " Tage – ihr habt nur " + FEST + ". " +
-                        "Es gibt viele mögliche Reihenfolgen. Notiere die " + summe + " Tage für Frage 1. Weiter mit Stufe 2, dort steht dein Plan schon als Balken.";
+                        "Es gibt viele mögliche Reihenfolgen. Notiere die " + summe + " Tage für Frage 1. Weiter mit Level 2, dort steht dein Plan schon als Balken.";
+                    fertigLevel(1);
                     stufe2();
                 }
             }
@@ -367,6 +415,7 @@
         function zeichne() {
             var e = ende();
             if (e === netz.ende && !aufgeloest) { geschafft = true; }
+            if (geschafft || aufgeloest) { fertigLevel(2); }
 
             var stand, farbe = "";
             if (e > FEST) {
@@ -522,7 +571,7 @@
         function zeichne() {
             var h = "", s;
             if (phase === "start") {
-                h += '<p>Ausgangslage: der früheste Plan aus Stufe 2. Projektende ist Tag ' + netz.ende + ', das Fest braucht alles bis Ende von Tag ' + FEST + '. ' +
+                h += '<p>Ausgangslage: der früheste Plan aus Level 2. Projektende ist Tag ' + netz.ende + ', das Fest braucht alles bis Ende von Tag ' + FEST + '. ' +
                     'Ihr habt ' + BUDGET + ' € Reserve und ' + PUNKTE + ' Extras geplant (Lagerfeuer, Lichtanlage, Cocktailstand, Hüpfburg, Dekoration).</p>';
             }
             if (phase === "frage" || phase === "ergebnis" || phase === "gewaehlt") {
@@ -543,6 +592,7 @@
                     '<button type="button" data-wahl="zeit"><strong>Später fertig:</strong> Nichts ändern. Das Projektende bleibt bei Tag ' + netz.ende + '.</button></div>';
             }
             if (phase === "ende") {
+                fertigLevel(3);
                 var urteil = [];
                 if (netz.ende > FEST) { urteil.push("<strong>Zeit:</strong> Am Ende von Tag " + FEST + " ist nicht alles fertig (erst nach Tag " + netz.ende + "). Das Fest muss verschoben werden."); }
                 else if (netz.ende > AUFGABEN_ENDE) { urteil.push("<strong>Zeit:</strong> Fertig nach Tag " + netz.ende + ". Das Fest findet statt, aber von der Reserve sind " + tage(netz.ende - AUFGABEN_ENDE) + " verbraucht."); }
@@ -637,6 +687,75 @@
     }
 
     var AUFGABEN_ENDE = rechne(dauern()).ende;   // frühestes Projektende ohne Störung
+
+
+    // Großbild: füllt das ganze Browserfenster, auch wenn das Spiel im Reiter „Spiele“ eingebettet ist
+    function grossbild(el, an) {
+        var f = null;
+        try { f = window.frameElement; } catch (e) { f = null; }
+        el.classList.toggle("gross", an);
+        document.documentElement.style.overflow = an ? "hidden" : "";
+        if (f) {
+            if (an) {
+                f.setAttribute("data-gross", "1"); f.setAttribute("data-alt", f.getAttribute("style") || "");
+                f.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:100000;border:0;background:#0f172a";
+                f.ownerDocument.documentElement.style.overflow = "hidden";
+            } else {
+                f.style.cssText = f.getAttribute("data-alt") || ""; f.removeAttribute("data-gross");
+                f.ownerDocument.documentElement.style.overflow = "";
+            }
+        }
+    }
+    function neuerTab() { window.open(location.pathname + "?vollseite", "_blank", "noopener"); }
+    var schonEigenerTab = window.top === window && /[?&]vollseite/.test(location.search);
+
+    // ---------- Rahmen: Level wechseln, Vollbild, Weiter-Knopf ----------
+    var spiel = document.getElementById("pp"), aktiv = 1, geschafft = [false, false, false, false];
+    var FUSS = ["", "Bringe alle zwölf Karten in eine mögliche Reihenfolge.", "Schiebe die Balken, bis das Projekt so früh wie möglich fertig ist.", "Spiele alle vier Störungen bis zur Bilanz."];
+    function rahmen() {
+        var k = spiel.querySelectorAll(".pp-levelwahl button"), l = spiel.querySelectorAll(".pp-level"), j;
+        for (j = 0; j < k.length; j++) {
+            k[j].className = (j + 1 === aktiv) ? "an" : "";
+            k[j].querySelector(".ok").textContent = geschafft[j + 1] ? "✓" : "";
+        }
+        for (j = 0; j < l.length; j++) { l[j].hidden = (j + 1 !== aktiv); }
+        var w = document.getElementById("pp-weiter"), t = document.getElementById("pp-fussText");
+        if (geschafft[aktiv]) {
+            t.textContent = aktiv < 3 ? "Level " + aktiv + " geschafft. Hast du die passenden Fragen im Hefter beantwortet?" : "Alle drei Level geschafft. Spiele Level 3 ruhig noch einmal und entscheide anders.";
+            w.disabled = aktiv === 3;
+            w.textContent = aktiv < 3 ? "Weiter zu Level " + (aktiv + 1) : "Fertig";
+        } else {
+            t.textContent = "Level " + aktiv + " von 3: " + FUSS[aktiv];
+            w.disabled = true;
+            w.textContent = aktiv < 3 ? "Weiter zu Level " + (aktiv + 1) : "Fertig";
+        }
+        spiel.querySelector('[data-voll]').textContent = document.fullscreenElement === spiel ? "✕ Vollbild" : "⛶ Vollbild";
+        var g = spiel.classList.contains("gross"), gk = spiel.querySelector('[data-gross]');
+        gk.textContent = g ? "✕ Großbild" : "⤢ Großbild"; gk.className = g ? "an" : "";
+        spiel.querySelector('[data-tab]').hidden = schonEigenerTab;
+    }
+    function fertigLevel(n) {
+        if (geschafft[n]) { return; }
+        geschafft[n] = true;
+        rahmen();
+    }
+    function zeigeLevel(n) { aktiv = n; rahmen(); spiel.querySelector(".pp-buehne").scrollTop = 0; }
+    spiel.querySelector(".pp-top").addEventListener("click", function (e) {
+        var b = e.target;
+        while (b && b !== spiel && b.tagName !== "BUTTON") { b = b.parentNode; }
+        if (!b || b === spiel) { return; }
+        if (b.getAttribute("data-zu")) { zeigeLevel(parseInt(b.getAttribute("data-zu"), 10)); }
+        if (b.getAttribute("data-gross")) { grossbild(spiel, !spiel.classList.contains("gross")); rahmen(); }
+        if (b.getAttribute("data-tab")) { neuerTab(); }
+        if (b.getAttribute("data-voll")) {
+            if (document.fullscreenElement === spiel) { document.exitFullscreen(); }
+            else if (spiel.requestFullscreen) { spiel.requestFullscreen(); }
+        }
+    });
+    document.getElementById("pp-weiter").addEventListener("click", function () { if (aktiv < 3) { zeigeLevel(aktiv + 1); } });
+    document.addEventListener("fullscreenchange", rahmen);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && spiel.classList.contains("gross")) { grossbild(spiel, false); rahmen(); } });
+    rahmen();
 
     stufe1();
     stufe2();

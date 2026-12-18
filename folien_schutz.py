@@ -122,11 +122,11 @@ def bilder_einbetten(text, ordner):
     # danebenliegende CSS-/JS-Dateien (z. B. LB1 folien.html) direkt einsetzen
     def css(m):
         p = os.path.join(ordner, m.group(1))
-        return f"<style>{open(p, encoding='utf-8').read()}</style>" if os.path.isfile(p) else m.group(0)
+        return f"<style>{open(p, encoding='utf-8-sig').read()}</style>" if os.path.isfile(p) else m.group(0)
 
     def js(m):
         p = os.path.join(ordner, m.group(1))
-        return f"<script>{open(p, encoding='utf-8').read()}</script>" if os.path.isfile(p) else m.group(0)
+        return f"<script>{open(p, encoding='utf-8-sig').read()}</script>" if os.path.isfile(p) else m.group(0)
     text = re.sub(r'<link rel="stylesheet" href="([A-Za-z0-9_.-]+\.css)">', css, text)
     return re.sub(r'<script src="([A-Za-z0-9_.-]+\.js)"></script>', js, text)
 

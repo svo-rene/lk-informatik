@@ -5,9 +5,9 @@
 </style>
 <p>Zwei Arten, ein Projekt zu führen: erst klassisch planen, dann agil arbeiten. Zu jedem Spiel gehören Aufgaben – sie stehen direkt beim Spiel.</p>
 <h2 class="sp-titel">Projekt-Puzzle</h2>
-<iframe class="sp-rahmen" src="projekt-puzzle.html?vollseite&amp;eingebettet" title="Projekt-Puzzle"></iframe>
-<h2 class="sp-titel">App-Werkstatt</h2>
-<iframe class="sp-rahmen" src="app-werkstatt.html?vollseite&amp;eingebettet" title="App-Werkstatt"></iframe>
+<iframe class="sp-rahmen" src="projekt-puzzle.html?vollseite&amp;eingebettet" title="Projekt-Puzzle" allow="fullscreen" allowfullscreen></iframe>
+<h2 class="sp-titel">KI-Agentur</h2>
+<iframe class="sp-rahmen" src="ki-agentur.html?vollseite&amp;eingebettet" title="KI-Agentur" allow="fullscreen" allowfullscreen></iframe>
 <h2 class="sp-titel">Zum Weiterspielen: DevShop (Englisch)</h2>
 <iframe class="sp-rahmen" src="netz-spiele.html?vollseite&amp;eingebettet" title="Spiele aus dem Netz"></iframe>
 <script>
@@ -15,7 +15,7 @@
     function passe(f) {
         try {
             var d = f.contentDocument;
-            if (!d || !d.body) { return; }
+            if (!d || !d.body || f.getAttribute("data-gross")) { return; }
             f.style.height = Math.ceil(d.body.getBoundingClientRect().height) + 20 + "px";
         } catch (e) { }
     }

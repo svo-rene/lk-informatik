@@ -1,63 +1,90 @@
 <style>
     /* nur für das Git-Spiel auf dieser Seite */
-    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
-    .klab button { font: inherit; border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; background: var(--bg, #fff); color: var(--text, #222); cursor: pointer; padding: 0.45em 1em; }
-    .klab button:disabled { cursor: default; }
-    .klab button.an, .klab button.gs-haupt { background: #2350c8; border-color: #2350c8; color: #fff; }
-    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
-    .klab p { margin: 0.35em 0; }
+    #gs { --bg: #1e293b; --bg-weich: #273449; --text: #e2e8f0; --text-2: #9aa9bf; --linie-stark: #4a5b75; --akzent: #3b82f6; --blau: #3b82f6;
+          position: relative; background: #0f172a; color: var(--text); border-radius: 12px; margin: 1.2rem 0; display: flex; flex-direction: column;
+          height: 820px; font-size: 15px; line-height: 1.4; }
+    #gs:fullscreen { border-radius: 0; margin: 0; height: 100vh; font-size: 17px; }
+    #gs.gross { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 100000; border-radius: 0; margin: 0; font-size: 17px; }
+    #gs button { font: inherit; border: 1px solid var(--linie-stark); border-radius: 8px; background: var(--bg-weich); color: var(--text); cursor: pointer; padding: 0.45em 1em; }
+    #gs button:disabled { cursor: default; }
+    #gs button.an, #gs button.gs-haupt { background: var(--blau); border-color: var(--blau); color: #fff; }
+    .klab-klein { font-size: 0.9em; color: var(--text-2); }
+    #gs p { margin: 0.35em 0; }
+    #gs strong { color: inherit; }
 
-    .gs-stufen { display: flex; flex-wrap: wrap; gap: 0.5em; margin-bottom: 0.8em; }
+    /* Rahmen wie bei den anderen Spielen */
+    .gs-top { display: flex; align-items: center; gap: 0.5em 1.2em; flex-wrap: wrap; padding: 0.55em 1em; background: #1e293b; border-bottom: 1px solid var(--linie-stark); border-radius: 12px 12px 0 0; flex: none; }
+    .gs-logo { font-weight: 800; font-size: 1.1em; }
+    .gs-logo span { color: var(--blau); }
+    .gs-stufen, .gs-rechts { display: flex; flex-wrap: wrap; gap: 0.35em; }
+    .gs-rechts { margin-left: auto; }
+    #gs .gs-top button { padding: 0.3em 0.8em; font-size: 0.92em; }
+    #gs .gs-top button .ok { color: #22c55e; font-weight: 700; }
+    #gs .gs-top button.an .ok { color: #fff; }
+    .gs-mitte { flex: 1; display: flex; min-height: 0; }
+    .gs-feld { flex: 1; overflow: auto; padding: 0.8em 1em; min-width: 0; }
+    .gs-seite { width: 330px; flex: none; border-left: 1px solid var(--linie-stark); background: #1e293b; overflow: auto; padding: 0.8em; }
+    .gs-ziel { background: rgba(59, 130, 246, 0.12); border-left: 4px solid var(--blau); border-radius: 8px; padding: 0.5em 0.9em; }
+    .gs-fuss { display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; padding: 0.6em 1em; border-top: 1px solid var(--linie-stark); background: #1e293b; border-radius: 0 0 12px 12px; flex: none; }
+    .gs-fuss span { color: var(--text-2); font-size: 0.9em; }
+    #gs .gs-fuss button { margin-left: auto; font-weight: 700; }
+    #gs .gs-fuss button:disabled { background: var(--bg-weich); border-color: var(--linie-stark); color: var(--text-2); font-weight: 400; }
+    #gs:fullscreen .gs-top, #gs:fullscreen .gs-fuss, #gs.gross .gs-top, #gs.gross .gs-fuss { border-radius: 0; }
+    /* schmal (eingebettet): Verlauf unter das Spielfeld */
+    #gs.eng { height: auto; }
+    #gs.eng .gs-mitte { flex-direction: column; }
+    #gs.eng .gs-feld { overflow: visible; }
+    #gs.eng .gs-seite { width: auto; border-left: 0; border-top: 1px solid var(--linie-stark); overflow: visible; }
 
     /* Was ist passiert? Was ist jetzt zu tun? */
-    .gs-passiert { border-left: 4px solid #15803d; background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; }
-    .gs-passiert.warn { border-left-color: #d97706; }
-    .gs-jetzt { border: 2px solid #2350c8; background: var(--bg, #fff); border-radius: 8px; padding: 0.6em 0.9em; margin: 0.6em 0; font-size: 1.05rem; }
-    .gs-jetzt > b:first-child { color: var(--akzent-text, #1f47b3); }
+    .gs-passiert { border-left: 4px solid #22c55e; background: var(--bg); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; }
+    .gs-passiert.warn { border-left-color: #f59e0b; }
+    .gs-jetzt { border: 2px solid var(--blau); background: var(--bg); border-radius: 8px; padding: 0.6em 0.9em; margin: 0.6em 0; font-size: 1.05em; }
+    .gs-jetzt > b:first-child { color: #93c5fd; }
     .gs-antworten { display: grid; gap: 0.45em; margin: 0.6em 0 0.2em; }
-    .klab .gs-antworten button { text-align: left; border: 2px solid #2350c8; }
-    .gs-fertig { border: 2px solid #15803d; background: var(--bg, #fff); border-radius: 8px; padding: 0.7em 1em; margin: 0.6em 0; }
+    #gs .gs-antworten button { text-align: left; border: 2px solid var(--blau); }
+    .gs-fertig { border: 2px solid #22c55e; background: var(--bg); border-radius: 8px; padding: 0.7em 1em; margin: 0.6em 0; }
     .gs-fertig ul { margin: 0.4em 0 0.7em; }
 
     /* Laptop und Server nebeneinander, dazwischen der Weg der Datei */
     .gs-welt { display: grid; grid-template-columns: minmax(0, 1fr) 5.5em minmax(0, 1fr); gap: 0.5em; margin: 0.9em 0; }
-    .gs-ort { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; background: var(--bg, #fff); padding: 0.6em 0.8em; min-width: 0; }
-    .gs-ort > p:first-child { font-weight: 650; font-size: 1.05rem; margin-top: 0; }
-    .gs-stand { display: inline-block; border-radius: 999px; padding: 0.05em 0.75em; font-size: 0.88rem; font-weight: 600; background: #dbeafe; color: #1e3a8a; }
-    .gs-stand.alt { background: #fef3c7; color: #78350f; }
-    .gs-weg { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.3em; font-size: 0.8rem; color: var(--text-2, #555); text-align: center; }
-    .gs-weg .pfeil { font-size: 1.6rem; line-height: 1; color: var(--akzent, #2350c8); }
-    .gs-flug { position: absolute; top: calc(50% - 1em); background: #2350c8; color: #fff; border-radius: 5px; padding: 0.15em 0.5em; font-size: 0.8rem; opacity: 0; pointer-events: none; white-space: nowrap; }
+    .gs-ort { border: 1px solid var(--linie-stark); border-radius: 8px; background: var(--bg); padding: 0.6em 0.8em; min-width: 0; }
+    .gs-ort > p:first-child { font-weight: 650; font-size: 1.05em; margin-top: 0; }
+    .gs-stand { display: inline-block; border-radius: 999px; padding: 0.05em 0.75em; font-size: 0.88em; font-weight: 600; background: rgba(59, 130, 246, 0.25); color: #bfdbfe; }
+    .gs-stand.alt { background: rgba(245, 158, 11, 0.25); color: #fde68a; }
+    .gs-weg { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.3em; font-size: 0.8em; color: var(--text-2); text-align: center; }
+    .gs-weg .pfeil { font-size: 1.6rem; line-height: 1; color: var(--blau); }
+    .gs-flug { position: absolute; top: calc(50% - 1em); background: var(--blau); color: #fff; border-radius: 5px; padding: 0.15em 0.5em; font-size: 0.8rem; opacity: 0; pointer-events: none; white-space: nowrap; }
     .gs-weg.hoch .gs-flug { animation: gs-hoch 1.2s ease-in-out; }
     .gs-weg.runter .gs-flug { animation: gs-runter 1.2s ease-in-out; }
     @keyframes gs-hoch { 0% { opacity: 0; transform: translateX(-130%); } 20%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(130%); } }
     @keyframes gs-runter { 0% { opacity: 0; transform: translateX(130%); } 20%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(-130%); } }
 
     .gs-zeilen { margin: 0.6em 0; }
-    .gs-zeilen > * { display: flex; width: 100%; box-sizing: border-box; gap: 0.5em; align-items: center; padding: 0.22em 0.5em; margin: 0.15em 0; border: 1px solid transparent; border-radius: 5px; font-size: 0.95rem; min-height: 2.2em; }
+    .gs-zeilen > * { display: flex; width: 100%; box-sizing: border-box; gap: 0.5em; align-items: center; padding: 0.22em 0.5em; margin: 0.15em 0; border: 1px solid transparent; border-radius: 5px; font-size: 0.95em; min-height: 2.2em; }
     .gs-zeilen span.n { flex: 0 0 4.2em; }
-    .gs-zeilen .anders { background: #dcfce7; color: #14532d; }
-    .gs-zeilen .falsch { background: #fee2e2; color: #7f1d1d; }
-    .klab .gs-zeilen button { border: 2px solid #2350c8; text-align: left; padding: 0.22em 0.5em; font-size: 0.95rem; }
-    .gs-zeilen input { font: inherit; flex: 1 1 auto; min-width: 0; width: 4em; padding: 0.15em 0.4em; border: 2px solid #2350c8; border-radius: 4px; background: var(--bg, #fff); color: var(--text, #222); }
-    .gs-leer { color: var(--text-2, #555); font-style: italic; }
+    .gs-zeilen .anders { background: rgba(34, 197, 94, 0.2); color: #bbf7d0; }
+    .gs-zeilen .falsch { background: rgba(239, 68, 68, 0.22); color: #fecaca; }
+    #gs .gs-zeilen button { border: 2px solid var(--blau); text-align: left; padding: 0.22em 0.5em; font-size: 0.95em; }
+    .gs-zeilen input { font: inherit; flex: 1 1 auto; min-width: 0; width: 4em; padding: 0.15em 0.4em; border: 2px solid var(--blau); border-radius: 4px; background: #0f172a; color: var(--text); }
+    .gs-leer { color: var(--text-2); font-style: italic; }
 
     .gs-team { display: grid; gap: 0.35em; margin: 0.6em 0; }
-    .gs-team div { border-left: 4px solid #7c3aed; background: var(--bg, #fff); border-radius: 6px; padding: 0.35em 0.8em; font-size: 0.95rem; }
+    .gs-team div { border-left: 4px solid #a855f7; background: var(--bg); border-radius: 6px; padding: 0.35em 0.8em; font-size: 0.95em; }
 
-    .gs-verlauf { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; background: var(--bg, #fff); padding: 0.6em 0.8em; }
     .gs-verlauf > p:first-child { font-weight: 650; margin-top: 0; }
-    .klab .gs-version { display: flex; flex-wrap: wrap; gap: 0.1em 0.8em; width: 100%; text-align: left; padding: 0.35em 0.7em; margin: 0.3em 0 0; border-radius: 6px; font-size: 0.95rem; }
-    .klab .gs-version.dran { border: 2px solid #2350c8; }
-    .klab .gs-version.offen { background: var(--akzent-weich, #eaf0fd); }
+    #gs .gs-version { display: flex; flex-wrap: wrap; gap: 0.1em 0.8em; width: 100%; text-align: left; padding: 0.35em 0.7em; margin: 0.3em 0 0; border-radius: 6px; font-size: 0.95em; }
+    #gs .gs-version.dran { border: 2px solid var(--blau); }
+    #gs .gs-version.offen { background: rgba(59, 130, 246, 0.2); }
+    #gs .gs-version:disabled { opacity: 0.85; }
     .gs-version b { flex: 0 0 5.2em; }
-    .gs-vergleich { border-left: 3px solid #2350c8; margin: 0 0 0.6em 0.8em; padding: 0.3em 0.8em; }
-    .gs-vergleich div { font-size: 0.95rem; padding: 0.1em 0.5em; }
-    .gs-vergleich .minus { background: #fee2e2; color: #7f1d1d; }
-    .gs-vergleich .plus { background: #dcfce7; color: #14532d; }
+    .gs-vergleich { border-left: 3px solid var(--blau); margin: 0 0 0.6em 0.8em; padding: 0.3em 0.8em; }
+    .gs-vergleich div { font-size: 0.95em; padding: 0.1em 0.5em; }
+    .gs-vergleich .minus { background: rgba(239, 68, 68, 0.22); color: #fecaca; }
+    .gs-vergleich .plus { background: rgba(34, 197, 94, 0.2); color: #bbf7d0; }
 
     @media (max-width: 560px) {
-        .klab .gs-stufen button { padding: 0.25em 0.6em; font-size: 0.85rem; }
+        #gs .gs-stufen button { padding: 0.25em 0.6em; font-size: 0.85em; }
         .gs-welt { grid-template-columns: minmax(0, 1fr); }
         .gs-weg { flex-direction: row; min-height: 2em; }
         .gs-weg .pfeil { transform: rotate(90deg); }
@@ -66,18 +93,18 @@
 
 <p><strong>Worum es geht:</strong> Du, Alex und Sam schreibt zusammen an einer Datei, dem Pizzarezept für das Schulfest. Finde heraus, wie dabei eine Änderung verschwinden kann und wie ihr sie zurückholt.</p>
 
-<p><strong>So spielst du</strong> (zu zweit, etwa 15 Minuten): Lies immer den blauen Kasten <strong>„Jetzt du“</strong>. Was du anklicken kannst, ist blau. Darüber steht, was dein letzter Klick bewirkt hat.</p>
+<p><strong>So spielst du</strong> (zu zweit, etwa 15 Minuten, am besten im Großbild oder Vollbild: Knöpfe oben rechts im Spiel): Lies immer den blauen Kasten <strong>„Jetzt du“</strong>. Was du anklicken kannst, ist blau umrandet. Darüber steht, was dein letzter Klick bewirkt hat. Rechts steht der Verlauf auf dem Server. Oben wechselst du zwischen den vier Leveln.</p>
 
-<div class="klab" id="gs"></div>
+<div id="gs" tabindex="-1"></div>
 
 <h3>Fragen für den Hefter</h3>
 <p><strong>Pflicht: Fragen 1 und 4.</strong> Die anderen, wenn du schneller fertig bist.</p>
 <ol>
-    <li>(Stufe 2) Eine Änderung von Alex ist verschwunden, obwohl niemand etwas gelöscht hat. Erkläre mit den Versionsnummern, wie es dazu kam.</li>
-    <li>(Stufe 2) Woran hättest du vor dem Hochladen erkennen können, dass deine Kopie veraltet war?</li>
-    <li>(Stufe 3) Welche Nachrichten im Verlauf haben bei der Suche geholfen, welche nicht? Formuliere eine Regel für eure Gruppe.</li>
-    <li>(Stufe 3) „Verloren ist nichts.“ Begründe diesen Satz mit dem, was du in Stufe 3 getan hast.</li>
-    <li>(Stufe 4) Warum kann nichts mehr verschwinden, wenn nur eine Person die Datei hochlädt? Was kostet euch diese Absprache?</li>
+    <li>(Level 2) Eine Änderung von Alex ist verschwunden, obwohl niemand etwas gelöscht hat. Erkläre mit den Versionsnummern, wie es dazu kam.</li>
+    <li>(Level 2) Woran hättest du vor dem Hochladen erkennen können, dass deine Kopie veraltet war?</li>
+    <li>(Level 3) Welche Nachrichten im Verlauf haben bei der Suche geholfen, welche nicht? Formuliere eine Regel für eure Gruppe.</li>
+    <li>(Level 3) „Verloren ist nichts.“ Begründe diesen Satz mit dem, was du in Level 3 getan hast.</li>
+    <li>(Level 4) Warum kann nichts mehr verschwinden, wenn nur eine Person die Datei hochlädt? Was kostet euch diese Absprache?</li>
 </ol>
 
 <script>
@@ -378,9 +405,9 @@
     function jetztHtml(s) {
         var st = STUFEN[S.stufe], h, i;
         if (!s) {
-            h = '<div class="gs-fertig"><strong>Stufe ' + (S.stufe + 1) + " geschafft. Das hast du gesehen:</strong><ul>";
+            h = '<div class="gs-fertig"><strong>Level ' + (S.stufe + 1) + " geschafft. Das hast du gesehen:</strong><ul>";
             for (i = 0; i < st.gesehen.length; i++) { h += "<li>" + st.gesehen[i] + "</li>"; }
-            return h + "</ul>" + (S.stufe < 3 ? '<button type="button" class="gs-haupt" data-stufe="' + (S.stufe + 1) + '">Weiter zu Stufe ' + (S.stufe + 2) + "</button>" : "Beantworte jetzt die Fragen unter dem Spiel.") + "</div>";
+            return h + "</ul>" + (S.stufe < 3 ? '<button type="button" class="gs-haupt" data-stufe="' + (S.stufe + 1) + '">Weiter zu Level ' + (S.stufe + 2) + "</button>" : "Beantworte jetzt die Fragen unter dem Spiel.") + "</div>";
         }
         h = '<div class="gs-jetzt"><b>Jetzt du (Schritt ' + (S.schritt + 1) + " von " + st.schritte.length + "):</b> " + s.tu;
         if (s.art === "runter") { h += '<p><button type="button" class="gs-haupt" data-tu="runter">Herunterladen</button></p>'; }
@@ -393,16 +420,54 @@
         return h + "</div>";
     }
     function zeichne() {
-        var s = schritt(), art = s ? s.art : "", h = '<div class="gs-stufen">', i, t;
-        for (i = 0; i < STUFEN.length; i++) { h += '<button type="button" data-stufe="' + i + '" class="' + (i === S.stufe ? "an" : "") + '">' + STUFEN[i].name + (geschafft[i] ? " ✓" : "") + "</button>"; }
-        h += '<button type="button" data-stufe="' + S.stufe + '">Stufe neu starten</button></div>';
-        h += "<p><strong>Ziel:</strong> " + STUFEN[S.stufe].ziel + "</p>";
+        var s = schritt(), art = s ? s.art : "", i, t, g = kiste.classList.contains("gross");
+        var alt = {}, sel = [".gs-feld", ".gs-seite"], el;
+        for (i = 0; i < sel.length; i++) { el = kiste.querySelector(sel[i]); if (el) { alt[sel[i]] = el.scrollTop; } }
+        var h = '<div class="gs-top"><span class="gs-logo">Git <span>zu dritt</span></span><span class="gs-stufen">';
+        for (i = 0; i < STUFEN.length; i++) { h += '<button type="button" data-stufe="' + i + '" class="' + (i === S.stufe ? "an" : "") + '">' + STUFEN[i].name + ' <span class="ok">' + (geschafft[i] ? "✓" : "") + "</span></button>"; }
+        h += '<button type="button" data-stufe="' + S.stufe + '" title="Level von vorn">↺ neu</button></span><span class="gs-rechts">';
+        h += '<button type="button" data-gross="1" class="' + (g ? "an" : "") + '" title="Spiel füllt das ganze Fenster (Esc beendet)">' + (g ? "✕ Großbild" : "⤢ Großbild") + "</button>";
+        h += '<button type="button" data-voll="1" title="ganzer Bildschirm">' + (document.fullscreenElement === kiste ? "✕ Vollbild" : "⛶ Vollbild") + "</button>";
+        if (!schonEigenerTab) { h += '<button type="button" data-tab="1" title="Spiel allein in einem neuen Tab öffnen">↗ Neuer Tab</button>'; }
+        h += '</span></div><div class="gs-mitte"><div class="gs-feld">';
+        h += '<div class="gs-ziel"><strong>Level ' + (S.stufe + 1) + ", Ziel:</strong> " + STUFEN[S.stufe].ziel + "</div>";
         h += '<div aria-live="polite"><div class="gs-passiert' + (S.warn ? " warn" : "") + '"><strong>' + S.kopf + "</strong> " + S.passiert + "</div>" + jetztHtml(s) + "</div>";
         h += '<div class="gs-welt">' + laptopHtml(art) + wegHtml(art) + serverHtml(art) + '</div><div class="gs-team">';
         for (t in S.team) { h += "<div><strong>" + t + "</strong> " + S.team[t] + "</div>"; }
-        kiste.innerHTML = h + "</div>" + verlaufHtml(art);
+        h += '</div></div><div class="gs-seite">' + verlaufHtml(art) + "</div></div>";
+        var fertig = !s, w = S.stufe < 3 ? "Weiter zu Level " + (S.stufe + 2) : "Fertig";
+        h += '<div class="gs-fuss"><span>' + (fertig ? (S.stufe < 3 ? "Level " + (S.stufe + 1) + " geschafft. Beantworte die passenden Fragen im Hefter." : "Alle vier Level geschafft. Beantworte jetzt die Fragen unter dem Spiel.")
+             : "Level " + (S.stufe + 1) + " von 4, Schritt " + (S.schritt + 1) + " von " + STUFEN[S.stufe].schritte.length) + "</span>";
+        h += '<button type="button" class="' + (fertig && S.stufe < 3 ? "gs-haupt" : "") + '"' + (fertig && S.stufe < 3 ? ' data-stufe="' + (S.stufe + 1) + '"' : " disabled") + ">" + w + "</button></div>";
+        kiste.innerHTML = h;
+        for (i = 0; i < sel.length; i++) { el = kiste.querySelector(sel[i]); if (el && alt[sel[i]] !== undefined) { el.scrollTop = alt[sel[i]]; } }
         S.flug = "";
     }
+    // Großbild: füllt das ganze Browserfenster, auch wenn das Spiel eingebettet ist
+    function grossbild(el, an) {
+        var f = null;
+        try { f = window.frameElement; } catch (e) { f = null; }
+        el.classList.toggle("gross", an);
+        document.documentElement.style.overflow = an ? "hidden" : "";
+        if (f) {
+            if (an) {
+                f.setAttribute("data-gross", "1"); f.setAttribute("data-alt", f.getAttribute("style") || "");
+                f.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:100000;border:0;background:#0f172a";
+                f.ownerDocument.documentElement.style.overflow = "hidden";
+            } else {
+                f.style.cssText = f.getAttribute("data-alt") || ""; f.removeAttribute("data-gross");
+                f.ownerDocument.documentElement.style.overflow = "";
+            }
+        }
+    }
+    var schonEigenerTab = window.top === window && /[?&]vollseite/.test(location.search);
+    function breite() {
+        var e = kiste.clientWidth < 900 && document.fullscreenElement !== kiste && !kiste.classList.contains("gross");
+        if (kiste.classList.contains("eng") !== e) { kiste.classList.toggle("eng", e); }
+    }
+    if (window.ResizeObserver) { new ResizeObserver(breite).observe(kiste); }
+    document.addEventListener("fullscreenchange", function () { breite(); zeichne(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && kiste.classList.contains("gross")) { grossbild(kiste, false); breite(); zeichne(); } });
 
     // ---------- Klicks ----------
     kiste.addEventListener("click", function (e) {
@@ -410,7 +475,14 @@
         while (b && b !== kiste && b.tagName !== "BUTTON") { b = b.parentNode; }
         if (!b || b === kiste) { return; }
         var d = b.dataset;
-        if (d.stufe) { starte(Number(d.stufe)); }
+        if (d.gross) { grossbild(kiste, !kiste.classList.contains("gross")); breite(); zeichne(); return; }
+        else if (d.voll) {
+            if (document.fullscreenElement === kiste) { document.exitFullscreen(); }
+            else if (kiste.requestFullscreen) { kiste.requestFullscreen(); }
+            return;
+        }
+        else if (d.tab) { window.open(location.pathname + "?vollseite", "_blank", "noopener"); return; }
+        else if (d.stufe) { starte(Number(d.stufe)); var fe = kiste.querySelector(".gs-feld"); if (fe) { fe.scrollTop = 0; } }
         else if (d.tu === "runter") { runter(); }
         else if (d.tu === "hoch") { hoch(); }
         else if (d.tu === "speichere") { speichere(); }
@@ -421,11 +493,15 @@
             if (S.schritt === vorher) { return; }       // nur nachgeschlagen: nicht wegscrollen
         }
         // Auftrag wieder ins Bild holen, falls man weiter unten geklickt hat
-        var y = kiste.querySelector(".gs-passiert").getBoundingClientRect().top;
-        if (y < 110) { window.scrollBy(0, y - 130); }
+        var feld = kiste.querySelector(".gs-feld"), pa = kiste.querySelector(".gs-passiert");
+        if (kiste.classList.contains("eng")) {
+            var y = pa.getBoundingClientRect().top;
+            if (y < 110) { window.scrollBy(0, y - 130); }
+        } else if (feld && pa.offsetTop < feld.scrollTop) { feld.scrollTop = 0; }
     });
     kiste.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.tagName === "INPUT") { speichere(); } });
 
+    breite();
     starte(0);
 })();
 </script>
