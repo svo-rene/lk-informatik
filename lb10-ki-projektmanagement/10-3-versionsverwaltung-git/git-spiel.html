@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11.3 Versionsverwaltung mit Git – Spiel: Git zu dritt – Leistungskurs Informatik</title>
+<script>try{var t=localStorage.getItem("thema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]vollseite/.test(location.search))document.documentElement.classList.add("vollseite");if(/[?&]eingebettet/.test(location.search)){document.documentElement.classList.add("eingebettet");document.documentElement.setAttribute("data-theme","light");document.addEventListener("DOMContentLoaded",function(){var l=document.querySelectorAll("a:not([target])");for(var i=0;i<l.length;i++)l[i].target="_top"})}</script>
+<link rel="stylesheet" href="../../assets/inhalt.css">
+<link rel="stylesheet" href="../../assets/seite.css">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+</head>
+<body class="mit-toc" data-root="../../">
+<header class="kopf">
+  <button class="menue-knopf" id="menue-knopf" aria-controls="leiste" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Themen</span></button>
+  <a class="marke" href="../../index.html" aria-label="Leistungskurs Informatik – Startseite"><span class="marke-wort">Informatik in Schule<span class="cursor" aria-hidden="true">_</span></span></a>
+  <div class="kopf-rechts">
+    <nav class="schnell" aria-label="Oft benötigte Links"><span class="schnell-titel">Oft benötigte Links:</span><a href="https://inf7.eu" target="_blank" rel="noopener" title="inf7.eu">inf7.eu</a><a href="https://git.inf7.eu" target="_blank" rel="noopener" title="Git-Server">Git</a><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener" title="JupyterLite im Browser">Jupyter</a><a href="https://beste.schule" target="_blank" rel="noopener" title="beste.schule">beste.schule</a><a href="https://www.schullogin.de" target="_blank" rel="noopener" title="Schullogin (OPAL, LernSax …)">Schullogin</a><a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener" title="Abitur in Sachsen: Operatoren, Hinweise, Musteraufgaben und alte Prüfungen (Kultusministerium)">Abitur</a></nav><details class="schnell-menue"><summary class="knopf-rund">Links</summary><div class="schnell-liste"><span class="schnell-titel">Oft benötigte Links</span><a href="https://inf7.eu" target="_blank" rel="noopener" title="inf7.eu">inf7.eu</a><a href="https://git.inf7.eu" target="_blank" rel="noopener" title="Git-Server">Git</a><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener" title="JupyterLite im Browser">Jupyter</a><a href="https://beste.schule" target="_blank" rel="noopener" title="beste.schule">beste.schule</a><a href="https://www.schullogin.de" target="_blank" rel="noopener" title="Schullogin (OPAL, LernSax …)">Schullogin</a><a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener" title="Abitur in Sachsen: Operatoren, Hinweise, Musteraufgaben und alte Prüfungen (Kultusministerium)">Abitur</a></div></details>
+    <button class="knopf-rund" id="thema-knopf" title="Hell oder dunkel" aria-label="Hell oder dunkel umschalten">
+      <span class="thema-dunkel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="thema-hell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+    </button>
+  </div>
+</header>
+<div class="rahmen">
+<nav class="leiste" id="leiste" aria-label="Lernbereiche">
+<div class="suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="filter" placeholder="Thema suchen …" aria-label="Thema suchen"></div>
+<a class="leiste-start" href="../../index.html">Überblick</a>
+<a class="leiste-start" href="../../werkzeuge.html">Werkzeuge</a>
+<a class="leiste-start" href="../../projekte.html">Lernprojekte</a>
+<details class="lb"><summary><span class="lb-nr">LB 1</span> Technische Informatik</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb1-technische-informatik/index.html">Überblick Technische Informatik</a>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:0"><summary class="kap"><span class="kap-nr">1</span> Grundlagen</summary><ul>
+<li><a href="../../lb1-technische-informatik/1-1-zahlenformate/index.html"><span class="t-nr">1.1</span> Zahlenformate</a></li>
+<li><a href="../../lb1-technische-informatik/1-2-zweierkomplement/index.html"><span class="t-nr">1.2</span> Zweierkomplement</a></li>
+<li><a href="../../lb1-technische-informatik/1-3-festkommazahlen/index.html"><span class="t-nr">1.3</span> Festkommazahlen</a></li>
+<li><a href="../../lb1-technische-informatik/1-4-zeichenkodierung/index.html"><span class="t-nr">1.4</span> Kodierung von Zeichen in der Informatik</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:1"><summary class="kap"><span class="kap-nr">2</span> Boolesche Algebra</summary><ul>
+<li><a href="../../lb1-technische-informatik/2-1-booleschealgebra/index.html"><span class="t-nr">2.1</span> Boolesche Algebra</a></li>
+<li><a href="../../lb1-technische-informatik/2-2-boolescheoperatoren/index.html"><span class="t-nr">2.2</span> Boolesche Operatoren</a></li>
+<li><a href="../../lb1-technische-informatik/2-3-formaleschreibweise/index.html"><span class="t-nr">2.3</span> Formale Schreibweise boolescher Operatoren</a></li>
+<li><a href="../../lb1-technische-informatik/2-4-implikationundaequivalenz/index.html"><span class="t-nr">2.4</span> Implikation und Äquivalenz</a></li>
+<li><a href="../../lb1-technische-informatik/2-5-gesetzeaussagenlogik/index.html"><span class="t-nr">2.5</span> Gesetze der Aussagenlogik</a></li>
+<li><a href="../../lb1-technische-informatik/2-6-kanonischenormalformen/index.html"><span class="t-nr">2.6</span> Kanonische Normalformen</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:2"><summary class="kap"><span class="kap-nr">3</span> Schaltnetze</summary><ul>
+<li><a href="../../lb1-technische-informatik/3-1-technischeumsetzung/index.html"><span class="t-nr">3.1</span> Boolesche Ausdrücke in Schaltungen</a></li>
+<li><a href="../../lb1-technische-informatik/3-2-schaltungsanalyse/index.html"><span class="t-nr">3.2</span> Schaltungsanalyse</a></li>
+<li><a href="../../lb1-technische-informatik/3-3-schaltungssynthese/index.html"><span class="t-nr">3.3</span> Schaltungssynthese</a></li>
+<li><a href="../../lb1-technische-informatik/3-4-kv-diagramme/index.html"><span class="t-nr">3.4</span> Karnaugh-Veitch-Diagramme</a></li>
+<li><a href="../../lb1-technische-informatik/3-5-standardschaltnetze/index.html"><span class="t-nr">3.5</span> Standardschaltnetze</a></li>
+<li><a href="../../lb1-technische-informatik/3-6-halbaddierer/index.html"><span class="t-nr">3.6</span> Halbaddierer</a></li>
+<li><a href="../../lb1-technische-informatik/3-7-volladdierer/index.html"><span class="t-nr">3.7</span> Volladdierer</a></li>
+<li><a href="../../lb1-technische-informatik/3-8-uebungsaufgaben/index.html"><span class="t-nr">3.8</span> Übungsaufgaben</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:3"><summary class="kap"><span class="kap-nr">4</span> Rechnerarchitektur</summary><ul>
+<li><a href="../../lb1-technische-informatik/4-1-neumann/index.html"><span class="t-nr">4.1</span> Rechnerarchitekturen</a></li>
+<li><a href="../../lb1-technische-informatik/4-2-prozessor/index.html"><span class="t-nr">4.2</span> Prozessoren</a></li>
+<li><a href="../../lb1-technische-informatik/4-3-speichersysteme/index.html"><span class="t-nr">4.3</span> Speichersysteme</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:4"><summary class="kap"><span class="kap-nr">5</span> Informatik und Gesellschaft</summary><ul>
+<li><a href="../../lb1-technische-informatik/5-1-systemsoftware/index.html"><span class="t-nr">5.1</span> Systemsoftware</a></li>
+<li><a href="../../lb1-technische-informatik/5-2-hardware-life/index.html"><span class="t-nr">5.2</span> Hardware-Lebenszyklus</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:5"><summary class="kap"><span class="kap-nr">6</span> Selbstcheck</summary><ul>
+<li><a href="../../lb1-technische-informatik/6-1-selbstcheck/index.html"><span class="t-nr">6.1</span> Selbstcheck</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 2/3</span> Programmieren und Algorithmen</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb2-programmieren-algorithmen/index.html">Überblick Programmieren und Algorithmen</a>
+<details class="kap-gruppe" data-kap="lb2-programmieren-algorithmen:0"><summary class="kap"><span class="kap-nr">2.1</span> Grundlagen</summary><ul>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-2-algorithmus/index.html"><span class="t-nr">2.1.2</span> Algorithmus und Kontrollstrukturen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-3-eva-python/index.html"><span class="t-nr">2.1.3</span> EVA in Python</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-4-array/index.html"><span class="t-nr">2.1.4</span> Array – eine Datenstruktur</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-5-unterprogramme/index.html"><span class="t-nr">2.1.5</span> Unterprogramme</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-6-parameter/index.html"><span class="t-nr">2.1.6</span> Parameter in Funktionen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-7-global-var/index.html"><span class="t-nr">2.1.7</span> Lokale und globale Variablen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-8-git-einstieg/index.html"><span class="t-nr">2.1.8</span> Versionen verwalten mit Git</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb2-programmieren-algorithmen:1"><summary class="kap"><span class="kap-nr">2.2</span> Algorithmen</summary><ul>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-1-algorithmen-komplexitaet/index.html"><span class="t-nr">2.2.1</span> Algorithmen und Komplexität</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-2-bubblesort/index.html"><span class="t-nr">2.2.2</span> Bubblesort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-3-einfuehrung-komplexitaet/index.html"><span class="t-nr">2.2.3</span> Einführung in Komplexität und die O-Notation</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-4-komplexitaetsklassen/index.html"><span class="t-nr">2.2.4</span> Komplexitätsklassen im Überblick</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-5-weitere-sortieralgorithmen/index.html"><span class="t-nr">2.2.5</span> Weitere Sortieralgorithmen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-6-darstellung/index.html"><span class="t-nr">2.2.6</span> Darstellung von Algorithmen (Modellierungshilfen)</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-7-rekursion/index.html"><span class="t-nr">2.2.7</span> Iteration und Rekursion</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-8-divide-and-conquer/index.html"><span class="t-nr">2.2.8</span> Divide and Conquer</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-9-effiziente-sortieralgorithmen/index.html"><span class="t-nr">2.2.9</span> Effiziente Sortieralgorithmen – Mergesort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-9b-quicksort/index.html"><span class="t-nr">2.2.9b</span> Effiziente Sortieralgorithmen – Quicksort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-10-berechenbarkeit/index.html"><span class="t-nr">2.2.10</span> Berechenbarkeit: technische und theoretische Grenzen</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 2/3</span> Datenstrukturen</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb3-datenstrukturen/index.html">Überblick Datenstrukturen</a>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:0"><summary class="kap"><span class="kap-nr">3.0.1–3.3</span> Listen, Schlange und Stapel</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-0-1-einfuegen/index.html"><span class="t-nr">3.0.1</span> Was kostet das Einfügen in eine Liste?</a></li>
+<li><a href="../../lb3-datenstrukturen/3-0-2-git-im-kurs/index.html"><span class="t-nr">3.0.2</span> Deine Lösungen mit Git verwalten</a></li>
+<li><a href="../../lb3-datenstrukturen/3-1-linkedlists/index.html"><span class="t-nr">3.1</span> Verkettete Listen (linked lists)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-2-queue/index.html"><span class="t-nr">3.2</span> Schlange (Queue)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-3-stack/index.html"><span class="t-nr">3.3</span> Stapel (Stack)</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:1"><summary class="kap"><span class="kap-nr">3.4–3.6b</span> Bäume</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-4-baum/index.html"><span class="t-nr">3.4</span> Datenstruktur Baum (Tree)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-5-bin-baum/index.html"><span class="t-nr">3.5</span> Binärbaum und binärer Suchbaum</a></li>
+<li><a href="../../lb3-datenstrukturen/3-6-traversierung/index.html"><span class="t-nr">3.6</span> Traversierung</a></li>
+<li><a href="../../lb3-datenstrukturen/3-6b-backtracking-baum/index.html"><span class="t-nr">3.6b</span> Backtracking 1: Suchen und zurückgehen im Baum</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:2"><summary class="kap"><span class="kap-nr">3.7–3.10</span> Graphen</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-7-graph/index.html"><span class="t-nr">3.7</span> Graphen</a></li>
+<li><a href="../../lb3-datenstrukturen/3-8-graph-code/index.html"><span class="t-nr">3.8</span> Implementierung eines Graphen mit Adjazenzlisten</a></li>
+<li><a href="../../lb3-datenstrukturen/3-9-dijkstra/index.html"><span class="t-nr">3.9</span> Kürzeste Wege: Moore und Dijkstra</a></li>
+<li><a href="../../lb3-datenstrukturen/3-10-backtracking/index.html"><span class="t-nr">3.10</span> Backtracking 2: Graphen und Belegungsprobleme</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 4/5</span> OOP und Softwareentwicklung</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb4-oop-softwareentwicklung/index.html">Überblick OOP und Softwareentwicklung</a>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:0"><summary class="kap"><span class="kap-nr">4.0–4.1</span> Paradigmen</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-0-klassifizierung/index.html"><span class="t-nr">4.0</span> Klassifizierung von Programmiersprachen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-1-programmierparadigmen/index.html"><span class="t-nr">4.1</span> Programmierparadigmen entdecken</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:1"><summary class="kap"><span class="kap-nr">4.2–4.7</span> Objekte und Klassen</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-2-objektorientierung/index.html"><span class="t-nr">4.2</span> Objektorientiertes Denken – vor dem Code</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-3-klassen/index.html"><span class="t-nr">4.3</span> Klassen als Baupläne</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-4-attribute/index.html"><span class="t-nr">4.4</span> Attribute im Detail</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-5-methoden/index.html"><span class="t-nr">4.5</span> Methoden schreiben und aufrufen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-6-kapselung/index.html"><span class="t-nr">4.6</span> Kapselung, Sichtbarkeit und kontrollierter Zugriff</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-7-typisierung/index.html"><span class="t-nr">4.7</span> Typisierung in Python: Klarheit im Code</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:2"><summary class="kap"><span class="kap-nr">4.8–4.11</span> Beziehungen und Vererbung</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-8-beziehungen/index.html"><span class="t-nr">4.8</span> Beziehungen zwischen Klassen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-9-multiplizitaeten/index.html"><span class="t-nr">4.9</span> Multiplizitäten in UML: Wie viele Objekte?</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-10-vererbung/index.html"><span class="t-nr">4.10</span> Vererbung</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-11-polymorphie/index.html"><span class="t-nr">4.11</span> Botschaften und Polymorphie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:3"><summary class="kap"><span class="kap-nr">5.1–5.4</span> Software im Team</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/5-1-vom-programm-zum-projekt/index.html"><span class="t-nr">5.1</span> Vom Klassenmodell zur Softwarearchitektur</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-2-vorgehensmodelle/index.html"><span class="t-nr">5.2</span> Vorgehensmodelle und Anforderungen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-3-testen/index.html"><span class="t-nr">5.3</span> Testen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-4-git-im-team/index.html"><span class="t-nr">5.4</span> Git im Team</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:4"><summary class="kap"><span class="kap-nr">5.5–5.6</span> Projekt</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/5-5-projektauftrag/index.html"><span class="t-nr">5.5</span> Projektauftrag und Themen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-6-projektleitfaden/index.html"><span class="t-nr">5.6</span> Projekt-Leitfaden</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 6</span> Sprachen und Automaten</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb6-sprachen-automaten/index.html">Überblick Sprachen und Automaten</a>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:0"><summary class="kap"><span class="kap-nr">6.1–6.6</span> Sprachen und Grammatiken</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-1-spracherkennung/index.html"><span class="t-nr">6.1</span> Wie Sprache für Maschinen verständlich wird – Einstieg in Sprachen und Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-2-formale-sprache/index.html"><span class="t-nr">6.2</span> Aufbau von Sprachen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-3-grammatik/index.html"><span class="t-nr">6.3</span> Grammatiken als formale Beschreibung von Sprachen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-4-woerter-ableiten/index.html"><span class="t-nr">6.4</span> Ableitung von Wörtern</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-5-bnf/index.html"><span class="t-nr">6.5</span> Backus-Naur-Form (BNF)</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-6-chomsky/index.html"><span class="t-nr">6.6</span> Die Chomsky-Hierarchie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:1"><summary class="kap"><span class="kap-nr">6.7–6.10</span> Endliche Automaten</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-7-dea/index.html"><span class="t-nr">6.7</span> Endliche Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-8-fangzustand/index.html"><span class="t-nr">6.8</span> Partielle Übergangsfunktion und Fangzustand (Trap-Zustand)</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-9-dea-nea/index.html"><span class="t-nr">6.9</span> NEA, ε-Übergänge und weitere Automatentypen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-10-potenzmengenkonstruktion/index.html"><span class="t-nr">6.10</span> Überführung von NEA in DEA (Potenzmengenkonstruktion)</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:2"><summary class="kap"><span class="kap-nr">6.11–6.13</span> Grammatik und Automat</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-11-grammatik-automat/index.html"><span class="t-nr">6.11</span> Überführung zwischen regulären Grammatiken und endlichen Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-12-epsilon-regeln/index.html"><span class="t-nr">6.12</span> Überführung einer Grammatik mit ε-Regeln in eine Grammatik ohne ε-Regeln</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-13-grenzen-automaten/index.html"><span class="t-nr">6.13</span> Grenzen von Automaten</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:3"><summary class="kap"><span class="kap-nr">6.14</span> Compiler</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-14-compiler/index.html"><span class="t-nr">6.14</span> Compiler und Interpreter – von der Theorie zur Praxis</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:4"><summary class="kap"><span class="kap-nr">6.15</span> Selbstcheck</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-15-selbstcheck/index.html"><span class="t-nr">6.15</span> Selbstcheck und Klausurvorbereitung: Sprachen und Automaten</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 7</span> Rechnernetze</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb7-rechnernetze/index.html">Überblick Rechnernetze</a>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:0"><summary class="kap"><span class="kap-nr">7.1–7.4</span> Grundlagen</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-1-topologien/index.html"><span class="t-nr">7.1</span> Topologien und Übertragungsmedien</a></li>
+<li><a href="../../lb7-rechnernetze/7-2-vermittlung-dienste/index.html"><span class="t-nr">7.2</span> Vermittlung und Dienste</a></li>
+<li><a href="../../lb7-rechnernetze/7-3-schichtenmodelle/index.html"><span class="t-nr">7.3</span> Schichtenmodelle (OSI und TCP/IP)</a></li>
+<li><a href="../../lb7-rechnernetze/7-4-netzzugangsschicht/index.html"><span class="t-nr">7.4</span> Netzzugangsschicht: MAC, Ethernet und Switch</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:1"><summary class="kap"><span class="kap-nr">7.5–7.8</span> Internetschicht</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-5-ip-adressierung-routing/index.html"><span class="t-nr">7.5</span> Internetschicht: IP-Adressierung und Routing</a></li>
+<li><a href="../../lb7-rechnernetze/7-6-subnetting-cidr/index.html"><span class="t-nr">7.6</span> Subnetting, CIDR und VLSM</a></li>
+<li><a href="../../lb7-rechnernetze/7-7-dhcp/index.html"><span class="t-nr">7.7</span> DHCP</a></li>
+<li><a href="../../lb7-rechnernetze/7-8-dns/index.html"><span class="t-nr">7.8</span> DNS und Namensauflösung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:2"><summary class="kap"><span class="kap-nr">7.9–7.10</span> Transport- und Anwendungsschicht</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-9-tcp-udp/index.html"><span class="t-nr">7.9</span> Transportschicht: TCP und UDP</a></li>
+<li><a href="../../lb7-rechnernetze/7-10-anwendungsschicht-protokolle/index.html"><span class="t-nr">7.10</span> Anwendungsschicht und Protokolle</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:3"><summary class="kap"><span class="kap-nr">7.13–7.16</span> Filius-Praxis</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-13-filius-gateway/index.html"><span class="t-nr">7.13</span> Filius-Praxis: Zwei Netzwerke verbinden</a></li>
+<li><a href="../../lb7-rechnernetze/7-14-filius-routingtabelle/index.html"><span class="t-nr">7.14</span> Filius-Praxis: Mehrere Router und Routingtabellen</a></li>
+<li><a href="../../lb7-rechnernetze/7-15-filius-dhcp/index.html"><span class="t-nr">7.15</span> Filius-Praxis: DHCP</a></li>
+<li><a href="../../lb7-rechnernetze/7-16-filius-dns-web/index.html"><span class="t-nr">7.16</span> Filius-Praxis: DNS, Webserver und Einstellungen über DHCP</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:4"><summary class="kap"><span class="kap-nr">7.17</span> Projekt</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-17-aufgabenstellung/index.html"><span class="t-nr">7.17</span> Projekt: Rechnernetze – Theorie, Praxis und Netzplanung</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 8</span> Informationssicherheit</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb8-informationssicherheit/index.html">Überblick Informationssicherheit</a>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:0"><summary class="kap"><span class="kap-nr">8.1–8.2</span> Grundlagen</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-1-sicherheitsziele/index.html"><span class="t-nr">8.1</span> Sicherheitsziele und Datenschutz</a></li>
+<li><a href="../../lb8-informationssicherheit/8-2-uebersicht-kryptologie/index.html"><span class="t-nr">8.2</span> Übersicht Kryptologie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:1"><summary class="kap"><span class="kap-nr">8.3–8.7</span> Symmetrische Verfahren</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-3-symmetrische-verfahren/index.html"><span class="t-nr">8.3</span> Symmetrische Verfahren</a></li>
+<li><a href="../../lb8-informationssicherheit/8-4-kasiski-test/index.html"><span class="t-nr">8.4</span> Kasiski-Test</a></li>
+<li><a href="../../lb8-informationssicherheit/8-5-one-time-pad/index.html"><span class="t-nr">8.5</span> One-Time-Pad</a></li>
+<li><a href="../../lb8-informationssicherheit/8-6-kryptoanalyse/index.html"><span class="t-nr">8.6</span> Kryptoanalyse</a></li>
+<li><a href="../../lb8-informationssicherheit/8-7-aes/index.html"><span class="t-nr">8.7</span> AES</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:2"><summary class="kap"><span class="kap-nr">8.8–8.11</span> Asymmetrische Verfahren</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-8-asymmetrische-verfahren/index.html"><span class="t-nr">8.8</span> Asymmetrische Verfahren</a></li>
+<li><a href="../../lb8-informationssicherheit/8-9-rsa/index.html"><span class="t-nr">8.9</span> RSA</a></li>
+<li><a href="../../lb8-informationssicherheit/8-10-diffie-hellman/index.html"><span class="t-nr">8.10</span> Diffie-Hellman-Schlüsselaustausch</a></li>
+<li><a href="../../lb8-informationssicherheit/8-11-hybride-verfahren/index.html"><span class="t-nr">8.11</span> Hybride Verfahren</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:3"><summary class="kap"><span class="kap-nr">8.12–8.14</span> Integrität und Authentizität</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-12-hashfunktionen/index.html"><span class="t-nr">8.12</span> Hashfunktionen</a></li>
+<li><a href="../../lb8-informationssicherheit/8-13-digitale-signatur/index.html"><span class="t-nr">8.13</span> Digitale Signatur</a></li>
+<li><a href="../../lb8-informationssicherheit/8-14-authentifizierung/index.html"><span class="t-nr">8.14</span> Authentifizierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:4"><summary class="kap"><span class="kap-nr">7.11–7.12</span> Netzsicherheit</summary><ul>
+<li><a href="../../lb8-informationssicherheit/7-11-tls-vpn/index.html"><span class="t-nr">7.11</span> Transportverschlüsselung: TLS und VPN</a></li>
+<li><a href="../../lb8-informationssicherheit/7-12-authentifizierung/index.html"><span class="t-nr">7.12</span> Identifizierung und Authentifizierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:5"><summary class="kap"><span class="kap-nr">8.15</span> Verfügbarkeit</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-15-datensicherung-raid/index.html"><span class="t-nr">8.15</span> Datensicherung und RAID</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 9</span> Datenmanagement</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb9-datenmanagement/index.html">Überblick Datenmanagement</a>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:0"><summary class="kap"><span class="kap-nr">1</span> Relationale Datenbanken</summary><ul>
+<li><a href="../../lb9-datenmanagement/1-1-datenbanken/index.html"><span class="t-nr">1.1</span> Datenmanagement</a></li>
+<li><a href="../../lb9-datenmanagement/1-2-relationale-db/index.html"><span class="t-nr">1.2</span> Das relationale Datenmodell</a></li>
+<li><a href="../../lb9-datenmanagement/1-3-sql-select/index.html"><span class="t-nr">1.3</span> SQL-Abfragen</a></li>
+<li><a href="../../lb9-datenmanagement/1-4-sql-where/index.html"><span class="t-nr">1.4</span> SQL WHERE- und LIKE-Klauseln</a></li>
+<li><a href="../../lb9-datenmanagement/1-5-sql-aggregation/index.html"><span class="t-nr">1.5</span> SQL-Aggregatfunktionen</a></li>
+<li><a href="../../lb9-datenmanagement/1-6-sql-joins/index.html"><span class="t-nr">1.6</span> SQL-Joins</a></li>
+<li><a href="../../lb9-datenmanagement/1-7-db-browser/index.html"><span class="t-nr">1.7</span> DB Browser (SQLite)</a></li>
+<li><a href="../../lb9-datenmanagement/1-8-crud/index.html"><span class="t-nr">1.8</span> CRUD: Create, (Read), Update und Delete in SQL</a></li>
+<li><a href="../../lb9-datenmanagement/1-9-sql-uebung/index.html"><span class="t-nr">1.9</span> SQL-Übungsaufgaben</a></li>
+<li><a href="../../lb9-datenmanagement/1-10-erm/index.html"><span class="t-nr">1.10</span> Das Entity-Relationship-Modell</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-relationenmodell/index.html"><span class="t-nr">1.11</span> Vom ER-Modell zum Relationenmodell und Relationenschemata</a></li>
+<li><a href="../../lb9-datenmanagement/1-12-uebung-modellierung/index.html"><span class="t-nr">1.12</span> Übungsaufgaben zur Modellierung von Datenbanken</a></li>
+<li><a href="../../lb9-datenmanagement/1-13-normalisierung/index.html"><span class="t-nr">1.13</span> Normalisierung und Anomalien</a></li>
+<li><a href="../../lb9-datenmanagement/1-14-erste-normalform/index.html"><span class="t-nr">1.14</span> Erste Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-15-zweite-normalform/index.html"><span class="t-nr">1.15</span> Zweite Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-16-dritte-normalform/index.html"><span class="t-nr">1.16</span> Dritte Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-17-uebung-normalformen/index.html"><span class="t-nr">1.17</span> Übungsaufgaben zu den Normalformen</a></li>
+<li><a href="../../lb9-datenmanagement/1-18-komplette-uebung/index.html"><span class="t-nr">1.18</span> Übung: ERM, Relationenmodell und Normalformen</a></li>
+<li><a href="../../lb9-datenmanagement/1-19-subselects/index.html"><span class="t-nr">1.19</span> Subselects in SQLite</a></li>
+<li><a href="../../lb9-datenmanagement/1-20-sql-uebung/index.html"><span class="t-nr">1.20</span> SQL-Übungen für DB Browser (SQLite) – Thema: Freizeitpark</a></li>
+<li><a href="../../lb9-datenmanagement/1-21-selbstcheck/index.html"><span class="t-nr">1.21</span> Selbstcheck: Datenbanken</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:1"><summary class="kap"><span class="kap-nr">2</span> NoSQL</summary><ul>
+<li><a href="../../lb9-datenmanagement/2-1-cap/index.html"><span class="t-nr">2.1</span> Das CAP-Theorem</a></li>
+<li><a href="../../lb9-datenmanagement/2-2-nosql-db/index.html"><span class="t-nr">2.2</span> NoSQL-Datenbanken</a></li>
+<li><a href="../../lb9-datenmanagement/2-3-key-value-db/index.html"><span class="t-nr">2.3</span> Key-Value-Datenbanken</a></li>
+<li><a href="../../lb9-datenmanagement/2-4-selbstcheck/index.html"><span class="t-nr">2.4</span> Selbstcheck: NoSQL-Datenbanken</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:2"><summary class="kap"><span class="kap-nr">3</span> Datenverarbeitung mit Python</summary><ul>
+<li><a href="../../lb9-datenmanagement/3-1-data-life-cycle/index.html"><span class="t-nr">3.1</span> Arbeit mit Daten: Der Data Life Cycle</a></li>
+<li><a href="../../lb9-datenmanagement/3-2-verschachtelte-datentypen/index.html"><span class="t-nr">3.2</span> Geschachtelte Datentypen</a></li>
+<li><a href="../../lb9-datenmanagement/3-3-einlesen/index.html"><span class="t-nr">3.3</span> Daten mit Python einlesen</a></li>
+<li><a href="../../lb9-datenmanagement/3-4-verarbeiten/index.html"><span class="t-nr">3.4</span> Verarbeitung eingelesener Daten in Python</a></li>
+<li><a href="../../lb9-datenmanagement/3-5-bereinigen/index.html"><span class="t-nr">3.5</span> Daten bereinigen und analysieren</a></li>
+<li><a href="../../lb9-datenmanagement/3-6-schreiben/index.html"><span class="t-nr">3.6</span> Daten in CSV-Dateien schreiben</a></li>
+<li><a href="../../lb9-datenmanagement/3-7-csv-in-dbbrowser/index.html"><span class="t-nr">3.7</span> CSV-Daten in DB Browser importieren und mit SQL auswerten</a></li>
+<li><a href="../../lb9-datenmanagement/3-8-visualisieren/index.html"><span class="t-nr">3.8</span> CSV-Dateien mit LibreOffice visualisieren</a></li>
+<li><a href="../../lb9-datenmanagement/3-9-data-life-cycle-csv/index.html"><span class="t-nr">3.9</span> Datenlebenszyklus mit CSV – Eigene Umfrage gestalten und auswerten</a></li>
+<li><a href="../../lb9-datenmanagement/3-10-json/index.html"><span class="t-nr">3.10</span> JSON: Ein aktuelles Standardformat</a></li>
+<li><a href="../../lb9-datenmanagement/3-11-api/index.html"><span class="t-nr">3.11</span> APIs verstehen und nutzen</a></li>
+<li><a href="../../lb9-datenmanagement/3-12-uebung-erm-daten-verarbeiten/index.html"><span class="t-nr">3.12</span> WÜ Datenmanagement</a></li>
+<li><a href="../../lb9-datenmanagement/3-13-datenmanagement-vertiefung/index.html"><span class="t-nr">3.13</span> Vertiefung des Datenmanagements</a></li>
+<li><a href="../../lb9-datenmanagement/3-14-iug/index.html"><span class="t-nr">3.14</span> Daten in der Gesellschaft: Ethische und kritische Betrachtungen</a></li>
+<li><a href="../../lb9-datenmanagement/3-15-selbstcheck/index.html"><span class="t-nr">3.15</span> Selbstcheck: Datenverarbeitung mit Python</a></li>
+</ul></details>
+</div></details>
+<details class="lb" open><summary><span class="lb-nr">LB 10/11</span> KI und Projektmanagement</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb10-ki-projektmanagement/index.html">Überblick KI und Projektmanagement</a>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:0"><summary class="kap"><span class="kap-nr">10.0–10.0b</span> KI-Kickstart</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-0-kickstart-sprachmodelle/index.html"><span class="t-nr">10.0</span> KI-Kickstart: Wie funktionieren Sprachmodelle?</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-0b-ki-als-lernpartner/index.html"><span class="t-nr">10.0b</span> KI als Lernpartner: Assistenten verstehen und selbst einstellen</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:1"><summary class="kap"><span class="kap-nr">10.1–10.3</span> KI-Grundlagen</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-1-begriff-ki/index.html"><span class="t-nr">10.1</span> Einführung in die Künstliche Intelligenz</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-2-wissens-datenbasierte-ki/index.html"><span class="t-nr">10.2</span> Wissensbasierte und datenbasierte Ansätze in der KI</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-3-ki-modelle-optimieren/index.html"><span class="t-nr">10.3</span> KI-Systeme: Training und Optimierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:2" open><summary class="kap"><span class="kap-nr">11.1–11.3</span> Projektmanagement</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/10-1-grundlagen/index.html"><span class="t-nr">11.1</span> Grundlagen des Projektmanagements</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-2-klassisch-vs-agil/index.html"><span class="t-nr">11.2</span> Klassisches und agiles Projektmanagement</a></li>
+<li><a class="aktiv" aria-current="page" href="../../lb10-ki-projektmanagement/10-3-versionsverwaltung-git/index.html"><span class="t-nr">11.3</span> Versionsverwaltung mit Git</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:3"><summary class="kap"><span class="kap-nr">11.4–11.6</span> KI-Projekt: Start und Ablauf</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/10-5-ki-projektmanagement/index.html"><span class="t-nr">11.4</span> Das KI-Projekt: Start und Arbeitspakete</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-4-tutorial-jupyter/index.html"><span class="t-nr">11.5</span> Maschinelles Lernen: Tutorials mit Jupyter</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-6-ki-projekt-dokumentation/index.html"><span class="t-nr">11.6</span> Projektdokumentation: Künstliche Intelligenz (KI) &amp; Projektmanagement</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:4"><summary class="kap"><span class="kap-nr"></span> KI-Projekt: Seiten zu den Arbeitspaketen</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-5-entscheidungsbaum/index.html"><span class="t-nr">10.4</span> Entscheidungsbäume <span class="marke-klein m-paket">Paket 4 und 5</span></a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-6-k-naechster-nachbar/index.html"><span class="t-nr">10.5</span> k-Nächste-Nachbarn-Algorithmus (k-NN) <span class="marke-klein m-paket">Paket 6, 7 und 8</span></a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-8-neuronale-netze/index.html"><span class="t-nr">10.8</span> Neuronale Netze und Deep Learning <span class="marke-klein m-paket">Paket 9</span></a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-11-ki-und-gesellschaft/index.html"><span class="t-nr">10.11</span> Gesellschaftliche Auswirkungen Künstlicher Intelligenz <span class="marke-klein m-paket">Paket 11</span></a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:5"><summary class="kap"><span class="kap-nr"></span> Weitere KI-Themen</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-4-lineare-regression/index.html"><span class="t-nr">10.6</span> Lineare Regression</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-7-k-means/index.html"><span class="t-nr">10.7</span> k-Means-Clustering</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-9-genetische-algorithmen/index.html"><span class="t-nr">10.9</span> Genetische Algorithmen</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-10-generative-ki/index.html"><span class="t-nr">10.10</span> Generative KI und Sprachmodelle</a></li>
+</ul></details>
+</div></details>
+</nav>
+<div class="haupt-rahmen">
+<main class="haupt" id="inhalt">
+<p class="pfad"><a href="../../index.html">Überblick</a> › <a href="../index.html">LB 10/11 KI und Projektmanagement</a> › Spiel: Git zu dritt</p>
+<h1><span class="h1-nr">11.3</span> Versionsverwaltung mit Git</h1>
+<nav class="reiter" aria-label="Teile dieses Themas"><a href="index.html">Einführung <span class="r-zahl">2</span></a><a href="uebungen.html">Übungen <span class="r-zahl">3</span></a><a href="vertiefung.html">Vertiefung <span class="r-zahl">2</span></a><a class="aktiv" aria-current="page" href="git-spiel.html">Spiel: Git zu dritt <span class="zusatz-marke">interaktiv</span></a></nav>
+<div class="seiteninhalt immer-hell" id="seiteninhalt">
+<div class="zusatz-leiste">
+<span class="zusatz-leiste-text">Interaktiv: mehr Platz?</span>
+<button type="button" class="zusatz-knopf" id="vollbild-knopf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button>
+<a class="zusatz-knopf nur-im-kurs" href="git-spiel.html?vollseite" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>In neuem Tab öffnen</span></a>
+<a class="zusatz-knopf nur-vollseite" href="git-spiel.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Zur Kursseite</span></a>
+</div>
+<style>
+    /* nur für das Git-Spiel auf dieser Seite */
+    #gs { --bg: #1e293b; --bg-weich: #273449; --text: #e2e8f0; --text-2: #9aa9bf; --linie-stark: #4a5b75; --akzent: #3b82f6; --blau: #3b82f6;
+          position: relative; background: #0f172a; color: var(--text); border-radius: 12px; margin: 1.2rem 0; display: flex; flex-direction: column;
+          height: 820px; font-size: 15px; line-height: 1.4; }
+    #gs:fullscreen { border-radius: 0; margin: 0; height: 100vh; font-size: 17px; }
+    #gs.gross { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 100000; border-radius: 0; margin: 0; font-size: 17px; }
+    #gs button { font: inherit; border: 1px solid var(--linie-stark); border-radius: 8px; background: var(--bg-weich); color: var(--text); cursor: pointer; padding: 0.45em 1em; }
+    #gs button:disabled { cursor: default; }
+    #gs button.an, #gs button.gs-haupt { background: var(--blau); border-color: var(--blau); color: #fff; }
+    .klab-klein { font-size: 0.9em; color: var(--text-2); }
+    #gs p { margin: 0.35em 0; }
+    #gs strong { color: inherit; }
+
+    /* Rahmen wie bei den anderen Spielen */
+    .gs-top { display: flex; align-items: center; gap: 0.5em 1.2em; flex-wrap: wrap; padding: 0.55em 1em; background: #1e293b; border-bottom: 1px solid var(--linie-stark); border-radius: 12px 12px 0 0; flex: none; }
+    .gs-logo { font-weight: 800; font-size: 1.1em; }
+    .gs-logo span { color: var(--blau); }
+    .gs-stufen, .gs-rechts { display: flex; flex-wrap: wrap; gap: 0.35em; }
+    .gs-rechts { margin-left: auto; }
+    #gs .gs-top button { padding: 0.3em 0.8em; font-size: 0.92em; }
+    #gs .gs-top button .ok { color: #22c55e; font-weight: 700; }
+    #gs .gs-top button.an .ok { color: #fff; }
+    .gs-mitte { flex: 1; display: flex; min-height: 0; }
+    .gs-feld { flex: 1; overflow: auto; padding: 0.8em 1em; min-width: 0; }
+    .gs-seite { width: 330px; flex: none; border-left: 1px solid var(--linie-stark); background: #1e293b; overflow: auto; padding: 0.8em; }
+    .gs-ziel { background: rgba(59, 130, 246, 0.12); border-left: 4px solid var(--blau); border-radius: 8px; padding: 0.5em 0.9em; }
+    .gs-fuss { display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; padding: 0.6em 1em; border-top: 1px solid var(--linie-stark); background: #1e293b; border-radius: 0 0 12px 12px; flex: none; }
+    .gs-fuss span { color: var(--text-2); font-size: 0.9em; }
+    #gs .gs-fuss button { margin-left: auto; font-weight: 700; }
+    #gs .gs-fuss button:disabled { background: var(--bg-weich); border-color: var(--linie-stark); color: var(--text-2); font-weight: 400; }
+    #gs:fullscreen .gs-top, #gs:fullscreen .gs-fuss, #gs.gross .gs-top, #gs.gross .gs-fuss { border-radius: 0; }
+    /* schmal (eingebettet): Verlauf unter das Spielfeld */
+    #gs.eng { height: auto; }
+    #gs.eng .gs-mitte { flex-direction: column; }
+    #gs.eng .gs-feld { overflow: visible; }
+    #gs.eng .gs-seite { width: auto; border-left: 0; border-top: 1px solid var(--linie-stark); overflow: visible; }
+
+    /* Was ist passiert? Was ist jetzt zu tun? */
+    .gs-passiert { border-left: 4px solid #22c55e; background: var(--bg); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; }
+    .gs-passiert.warn { border-left-color: #f59e0b; }
+    .gs-jetzt { border: 2px solid var(--blau); background: var(--bg); border-radius: 8px; padding: 0.6em 0.9em; margin: 0.6em 0; font-size: 1.05em; }
+    .gs-jetzt > b:first-child { color: #93c5fd; }
+    .gs-antworten { display: grid; gap: 0.45em; margin: 0.6em 0 0.2em; }
+    #gs .gs-antworten button { text-align: left; border: 2px solid var(--blau); }
+    .gs-fertig { border: 2px solid #22c55e; background: var(--bg); border-radius: 8px; padding: 0.7em 1em; margin: 0.6em 0; }
+    .gs-fertig ul { margin: 0.4em 0 0.7em; }
+
+    /* Laptop und Server nebeneinander, dazwischen der Weg der Datei */
+    .gs-welt { display: grid; grid-template-columns: minmax(0, 1fr) 5.5em minmax(0, 1fr); gap: 0.5em; margin: 0.9em 0; }
+    .gs-ort { border: 1px solid var(--linie-stark); border-radius: 8px; background: var(--bg); padding: 0.6em 0.8em; min-width: 0; }
+    .gs-ort > p:first-child { font-weight: 650; font-size: 1.05em; margin-top: 0; }
+    .gs-stand { display: inline-block; border-radius: 999px; padding: 0.05em 0.75em; font-size: 0.88em; font-weight: 600; background: rgba(59, 130, 246, 0.25); color: #bfdbfe; }
+    .gs-stand.alt { background: rgba(245, 158, 11, 0.25); color: #fde68a; }
+    .gs-weg { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.3em; font-size: 0.8em; color: var(--text-2); text-align: center; }
+    .gs-weg .pfeil { font-size: 1.6rem; line-height: 1; color: var(--blau); }
+    .gs-flug { position: absolute; top: calc(50% - 1em); background: var(--blau); color: #fff; border-radius: 5px; padding: 0.15em 0.5em; font-size: 0.8rem; opacity: 0; pointer-events: none; white-space: nowrap; }
+    .gs-weg.hoch .gs-flug { animation: gs-hoch 1.2s ease-in-out; }
+    .gs-weg.runter .gs-flug { animation: gs-runter 1.2s ease-in-out; }
+    @keyframes gs-hoch { 0% { opacity: 0; transform: translateX(-130%); } 20%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(130%); } }
+    @keyframes gs-runter { 0% { opacity: 0; transform: translateX(130%); } 20%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(-130%); } }
+
+    .gs-zeilen { margin: 0.6em 0; }
+    .gs-zeilen > * { display: flex; width: 100%; box-sizing: border-box; gap: 0.5em; align-items: center; padding: 0.22em 0.5em; margin: 0.15em 0; border: 1px solid transparent; border-radius: 5px; font-size: 0.95em; min-height: 2.2em; }
+    .gs-zeilen span.n { flex: 0 0 4.2em; }
+    .gs-zeilen .anders { background: rgba(34, 197, 94, 0.2); color: #bbf7d0; }
+    .gs-zeilen .falsch { background: rgba(239, 68, 68, 0.22); color: #fecaca; }
+    #gs .gs-zeilen button { border: 2px solid var(--blau); text-align: left; padding: 0.22em 0.5em; font-size: 0.95em; }
+    .gs-zeilen input { font: inherit; flex: 1 1 auto; min-width: 0; width: 4em; padding: 0.15em 0.4em; border: 2px solid var(--blau); border-radius: 4px; background: #0f172a; color: var(--text); }
+    .gs-leer { color: var(--text-2); font-style: italic; }
+
+    .gs-team { display: grid; gap: 0.35em; margin: 0.6em 0; }
+    .gs-team div { border-left: 4px solid #a855f7; background: var(--bg); border-radius: 6px; padding: 0.35em 0.8em; font-size: 0.95em; }
+
+    .gs-verlauf > p:first-child { font-weight: 650; margin-top: 0; }
+    #gs .gs-version { display: flex; flex-wrap: wrap; gap: 0.1em 0.8em; width: 100%; text-align: left; padding: 0.35em 0.7em; margin: 0.3em 0 0; border-radius: 6px; font-size: 0.95em; }
+    #gs .gs-version.dran { border: 2px solid var(--blau); }
+    #gs .gs-version.offen { background: rgba(59, 130, 246, 0.2); }
+    #gs .gs-version:disabled { opacity: 0.85; }
+    .gs-version b { flex: 0 0 5.2em; }
+    .gs-vergleich { border-left: 3px solid var(--blau); margin: 0 0 0.6em 0.8em; padding: 0.3em 0.8em; }
+    .gs-vergleich div { font-size: 0.95em; padding: 0.1em 0.5em; }
+    .gs-vergleich .minus { background: rgba(239, 68, 68, 0.22); color: #fecaca; }
+    .gs-vergleich .plus { background: rgba(34, 197, 94, 0.2); color: #bbf7d0; }
+
+    @media (max-width: 560px) {
+        #gs .gs-stufen button { padding: 0.25em 0.6em; font-size: 0.85em; }
+        .gs-welt { grid-template-columns: minmax(0, 1fr); }
+        .gs-weg { flex-direction: row; min-height: 2em; }
+        .gs-weg .pfeil { transform: rotate(90deg); }
+    }
+</style>
+
+<p><strong>Worum es geht:</strong> Du, Alex und Sam schreibt zusammen an einer Datei, dem Pizzarezept für das Schulfest. Finde heraus, wie dabei eine Änderung verschwinden kann und wie ihr sie zurückholt.</p>
+
+<p><strong>So spielst du</strong> (zu zweit, etwa 15 Minuten, am besten im Großbild oder Vollbild: Knöpfe oben rechts im Spiel): Lies immer den blauen Kasten <strong>„Jetzt du“</strong>. Was du anklicken kannst, ist blau umrandet. Darüber steht, was dein letzter Klick bewirkt hat. Rechts steht der Verlauf auf dem Server. Oben wechselst du zwischen den vier Leveln.</p>
+
+<div id="gs" tabindex="-1"></div>
+
+<h3>Fragen für den Hefter</h3>
+<p><strong>Pflicht: Fragen 1 und 4.</strong> Die anderen, wenn du schneller fertig bist.</p>
+<ol>
+    <li>(Level 2) Eine Änderung von Alex ist verschwunden, obwohl niemand etwas gelöscht hat. Erkläre mit den Versionsnummern, wie es dazu kam.</li>
+    <li>(Level 2) Woran hättest du vor dem Hochladen erkennen können, dass deine Kopie veraltet war?</li>
+    <li>(Level 3) Welche Nachrichten im Verlauf haben bei der Suche geholfen, welche nicht? Formuliere eine Regel für eure Gruppe.</li>
+    <li>(Level 3) „Verloren ist nichts.“ Begründe diesen Satz mit dem, was du in Level 3 getan hast.</li>
+    <li>(Level 4) Warum kann nichts mehr verschwinden, wenn nur eine Person die Datei hochlädt? Was kostet euch diese Absprache?</li>
+</ol>
+
+<script>
+(function () {
+    // Die Datei hat vier Zeilen
+    var ZEILEN = ["Mehl", "Hefe", "Gehen", "Backen"];
+    var HEFE = 1, GEHEN = 2, BACKEN = 3;
+
+    // ======================================================================
+    //  Die vier Stufen
+    //  art: worauf der Schritt wartet
+    //    runter | hoch | zeile (Werte eintippen) | frage (Antwort wählen)
+    //    version (Version im Verlauf anklicken) | suche (Version finden) | serverzeile
+    //  tut: was im Hintergrund geschieht, danach: Text unter „Das ist passiert“
+    // ======================================================================
+    var STUFEN = [
+        {
+            name: "1 Allein",
+            ziel: "Du trägst eine fehlende Angabe ein und bringst sie auf den Server.",
+            versionen: [["Sam", "Rezept angelegt", ["500 g", "1 Würfel", "?", "12 min"]]],
+            kopie: null,
+            anfang: "Sam hat das Rezept auf den Server gelegt. Dein Laptop hat die Datei noch nicht.",
+            schritte: [
+                { art: "runter", tu: "Hol dir die Datei vom Server.",
+                  danach: "Auf deinem Laptop liegt jetzt eine <strong>Kopie</strong> von Version 1. Auf dem Server hat sich nichts geändert." },
+                { art: "zeile", soll: { 2: "60 min" }, tu: "Der Teig soll <strong>60 min</strong> gehen. Trage das in deiner Kopie ein und speichere.",
+                  danach: "Nur deine Kopie ist geändert. Auf dem Server steht immer noch ein Fragezeichen: Alex und Sam sehen davon nichts." },
+                { art: "frage", tu: "Zu jedem Hochladen gehört eine kurze Nachricht. Welche hilft Alex und Sam morgen am meisten?",
+                  antworten: [
+                    { text: "„Update“", falsch: "Daran erkennt niemand, was sich geändert hat. Wähle eine andere." },
+                    { text: "„Gehzeit 60 min eingetragen“", nachricht: "Gehzeit 60 min eingetragen" },
+                    { text: "„fertig“", falsch: "Was ist fertig? Das müsste man erst in der Datei suchen. Wähle eine andere." } ],
+                  danach: "Die Nachricht ist gut: Man weiß sofort, was geändert wurde, ohne die Datei zu öffnen." },
+                { art: "hoch", tu: "Bring deine Kopie auf den Server.",
+                  danach: "Der Server hat deine Datei als <strong>Version 2</strong> gespeichert. Version 1 ist noch da, sie steht unten im Verlauf." },
+                { art: "version", nr: 2, tu: "Sieh nach, was der Server sich gemerkt hat. Klicke unten im Verlauf auf <strong>Version 2</strong>.",
+                  danach: "Du siehst im Verlauf, was sich geändert hat: Rot stand vorher da, Grün steht seit Version 2 da. Dazu Person und Nachricht." }
+            ],
+            gesehen: [
+                "Der gemeinsame Ordner auf dem Server heißt <strong>Repository</strong> (kurz: Repo).",
+                "Jedes Hochladen speichert eine neue Version mit Person und Nachricht. Das ist ein <strong>Commit</strong>.",
+                "Alle Commits zusammen sind der Verlauf, die <strong>Historie</strong>. Alte Versionen bleiben erhalten."
+            ]
+        },
+        {
+            name: "2 Zu dritt",
+            ziel: "Du änderst eine Zeile, während Alex an derselben Datei arbeitet. Achte auf die Versionsnummern.",
+            versionen: [["Sam", "Rezept angelegt", ["500 g", "1 Würfel", "?", "12 min"]], ["Du", "Gehzeit 60 min eingetragen", ["500 g", "1 Würfel", "60 min", "12 min"]]],
+            kopie: 2,
+            team: { Alex: "hat auch eine Kopie von Version 2 und arbeitet daran." },
+            anfang: "Du und Alex habt beide eine Kopie von Version 2.",
+            schritte: [
+                { art: "zeile", soll: { 0: "1000 g" }, tu: "Es kommen mehr Gäste. Ändere in deiner Kopie das Mehl auf <strong>1000 g</strong> und speichere.",
+                  tut: function () {
+                      lege("Alex", "Backzeit auf 10 min verkürzt", aendere(neueste().z, BACKEN, "10 min"));
+                      S.team.Alex = "hat gerade <strong>Backen: 10 min</strong> hochgeladen.";
+                      S.nachricht = "Mehl auf 1000 g erhöht";
+                  },
+                  danach: "Während du getippt hast, war Alex schneller: Auf dem Server liegt jetzt <strong>Version 3</strong> mit der neuen Backzeit." },
+                { art: "hoch", tu: "Lade jetzt deine Datei hoch. Schau dabei auf die Zeile <strong>Backen</strong> auf dem Server.",
+                  danach: "Deine Datei ist jetzt Version 4. Eine Warnung gab es nicht.", warn: true },
+                { art: "serverzeile", nr: 3, tu: "Gewollt waren 1000 g Mehl (du) <strong>und</strong> 10 min Backen (Alex). Klicke auf dem Server die Zeile an, die nicht stimmt.",
+                  falsch: "Diese Zeile ist richtig. Vergleiche mit dem, was du und Alex ändern wolltet.",
+                  danach: "Die neue Backzeit von Alex ist verschwunden. Da stehen wieder 12 min.", warn: true },
+                { art: "frage", tu: "Wie konnte das passieren?",
+                  antworten: [
+                    { text: "Alex hat die Änderung wieder gelöscht.", falsch: "Alex hat seit Version 3 nichts mehr getan. Überlege, von welcher Version deine Kopie stammte." },
+                    { text: "Der Server hat einen Fehler gemacht.", falsch: "Der Server hat genau das gespeichert, was du hochgeladen hast. Was stand in deiner Kopie bei „Backen“?" },
+                    { text: "In meiner Kopie stand noch die alte Backzeit, und sie hat die ganze Datei ersetzt." } ],
+                  danach: "Deine Kopie stammte von Version 2, also aus der Zeit vor der Änderung von Alex. Beim Hochladen wird nicht nur deine Zeile ersetzt, sondern <strong>die ganze Datei</strong>." },
+                { art: "version", nr: 3, tu: "Ist die Arbeit von Alex jetzt verloren? Klicke unten im Verlauf auf <strong>Version 3</strong>.",
+                  danach: "Alles noch da: Version 3 enthält die Backzeit von Alex." },
+                { art: "zeile", soll: { 3: "10 min" }, tu: "Hol die Änderung zurück. Trage bei Backen wieder <strong>10 min</strong> ein und speichere.",
+                  tut: function () { S.nachricht = "Backzeit 10 min von Alex wieder eingetragen"; },
+                  danach: "In deiner Kopie stehen jetzt beide Änderungen. Auf dem Server fehlt die Backzeit noch." },
+                { art: "hoch", tu: "Lade die reparierte Datei hoch.",
+                  tut: function () { S.team.Alex = "freut sich: Beide Änderungen stehen auf dem Server."; },
+                  danach: "Version 5 enthält beides: 1000 g Mehl und 10 min Backen." }
+            ],
+            gesehen: [
+                "Hochladen ersetzt immer die <strong>ganze Datei</strong>, nicht nur deine Zeile.",
+                "Wer eine veraltete Kopie hochlädt, macht damit ohne Absicht die Arbeit anderer rückgängig.",
+                "Deshalb: <strong>erst die neueste Version holen</strong>, dann ändern, dann bald hochladen."
+            ]
+        },
+        {
+            name: "3 Spurensuche",
+            ziel: "Beim Probebacken war zu wenig Teig da und der Boden zu dunkel. Dabei hattet ihr Mehl und Backzeit längst geändert! Finde heraus, wo das verloren ging.",
+            versionen: [
+                ["Sam", "Rezept angelegt", ["500 g", "1 Würfel", "60 min", "12 min"]],
+                ["Du", "Mehl auf 1000 g erhöht", ["1000 g", "1 Würfel", "60 min", "12 min"]],
+                ["Alex", "Backzeit auf 10 min verkürzt", ["1000 g", "1 Würfel", "60 min", "10 min"]],
+                ["Sam", "Update", ["500 g", "2 Würfel", "60 min", "12 min"]],
+                ["Alex", "Gehzeit auf 90 min verlängert", ["500 g", "2 Würfel", "90 min", "12 min"]]],
+            kopie: 3,
+            anfang: "Auf dem Server stehen wieder 500 g Mehl und 12 min Backzeit. Deine Kopie ist schon ein paar Tage alt.",
+            schritte: [
+                { art: "suche", nr: 4, tu: "Klicke unten die Versionen an und vergleiche Rot und Grün. In welcher Version sind <strong>Mehl und Backzeit</strong> auf die alten Werte zurückgefallen?",
+                  falsch: "In dieser Version passt die Änderung zur Nachricht. Suche eine, in der mehr passiert ist, als die Nachricht sagt.",
+                  danach: "Gefunden: Sam wollte nur die Hefe ändern, hatte aber eine veraltete Kopie. Die Nachricht „Update“ hat davon nichts verraten." },
+                { art: "frage", tu: "Wie reparierst du das, ohne dass wieder etwas verschwindet?",
+                  antworten: [
+                    { text: "Meine alte Kopie hochladen, da stimmen Mehl und Backzeit ja noch.", falsch: "Dann verschwinden die Hefe von Sam und die Gehzeit von Alex. Das wäre derselbe Fehler noch einmal." },
+                    { text: "Erst die neueste Version holen, dann Mehl und Backzeit neu eintragen." },
+                    { text: "Das Rezept ganz neu schreiben.", falsch: "Das ist nicht nötig: Alle Werte stehen noch im Verlauf." } ],
+                  danach: "Guter Plan. So bleibt erhalten, was seitdem dazukam." },
+                { art: "runter", tu: "Hol dir die neueste Version.",
+                  danach: "Deine Kopie ist jetzt Version 5, mit 2 Würfeln Hefe und 90 min Gehzeit." },
+                { art: "zeile", soll: { 0: "1000 g", 3: "10 min" }, nachschlagen: true, tu: "Trage die verschwundenen Werte wieder ein und speichere. Du findest sie unten im Verlauf in den Versionen 2 und 3.",
+                  falsch: "Noch stimmen nicht beide Werte. Sieh im Verlauf nach: Was stand in Version 2 beim Mehl und in Version 3 beim Backen?",
+                  danach: "Jetzt ist deine Kopie vollständig." },
+                { art: "frage", tu: "Welche Nachricht schreibst du dazu?",
+                  antworten: [
+                    { text: "„Fehler behoben“", falsch: "Welcher Fehler? In drei Wochen weiß das niemand mehr." },
+                    { text: "„Mehl 1000 g und Backzeit 10 min wiederhergestellt“", nachricht: "Mehl 1000 g und Backzeit 10 min wiederhergestellt" },
+                    { text: "„Sam war schuld“", falsch: "Das hilft keinem weiter. Schreib, was sich an der Datei geändert hat." } ],
+                  danach: "Mit dieser Nachricht findet jeder die Reparatur im Verlauf sofort." },
+                { art: "hoch", tu: "Lade die reparierte Datei hoch.",
+                  danach: "Version 6 enthält alles: Mehl, Hefe, Gehzeit und Backzeit stimmen." }
+            ],
+            gesehen: [
+                "Im Verlauf sieht man, wer wann was geändert hat, auch aus Versehen.",
+                "Gute Nachrichten machen die Suche leicht, „Update“ macht sie schwer.",
+                "Jeder alte Stand lässt sich zurückholen."
+            ]
+        },
+        {
+            name: "4 Mit Absprache",
+            ziel: "Ihr habt vereinbart: Nur Sam lädt das Rezept hoch. Du möchtest trotzdem etwas ändern.",
+            versionen: [["Sam", "Rezept angelegt", ["1000 g", "1 Würfel", "60 min", "12 min"]]],
+            kopie: 1,
+            team: { Sam: "ist für das Rezept verantwortlich und arbeitet gerade an der Hefe." },
+            anfang: "Alle haben eine Kopie von Version 1.",
+            schritte: [
+                { art: "frage", tu: "Du findest, der Teig sollte 90 min gehen. Was machst du?",
+                  antworten: [
+                    { text: "Ich ändere die Zeile und lade die Datei selbst hoch.", ereignis: true,
+                      tut: function () {
+                          if (S.versionen.length > 1) { return; }
+                          lege("Du", "Gehzeit auf 90 min verlängert", aendere(S.versionen[0].z, GEHEN, "90 min"));
+                          lege("Sam", "Hefe auf 2 Würfel erhöht", aendere(S.versionen[0].z, HEFE, "2 Würfel"));
+                          S.ich = { v: 2, z: S.versionen[1].z.slice() };
+                          S.team.Sam = "wusste nichts davon und hat gerade die eigene Datei hochgeladen.";
+                      },
+                      falsch: "Du hast Version 2 hochgeladen, kurz danach kam Sam mit Version 3. Sieh auf den Server: Deine 90 min sind weg. Wähle einen anderen Weg." },
+                    { text: "Ich schreibe Sam meinen Wunsch in das Issue (die Aufgabenkarte) zum Rezept.",
+                      tut: function () {
+                          lege("Sam", "Wünsche eingetragen: Gehen 90 min, Backen 10 min", aendere(aendere(neueste().z, GEHEN, "90 min"), BACKEN, "10 min"));
+                          S.team = { Du: "im Issue: „Bitte die Gehzeit auf 90 min ändern.“", Alex: "im Issue: „Und die Backzeit bitte auf 10 min.“", Sam: "im Issue: „Beides eingetragen und hochgeladen.“" };
+                      } },
+                    { text: "Ich behalte es für mich.", falsch: "Dann bleibt der Teig, wie er ist. Es gibt einen Weg, der niemanden stört." } ],
+                  danach: "Auch Alex hat einen Wunsch dazugeschrieben. Sam hat beide in die neueste Version eingetragen und hochgeladen." },
+                { art: "version", nr: "letzte", tu: "Prüfe, ob alles angekommen ist. Klicke unten im Verlauf auf die <strong>oberste Version</strong>.",
+                  danach: "Ein einziger Commit enthält beide Wünsche. Nichts wurde überschrieben." }
+            ],
+            gesehen: [
+                "Lädt nur eine Person eine Datei hoch, kann keiner die Arbeit anderer überschreiben.",
+                "Wünsche schreibt ihr in ein <strong>Issue</strong>. Das ist eine Aufgabenkarte im Repo.",
+                "Im KI-Projekt macht ihr es genauso: Jede Datei hat eine verantwortliche Person, jede Person ihr eigenes Notebook."
+            ]
+        }
+    ];
+
+    // ---------- Spielstand ----------
+    var kiste = document.getElementById("gs");
+    var S = null;
+    var geschafft = [false, false, false, false];
+
+    function lege(wer, text, z) { S.versionen.push({ wer: wer, text: text, z: z.slice() }); }
+    function neueste() { return S.versionen[S.versionen.length - 1]; }
+    function aendere(z, i, wert) { var k = z.slice(); k[i] = wert; return k; }
+    function schritt() { return STUFEN[S.stufe].schritte[S.schritt]; }
+    function esc(t) { return t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+
+    function starte(nr) {
+        var st = STUFEN[nr], i, t;
+        S = { stufe: nr, schritt: 0, versionen: [], ich: null, team: {}, nachricht: "", offen: null, flug: "", falscheZeile: -1,
+              kopf: "Ausgangslage:", passiert: st.anfang, warn: false };
+        for (i = 0; i < st.versionen.length; i++) { lege(st.versionen[i][0], st.versionen[i][1], st.versionen[i][2]); }
+        for (t in st.team) { S.team[t] = st.team[t]; }
+        if (st.kopie) { S.ich = { v: st.kopie, z: S.versionen[st.kopie - 1].z.slice() }; }
+        zeichne();
+    }
+
+    // Schritt erledigt: zeigen, was passiert ist, dann kommt der nächste
+    function weiter() {
+        var s = schritt();
+        if (s.tut) { s.tut(); }
+        S.kopf = s.art === "frage" || s.art === "serverzeile" ? "Richtig." : "Das ist passiert:";
+        S.passiert = s.danach; S.warn = !!s.warn;
+        S.schritt++;
+        if (S.schritt >= STUFEN[S.stufe].schritte.length) { geschafft[S.stufe] = true; }
+        zeichne();
+    }
+    function daneben(text, kopf) { S.kopf = kopf || "Noch nicht."; S.passiert = text; S.warn = true; zeichne(); }
+
+    // ---------- Aktionen ----------
+    function runter() {
+        S.ich = { v: S.versionen.length, z: neueste().z.slice() };
+        S.flug = "runter"; weiter();
+    }
+    function hoch() {
+        lege("Du", S.nachricht, S.ich.z);
+        S.ich.v = S.versionen.length; S.nachricht = "";
+        S.flug = "hoch"; weiter();
+    }
+    function norm(t) { return t.toLowerCase().replace(/[\s.]+/g, "").replace(/minuten|minute/, "min").replace(/gramm/, "g"); }
+    function speichere() {
+        var s = schritt(), i, alle = true;
+        merkeEingaben();
+        for (i in s.soll) {
+            var w = norm(S.ich.z[i]), soll = norm(s.soll[i]);
+            // Die Zahl allein genügt auch
+            if (w === soll || w === String(parseInt(soll, 10))) { S.ich.z[i] = s.soll[i]; } else { alle = false; }
+        }
+        if (alle) { weiter(); }
+        else { daneben(s.falsch || "Das passt noch nicht. Lies noch einmal, welcher Wert in die Zeile soll."); }
+    }
+    function antworte(i) {
+        var a = schritt().antworten[i];
+        if (a.tut) { a.tut(); }
+        if (a.falsch) { daneben(a.falsch, a.ereignis ? "Das ist passiert:" : ""); return; }
+        if (a.nachricht) { S.nachricht = a.nachricht; }
+        weiter();
+    }
+    function oeffne(nr) {
+        var s = schritt();
+        merkeEingaben();
+        S.offen = nr;
+        if (s && s.art === "version" && nr === (s.nr === "letzte" ? S.versionen.length : s.nr)) { weiter(); return; }
+        zeichne();
+    }
+    function pruefe(wahl) {
+        if (wahl !== schritt().nr) { daneben(schritt().falsch); return; }
+        if (schritt().art === "serverzeile") { S.falscheZeile = wahl; }
+        weiter();
+    }
+    // Schon getippte Werte behalten, wenn man zwischendurch im Verlauf nachschlägt
+    function merkeEingaben() {
+        var f = kiste.querySelectorAll("input[data-z]");
+        for (var i = 0; i < f.length; i++) { S.ich.z[f[i].getAttribute("data-z")] = f[i].value; }
+    }
+
+    // ---------- Anzeige ----------
+    function zeileHtml(i, wert, klasse) { return '<div class="' + klasse + '"><span class="n">' + ZEILEN[i] + ":</span><span>" + esc(wert) + "</span></div>"; }
+
+    function laptopHtml(art) {
+        var h = '<div class="gs-ort"><p>Dein Laptop</p>', i, s = schritt();
+        if (!S.ich) { return h + '<p class="gs-leer">Noch keine Datei.</p></div>'; }
+        var basis = S.versionen[S.ich.v - 1].z;
+        h += '<span class="gs-stand' + (S.ich.v < S.versionen.length ? " alt" : "") + '">Kopie von Version ' + S.ich.v + '</span><div class="gs-zeilen">';
+        for (i = 0; i < 4; i++) {
+            if (art === "zeile" && s.soll[i]) {
+                h += '<label><span class="n">' + ZEILEN[i] + ':</span><input type="text" data-z="' + i + '" value="' + esc(S.ich.z[i]) + '" maxlength="20" autocomplete="off" spellcheck="false"></label>';
+            } else { h += zeileHtml(i, S.ich.z[i], S.ich.z[i] !== basis[i] ? "anders" : ""); }
+        }
+        h += "</div>";
+        if (art === "zeile") { h += '<button type="button" class="gs-haupt" data-tu="speichere">Speichern</button>'; }
+        return h + "</div>";
+    }
+    function serverHtml(art) {
+        var h = '<div class="gs-ort"><p>Server (für alle)</p><span class="gs-stand">neueste: Version ' + S.versionen.length + '</span><div class="gs-zeilen">', i;
+        var z = neueste().z, vor = S.versionen.length > 1 ? S.versionen[S.versionen.length - 2].z : z;
+        for (i = 0; i < 4; i++) {
+            if (art === "serverzeile") { h += '<button type="button" data-pruefe="' + i + '"><span class="n">' + ZEILEN[i] + ":</span><span>" + z[i] + "</span></button>"; }
+            else if (S.falscheZeile === i && z[i] === "12 min") { h += zeileHtml(i, z[i], "falsch"); }
+            else { h += zeileHtml(i, z[i], z[i] !== vor[i] ? "anders" : ""); }
+        }
+        return h + "</div></div>";
+    }
+    function wegHtml(art) {
+        var h = '<div class="gs-weg ' + S.flug + '">';
+        if (art === "runter") { h += '<span class="pfeil">←</span><span>herunterladen</span>'; }
+        if (art === "hoch") { h += '<span class="pfeil">→</span><span>hochladen</span>'; }
+        return h + '<span class="gs-flug">rezept.md</span></div>';
+    }
+    function vergleichHtml(nr) {
+        var v = S.versionen[nr - 1], vor = nr > 1 ? S.versionen[nr - 2].z : null, i;
+        var h = '<div class="gs-vergleich"><p class="klab-klein">' + (vor ? "Geändert gegenüber Version " + (nr - 1) + ":" : "Die erste Version:") + "</p>";
+        for (i = 0; i < 4; i++) {
+            if (!vor) { h += "<div>" + ZEILEN[i] + ": " + v.z[i] + "</div>"; }
+            else if (vor[i] !== v.z[i]) { h += '<div class="minus">− ' + ZEILEN[i] + ": " + vor[i] + '</div><div class="plus">+ ' + ZEILEN[i] + ": " + v.z[i] + "</div>"; }
+        }
+        if (schritt() && schritt().art === "suche") { h += '<p><button type="button" class="gs-haupt" data-pruefe="' + nr + '">Hier ist es passiert</button></p>'; }
+        return h + "</div>";
+    }
+    function verlaufHtml(art) {
+        var h = '<div class="gs-verlauf"><p>Verlauf auf dem Server <span class="klab-klein">(neueste Version oben)</span></p>', nr, s = schritt();
+        // Anklickbar, wenn der Schritt es verlangt, beim Nachschlagen und am Ende einer Stufe
+        var dran = art === "suche" || art === "version" || (s && s.nachschlagen);
+        for (nr = S.versionen.length; nr >= 1; nr--) {
+            var v = S.versionen[nr - 1];
+            h += '<button type="button" class="gs-version' + (dran ? " dran" : "") + (S.offen === nr ? " offen" : "") + '" data-version="' + nr + '"' + (dran || !s ? "" : " disabled") + "><b>Version " + nr + "</b><span>" + v.wer + ": „" + v.text + "“</span></button>";
+            if (S.offen === nr) { h += vergleichHtml(nr); }
+        }
+        return h + "</div>";
+    }
+    function jetztHtml(s) {
+        var st = STUFEN[S.stufe], h, i;
+        if (!s) {
+            h = '<div class="gs-fertig"><strong>Level ' + (S.stufe + 1) + " geschafft. Das hast du gesehen:</strong><ul>";
+            for (i = 0; i < st.gesehen.length; i++) { h += "<li>" + st.gesehen[i] + "</li>"; }
+            return h + "</ul>" + (S.stufe < 3 ? '<button type="button" class="gs-haupt" data-stufe="' + (S.stufe + 1) + '">Weiter zu Level ' + (S.stufe + 2) + "</button>" : "Beantworte jetzt die Fragen unter dem Spiel.") + "</div>";
+        }
+        h = '<div class="gs-jetzt"><b>Jetzt du (Schritt ' + (S.schritt + 1) + " von " + st.schritte.length + "):</b> " + s.tu;
+        if (s.art === "runter") { h += '<p><button type="button" class="gs-haupt" data-tu="runter">Herunterladen</button></p>'; }
+        if (s.art === "hoch") { h += '<p>Nachricht: „' + S.nachricht + '“</p><p><button type="button" class="gs-haupt" data-tu="hoch">Hochladen</button></p>'; }
+        if (s.art === "frage") {
+            h += '<div class="gs-antworten">';
+            for (i = 0; i < s.antworten.length; i++) { h += '<button type="button" data-antwort="' + i + '">' + s.antworten[i].text + "</button>"; }
+            h += "</div>";
+        }
+        return h + "</div>";
+    }
+    function zeichne() {
+        var s = schritt(), art = s ? s.art : "", i, t, g = kiste.classList.contains("gross");
+        var alt = {}, sel = [".gs-feld", ".gs-seite"], el;
+        for (i = 0; i < sel.length; i++) { el = kiste.querySelector(sel[i]); if (el) { alt[sel[i]] = el.scrollTop; } }
+        var h = '<div class="gs-top"><span class="gs-logo">Git <span>zu dritt</span></span><span class="gs-stufen">';
+        for (i = 0; i < STUFEN.length; i++) { h += '<button type="button" data-stufe="' + i + '" class="' + (i === S.stufe ? "an" : "") + '">' + STUFEN[i].name + ' <span class="ok">' + (geschafft[i] ? "✓" : "") + "</span></button>"; }
+        h += '<button type="button" data-stufe="' + S.stufe + '" title="Level von vorn">↺ neu</button></span><span class="gs-rechts">';
+        h += '<button type="button" data-gross="1" class="' + (g ? "an" : "") + '" title="Spiel füllt das ganze Fenster (Esc beendet)">' + (g ? "✕ Großbild" : "⤢ Großbild") + "</button>";
+        h += '<button type="button" data-voll="1" title="ganzer Bildschirm">' + (document.fullscreenElement === kiste ? "✕ Vollbild" : "⛶ Vollbild") + "</button>";
+        if (!schonEigenerTab) { h += '<button type="button" data-tab="1" title="Spiel allein in einem neuen Tab öffnen">↗ Neuer Tab</button>'; }
+        h += '</span></div><div class="gs-mitte"><div class="gs-feld">';
+        h += '<div class="gs-ziel"><strong>Level ' + (S.stufe + 1) + ", Ziel:</strong> " + STUFEN[S.stufe].ziel + "</div>";
+        h += '<div aria-live="polite"><div class="gs-passiert' + (S.warn ? " warn" : "") + '"><strong>' + S.kopf + "</strong> " + S.passiert + "</div>" + jetztHtml(s) + "</div>";
+        h += '<div class="gs-welt">' + laptopHtml(art) + wegHtml(art) + serverHtml(art) + '</div><div class="gs-team">';
+        for (t in S.team) { h += "<div><strong>" + t + "</strong> " + S.team[t] + "</div>"; }
+        h += '</div></div><div class="gs-seite">' + verlaufHtml(art) + "</div></div>";
+        var fertig = !s, w = S.stufe < 3 ? "Weiter zu Level " + (S.stufe + 2) : "Fertig";
+        h += '<div class="gs-fuss"><span>' + (fertig ? (S.stufe < 3 ? "Level " + (S.stufe + 1) + " geschafft. Beantworte die passenden Fragen im Hefter." : "Alle vier Level geschafft. Beantworte jetzt die Fragen unter dem Spiel.")
+             : "Level " + (S.stufe + 1) + " von 4, Schritt " + (S.schritt + 1) + " von " + STUFEN[S.stufe].schritte.length) + "</span>";
+        h += '<button type="button" class="' + (fertig && S.stufe < 3 ? "gs-haupt" : "") + '"' + (fertig && S.stufe < 3 ? ' data-stufe="' + (S.stufe + 1) + '"' : " disabled") + ">" + w + "</button></div>";
+        kiste.innerHTML = h;
+        for (i = 0; i < sel.length; i++) { el = kiste.querySelector(sel[i]); if (el && alt[sel[i]] !== undefined) { el.scrollTop = alt[sel[i]]; } }
+        S.flug = "";
+    }
+    // Großbild: füllt das ganze Browserfenster, auch wenn das Spiel eingebettet ist
+    function grossbild(el, an) {
+        var f = null;
+        try { f = window.frameElement; } catch (e) { f = null; }
+        el.classList.toggle("gross", an);
+        document.documentElement.style.overflow = an ? "hidden" : "";
+        if (f) {
+            if (an) {
+                f.setAttribute("data-gross", "1"); f.setAttribute("data-alt", f.getAttribute("style") || "");
+                f.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:100000;border:0;background:#0f172a";
+                f.ownerDocument.documentElement.style.overflow = "hidden";
+            } else {
+                f.style.cssText = f.getAttribute("data-alt") || ""; f.removeAttribute("data-gross");
+                f.ownerDocument.documentElement.style.overflow = "";
+            }
+        }
+    }
+    var schonEigenerTab = window.top === window && /[?&]vollseite/.test(location.search);
+    function breite() {
+        var e = kiste.clientWidth < 900 && document.fullscreenElement !== kiste && !kiste.classList.contains("gross");
+        if (kiste.classList.contains("eng") !== e) { kiste.classList.toggle("eng", e); }
+    }
+    if (window.ResizeObserver) { new ResizeObserver(breite).observe(kiste); }
+    document.addEventListener("fullscreenchange", function () { breite(); zeichne(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && kiste.classList.contains("gross")) { grossbild(kiste, false); breite(); zeichne(); } });
+
+    // ---------- Klicks ----------
+    kiste.addEventListener("click", function (e) {
+        var b = e.target, vorher = S.schritt;
+        while (b && b !== kiste && b.tagName !== "BUTTON") { b = b.parentNode; }
+        if (!b || b === kiste) { return; }
+        var d = b.dataset;
+        if (d.gross) { grossbild(kiste, !kiste.classList.contains("gross")); breite(); zeichne(); return; }
+        else if (d.voll) {
+            if (document.fullscreenElement === kiste) { document.exitFullscreen(); }
+            else if (kiste.requestFullscreen) { kiste.requestFullscreen(); }
+            return;
+        }
+        else if (d.tab) { window.open(location.pathname + "?vollseite", "_blank", "noopener"); return; }
+        else if (d.stufe) { starte(Number(d.stufe)); var fe = kiste.querySelector(".gs-feld"); if (fe) { fe.scrollTop = 0; } }
+        else if (d.tu === "runter") { runter(); }
+        else if (d.tu === "hoch") { hoch(); }
+        else if (d.tu === "speichere") { speichere(); }
+        else if (d.antwort) { antworte(Number(d.antwort)); }
+        else if (d.pruefe) { pruefe(Number(d.pruefe)); }
+        else if (d.version) {
+            oeffne(Number(d.version));
+            if (S.schritt === vorher) { return; }       // nur nachgeschlagen: nicht wegscrollen
+        }
+        // Auftrag wieder ins Bild holen, falls man weiter unten geklickt hat
+        var feld = kiste.querySelector(".gs-feld"), pa = kiste.querySelector(".gs-passiert");
+        if (kiste.classList.contains("eng")) {
+            var y = pa.getBoundingClientRect().top;
+            if (y < 110) { window.scrollBy(0, y - 130); }
+        } else if (feld && pa.offsetTop < feld.scrollTop) { feld.scrollTop = 0; }
+    });
+    kiste.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.tagName === "INPUT") { speichere(); } });
+
+    breite();
+    starte(0);
+})();
+</script>
+
+</div>
+
+
+<nav class="blaettern" aria-label="Themen blättern"><a class="zurueck" href="../10-2-klassisch-vs-agil/index.html"><small>← Vorheriges Thema</small>11.2 Klassisches und agiles Projektmanagement</a><a class="vor" href="../10-5-ki-projektmanagement/index.html"><small>Nächstes Thema →</small>11.4 Das KI-Projekt: Start und Arbeitspakete</a></nav>
+</main>
+<aside class="toc" id="toc" aria-label="Auf dieser Seite"></aside>
+</div>
+</div>
+<footer class="fuss">
+  <span>© 2026 René Richter und Anne Hermsdörfer · Inhalte: CC BY 4.0</span>
+  <a href="../../hinweise.html">Hinweise, Lizenzen und Bildnachweise</a>
+</footer>
+<script src="../../assets/prism.js"></script>
+<script src="../../assets/seite.js"></script>
+</body>
+</html>
