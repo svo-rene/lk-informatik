@@ -33,6 +33,12 @@ MAPPE_ORDNER = "mappe-7c3e91"
 KURZLINKS = {
     "wanderwege": "lb3-datenstrukturen/material/wanderwege.html",
     "labyrinth": "pythonia/?welt=labyrinth",
+    # Weihnachts-Escape LK 11/12 (Dez. 2026): Spiel-Rätsel, siehe _Lehrer/Weihnachts-Escape_2026
+    "frost-castle": "https://svo-rene.github.io/automate-the-castle/weihnachten.html",
+    "frost-schwarm": "https://svo-rene.github.io/projekt-schwarm/?weihnachten=1",
+    "frost-pythonia": "pythonia/index.html?welt=frostbert",
+    "frost-survivor11": "https://lern-survivor.de/?bereich=weihnachten-lk11",
+    "frost-survivor12": "https://lern-survivor.de/?bereich=weihnachten-lk12",
 }
 # Lernspiel Pythonia (eigenes Repo) wird als Kopie unter /pythonia/ mit ausgeliefert,
 # damit im Unterricht nur die Schuladresse zu sehen ist.
@@ -785,10 +791,12 @@ def bauen():
     else:
         print("Hinweis: Pythonia nicht gefunden –", PYTHONIA)
     for name, ziel_seite in KURZLINKS.items():
+        if not ziel_seite.startswith("http"):
+            ziel_seite = "../" + ziel_seite
         schreibe(os.path.join(SITE, name, "index.html"),
                  '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">'
-                 f'<meta http-equiv="refresh" content="0; url=../{ziel_seite}"><meta name="robots" content="noindex">'
-                 f'<title>Weiterleitung</title></head><body><p><a href="../{ziel_seite}">Weiter</a></p></body></html>')
+                 f'<meta http-equiv="refresh" content="0; url={ziel_seite}"><meta name="robots" content="noindex">'
+                 f'<title>Weiterleitung</title></head><body><p><a href="{ziel_seite}">Weiter</a></p></body></html>')
     if os.path.isfile(WICHTEL):
         for ziel in ("weihnachten", "wichtel"):
             os.makedirs(os.path.join(SITE, ziel), exist_ok=True)
