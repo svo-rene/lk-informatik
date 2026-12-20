@@ -33,6 +33,7 @@ MAPPE_ORDNER = "mappe-7c3e91"
 KURZLINKS = {
     "wanderwege": "lb3-datenstrukturen/material/wanderwege.html",
     "labyrinth": "pythonia/?welt=labyrinth",
+    "aschenhain": "https://svo-rene.github.io/aschenhain/",
     # Weihnachts-Escape LK 11/12 (Dez. 2026): Spiel-Rätsel, siehe _Lehrer/Weihnachts-Escape_2026
     "frost-castle": "https://svo-rene.github.io/automate-the-castle/weihnachten.html",
     "frost-schwarm": "https://svo-rene.github.io/projekt-schwarm/?weihnachten=1",
