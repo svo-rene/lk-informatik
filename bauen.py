@@ -37,6 +37,7 @@ KURZLINKS = {
     "frost-castle": "https://svo-rene.github.io/automate-the-castle/weihnachten.html",
     "frost-schwarm": "https://svo-rene.github.io/projekt-schwarm/?weihnachten=1",
     "frost-pythonia": "pythonia/index.html?welt=frostbert",
+    "frost-pythonia12": "pythonia/index.html?welt=frostbert&lk=12",
     "frost-survivor11": "https://lern-survivor.de/?bereich=weihnachten-lk11",
     "frost-survivor12": "https://lern-survivor.de/?bereich=weihnachten-lk12",
 }
