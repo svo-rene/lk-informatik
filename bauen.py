@@ -44,6 +44,15 @@ KURZLINKS = {
     "frost-survivor11": "https://lern-survivor.de/?bereich=weihnachten-lk11",
     "frost-survivor12": "https://lern-survivor.de/?bereich=weihnachten-lk12",
 }
+# Aufgelöste Seiten (LB 9, Dez. 2026): alte Adresse -> Seite, auf der der Inhalt jetzt steht.
+UMGEZOGEN = {
+    "lb9-datenmanagement/1-9-sql-uebung": "../1-20-sql-uebung/uebungen.html#sql-spiele",
+    "lb9-datenmanagement/1-12-uebung-modellierung": "../1-11-relationenmodell/uebungen.html",
+    "lb9-datenmanagement/1-17-uebung-normalformen": "../1-16-dritte-normalform/uebungen.html",
+    "lb9-datenmanagement/1-21-selbstcheck": "../3-15-selbstcheck/index.html#check-datenbanken",
+    "lb9-datenmanagement/2-4-selbstcheck": "../3-15-selbstcheck/index.html#check-nosql",
+    "lb9-datenmanagement/3-12-uebung-erm-daten-verarbeiten": "../3-5-bereinigen/uebungen.html",
+}
 # Lernspiel Pythonia (eigenes Repo) wird als Kopie unter /pythonia/ mit ausgeliefert,
 # damit im Unterricht nur die Schuladresse zu sehen ist.
 PYTHONIA = os.path.join(HIER, "..", "..", "..", "..", "pythonia")
@@ -794,10 +803,11 @@ def bauen():
         print("Pythonia nach pythonia/ kopiert.")
     else:
         print("Hinweis: Pythonia nicht gefunden –", PYTHONIA)
-    for name, ziel_seite in KURZLINKS.items():
-        if not ziel_seite.startswith("http"):
-            ziel_seite = "../" + ziel_seite
-        schreibe(os.path.join(SITE, name, "index.html"),
+    weiter = {f"{name}/index.html": z if z.startswith("http") else "../" + z for name, z in KURZLINKS.items()}
+    for ordner, z in UMGEZOGEN.items():
+        weiter[ordner + "/index.html"] = weiter[ordner + "/uebungen.html"] = z
+    for datei, ziel_seite in weiter.items():
+        schreibe(os.path.join(SITE, *datei.split("/")),
                  '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">'
                  f'<meta http-equiv="refresh" content="0; url={ziel_seite}"><meta name="robots" content="noindex">'
                  f'<title>Weiterleitung</title></head><body><p><a href="{ziel_seite}">Weiter</a></p></body></html>')

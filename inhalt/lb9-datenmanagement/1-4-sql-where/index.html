@@ -288,29 +288,18 @@ ORDER BY Notendurchschnitt ASC;</code></pre>
                     </details>
                 </div>
 
-<h2>Verschachtelte Abfragen (Subqueries) – eine erste Einführung</h2>
+<h2>Ausblick: Abfrage in der Abfrage (Subquery)</h2>
 
 <p>
-                    Manchmal kennst du den Vergleichswert für eine WHERE-Bedingung nicht direkt, sondern musst ihn
-                    erst selbst per SQL ermitteln. Dafür kannst du eine komplette <code>SELECT</code>-Abfrage in
-                    Klammern innerhalb der WHERE-Klausel schreiben. Das nennt man eine <strong>Subquery</strong>
-                    (oder verschachtelte Abfrage).
-                </p>
-
-<p>
-                    Beispiel mit der Tabelle „Produkte“ (ProduktID, Produktname, Preis, Kategorie): Wir wollen alle
-                    Produkte finden, die in derselben Kategorie sind wie das Produkt „Laptop“ – kennen die
-                    Kategorie selbst aber nicht.
+                    Kennst du den Vergleichswert nicht, kannst du ihn mit einer zweiten Abfrage in Klammern ermitteln.
+                    Hier werden alle Produkte aus derselben Kategorie wie „Laptop“ gesucht. Die innere Abfrage läuft zuerst:
                 </p>
 
 <pre><code class="language-sql">SELECT Produktname, Kategorie
 FROM Produkte
 WHERE Kategorie = (SELECT Kategorie FROM Produkte WHERE Produktname = 'Laptop');</code></pre>
 
-<p>
-                    Zuerst liefert die innere Abfrage die Kategorie von „Laptop“ (z.&nbsp;B. „Elektronik“). Die
-                    äußere Abfrage sucht dann alle Produkte mit genau dieser Kategorie.
-                </p>
+<p>Ausführlich geht es damit auf <a href="../1-19-subselects/index.html">Seite 1.19</a> weiter.</p>
 
 <h2 id="das-wichtigste">Das Wichtigste</h2>
 

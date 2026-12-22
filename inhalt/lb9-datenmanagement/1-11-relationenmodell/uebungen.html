@@ -30,6 +30,75 @@ Anmeldung(&uarr;TeilnehmerNr, &uarr;WorkshopNr)</pre>
     </details>
 </div>
 
+<div class="aufgabe">
+            <details>
+                <summary>Aufgabe 1.11.8: Kardinalitäten <span class="niveau">AFB I</span></summary>
+                <ol>
+                    <li>Notiere für jedes ERM in Leserichtung von links nach rechts und von rechts nach links einen Satz.</li>
+                    <li>Ergänze für jedes ERM die Kardinalität (nimm dabei deine Sätze aus 1. zu Hilfe).</li>
+                    <li>Ergänze 1–2 eigene Beispiele mit Kardinalität für das leere ERM.</li>
+                </ol>
+                <figure>
+                    <img src="../img/uebung_modellieren.png" width="800" alt="Fünf ER-Modelle ohne Kardinalitäten, eines davon leer">
+                    <figcaption>ER-Modelle zum Ergänzen der Kardinalitäten</figcaption>
+                </figure>
+            </details>
+        </div>
+
+<div class="aufgabe">
+            <details>
+                <summary>Aufgabe 1.11.9: ERM Flughafen-Datenbank <span class="niveau">AFB II</span></summary>
+                <p>Einer Flughafen-Datenbank liegen folgende Fakten und Geschäftsregeln zugrunde:</p>
+                <ul>
+                    <li>Jede Fluggesellschaft hat ein Kürzel, einen Namen und einen Stammsitz.</li>
+                    <li>Jedes Flugzeug hat eine Seriennummer, einen Hersteller, einen Typ und eine Passagierkapazität.</li>
+                    <li>Jeder Abflug hat eine Nummer, eine Abflugzeit (Datum und Uhrzeit) und einen Zielort.</li>
+                    <li><em>Jede Fluggesellschaft hat mindestens ein Flugzeug (seit einem bestimmten Tag). Jedes Flugzeug wird von genau einer Fluggesellschaft betrieben.</em></li>
+                    <li><em>Für jeden Abflug wird genau ein Flugzeug eingesetzt. Flugzeuge sind (natürlich) wiederverwendbar.</em></li>
+                </ul>
+                <p><strong>Aufgaben:</strong></p>
+                <ol>
+                    <li>Entwickle ein ERM zu dieser Problemstellung.</li>
+                    <li>Die letzten beiden Punkte (kursiv) beschreiben die „Anzahl an Zuordnungen“ zwischen den Entitäten. Leite daraus die Kardinalitäten ab.</li>
+                    <li>Entwickle aus dem ERM ein Relationenmodell. Entscheide anhand der Kardinalitäten, wie viele Tabellen du benötigst.</li>
+                </ol>
+                <figure>
+                    <img src="../img/undraw_Airport_re_oqk1.png" width="400" alt="Illustration eines Flughafens">
+                </figure>
+            </details>
+        </div>
+
+<div class="aufgabe">
+            <details>
+                <summary>Aufgabe 1.11.10: Vom Relationenmodell zum ERM <span class="niveau">AFB II</span></summary>
+                <p>Ein Sportverein verwaltet seine Daten mit folgendem Relationenmodell:</p>
+                <ul>
+                    <li>MITGLIED (<u>mitglied_id</u>, name, vorname, geburtsjahr, ↑abteilung_id)</li>
+                    <li>ABTEILUNG (<u>abteilung_id</u>, bezeichnung, trainingsort, adresse_trainingsort)</li>
+                    <li>TRAINER (<u>trainer_id</u>, name, lizenzstufe)</li>
+                    <li>BETREUUNG (<u>↑trainer_id, ↑abteilung_id</u>, seit)</li>
+                    <li>WETTKAMPF (<u>wettkampf_id</u>, datum, ort)</li>
+                    <li>TEILNAHME (<u>↑mitglied_id, ↑wettkampf_id</u>, platzierung)</li>
+                </ul>
+                <ol>
+                    <li>Überführe das Relationenmodell in ein ER-Modell in Chen-Notation mit Kardinalitäten.</li>
+                    <li>Begründe für jede Relation, ob sie im ERM zu einer Entität oder zu einer Beziehung wird.</li>
+                </ol>
+                <p><em>Mit diesem Modell arbeitest du in Aufgabe 1.16.9 weiter, sobald du die Normalformen kennst.</em></p>
+            </details>
+        </div>
+
+<div class="aufgabe">
+            <details>
+                <summary>Aufgabe 1.11.11: ERM aus einer Datenbank <span class="niveau">AFB III</span></summary>
+                <ol>
+                    <li>Importiere <a href="../material/freizeitpark.sql">freizeitpark.sql</a> in den DB Browser (Datei &gt; Importieren &gt; Datenbank aus SQL-Datei). Zeichne aus den Tabellen und Fremdschlüsseln ein ER-Modell mit Kardinalitäten.</li>
+                    <li>Die Tabelle <code>bookings</code> verweist entweder auf eine Attraktion oder auf eine Show. Bewerte diesen Entwurf und schlage eine Alternative vor.</li>
+                    <li>Die Tabelle <code>visitors</code> enthält <code>age</code> und <code>year_of_birth</code>. Beurteile, ob das sinnvoll ist.</li>
+                </ol>
+            </details>
+        </div>
+
 <h2 id="zum-ueben">Zum Üben zu Hause</h2>
 
 <div class="aufgabe">

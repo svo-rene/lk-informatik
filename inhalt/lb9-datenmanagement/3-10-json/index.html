@@ -319,9 +319,34 @@ Ole;unbekannt;Krabat;7</code></pre>
             </details>
         </div>
 
+<h2 id="csv-oder-json">CSV oder JSON?</h2>
+
+<p>Dieselben Daten in beiden Formaten: zwei Mitglieder eines Sportvereins mit ihren Sportarten.</p>
+
+<pre class="darstellung">Name;Alter;Sportarten
+Mia;17;Handball,Schwimmen
+Ben;16;Judo</pre>
+
+<pre class="darstellung">[
+    {"name": "Mia", "alter": 17, "sportarten": ["Handball", "Schwimmen"]},
+    {"name": "Ben", "alter": 16, "sportarten": ["Judo"]}
+]</pre>
+
+<table>
+<thead><tr><th></th><th>CSV</th><th>JSON</th></tr></thead>
+<tbody>
+<tr><td>Aufbau</td><td>Tabelle: jede Zeile ein Datensatz mit denselben Spalten</td><td>Objekte und Arrays, beliebig verschachtelt</td></tr>
+<tr><td>Datentypen</td><td>keine, beim Einlesen ist alles Text</td><td>Text, Zahl, Wahrheitswert, <code>null</code></td></tr>
+<tr><td>Mehrere Werte in einem Feld</td><td>nur mit einem Trick (zweites Trennzeichen)</td><td>als Array</td></tr>
+<tr><td>Dateigröße</td><td>klein, Spaltennamen stehen nur einmal da</td><td>größer, Schlüssel stehen in jedem Objekt</td></tr>
+<tr><td>Typischer Einsatz</td><td>Tabellenkalkulation, Import in eine Datenbank, Messreihen</td><td>Web-APIs, Einstellungen, verschachtelte Daten</td></tr>
+</tbody>
+</table>
+
 <h2 id="das-wichtigste">Das Wichtigste</h2>
 
 <div class="merke">
+<p><strong>CSV oder JSON:</strong> CSV passt zu gleichförmigen Tabellen, JSON zu verschachtelten Daten mit Datentypen.</p>
 <p><strong>JSON (JavaScript Object Notation):</strong> textbasiertes Format für strukturierte Daten.</p>
 <p><strong>Objekt:</strong> <code>{ }</code> mit Schlüssel-Wert-Paaren. Schlüssel stehen immer in doppelten Anführungszeichen.</p>
 <p><strong>Array:</strong> <code>[ ]</code>, eine geordnete Liste von Werten.</p>
