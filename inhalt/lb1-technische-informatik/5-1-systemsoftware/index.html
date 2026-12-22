@@ -142,10 +142,10 @@
         <ol>
           <li><strong>Was:</strong> Dauer einer Runde: 4 · (10&nbsp;ms + 0,1&nbsp;ms) = 40,4&nbsp;ms. – <em>warum:</em> Jeder der vier Prozesse ist einmal dran, und vor jedem Einsatz steht ein Wechsel.</li>
           <li><strong>Was:</strong> Wie oft kommt jeder Prozess pro Sekunde dran? 1000&nbsp;ms / 40,4&nbsp;ms ≈ 24,8-mal. – <em>warum:</em> So oft „wacht“ jedes Programm pro Sekunde auf, das genügt für flüssiges Arbeiten.</li>
-          <li><strong>Was:</strong> längste Wartezeit eines Prozesses: 3 · 10,1&nbsp;ms = 30,3&nbsp;ms. – <em>warum:</em> Nach seiner Zeitscheibe muss ein Prozess warten, bis die drei anderen fertig sind.</li>
+          <li><strong>Was:</strong> längste Wartezeit eines Prozesses: 3 · 10&nbsp;ms + 4 · 0,1&nbsp;ms = 30,4&nbsp;ms. – <em>warum:</em> Nach seiner Zeitscheibe rechnen erst die drei anderen, und bis er wieder dran ist, wird viermal gewechselt.</li>
           <li><strong>Was:</strong> Anteil der verlorenen Zeit: 0,1 / 10,1 ≈ 1&nbsp;%. – <em>warum:</em> Pro 10,1&nbsp;ms wird 0,1&nbsp;ms nur verwaltet, nicht gerechnet.</li>
         </ol>
-        <p><strong>Ergebnis:</strong> Jeder Prozess rechnet etwa 25-mal pro Sekunde für 10&nbsp;ms und wartet höchstens 30,3&nbsp;ms. Der Verwaltungsaufwand liegt bei rund 1&nbsp;%.</p>
+        <p><strong>Ergebnis:</strong> Jeder Prozess rechnet etwa 25-mal pro Sekunde für 10&nbsp;ms und wartet höchstens 30,4&nbsp;ms. Der Verwaltungsaufwand liegt bei rund 1&nbsp;%.</p>
         <p><strong>Probe:</strong> 24,75 Runden · 4 Prozesse · 10&nbsp;ms = 990&nbsp;ms Rechenzeit, dazu 24,75 · 4 · 0,1&nbsp;ms = 9,9&nbsp;ms für Wechsel, zusammen ≈ 1000&nbsp;ms.</p>
             </details>
         </div>
@@ -164,7 +164,7 @@
             – <em>warum:</em> Ein fertiger Prozess scheidet aus der Runde aus; der nächste in der Reihe ist dran.</li>
           <li><strong>Was:</strong> Fertigstellungszeiten ablesen: B nach 20&nbsp;ms, C nach 50&nbsp;ms, A nach 60&nbsp;ms. – <em>warum (die Falle):</em> B braucht nur 10&nbsp;ms Rechenzeit, ist aber erst nach 20&nbsp;ms fertig, weil A vorher drankam. Rechenzeit und Wartezeit addieren sich.</li>
           <li><strong>Was:</strong> Verwaltungsanteil bei 1&nbsp;ms Zeitscheibe: 0,1 / (1 + 0,1) ≈ 9,1&nbsp;% statt 0,1 / 10,1 ≈ 1&nbsp;% bei 10&nbsp;ms. – <em>warum:</em> Je kürzer die Scheibe, desto öfter wird gewechselt.</li>
-          <li><strong>Was:</strong> längste Wartezeit bis zur nächsten Zeitscheibe bei drei Prozessen: 2 · 1,1&nbsp;ms = 2,2&nbsp;ms statt 2 · 10,1&nbsp;ms = 20,2&nbsp;ms. – <em>warum:</em> Kurze Scheiben machen das System reaktionsschneller, z.&nbsp;B. bei Mausbewegungen.</li>
+          <li><strong>Was:</strong> längste Wartezeit bis zur nächsten Zeitscheibe bei drei Prozessen: 2 · 1&nbsp;ms + 3 · 0,1&nbsp;ms = 2,3&nbsp;ms statt 2 · 10&nbsp;ms + 3 · 0,1&nbsp;ms = 20,3&nbsp;ms. – <em>warum:</em> Kurze Scheiben machen das System reaktionsschneller, z.&nbsp;B. bei Mausbewegungen.</li>
         </ol>
         <p><strong>Ergebnis:</strong> Fertig sind B nach 20&nbsp;ms, C nach 50&nbsp;ms, A nach 60&nbsp;ms. Die Länge der Zeitscheibe ist ein Kompromiss: Kurze Scheiben bedeuten schnelle Reaktion, aber viel verlorene Zeit für Wechsel. Lange Scheiben bedeuten wenig Verwaltungsaufwand, aber spürbare Verzögerungen.</p>
         <p><strong>Probe:</strong> Die Zeitleiste ist 60&nbsp;ms lang, und 30 + 10 + 20 = 60&nbsp;ms Rechenzeit; ohne Wechselkosten gibt es keine Lücke.</p>
@@ -195,7 +195,7 @@
                     Wenn das Betriebssystem stirbt, bevor die Hardware es tut
                 </summary>
                 <p>
-                    Am 14. Oktober 2025 endete der Support für Windows 10. Seitdem gibt es für dieses System ohne kostenpflichtige Verlängerung keine Sicherheitsupdates mehr. Das Problem: Windows 11 stellt Hardwareanforderungen (etwa einen Sicherheitschip TPM 2.0 und relativ neue Prozessoren), die viele voll funktionsfähige Rechner nicht erfüllen. Schätzungen gingen 2025 von mehreren hundert Millionen betroffenen PCs weltweit aus.
+                    Am 14. Oktober 2025 endete der Support für Windows 10. Seitdem gibt es Sicherheitsupdates nur noch über ein Verlängerungsprogramm: für Privatpersonen in der EU kostenlos bis Oktober 2027 (mit Anmeldung), für Firmen kostenpflichtig. Das Problem: Windows 11 stellt Hardwareanforderungen (etwa einen Sicherheitschip TPM 2.0 und relativ neue Prozessoren), die viele voll funktionsfähige Rechner nicht erfüllen. Schätzungen gingen 2025 von mehreren hundert Millionen betroffenen PCs weltweit aus.
                 </p>
                 <p>
                     Damit entscheidet die Systemsoftware darüber, wann Hardware zu Elektroschrott wird, ein Thema, das auf Seite 5.2 weitergeht. Eine Alternative für solche Geräte ist der Umstieg auf eine Linux-Distribution, die auch auf älterer Hardware läuft und weiter Updates bekommt. Kampagnen wie <a href="https://endof10.org/de/" target="_blank">„End of 10“</a> bieten dafür Hilfe an.

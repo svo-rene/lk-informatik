@@ -119,7 +119,7 @@ print(buecher.pop())    # D
 print(buecher.pop())    # B
 print(buecher.peek())   # A</code></pre>
             <ol>
-                <li><strong>Leeren Stapel anlegen:</strong> Der Konstruktor erzeugt die leere Liste <code>__daten</code>. Die zwei Unterstriche machen sie privat: Nur die eigenen Methoden benutzen sie, von außen ist <code>__daten</code> nicht erreichbar.</li>
+                <li><strong>Leeren Stapel anlegen:</strong> Der Konstruktor erzeugt die leere Liste <code>__daten</code>. Die zwei Unterstriche machen sie privat: Nur die eigenen Methoden benutzen sie, von außen ist <code>__daten</code> unter diesem Namen nicht erreichbar.</li>
                 <li><strong>Auflegen mit <code>push</code>:</strong> A, B und C werden mit <code>append</code> ans Ende gehängt. Das Ende ist „oben“, weil eine Python-Liste am Ende ohne Verschieben wachsen kann.</li>
                 <li><strong>Wegnehmen mit <code>pop</code>:</strong> <code>self.__daten.pop()</code> ohne Index entfernt das letzte Element, also C. Vorher wird geprüft, ob der Stapel leer ist; dieser Fehlerfall wird mit einem <code>IndexError</code> und einer verständlichen Meldung gemeldet.</li>
                 <li><strong>Weitere Schritte:</strong> D wird aufgelegt und sofort wieder genommen. Danach kommt B zum Vorschein und wird entnommen. Was zuletzt kam, geht immer zuerst (LIFO).</li>

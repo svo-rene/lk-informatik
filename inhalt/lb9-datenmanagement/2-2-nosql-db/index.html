@@ -500,9 +500,9 @@ db.nutzer.find({ _id: { $in: [2, 5] }, stadt: "Dresden" })  &rarr;  { "_id": 5, 
 <p>
     <strong>Warum nicht einfach relational?</strong> Relational lägen die Daten in den Tabellen
     Person, Kennt, Mitgliedschaft und Gruppe. Dieselbe Frage bräuchte dann vier JOINs. Jede weitere
-    Stufe „Freunde von Freunden“ bringt zwei JOINs dazu (noch einmal Kennt und noch einmal Person),
+    Stufe „Freunde von Freunden“ bringt mindestens einen weiteren JOIN dazu (noch einmal Kennt),
     und die Abfrage wird mit jeder Stufe deutlich aufwendiger. Eine Graph-Datenbank
-    folgt dagegen einfach den gespeicherten Kanten – die Tiefe der Suche kostet sie kaum etwas.
+    folgt dagegen einfach den gespeicherten Kanten – sie muss nicht bei jeder Stufe ganze Tabellen verknüpfen.
     Deshalb stecken Graph-Datenbanken hinter Freundschaftsvorschlägen, Empfehlungssystemen und
     der Betrugserkennung bei Banken.
 </p>

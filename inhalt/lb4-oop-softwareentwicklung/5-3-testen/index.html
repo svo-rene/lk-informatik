@@ -266,6 +266,7 @@ def test_neunte_person():
 
 def test_unmoegliches_gewicht():
     assert wirft_value_error(Aufzug().einsteigen, 0), "0 kg: erwartet ValueError"
+    assert not wirft_value_error(Aufzug().einsteigen, 1), "1 kg: kein ValueError erwartet"
     assert wirft_value_error(Aufzug().einsteigen, 251), "251 kg: erwartet ValueError"
     assert not wirft_value_error(Aufzug().einsteigen, 250), "250 kg: kein ValueError erwartet"
 

@@ -98,7 +98,7 @@ Anwendung: v.&nbsp;a. theoretisch, z.&nbsp;B. wenn drei Teile eines Wortes gleic
             <details>
                 <summary>Beispiel:</summary>
 <ul>
-<li><strong>Grammatik:</strong> S → aSB | ε, aB → Ba, B → ε enthält verkürzende Regeln (B → ε) und ist deshalb nur vom Typ 0. (Die erzeugte Sprache {a<sup>n</sup> | n ≥ 0} ist trotzdem regulär – der Typ einer Grammatik sagt nur etwas über die Form ihrer Regeln aus.)</li>
+<li><strong>Grammatik:</strong> S → aSB | ε, aB → Ba, B → ε ist nur vom Typ 0: Wegen aB → Ba steht links nicht immer nur ein Nichtterminal (nicht Typ 2), und wegen der verkürzenden Regel B → ε ist sie auch nicht vom Typ 1. (Die erzeugte Sprache {a<sup>n</sup> | n ≥ 0} ist trotzdem regulär – der Typ einer Grammatik sagt nur etwas über die Form ihrer Regeln aus.)</li>
 <li><strong>Sprache, die vom Typ 0, aber nicht vom Typ 1 ist:</strong> das Halteproblem H = {⟨M⟩#w | die Turingmaschine M hält bei Eingabe w}. Eine Turingmaschine kann alle Wörter von H aufzählen (rekursiv aufzählbar), aber H ist nicht entscheidbar. Da jede kontextsensitive Sprache entscheidbar ist, gehört H nicht zu Typ 1.</li>
 </ul>
 <p>Anwendung: theoretische Informatik, Berechenbarkeit und Entscheidbarkeit (siehe Kapitel 6.13)</p>
@@ -107,7 +107,7 @@ Anwendung: v.&nbsp;a. theoretisch, z.&nbsp;B. wenn drei Teile eines Wortes gleic
 
 <h2>Grammatiken einordnen – Schritt für Schritt</h2>
 
-<p>Beim Einordnen prüfst du die Bedingungen vom allgemeinsten Typ zum speziellsten: Ist keine Regel verkürzend (Typ 1)? Steht links immer genau ein Nichtterminal (Typ 2)? Haben alle Regeln die Form A → aB bzw. A → a, durchgehend rechts- oder durchgehend linkslinear (Typ 3)?</p>
+<p>Schau beim Einordnen zuerst auf die linken Seiten. Steht dort immer genau ein Nichtterminal, ist die Grammatik mindestens vom Typ 2, auch wenn sie Regeln wie A → ε enthält. Haben dann alle Regeln die Form A → aB bzw. A → a, durchgehend rechts- oder durchgehend linkslinear, ist sie vom Typ 3. Steht links auch einmal mehr als ein Symbol, entscheidet die Länge: Ist keine Regel verkürzend (Ausnahme S → ε), ist sie vom Typ 1, sonst nur vom Typ 0.</p>
 
 <div class="beispiel klappbar">
             <details>

@@ -100,7 +100,8 @@ konto1.kontostand = 10000000  # Geld „aus dem Nichts“ – ebenfalls ein Fehl
         <pre class="ausfuehrbar"><code class="language-python">class Konto:
     def __init__(self, inhaber, kontostand):
         self.inhaber = inhaber
-        self.__kontostand = kontostand
+        self.__kontostand = 0
+        self.set_kontostand(kontostand)   # auch der Startwert wird geprüft
 
     def get_kontostand(self):
         return self.__kontostand

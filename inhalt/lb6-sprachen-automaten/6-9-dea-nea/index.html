@@ -71,7 +71,7 @@
             </ol>
             <p><strong>Ergebnis:</strong> ε und <code>aab</code> werden akzeptiert, <code>ba</code> wird verworfen – genau wie es der Ausdruck a*b* verlangt.</p>
             <p><strong>Kontrolle:</strong> <code>bb</code>: {q0, q1} –b→ {q1} –b→ {q1} ✓ – ohne die Start-Hülle wäre dieses Wort fälschlich verworfen worden.</p>
-            <p>ε-Übergänge machen es leicht, Automaten für Teilausdrücke „hintereinanderzuschalten“. Genau so übersetzen Regex-Bibliotheken einen regulären Ausdruck in einen Automaten (Thompson-Konstruktion).</p>
+            <p>ε-Übergänge machen es leicht, Automaten für Teilausdrücke „hintereinanderzuschalten“. So übersetzen Werkzeuge wie <code>grep</code> einen regulären Ausdruck in einen Automaten (Thompson-Konstruktion). Pythons Modul <code>re</code> arbeitet anders: Es probiert Möglichkeiten nacheinander aus (Backtracking).</p>
             </details>
         </div>
 
@@ -87,7 +87,7 @@
 <div class="praxisbezug">
             <details>
                 <summary>Praxisbezug: NEA in Regex-Engines und Lexer-Generatoren</summary>
-                <p><strong>Alltag:</strong> Wenn du in einem Editor (VS Code, Notepad++) oder mit <code>grep</code> nach einem regulären Ausdruck wie <code>colou?r</code> suchst, wird der Ausdruck zuerst in einen NEA mit ε-Übergängen übersetzt und dann simuliert oder in einen DEA umgewandelt.</p>
+                <p><strong>Alltag:</strong> Wenn du mit einem Werkzeug wie <code>grep</code> nach einem regulären Ausdruck wie <code>colou?r</code> suchst, wird der Ausdruck zuerst in einen NEA mit ε-Übergängen übersetzt und dann simuliert oder in einen DEA umgewandelt.</p>
                 <p><strong>Beruf:</strong> Lexer-Generatoren wie flex oder die Lexer-Stufe von ANTLR erzeugen aus den regulären Ausdrücken aller Token einen ε-NEA, wandeln ihn per Potenzmengenkonstruktion in einen DEA um und minimieren ihn. Softwareentwicklerinnen in Sicherheitsfirmen setzen dasselbe Prinzip in Intrusion-Detection-Systemen ein, die Netzwerkverkehr in Echtzeit nach tausenden Angriffsmustern durchsuchen.</p>
             </details>
         </div>
@@ -134,7 +134,7 @@
                 <ul>
                     <li>Q: die Menge der Zustände bzw. Programmzeilen,</li>
                     <li>R: die Menge der Register,</li>
-                    <li>δ: Q → (Q × Operation) ∪ {HALT} (Die Übergangsfunktion gibt den nächsten Zustand und die auszuführende Operation an oder beendet die Berechnung),</li>
+                    <li>δ: das Programm. Es ordnet jedem Zustand eine Operation und den nächsten Zustand zu oder beendet die Berechnung (HALT). Bei einem Test („Ist das Register 0?“) gibt es zwei mögliche nächste Zustände,</li>
                     <li>q0: der Startzustand.</li>
                 </ul>
 

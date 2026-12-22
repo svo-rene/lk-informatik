@@ -327,7 +327,7 @@ ORDER BY Umsatz DESC;</code></pre>
 <div class="merke">
 <p><strong>Aggregatfunktion:</strong> <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code> und <code>MAX</code> machen aus vielen Zeilen einen Wert. Ohne <code>GROUP BY</code> ist das Ergebnis genau eine Zeile.</p>
 <p><strong>GROUP BY:</strong> verteilt die Zeilen auf Gruppen, je eine pro Wert der Gruppierungsspalte. Die Aggregatfunktion wird auf jede Gruppe einzeln angewendet, jede Gruppe liefert eine Ergebniszeile.</p>
-<p><strong>SELECT mit GROUP BY:</strong> Im SELECT dürfen nur Gruppierungsspalten und Aggregatfunktionen stehen.</p>
+<p><strong>SELECT mit GROUP BY:</strong> Im SELECT stehen Gruppierungsspalten und Aggregatfunktionen. Weitere Spalten sind nur sinnvoll, wenn sie in jeder Gruppe genau einen Wert haben (z.&nbsp;B. der Name, wenn nach der Kundennummer gruppiert wird).</p>
 <p><strong>WHERE und HAVING:</strong> <code>WHERE</code> filtert Zeilen, bevor gruppiert wird; <code>HAVING</code> filtert Gruppen danach. Steht in der Bedingung eine Aggregatfunktion, muss es <code>HAVING</code> sein.</p>
 <p><strong>Aufbau:</strong> <code>SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY …</code></p>
 </div>
