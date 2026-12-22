@@ -31,9 +31,23 @@
         var ziel = window.isSecureContext ? root + "mappe-7c3e91/" : "https://svo-rene.github.io/mappe-7c3e91/";
         window.open(ziel, "_blank", "noopener");  // neuer Tab, die Kursseite bleibt offen
     }
+    /* ---------- Freigegebene Musterlösung ----------
+       Code der Lehrkraft (ada-…) ins Themensuchfeld + Enter. Der Code ist der Schlüssel: Hier steht keine Liste,
+       die Seite loesung/ entschlüsselt mit ihm genau eine Datei. */
+    function loesungOeffnen(code) {
+        window.open(root + "loesung/#" + code, "_blank", "noopener");
+    }
     var suchfeld = document.getElementById("filter");
     if (suchfeld) {
         suchfeld.addEventListener("keydown", function (ev) {
+            var code = suchfeld.value.toLowerCase().replace(/[^a-z0-9]/g, "");
+            if (ev.key === "Enter" && /^ada[a-z0-9]{12}$/.test(code)) {
+                ev.preventDefault();
+                suchfeld.value = "";
+                suchfeld.dispatchEvent(new Event("input"));
+                loesungOeffnen(code);
+                return;
+            }
             if (ev.key === "Enter" && suchfeld.value.trim().toLowerCase() === "debug-modus") {
                 ev.preventDefault();
                 suchfeld.value = "";

@@ -844,7 +844,10 @@ def bauen():
                 anzahl += 1
     print(f"{anzahl} Seiten nach {SITE} geschrieben.")
     if os.path.isfile(os.path.join(MAPPE_SITE, "index.html")):
-        shutil.copytree(MAPPE_SITE, os.path.join(SITE, MAPPE_ORDNER), ignore=shutil.ignore_patterns(".git", "robots.txt"))
+        shutil.copytree(MAPPE_SITE, os.path.join(SITE, MAPPE_ORDNER), ignore=shutil.ignore_patterns(".git", "robots.txt", "loesung"))
+        # Einzeln per Code freigegebene Musterlösungen (verschlüsselt) unter loesung/, ohne Hinweis auf die Mappe
+        if os.path.isdir(os.path.join(MAPPE_SITE, "loesung")):
+            shutil.copytree(os.path.join(MAPPE_SITE, "loesung"), os.path.join(SITE, "loesung"))
         print(f"Unterrichtsmappe nach {MAPPE_ORDNER}/ kopiert.")
     else:
         print("Hinweis: Unterrichtsmappe nicht gebaut (py mappe.py) – fehlt online unter", MAPPE_ORDNER)
