@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Die Wichtelwerkstatt</title>
+<!--
+  Weihnachts-Escape Physik Klasse 7 (Lehrkraft, 15.12.2026): vier einzelne
+  iPad-Rätsel 5, 6, 21 und 22, jedes zeigt nach der Lösung seine eigene Zahl.
+  Vier Maschinen, die Frostbert eingefroren hat: Paketwaage (Gewichtskraft),
+  Wippe (Hebel, nur inhaltlich), Magnet-Sortierer, Schlittenbahn (Reibung).
+  Falsche Antwort: die Maschine friert 20 s ein (gegen Raten).
+  Eine Datei, ohne externe Skripte oder Bilder. g = 10 N/kg.
+  Online unter informatikinschule.de/weihnachten und /wichtel (bauen.py kopiert die Datei).
+-->
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: #fff;
+       background: radial-gradient(ellipse at 50% -10%, #27406f 0%, #13213f 55%, #0b1428 100%) fixed;
+       -webkit-tap-highlight-color: transparent; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { margin: 0; font-size: 34px; color: #ffd76a; text-shadow: 0 2px 0 #7a1f1f; }
+.intro { font-size: 18px; color: #dfe6f7; margin: 6px 0 14px; }
+.zahnraeder { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.zr { flex: 1; min-width: 150px; padding: 10px 12px; border-radius: 14px; border: 2px solid rgba(255,215,106,.4);
+      background: rgba(255,255,255,.06); font-size: 16px; cursor: pointer; text-align: left; color: #fff; font-family: inherit; }
+.zr b { display: block; font-size: 18px; }
+.zr.aktiv { border-color: #ffd76a; background: rgba(255,215,106,.14); }
+.zr.fertig { border-color: #6fd08c; background: rgba(111,208,140,.16); }
+.spiel23 { display: block; margin: 12px 0; padding: 12px 16px; border-radius: 14px; border: 2px solid rgba(255,215,106,.4); color: #fff; font-weight: 700; font-size: 18px; text-decoration: none; }
+.spiel23 small { display: block; font-weight: 400; font-size: 14px; color: #cfd6e8; }
+.spielezeit { margin: 12px 0; } .spielezeit summary { cursor: pointer; padding: 10px 4px; color: #cfd6e8; font-size: 16px; } .spielezeit p { color: #cfd6e8; font-size: 15px; margin: 6px 4px; }
+.zr .st { font-size: 14px; color: #cfd6e8; }
+.zr.fertig .st { color: #9be6b1; }
+.maschine { background: rgba(255,255,255,.07); border: 2px solid rgba(255,215,106,.45); border-radius: 20px;
+            padding: 18px 20px; position: relative; overflow: hidden; }
+.maschine h2 { margin: 0 0 4px; font-size: 26px; color: #ffd76a; }
+.auftrag { font-size: 19px; line-height: 1.4; color: #eef2fb; margin: 0 0 14px; }
+.knopf { font: inherit; font-size: 19px; font-weight: 700; border: 0; border-radius: 12px; padding: 12px 22px;
+         background: #ffd76a; color: #13213f; cursor: pointer; margin-top: 12px; }
+.knopf:active { transform: translateY(1px); }
+.knopf.zweit { background: rgba(255,255,255,.15); color: #fff; }
+.meldung { margin-top: 12px; font-size: 19px; min-height: 28px; }
+.meldung.gut { color: #9be6b1; font-weight: 700; }
+.meldung.schlecht { color: #ffb3b3; font-weight: 700; }
+.raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.teil { font: inherit; font-size: 18px; color: #fff; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.25);
+        border-radius: 14px; padding: 12px 10px; cursor: pointer; text-align: center; min-height: 64px; }
+.teil .gr { font-size: 30px; display: block; }
+.teil.an { background: rgba(255,215,106,.22); border-color: #ffd76a; }
+.teil.ja { background: rgba(111,208,140,.22); border-color: #6fd08c; }
+.teil.nein { background: rgba(255,120,120,.18); border-color: #ff8f8f; }
+.teil .zst { display: block; font-size: 14px; margin-top: 4px; color: #e9eefc; }
+.reihe { display: flex; gap: 10px; flex-wrap: wrap; }
+.eis { position: absolute; inset: 0; background: rgba(170,220,255,.82); color: #0b1f3f; display: none;
+       align-items: center; justify-content: center; flex-direction: column; text-align: center; z-index: 5;
+       backdrop-filter: blur(2px); }
+.eis.da { display: flex; }
+.eis .gross { font-size: 64px; font-weight: 800; }
+.eis p { font-size: 21px; font-weight: 700; margin: 6px 20px; }
+svg { max-width: 100%; height: auto; display: block; }
+.wippe-balken { transition: transform 1.2s cubic-bezier(.3,1.3,.5,1); transform-origin: 400px 190px; }
+.ende { text-align: center; padding: 26px 10px; }
+.ende .zahl { font-size: 150px; font-weight: 900; color: #ffd76a; line-height: 1; text-shadow: 0 6px 0 #7a1f1f; }
+.ende p { font-size: 22px; }
+.klein { font-size: 15px; color: #cfd6e8; }
+.nr { display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: #ffd76a; color: #13213f;
+      align-items: center; justify-content: center; font-weight: 800; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Die Wichtelwerkstatt</h1>
+  <p class="intro">Frostbert hat die vier Maschinen der Wichtel eingefroren. Tippt auf das Rätsel, das auf eurem Zettel steht, und repariert die Maschine. Dann verrät sie euch eure Zahl. Aber Vorsicht: Bei einer falschen Antwort friert die Maschine kurz ein.</p>
+  <div class="zahnraeder" id="zr"></div>
+  <a class="spiel23" href="https://lern-survivor.de/?paket-reset=1">🎁 Rätsel 23: Lern-Survivor öffnen<small>Wählt Physik und dann 🎄 Weihnachtsspezial.</small></a>
+  <details class="spielezeit"><summary>🎮 Erst nach dem zweiten Safe: Spielezeit</summary>
+    <a class="spiel23" href="https://svo-rene.github.io/automate-the-castle/?klasse=7">🏰 Automate the Castle<small>Tagsüber programmierst du mit Blöcken, nachts verteidigst du die Burg.</small></a>
+    <a class="spiel23" href="https://lern-survivor.de/">🎁 Lern-Survivor: Weihnachtsspezial<small>Physik wählen, dann 🎄 Weihnachtsspezial. Einfach weiterspielen.</small></a>
+    <p>Danach bitte den kleinen Feedback-Zettel ausfüllen. Danke!</p></details>
+  <div class="maschine" id="m"></div>
+</div>
+
+<script>
+(function () {
+  var SPEICHER = "wichtelwerkstatt-2026-klasse";
+  var SPERRE = 20;               // Sekunden Einfrieren bei falscher Antwort
+  var fertig = {};
+  try { fertig = JSON.parse(localStorage.getItem(SPEICHER) || "{}"); } catch (e) {}
+  var aktiv = -1;                // noch nichts gewählt
+
+  var MASCHINEN = [
+    { nr: 5, zahl: 4, name: "Die Paketwaage", baue: paketwaage },
+    { nr: 6, zahl: 2, name: "Der Magnet-Sortierer", baue: magnet },
+    { nr: 21, zahl: 6, name: "Die Wichtelwippe", baue: wippe },
+    { nr: 22, zahl: 14, name: "Die Schlittenbahn", baue: schlittenbahn }
+  ];
+
+  function el(tag, attr, html) {
+    var e = document.createElement(tag);
+    for (var k in (attr || {})) e.setAttribute(k, attr[k]);
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+
+  function speichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(fertig)); } catch (e) {} }
+
+  function leiste() {
+    var zr = document.getElementById("zr");
+    zr.innerHTML = "";
+    MASCHINEN.forEach(function (m, i) {
+      var b = el("button", { class: "zr" + (i === aktiv ? " aktiv" : "") + (fertig[i] ? " fertig" : "") },
+        "<b>Rätsel " + m.nr + "</b><span>" + m.name + "</span><br><span class='st'>" + (fertig[i] ? "✔ repariert" : "❄ eingefroren") + "</span>");
+      b.onclick = function () { aktiv = i; zeige(); };
+      zr.appendChild(b);
+    });
+  }
+
+  function zeige() {
+    leiste();
+    var m = document.getElementById("m");
+    m.innerHTML = "";
+    if (aktiv < 0) {
+      m.appendChild(el("p", { class: "auftrag", style: "margin:0;font-size:24px" }, "⬆ Welches Rätsel steht auf eurem Zettel? Tippt es oben an."));
+      return;
+    }
+    if (fertig[aktiv]) { ende(m); return; }
+    MASCHINEN[aktiv].baue(m);
+    var eis = el("div", { class: "eis", id: "eis" },
+      "<div class='gross'>❄ <span id='sek'></span></div><p>Falsch! Frostbert hat die Maschine eingefroren.</p><p class='klein'>Überlegt in der Zeit noch einmal gemeinsam.</p>");
+    m.appendChild(eis);
+  }
+
+  function geschafft(m, text) {
+    fertig[aktiv] = true; speichern();
+    var mel = m.querySelector(".meldung");
+    mel.className = "meldung gut"; mel.textContent = "✔ " + text;
+    setTimeout(zeige, 2200);
+  }
+
+  function falsch(m, text) {
+    var mel = m.querySelector(".meldung");
+    mel.className = "meldung schlecht"; mel.textContent = text || "";
+    var eis = document.getElementById("eis"), sek = document.getElementById("sek");
+    var rest = SPERRE;
+    eis.classList.add("da"); sek.textContent = rest;
+    var t = setInterval(function () {
+      rest--; sek.textContent = rest;
+      if (rest <= 0) { clearInterval(t); eis.classList.remove("da"); }
+    }, 1000);
+  }
+
+  function kopf(m, nr, titel, auftrag) {
+    m.appendChild(el("h2", null, "<span class='nr'>" + nr + "</span>" + titel));
+    m.appendChild(el("p", { class: "auftrag" }, auftrag));
+  }
+
+  // ---------------------------------------------------- 1 Paketwaage
+  function paketwaage(m) {
+    kopf(m, 5, "Die Paketwaage",
+      "Der Schlitten darf <b>genau 30 N</b> tragen – kein Newton mehr und keins weniger. " +
+      "Tippt die Geschenke an, die zusammen genau diese Gewichtskraft haben. Dann prüfen.");
+    var G = [["🎁", 0.5, "500 g"], ["🧸", 4, "4 kg"], ["🎄", 1.5, "1,5 kg"], ["📦", 2, "2 kg"], ["🎀", 2.5, "2,5 kg"], ["🪀", 0.8, "800 g"], ["🚂", 1, "1 kg"]];
+    var an = {};
+    var r = el("div", { class: "raster" });
+    G.forEach(function (g, i) {
+      var b = el("button", { class: "teil" }, "<span class='gr'>" + g[0] + "</span>" + g[2]);
+      b.onclick = function () { an[i] = !an[i]; b.classList.toggle("an", !!an[i]); };
+      r.appendChild(b);
+    });
+    m.appendChild(r);
+    var k = el("button", { class: "knopf" }, "Prüfen");
+    m.appendChild(k);
+    m.appendChild(el("div", { class: "meldung" }));
+    k.onclick = function () {
+      var summe = 0, n = 0;
+      G.forEach(function (g, i) { if (an[i]) { summe += g[1]; n++; } });
+      summe = Math.round(summe * 10) / 10;
+      if (n === 0) return;
+      if (summe === 3) geschafft(m, "Genau 3 kg – das sind 30 N. Die Waage läuft wieder!");
+      else falsch(m, "Die Waage zeigt nicht genau 30 N.");
+    };
+  }
+
+  // ---------------------------------------------------- 2 Wippe
+  function wippe(m) {
+    kopf(m, 21, "Die Wichtelwippe",
+      "Links sitzt ein Wichtel mit <b>200 N</b>, <b>3 m</b> vom Drehpunkt entfernt. " +
+      "Wo muss das Rentier mit <b>300 N</b> auf der rechten Seite sitzen, damit die Wippe im Gleichgewicht ist? " +
+      "Wählt einen Platz und prüft.");
+    var plaetze = [1, 1.5, 2, 2.5, 3, 4];
+    var wahl = null;
+    var svg = '<svg viewBox="0 0 800 260"><rect x="0" y="0" width="800" height="260" fill="none"/>' +
+      '<polygon points="400,190 370,250 430,250" fill="#8a95ad"/>' +
+      '<g class="wippe-balken" id="balken">' +
+      '<rect x="60" y="178" width="680" height="14" rx="6" fill="#c9a227"/>';
+    for (var i = -4; i <= 4; i++) {
+      var x = 400 + i * 80;
+      svg += '<line x1="' + x + '" y1="192" x2="' + x + '" y2="202" stroke="#ffd76a" stroke-width="2"/>' +
+             '<text x="' + x + '" y="220" fill="#ffd76a" font-size="16" text-anchor="middle">' + Math.abs(i) + ' m</text>';
+    }
+    svg += '<text x="160" y="170" font-size="56" text-anchor="middle">🧝</text>' +
+      '<text x="160" y="120" font-size="18" fill="#fff" text-anchor="middle">200 N</text>' +
+      '<g id="rentier" style="display:none"><text id="rx" x="560" y="170" font-size="56" text-anchor="middle">🦌</text>' +
+      '<text id="rt" x="560" y="120" font-size="18" fill="#fff" text-anchor="middle">300 N</text></g>' +
+      '</g></svg>';
+    m.appendChild(el("div", null, svg));
+    var reihe = el("div", { class: "reihe" });
+    plaetze.forEach(function (p) {
+      var b = el("button", { class: "teil" }, String(p).replace(".", ",") + " m");
+      b.onclick = function () {
+        wahl = p;
+        reihe.querySelectorAll(".teil").forEach(function (x) { x.classList.remove("an"); });
+        b.classList.add("an");
+        var g = document.getElementById("rentier");
+        g.style.display = "";
+        document.getElementById("rx").setAttribute("x", 400 + p * 80);
+        document.getElementById("rt").setAttribute("x", 400 + p * 80);
+        document.getElementById("balken").style.transform = "rotate(0deg)";
+      };
+      reihe.appendChild(b);
+    });
+    m.appendChild(reihe);
+    var k = el("button", { class: "knopf" }, "Wippe loslassen");
+    m.appendChild(k);
+    m.appendChild(el("div", { class: "meldung" }));
+    k.onclick = function () {
+      if (wahl === null) return;
+      var links = 200 * 3, rechts = 300 * wahl;
+      var w = links > rechts ? -12 : (rechts > links ? 12 : 0);
+      document.getElementById("balken").style.transform = "rotate(" + w + "deg)";
+      if (w === 0) setTimeout(function () { geschafft(m, "Gleichgewicht! Das schwerere Rentier sitzt näher am Drehpunkt."); }, 900);
+      else setTimeout(function () { falsch(m, w < 0 ? "Die Wippe kippt nach links." : "Die Wippe kippt nach rechts."); }, 1300);
+    };
+  }
+
+  // ---------------------------------------------------- 3 Magnet-Sortierer
+  function magnet(m) {
+    kopf(m, 6, "Der Magnet-Sortierer",
+      "Der Sortierer hebt mit einem Magneten Christbaumschmuck an. Tippt jedes Teil an: " +
+      "einmal = <b>haftet</b>, zweimal = <b>haftet nicht</b>. Wenn alle stimmen, läuft der Sortierer wieder.");
+    var T = [["🪝", "Stahlhaken", true], ["📎", "Büroklammer", true], ["🔩", "Eisennagel", true],
+             ["✨", "Alufolie", false], ["🟠", "Kupferdraht", false], ["⭐", "Holzstern", false],
+             ["🔮", "Glaskugel", false], ["🌾", "Strohstern", false]];
+    var zustand = {};
+    var r = el("div", { class: "raster" });
+    T.forEach(function (t, i) {
+      var b = el("button", { class: "teil" }, "<span class='gr'>" + t[0] + "</span>" + t[1] + "<span class='zst'>?</span>");
+      b.onclick = function () {
+        zustand[i] = zustand[i] === true ? false : (zustand[i] === false ? undefined : true);
+        b.classList.toggle("ja", zustand[i] === true);
+        b.classList.toggle("nein", zustand[i] === false);
+        b.querySelector(".zst").textContent = zustand[i] === true ? "haftet" : (zustand[i] === false ? "haftet nicht" : "?");
+      };
+      r.appendChild(b);
+    });
+    m.appendChild(r);
+    var k = el("button", { class: "knopf" }, "Sortierer starten");
+    m.appendChild(k);
+    m.appendChild(el("div", { class: "meldung" }));
+    k.onclick = function () {
+      for (var i = 0; i < T.length; i++) if (zustand[i] === undefined) {
+        var mel = m.querySelector(".meldung"); mel.className = "meldung"; mel.textContent = "Entscheidet erst bei allen Teilen."; return;
+      }
+      var ok = T.every(function (t, i) { return zustand[i] === t[2]; });
+      if (ok) geschafft(m, "Richtig: Nur Körper aus Eisen oder Stahl werden angezogen.");
+      else falsch(m, "Mindestens ein Teil ist falsch einsortiert.");
+    };
+  }
+
+  // ---------------------------------------------------- 4 Schlittenbahn
+  function schlittenbahn(m) {
+    kopf(m, 22, "Die Schlittenbahn",
+      "<b>a)</b> Tippt die drei Untergründe in der richtigen Reihenfolge an: zuerst den mit der <b>kleinsten</b> Reibung, zuletzt den mit der <b>größten</b>.<br>" +
+      "<b>b)</b> Wann muss der Wichtel am Seil am stärksten ziehen?");
+    var U = ["Asphalt mit Splitt", "Eis", "Schnee"];
+    var richtig = ["Eis", "Schnee", "Asphalt mit Splitt"];
+    var folge = [];
+    var r = el("div", { class: "reihe" });
+    var sym = { "Eis": "🧊", "Schnee": "❄", "Asphalt mit Splitt": "🪨" };
+    U.forEach(function (u) {
+      var b = el("button", { class: "teil" }, "<span class='gr'>" + sym[u] + "</span>" + u + "<span class='zst'></span>");
+      b.onclick = function () {
+        var i = folge.indexOf(u);
+        if (i >= 0) folge.splice(i, 1); else folge.push(u);
+        r.querySelectorAll(".teil").forEach(function (x, j) {
+          var k = folge.indexOf(U[j]);
+          x.classList.toggle("an", k >= 0);
+          x.querySelector(".zst").textContent = k >= 0 ? (k + 1) + ". Platz" : "";
+        });
+      };
+      r.appendChild(b);
+    });
+    m.appendChild(r);
+    m.appendChild(el("p", { class: "auftrag", style: "margin-top:16px" }, "<b>b)</b> Am stärksten ziehen muss er …"));
+    var B = ["beim gleichmäßigen Gleiten", "beim Losziehen aus dem Stand", "wenn der Schlitten steht und niemand zieht"];
+    var wahlB = null;
+    var r2 = el("div", { class: "reihe" });
+    B.forEach(function (t, i) {
+      var b = el("button", { class: "teil" }, t);
+      b.onclick = function () {
+        wahlB = i;
+        r2.querySelectorAll(".teil").forEach(function (x) { x.classList.remove("an"); });
+        b.classList.add("an");
+      };
+      r2.appendChild(b);
+    });
+    m.appendChild(r2);
+    var k = el("button", { class: "knopf" }, "Bahn freigeben");
+    m.appendChild(k);
+    m.appendChild(el("div", { class: "meldung" }));
+    k.onclick = function () {
+      if (folge.length < 3 || wahlB === null) {
+        var mel = m.querySelector(".meldung"); mel.className = "meldung"; mel.textContent = "Beantwortet erst a) und b)."; return;
+      }
+      var ok = folge.join("|") === richtig.join("|") && wahlB === 1;
+      if (ok) geschafft(m, "Richtig! Je rauer der Untergrund, desto größer die Reibung – und die Haftreibung ist größer als die Gleitreibung.");
+      else falsch(m, "Die Bahn bleibt gesperrt. Etwas stimmt noch nicht.");
+    };
+  }
+
+  // ---------------------------------------------------- Ende
+  function ende(m) {
+    m.appendChild(el("div", { class: "ende" },
+      "<p>Die Maschine läuft wieder! Die Wichtel jubeln.</p>" +
+      "<div class='zahl'>" + MASCHINEN[aktiv].zahl + "</div>" +
+      "<p><b>Eure Zahl für Rätsel " + MASCHINEN[aktiv].nr + ".</b> Schreibt sie auf euren Zettel und zeigt sie leise vorn.</p>" +
+      "<p><button class='knopf' id='neu'>Für das nächste Team zurücksetzen</button></p>"));
+    document.getElementById("neu").onclick = function () {
+      delete fertig[aktiv]; speichern(); aktiv = -1; zeige();
+    };
+  }
+
+  zeige();
+})();
+</script>
+</body>
+</html>

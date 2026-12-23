@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11.1 Grundlagen des Projektmanagements – Spiel: Projekt leiten – Leistungskurs Informatik</title>
+<script>try{var t=localStorage.getItem("thema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]vollseite/.test(location.search))document.documentElement.classList.add("vollseite");if(/[?&]eingebettet/.test(location.search)){document.documentElement.classList.add("eingebettet");document.documentElement.setAttribute("data-theme","light");document.addEventListener("DOMContentLoaded",function(){var l=document.querySelectorAll("a:not([target])");for(var i=0;i<l.length;i++)l[i].target="_top"})}</script>
+<link rel="stylesheet" href="../../assets/inhalt.css">
+<link rel="stylesheet" href="../../assets/seite.css">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+</head>
+<body class="mit-toc" data-root="../../">
+<header class="kopf">
+  <button class="menue-knopf" id="menue-knopf" aria-controls="leiste" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Themen</span></button>
+  <a class="marke" href="../../index.html" aria-label="Leistungskurs Informatik – Startseite"><span class="marke-wort">Informatik in Schule<span class="cursor" aria-hidden="true">_</span></span></a>
+  <div class="kopf-rechts">
+    <nav class="schnell" aria-label="Oft benötigte Links"><span class="schnell-titel">Oft benötigte Links:</span><a href="https://inf7.eu" target="_blank" rel="noopener" title="inf7.eu">inf7.eu</a><a href="https://git.inf7.eu" target="_blank" rel="noopener" title="Git-Server">Git</a><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener" title="JupyterLite im Browser">Jupyter</a><a href="https://beste.schule" target="_blank" rel="noopener" title="beste.schule">beste.schule</a><a href="https://www.schullogin.de" target="_blank" rel="noopener" title="Schullogin (OPAL, LernSax …)">Schullogin</a><a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener" title="Abitur in Sachsen: Operatoren, Hinweise, Musteraufgaben und alte Prüfungen (Kultusministerium)">Abitur</a></nav><details class="schnell-menue"><summary class="knopf-rund">Links</summary><div class="schnell-liste"><span class="schnell-titel">Oft benötigte Links</span><a href="https://inf7.eu" target="_blank" rel="noopener" title="inf7.eu">inf7.eu</a><a href="https://git.inf7.eu" target="_blank" rel="noopener" title="Git-Server">Git</a><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener" title="JupyterLite im Browser">Jupyter</a><a href="https://beste.schule" target="_blank" rel="noopener" title="beste.schule">beste.schule</a><a href="https://www.schullogin.de" target="_blank" rel="noopener" title="Schullogin (OPAL, LernSax …)">Schullogin</a><a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener" title="Abitur in Sachsen: Operatoren, Hinweise, Musteraufgaben und alte Prüfungen (Kultusministerium)">Abitur</a></div></details>
+    <button class="knopf-rund" id="thema-knopf" title="Hell oder dunkel" aria-label="Hell oder dunkel umschalten">
+      <span class="thema-dunkel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="thema-hell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+    </button>
+  </div>
+</header>
+<div class="rahmen">
+<nav class="leiste" id="leiste" aria-label="Lernbereiche">
+<div class="suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="filter" placeholder="Thema suchen …" aria-label="Thema suchen"></div>
+<a class="leiste-start" href="../../index.html">Überblick</a>
+<a class="leiste-start" href="../../werkzeuge.html">Werkzeuge</a>
+<a class="leiste-start" href="../../projekte.html">Lernprojekte</a>
+<details class="lb"><summary><span class="lb-nr">LB 1</span> Technische Informatik</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb1-technische-informatik/index.html">Überblick Technische Informatik</a>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:0"><summary class="kap"><span class="kap-nr">1</span> Grundlagen</summary><ul>
+<li><a href="../../lb1-technische-informatik/1-1-zahlenformate/index.html"><span class="t-nr">1.1</span> Zahlenformate</a></li>
+<li><a href="../../lb1-technische-informatik/1-2-zweierkomplement/index.html"><span class="t-nr">1.2</span> Zweierkomplement</a></li>
+<li><a href="../../lb1-technische-informatik/1-3-festkommazahlen/index.html"><span class="t-nr">1.3</span> Festkommazahlen</a></li>
+<li><a href="../../lb1-technische-informatik/1-4-zeichenkodierung/index.html"><span class="t-nr">1.4</span> Kodierung von Zeichen in der Informatik</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:1"><summary class="kap"><span class="kap-nr">2</span> Boolesche Algebra</summary><ul>
+<li><a href="../../lb1-technische-informatik/2-1-booleschealgebra/index.html"><span class="t-nr">2.1</span> Boolesche Algebra</a></li>
+<li><a href="../../lb1-technische-informatik/2-2-boolescheoperatoren/index.html"><span class="t-nr">2.2</span> Boolesche Operatoren</a></li>
+<li><a href="../../lb1-technische-informatik/2-3-formaleschreibweise/index.html"><span class="t-nr">2.3</span> Formale Schreibweise boolescher Operatoren</a></li>
+<li><a href="../../lb1-technische-informatik/2-4-implikationundaequivalenz/index.html"><span class="t-nr">2.4</span> Implikation und Äquivalenz</a></li>
+<li><a href="../../lb1-technische-informatik/2-5-gesetzeaussagenlogik/index.html"><span class="t-nr">2.5</span> Gesetze der Aussagenlogik</a></li>
+<li><a href="../../lb1-technische-informatik/2-6-kanonischenormalformen/index.html"><span class="t-nr">2.6</span> Kanonische Normalformen</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:2"><summary class="kap"><span class="kap-nr">3</span> Schaltnetze</summary><ul>
+<li><a href="../../lb1-technische-informatik/3-1-technischeumsetzung/index.html"><span class="t-nr">3.1</span> Boolesche Ausdrücke in Schaltungen</a></li>
+<li><a href="../../lb1-technische-informatik/3-2-schaltungsanalyse/index.html"><span class="t-nr">3.2</span> Schaltungsanalyse</a></li>
+<li><a href="../../lb1-technische-informatik/3-3-schaltungssynthese/index.html"><span class="t-nr">3.3</span> Schaltungssynthese</a></li>
+<li><a href="../../lb1-technische-informatik/3-4-kv-diagramme/index.html"><span class="t-nr">3.4</span> Karnaugh-Veitch-Diagramme</a></li>
+<li><a href="../../lb1-technische-informatik/3-5-standardschaltnetze/index.html"><span class="t-nr">3.5</span> Standardschaltnetze</a></li>
+<li><a href="../../lb1-technische-informatik/3-6-halbaddierer/index.html"><span class="t-nr">3.6</span> Halbaddierer</a></li>
+<li><a href="../../lb1-technische-informatik/3-7-volladdierer/index.html"><span class="t-nr">3.7</span> Volladdierer</a></li>
+<li><a href="../../lb1-technische-informatik/3-8-uebungsaufgaben/index.html"><span class="t-nr">3.8</span> Übungsaufgaben</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:3"><summary class="kap"><span class="kap-nr">4</span> Rechnerarchitektur</summary><ul>
+<li><a href="../../lb1-technische-informatik/4-1-neumann/index.html"><span class="t-nr">4.1</span> Rechnerarchitekturen</a></li>
+<li><a href="../../lb1-technische-informatik/4-2-prozessor/index.html"><span class="t-nr">4.2</span> Prozessoren</a></li>
+<li><a href="../../lb1-technische-informatik/4-3-speichersysteme/index.html"><span class="t-nr">4.3</span> Speichersysteme</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:4"><summary class="kap"><span class="kap-nr">5</span> Informatik und Gesellschaft</summary><ul>
+<li><a href="../../lb1-technische-informatik/5-1-systemsoftware/index.html"><span class="t-nr">5.1</span> Systemsoftware</a></li>
+<li><a href="../../lb1-technische-informatik/5-2-hardware-life/index.html"><span class="t-nr">5.2</span> Hardware-Lebenszyklus</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb1-technische-informatik:5"><summary class="kap"><span class="kap-nr">6</span> Selbstcheck</summary><ul>
+<li><a href="../../lb1-technische-informatik/6-1-selbstcheck/index.html"><span class="t-nr">6.1</span> Selbstcheck</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 2/3</span> Programmieren und Algorithmen</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb2-programmieren-algorithmen/index.html">Überblick Programmieren und Algorithmen</a>
+<details class="kap-gruppe" data-kap="lb2-programmieren-algorithmen:0"><summary class="kap"><span class="kap-nr">2.1</span> Grundlagen</summary><ul>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-2-algorithmus/index.html"><span class="t-nr">2.1.2</span> Algorithmus und Kontrollstrukturen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-3-eva-python/index.html"><span class="t-nr">2.1.3</span> EVA in Python</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-4-array/index.html"><span class="t-nr">2.1.4</span> Array – eine Datenstruktur</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-5-unterprogramme/index.html"><span class="t-nr">2.1.5</span> Unterprogramme</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-6-parameter/index.html"><span class="t-nr">2.1.6</span> Parameter in Funktionen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-7-global-var/index.html"><span class="t-nr">2.1.7</span> Lokale und globale Variablen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-1-8-git-einstieg/index.html"><span class="t-nr">2.1.8</span> Versionen verwalten mit Git</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb2-programmieren-algorithmen:1"><summary class="kap"><span class="kap-nr">2.2</span> Algorithmen</summary><ul>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-1-algorithmen-komplexitaet/index.html"><span class="t-nr">2.2.1</span> Algorithmen und Komplexität</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-2-bubblesort/index.html"><span class="t-nr">2.2.2</span> Bubblesort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-3-einfuehrung-komplexitaet/index.html"><span class="t-nr">2.2.3</span> Einführung in Komplexität und die O-Notation</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-4-komplexitaetsklassen/index.html"><span class="t-nr">2.2.4</span> Komplexitätsklassen im Überblick</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-5-weitere-sortieralgorithmen/index.html"><span class="t-nr">2.2.5</span> Weitere Sortieralgorithmen</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-6-darstellung/index.html"><span class="t-nr">2.2.6</span> Darstellung von Algorithmen (Modellierungshilfen)</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-7-rekursion/index.html"><span class="t-nr">2.2.7</span> Iteration und Rekursion</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-8-divide-and-conquer/index.html"><span class="t-nr">2.2.8</span> Divide and Conquer</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-9-effiziente-sortieralgorithmen/index.html"><span class="t-nr">2.2.9</span> Effiziente Sortieralgorithmen – Mergesort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-9b-quicksort/index.html"><span class="t-nr">2.2.9b</span> Effiziente Sortieralgorithmen – Quicksort</a></li>
+<li><a href="../../lb2-programmieren-algorithmen/2-2-10-berechenbarkeit/index.html"><span class="t-nr">2.2.10</span> Berechenbarkeit: technische und theoretische Grenzen</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 2/3</span> Datenstrukturen</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb3-datenstrukturen/index.html">Überblick Datenstrukturen</a>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:0"><summary class="kap"><span class="kap-nr">3.0.1–3.3</span> Listen, Schlange und Stapel</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-0-1-einfuegen/index.html"><span class="t-nr">3.0.1</span> Was kostet das Einfügen in eine Liste?</a></li>
+<li><a href="../../lb3-datenstrukturen/3-0-2-git-im-kurs/index.html"><span class="t-nr">3.0.2</span> Deine Lösungen mit Git verwalten</a></li>
+<li><a href="../../lb3-datenstrukturen/3-1-linkedlists/index.html"><span class="t-nr">3.1</span> Verkettete Listen (linked lists)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-2-queue/index.html"><span class="t-nr">3.2</span> Schlange (Queue)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-3-stack/index.html"><span class="t-nr">3.3</span> Stapel (Stack)</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:1"><summary class="kap"><span class="kap-nr">3.4–3.6b</span> Bäume</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-4-baum/index.html"><span class="t-nr">3.4</span> Datenstruktur Baum (Tree)</a></li>
+<li><a href="../../lb3-datenstrukturen/3-5-bin-baum/index.html"><span class="t-nr">3.5</span> Binärbaum und binärer Suchbaum</a></li>
+<li><a href="../../lb3-datenstrukturen/3-6-traversierung/index.html"><span class="t-nr">3.6</span> Traversierung</a></li>
+<li><a href="../../lb3-datenstrukturen/3-6b-backtracking-baum/index.html"><span class="t-nr">3.6b</span> Backtracking 1: Suchen und zurückgehen im Baum</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb3-datenstrukturen:2"><summary class="kap"><span class="kap-nr">3.7–3.10</span> Graphen</summary><ul>
+<li><a href="../../lb3-datenstrukturen/3-7-graph/index.html"><span class="t-nr">3.7</span> Graphen</a></li>
+<li><a href="../../lb3-datenstrukturen/3-8-graph-code/index.html"><span class="t-nr">3.8</span> Implementierung eines Graphen mit Adjazenzlisten</a></li>
+<li><a href="../../lb3-datenstrukturen/3-9-dijkstra/index.html"><span class="t-nr">3.9</span> Kürzeste Wege: Moore und Dijkstra</a></li>
+<li><a href="../../lb3-datenstrukturen/3-10-backtracking/index.html"><span class="t-nr">3.10</span> Backtracking 2: Graphen und Belegungsprobleme</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 4/5</span> OOP und Softwareentwicklung</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb4-oop-softwareentwicklung/index.html">Überblick OOP und Softwareentwicklung</a>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:0"><summary class="kap"><span class="kap-nr">4.0–4.1</span> Paradigmen</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-0-klassifizierung/index.html"><span class="t-nr">4.0</span> Klassifizierung von Programmiersprachen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-1-programmierparadigmen/index.html"><span class="t-nr">4.1</span> Programmierparadigmen entdecken</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:1"><summary class="kap"><span class="kap-nr">4.2–4.7</span> Objekte und Klassen</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-2-objektorientierung/index.html"><span class="t-nr">4.2</span> Objektorientiertes Denken – vor dem Code</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-3-klassen/index.html"><span class="t-nr">4.3</span> Klassen als Baupläne</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-4-attribute/index.html"><span class="t-nr">4.4</span> Attribute im Detail</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-5-methoden/index.html"><span class="t-nr">4.5</span> Methoden schreiben und aufrufen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-6-kapselung/index.html"><span class="t-nr">4.6</span> Kapselung, Sichtbarkeit und kontrollierter Zugriff</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-7-typisierung/index.html"><span class="t-nr">4.7</span> Typisierung in Python: Klarheit im Code</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:2"><summary class="kap"><span class="kap-nr">4.8–4.11</span> Beziehungen und Vererbung</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/4-8-beziehungen/index.html"><span class="t-nr">4.8</span> Beziehungen zwischen Klassen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-9-multiplizitaeten/index.html"><span class="t-nr">4.9</span> Multiplizitäten in UML: Wie viele Objekte?</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-10-vererbung/index.html"><span class="t-nr">4.10</span> Vererbung</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/4-11-polymorphie/index.html"><span class="t-nr">4.11</span> Botschaften und Polymorphie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:3"><summary class="kap"><span class="kap-nr">5.1–5.4</span> Software im Team</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/5-1-vom-programm-zum-projekt/index.html"><span class="t-nr">5.1</span> Vom Klassenmodell zur Softwarearchitektur</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-2-vorgehensmodelle/index.html"><span class="t-nr">5.2</span> Vorgehensmodelle und Anforderungen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-3-testen/index.html"><span class="t-nr">5.3</span> Testen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-4-git-im-team/index.html"><span class="t-nr">5.4</span> Git im Team</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb4-oop-softwareentwicklung:4"><summary class="kap"><span class="kap-nr">5.5–5.6</span> Projekt</summary><ul>
+<li><a href="../../lb4-oop-softwareentwicklung/5-5-projektauftrag/index.html"><span class="t-nr">5.5</span> Projektauftrag und Themen</a></li>
+<li><a href="../../lb4-oop-softwareentwicklung/5-6-projektleitfaden/index.html"><span class="t-nr">5.6</span> Projekt-Leitfaden</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 6</span> Sprachen und Automaten</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb6-sprachen-automaten/index.html">Überblick Sprachen und Automaten</a>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:0"><summary class="kap"><span class="kap-nr">6.1–6.6</span> Sprachen und Grammatiken</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-1-spracherkennung/index.html"><span class="t-nr">6.1</span> Wie Sprache für Maschinen verständlich wird – Einstieg in Sprachen und Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-2-formale-sprache/index.html"><span class="t-nr">6.2</span> Aufbau von Sprachen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-3-grammatik/index.html"><span class="t-nr">6.3</span> Grammatiken als formale Beschreibung von Sprachen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-4-woerter-ableiten/index.html"><span class="t-nr">6.4</span> Ableitung von Wörtern</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-5-bnf/index.html"><span class="t-nr">6.5</span> Backus-Naur-Form (BNF)</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-6-chomsky/index.html"><span class="t-nr">6.6</span> Die Chomsky-Hierarchie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:1"><summary class="kap"><span class="kap-nr">6.7–6.10</span> Endliche Automaten</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-7-dea/index.html"><span class="t-nr">6.7</span> Endliche Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-8-fangzustand/index.html"><span class="t-nr">6.8</span> Partielle Übergangsfunktion und Fangzustand (Trap-Zustand)</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-9-dea-nea/index.html"><span class="t-nr">6.9</span> NEA, ε-Übergänge und weitere Automatentypen</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-10-potenzmengenkonstruktion/index.html"><span class="t-nr">6.10</span> Überführung von NEA in DEA (Potenzmengenkonstruktion)</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:2"><summary class="kap"><span class="kap-nr">6.11–6.13</span> Grammatik und Automat</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-11-grammatik-automat/index.html"><span class="t-nr">6.11</span> Überführung zwischen regulären Grammatiken und endlichen Automaten</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-12-epsilon-regeln/index.html"><span class="t-nr">6.12</span> Überführung einer Grammatik mit ε-Regeln in eine Grammatik ohne ε-Regeln</a></li>
+<li><a href="../../lb6-sprachen-automaten/6-13-grenzen-automaten/index.html"><span class="t-nr">6.13</span> Grenzen von Automaten</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:3"><summary class="kap"><span class="kap-nr">6.14</span> Compiler</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-14-compiler/index.html"><span class="t-nr">6.14</span> Compiler und Interpreter – von der Theorie zur Praxis</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb6-sprachen-automaten:4"><summary class="kap"><span class="kap-nr">6.15</span> Selbstcheck</summary><ul>
+<li><a href="../../lb6-sprachen-automaten/6-15-selbstcheck/index.html"><span class="t-nr">6.15</span> Selbstcheck und Klausurvorbereitung: Sprachen und Automaten</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 7</span> Rechnernetze</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb7-rechnernetze/index.html">Überblick Rechnernetze</a>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:0"><summary class="kap"><span class="kap-nr">7.1–7.4</span> Grundlagen</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-1-topologien/index.html"><span class="t-nr">7.1</span> Topologien und Übertragungsmedien</a></li>
+<li><a href="../../lb7-rechnernetze/7-2-vermittlung-dienste/index.html"><span class="t-nr">7.2</span> Vermittlung und Dienste</a></li>
+<li><a href="../../lb7-rechnernetze/7-3-schichtenmodelle/index.html"><span class="t-nr">7.3</span> Schichtenmodelle (OSI und TCP/IP)</a></li>
+<li><a href="../../lb7-rechnernetze/7-4-netzzugangsschicht/index.html"><span class="t-nr">7.4</span> Netzzugangsschicht: MAC, Ethernet und Switch</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:1"><summary class="kap"><span class="kap-nr">7.5–7.8</span> Internetschicht</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-5-ip-adressierung-routing/index.html"><span class="t-nr">7.5</span> Internetschicht: IP-Adressierung und Routing</a></li>
+<li><a href="../../lb7-rechnernetze/7-6-subnetting-cidr/index.html"><span class="t-nr">7.6</span> Subnetting, CIDR und VLSM</a></li>
+<li><a href="../../lb7-rechnernetze/7-7-dhcp/index.html"><span class="t-nr">7.7</span> DHCP</a></li>
+<li><a href="../../lb7-rechnernetze/7-8-dns/index.html"><span class="t-nr">7.8</span> DNS und Namensauflösung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:2"><summary class="kap"><span class="kap-nr">7.9–7.10</span> Transport- und Anwendungsschicht</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-9-tcp-udp/index.html"><span class="t-nr">7.9</span> Transportschicht: TCP und UDP</a></li>
+<li><a href="../../lb7-rechnernetze/7-10-anwendungsschicht-protokolle/index.html"><span class="t-nr">7.10</span> Anwendungsschicht und Protokolle</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:3"><summary class="kap"><span class="kap-nr">7.13–7.16</span> Filius-Praxis</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-13-filius-gateway/index.html"><span class="t-nr">7.13</span> Filius-Praxis: Zwei Netzwerke verbinden</a></li>
+<li><a href="../../lb7-rechnernetze/7-14-filius-routingtabelle/index.html"><span class="t-nr">7.14</span> Filius-Praxis: Mehrere Router und Routingtabellen</a></li>
+<li><a href="../../lb7-rechnernetze/7-15-filius-dhcp/index.html"><span class="t-nr">7.15</span> Filius-Praxis: DHCP</a></li>
+<li><a href="../../lb7-rechnernetze/7-16-filius-dns-web/index.html"><span class="t-nr">7.16</span> Filius-Praxis: DNS, Webserver und Einstellungen über DHCP</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb7-rechnernetze:4"><summary class="kap"><span class="kap-nr">7.17</span> Projekt</summary><ul>
+<li><a href="../../lb7-rechnernetze/7-17-aufgabenstellung/index.html"><span class="t-nr">7.17</span> Projekt: Rechnernetze – Theorie, Praxis und Netzplanung</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 8</span> Informationssicherheit</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb8-informationssicherheit/index.html">Überblick Informationssicherheit</a>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:0"><summary class="kap"><span class="kap-nr">8.1–8.2</span> Grundlagen</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-1-sicherheitsziele/index.html"><span class="t-nr">8.1</span> Sicherheitsziele und Datenschutz</a></li>
+<li><a href="../../lb8-informationssicherheit/8-2-uebersicht-kryptologie/index.html"><span class="t-nr">8.2</span> Übersicht Kryptologie</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:1"><summary class="kap"><span class="kap-nr">8.3–8.7</span> Symmetrische Verfahren</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-3-symmetrische-verfahren/index.html"><span class="t-nr">8.3</span> Symmetrische Verfahren</a></li>
+<li><a href="../../lb8-informationssicherheit/8-4-kasiski-test/index.html"><span class="t-nr">8.4</span> Kasiski-Test</a></li>
+<li><a href="../../lb8-informationssicherheit/8-5-one-time-pad/index.html"><span class="t-nr">8.5</span> One-Time-Pad</a></li>
+<li><a href="../../lb8-informationssicherheit/8-6-kryptoanalyse/index.html"><span class="t-nr">8.6</span> Kryptoanalyse</a></li>
+<li><a href="../../lb8-informationssicherheit/8-7-aes/index.html"><span class="t-nr">8.7</span> AES</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:2"><summary class="kap"><span class="kap-nr">8.8–8.11</span> Asymmetrische Verfahren</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-8-asymmetrische-verfahren/index.html"><span class="t-nr">8.8</span> Asymmetrische Verfahren</a></li>
+<li><a href="../../lb8-informationssicherheit/8-9-rsa/index.html"><span class="t-nr">8.9</span> RSA</a></li>
+<li><a href="../../lb8-informationssicherheit/8-10-diffie-hellman/index.html"><span class="t-nr">8.10</span> Diffie-Hellman-Schlüsselaustausch</a></li>
+<li><a href="../../lb8-informationssicherheit/8-11-hybride-verfahren/index.html"><span class="t-nr">8.11</span> Hybride Verfahren</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:3"><summary class="kap"><span class="kap-nr">8.12–8.14</span> Integrität und Authentizität</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-12-hashfunktionen/index.html"><span class="t-nr">8.12</span> Hashfunktionen</a></li>
+<li><a href="../../lb8-informationssicherheit/8-13-digitale-signatur/index.html"><span class="t-nr">8.13</span> Digitale Signatur</a></li>
+<li><a href="../../lb8-informationssicherheit/8-14-authentifizierung/index.html"><span class="t-nr">8.14</span> Authentifizierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:4"><summary class="kap"><span class="kap-nr">7.11–7.12</span> Netzsicherheit</summary><ul>
+<li><a href="../../lb8-informationssicherheit/7-11-tls-vpn/index.html"><span class="t-nr">7.11</span> Transportverschlüsselung: TLS und VPN</a></li>
+<li><a href="../../lb8-informationssicherheit/7-12-authentifizierung/index.html"><span class="t-nr">7.12</span> Identifizierung und Authentifizierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb8-informationssicherheit:5"><summary class="kap"><span class="kap-nr">8.15</span> Verfügbarkeit</summary><ul>
+<li><a href="../../lb8-informationssicherheit/8-15-datensicherung-raid/index.html"><span class="t-nr">8.15</span> Datensicherung und RAID</a></li>
+</ul></details>
+</div></details>
+<details class="lb"><summary><span class="lb-nr">LB 9</span> Datenmanagement</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb9-datenmanagement/index.html">Überblick Datenmanagement</a>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:0"><summary class="kap"><span class="kap-nr">1</span> Relationale Datenbanken</summary><ul>
+<li><a href="../../lb9-datenmanagement/1-1-datenbanken/index.html"><span class="t-nr">1.1</span> Datenmanagement</a></li>
+<li><a href="../../lb9-datenmanagement/1-2-relationale-db/index.html"><span class="t-nr">1.2</span> Das relationale Datenmodell</a></li>
+<li><a href="../../lb9-datenmanagement/1-3-sql-select/index.html"><span class="t-nr">1.3</span> SQL-Abfragen</a></li>
+<li><a href="../../lb9-datenmanagement/1-4-sql-where/index.html"><span class="t-nr">1.4</span> SQL WHERE- und LIKE-Klauseln</a></li>
+<li><a href="../../lb9-datenmanagement/1-5-sql-aggregation/index.html"><span class="t-nr">1.5</span> SQL-Aggregatfunktionen</a></li>
+<li><a href="../../lb9-datenmanagement/1-6-sql-joins/index.html"><span class="t-nr">1.6</span> SQL-Joins</a></li>
+<li><a href="../../lb9-datenmanagement/1-7-db-browser/index.html"><span class="t-nr">1.7</span> DB Browser (SQLite)</a></li>
+<li><a href="../../lb9-datenmanagement/1-8-crud/index.html"><span class="t-nr">1.8</span> CRUD: Create, (Read), Update und Delete in SQL</a></li>
+<li><a href="../../lb9-datenmanagement/1-10-erm/index.html"><span class="t-nr">1.10</span> Das Entity-Relationship-Modell</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-relationenmodell/index.html"><span class="t-nr">1.11</span> Vom ER-Modell zum Relationenmodell und Relationenschemata</a></li>
+<li><a href="../../lb9-datenmanagement/1-13-normalisierung/index.html"><span class="t-nr">1.13</span> Normalisierung und Anomalien</a></li>
+<li><a href="../../lb9-datenmanagement/1-14-erste-normalform/index.html"><span class="t-nr">1.14</span> Erste Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-15-zweite-normalform/index.html"><span class="t-nr">1.15</span> Zweite Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-16-dritte-normalform/index.html"><span class="t-nr">1.16</span> Dritte Normalform</a></li>
+<li><a href="../../lb9-datenmanagement/1-18-komplette-uebung/index.html"><span class="t-nr">1.18</span> Übung: ERM, Relationenmodell und Normalformen</a></li>
+<li><a href="../../lb9-datenmanagement/1-19-subselects/index.html"><span class="t-nr">1.19</span> Subselects in SQLite</a></li>
+<li><a href="../../lb9-datenmanagement/1-20-sql-uebung/index.html"><span class="t-nr">1.20</span> SQL-Übungen: Freizeitpark, SQL Island und Bankraub</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:1"><summary class="kap"><span class="kap-nr">2</span> NoSQL</summary><ul>
+<li><a href="../../lb9-datenmanagement/2-1-cap/index.html"><span class="t-nr">2.1</span> Das CAP-Theorem</a></li>
+<li><a href="../../lb9-datenmanagement/2-2-nosql-db/index.html"><span class="t-nr">2.2</span> NoSQL-Datenbanken</a></li>
+<li><a href="../../lb9-datenmanagement/2-3-key-value-db/index.html"><span class="t-nr">2.3</span> Key-Value-Datenbanken</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb9-datenmanagement:2"><summary class="kap"><span class="kap-nr">3</span> Datenverarbeitung mit Python</summary><ul>
+<li><a href="../../lb9-datenmanagement/3-1-data-life-cycle/index.html"><span class="t-nr">3.1</span> Arbeit mit Daten: Der Data Life Cycle</a></li>
+<li><a href="../../lb9-datenmanagement/3-2-verschachtelte-datentypen/index.html"><span class="t-nr">3.2</span> Geschachtelte Datentypen</a></li>
+<li><a href="../../lb9-datenmanagement/3-3-einlesen/index.html"><span class="t-nr">3.3</span> Daten mit Python einlesen</a></li>
+<li><a href="../../lb9-datenmanagement/3-4-verarbeiten/index.html"><span class="t-nr">3.4</span> Verarbeitung eingelesener Daten in Python</a></li>
+<li><a href="../../lb9-datenmanagement/3-5-bereinigen/index.html"><span class="t-nr">3.5</span> Daten bereinigen und analysieren</a></li>
+<li><a href="../../lb9-datenmanagement/3-6-schreiben/index.html"><span class="t-nr">3.6</span> Daten in CSV-Dateien schreiben</a></li>
+<li><a href="../../lb9-datenmanagement/3-7-csv-in-dbbrowser/index.html"><span class="t-nr">3.7</span> CSV-Daten in DB Browser importieren und mit SQL auswerten</a></li>
+<li><a href="../../lb9-datenmanagement/3-8-visualisieren/index.html"><span class="t-nr">3.8</span> CSV-Dateien mit LibreOffice visualisieren</a></li>
+<li><a href="../../lb9-datenmanagement/3-9-data-life-cycle-csv/index.html"><span class="t-nr">3.9</span> Datenlebenszyklus mit CSV – Eigene Umfrage gestalten und auswerten</a></li>
+<li><a href="../../lb9-datenmanagement/3-10-json/index.html"><span class="t-nr">3.10</span> JSON: Ein aktuelles Standardformat</a></li>
+<li><a href="../../lb9-datenmanagement/3-11-api/index.html"><span class="t-nr">3.11</span> APIs verstehen und nutzen</a></li>
+<li><a href="../../lb9-datenmanagement/3-13-datenmanagement-vertiefung/index.html"><span class="t-nr">3.13</span> Vertiefung des Datenmanagements</a></li>
+<li><a href="../../lb9-datenmanagement/3-14-iug/index.html"><span class="t-nr">3.14</span> Daten in der Gesellschaft: Ethische und kritische Betrachtungen</a></li>
+<li><a href="../../lb9-datenmanagement/3-15-selbstcheck/index.html"><span class="t-nr">3.15</span> Selbstcheck: Datenmanagement</a></li>
+</ul></details>
+</div></details>
+<details class="lb" open><summary><span class="lb-nr">LB 10/11</span> KI und Projektmanagement</summary><div class="lb-inhalt">
+<a class="lb-uebersicht" href="../../lb10-ki-projektmanagement/index.html">Überblick KI und Projektmanagement</a>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:0"><summary class="kap"><span class="kap-nr">10.0–10.0b</span> KI-Kickstart</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-0-kickstart-sprachmodelle/index.html"><span class="t-nr">10.0</span> KI-Kickstart: Wie funktionieren Sprachmodelle?</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-0b-ki-als-lernpartner/index.html"><span class="t-nr">10.0b</span> KI als Lernpartner: Assistenten verstehen und selbst einstellen</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:1"><summary class="kap"><span class="kap-nr">10.1–10.3</span> KI-Grundlagen</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-1-begriff-ki/index.html"><span class="t-nr">10.1</span> Einführung in die Künstliche Intelligenz</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-2-wissens-datenbasierte-ki/index.html"><span class="t-nr">10.2</span> Wissensbasierte und datenbasierte Ansätze in der KI</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-3-ki-modelle-optimieren/index.html"><span class="t-nr">10.3</span> KI-Systeme: Training und Optimierung</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:2" open><summary class="kap"><span class="kap-nr">11.1–11.3</span> Projektmanagement</summary><ul>
+<li><a class="aktiv" aria-current="page" href="../../lb10-ki-projektmanagement/10-1-grundlagen/index.html"><span class="t-nr">11.1</span> Grundlagen des Projektmanagements</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-2-klassisch-vs-agil/index.html"><span class="t-nr">11.2</span> Klassisches und agiles Projektmanagement</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-3-versionsverwaltung-git/index.html"><span class="t-nr">11.3</span> Versionsverwaltung mit Git</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:3"><summary class="kap"><span class="kap-nr">11.4–11.6</span> KI-Projekt: Start und Ablauf</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/10-5-ki-projektmanagement/index.html"><span class="t-nr">11.4</span> Das KI-Projekt: Start und Arbeitspakete</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-4-tutorial-jupyter/index.html"><span class="t-nr">11.5</span> Maschinelles Lernen: Tutorials mit Jupyter</a></li>
+<li><a href="../../lb10-ki-projektmanagement/10-6-ki-projekt-dokumentation/index.html"><span class="t-nr">11.6</span> Projektdokumentation: Künstliche Intelligenz (KI) &amp; Projektmanagement</a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:4"><summary class="kap"><span class="kap-nr"></span> KI-Projekt: Seiten zu den Arbeitspaketen</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-5-entscheidungsbaum/index.html"><span class="t-nr">10.4</span> Entscheidungsbäume <span class="marke-klein m-paket">Paket 4 und 5</span></a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-6-k-naechster-nachbar/index.html"><span class="t-nr">10.5</span> k-Nächste-Nachbarn-Algorithmus (k-NN) <span class="marke-klein m-paket">Paket 6, 7 und 8</span></a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-8-neuronale-netze/index.html"><span class="t-nr">10.8</span> Neuronale Netze und Deep Learning <span class="marke-klein m-paket">Paket 9</span></a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-11-ki-und-gesellschaft/index.html"><span class="t-nr">10.11</span> Gesellschaftliche Auswirkungen Künstlicher Intelligenz <span class="marke-klein m-paket">Paket 11</span></a></li>
+</ul></details>
+<details class="kap-gruppe" data-kap="lb10-ki-projektmanagement:5"><summary class="kap"><span class="kap-nr"></span> Weitere KI-Themen</summary><ul>
+<li><a href="../../lb10-ki-projektmanagement/11-4-lineare-regression/index.html"><span class="t-nr">10.6</span> Lineare Regression</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-7-k-means/index.html"><span class="t-nr">10.7</span> k-Means-Clustering</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-9-genetische-algorithmen/index.html"><span class="t-nr">10.9</span> Genetische Algorithmen</a></li>
+<li><a href="../../lb10-ki-projektmanagement/11-10-generative-ki/index.html"><span class="t-nr">10.10</span> Generative KI und Sprachmodelle</a></li>
+</ul></details>
+</div></details>
+</nav>
+<div class="haupt-rahmen">
+<main class="haupt" id="inhalt">
+<p class="pfad"><a href="../../index.html">Überblick</a> › <a href="../index.html">LB 10/11 KI und Projektmanagement</a> › Spiel: Projekt leiten</p>
+<h1><span class="h1-nr">11.1</span> Grundlagen des Projektmanagements</h1>
+<nav class="reiter" aria-label="Teile dieses Themas"><a href="index.html">Einführung <span class="r-zahl">2</span></a><a href="uebungen.html">Übungen <span class="r-zahl">4</span></a><a href="vertiefung.html">Vertiefung <span class="r-zahl">2</span></a><a class="aktiv" aria-current="page" href="projekt-leiten.html">Spiel: Projekt leiten <span class="zusatz-marke">interaktiv</span></a></nav>
+<div class="seiteninhalt immer-hell" id="seiteninhalt">
+<div class="zusatz-leiste">
+<span class="zusatz-leiste-text">Interaktiv: mehr Platz?</span>
+<button type="button" class="zusatz-knopf" id="vollbild-knopf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button>
+<a class="zusatz-knopf nur-im-kurs" href="projekt-leiten.html?vollseite" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>In neuem Tab öffnen</span></a>
+<a class="zusatz-knopf nur-vollseite" href="projekt-leiten.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Zur Kursseite</span></a>
+</div>
+<style>
+    /* nur für das Planspiel „Projekt leiten“ auf dieser Seite */
+    .klab { border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 1rem 1.1rem; margin: 1.25rem 0; background: var(--bg-weich, #f8f9fb); }
+    .pl-titel { font-size: 1.25rem; font-weight: 650; line-height: 1.3; margin: 0 0 0.5em; }
+    .pl-titel.unten { margin-top: 1.4em; }
+    .klab button { font: inherit; border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; background: var(--bg, #fff); color: var(--text, #222); cursor: pointer; }
+    .klab button:hover:not(:disabled), .klab button:focus-visible { border-color: var(--akzent, #2350c8); background: var(--akzent-weich, #eaf0fd); }
+    .klab button:disabled { opacity: 0.5; cursor: default; }
+    .klab button.pl-haupt { background: #2350c8; border-color: #2350c8; color: #fff; padding: 0.5em 1.2em; font-weight: 600; }
+    .klab button.pl-haupt:hover { background: #1f47b3; }
+    .klab button.pl-neben { padding: 0.5em 1.2em; }
+    .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
+    .klab-aufgabe { border: 1px solid var(--linie, #e2e2e2); border-left: 5px solid var(--akzent, #2350c8); background: var(--bg, #fff); border-radius: 6px; padding: 0.6em 0.9em; margin: 0.9em 0; }
+    .klab-aufgabe > h3 { margin: 0 0 0.4em; font-size: 1.05rem; }
+    .klab-aufgabe > :last-child { margin-bottom: 0; }
+
+    .pl-auswahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(14.5em, 1fr)); gap: 0.8em; margin: 0.8em 0; }
+    .klab button.pl-projekt { text-align: left; padding: 0.8em 1em; }
+    .pl-projekt strong { display: block; font-size: 1.1rem; margin-bottom: 0.2em; }
+    .pl-projekt .pl-rolle { display: block; font-size: 0.9rem; color: var(--text-2, #555); margin-top: 0.4em; }
+
+    .pl-spiel { display: grid; grid-template-columns: 16.5em minmax(0, 1fr); gap: 1.3em; align-items: start; }
+    .pl-stand { position: sticky; top: 120px; }
+    @media (max-width: 760px) { .pl-stand { position: static; } .pl-spiel { grid-template-columns: minmax(0, 1fr); } }
+    .pl-stand { border: 1px solid var(--linie, #e2e2e2); border-radius: 8px; background: var(--bg, #fff); padding: 0.8em 0.9em; }
+    .pl-stand svg { display: block; width: 100%; max-width: 15em; height: auto; margin: 0 auto 0.4em; }
+    .pl-netz { fill: none; stroke: var(--linie-stark, #c9ced8); stroke-width: 1; }
+    .pl-vorher { fill: none; stroke: var(--text-3, #6b7280); stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .pl-flaeche { fill: rgba(35, 80, 200, 0.28); stroke: var(--akzent, #2350c8); stroke-width: 2.5; stroke-linejoin: round; }
+    .pl-ecke { fill: var(--text, #222); font-size: 13px; font-weight: 600; text-anchor: middle; }
+    .pl-wert { margin: 0.55em 0; }
+    .pl-wert-kopf { display: flex; justify-content: space-between; gap: 0.5em; font-size: 0.95rem; }
+    .pl-wert-kopf b { white-space: nowrap; }
+    .pl-balken { height: 9px; border-radius: 5px; background: var(--bg-tief, #eef0f3); overflow: hidden; margin-top: 0.15em; }
+    .pl-balken i { display: block; height: 100%; border-radius: 5px; background: #2350c8; transition: width 0.5s; }
+    .pl-balken i.knapp { background: #c2410c; }
+
+    .pl-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2em 1em; font-size: 0.9rem; color: var(--text-2, #555); margin-bottom: 0.4em; }
+    .pl-wissen { border-left: 4px solid #0f766e; background: var(--praxis-bg, #f0faf8); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.8em 0; font-size: 0.95rem; }
+    .pl-optionen { display: grid; gap: 0.6em; margin: 0.9em 0 0.2em; }
+    .klab button.pl-option { text-align: left; padding: 0.65em 0.9em; width: 100%; }
+    .pl-option strong { display: block; }
+    .pl-bekannt { display: block; margin-top: 0.25em; font-size: 0.9rem; font-weight: 600; color: var(--akzent-text, #1f47b3); }
+    .pl-folge { border-left: 4px solid var(--akzent, #2350c8); background: var(--bg, #fff); border-radius: 6px; padding: 0.7em 1em; margin: 0.8em 0; }
+    .pl-folge.krise { border-left-color: #b91c1c; }
+    .pl-folge > :first-child { margin-top: 0; }
+    .pl-folge > :last-child { margin-bottom: 0; }
+    .pl-marken { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0.6em 0; padding: 0; list-style: none; }
+    .pl-marken li { border-radius: 999px; padding: 0.15em 0.8em; font-weight: 600; font-size: 0.95rem; background: #e5e7eb; color: #1f2937; margin: 0; }
+    .pl-marken li.plus { background: #dcfce7; color: #14532d; }
+    .pl-marken li.minus { background: #fee2e2; color: #7f1d1d; }
+    .pl-label { display: inline-block; border-radius: 5px; padding: 0.05em 0.6em; font-size: 0.85rem; font-weight: 600; background: #fef3c7; color: #78350f; margin-bottom: 0.4em; }
+    .pl-label.krise { background: #fee2e2; color: #7f1d1d; }
+    .pl-tabelle { overflow-x: auto; }
+    .pl-tabelle table { font-size: 0.9rem; margin: 0.5em 0; }
+    .pl-tabelle td, .pl-tabelle th { vertical-align: top; }
+    .pl-stimmen { list-style: none; padding: 0; margin: 0.6em 0; }
+    .pl-stimmen li { margin: 0.5em 0; }
+    .pl-stimmen b { display: block; font-size: 0.9rem; }
+    .pl-knoepfe { display: flex; flex-wrap: wrap; gap: 0.6em; margin: 0.9em 0 0.2em; }
+    .pl-priori { display: grid; grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); gap: 0.6em; margin: 0.7em 0; }
+</style>
+
+<p><strong>Worum es geht:</strong> Du leitest ein Projekt und bringst es ins Ziel. Dabei hast du nie genug Geld, Zeit und Qualität auf einmal. Finde heraus, was passiert, wenn du an einer Stelle sparst.</p>
+
+<p><strong>So spielst du</strong> (allein oder zu zweit, etwa 10 Minuten je Projekt):</p>
+<ol>
+    <li>Wähle ein Projekt. Fang mit der <strong>Abifeier</strong> an. Lies, wer du bist und was schon feststeht.</li>
+    <li>Triff zehn Entscheidungen. Was eine Möglichkeit an <strong>Geld und Zeit</strong> kostet, steht dabei. Was sie für die <strong>Qualität</strong> bedeutet, musst du selbst einschätzen.</li>
+    <li>Schau nach jeder Entscheidung auf das Dreieck: Die gestrichelte Linie zeigt den Stand davor. Manche Folgen kommen erst später.</li>
+</ol>
+
+<div class="klab" id="pl"></div>
+
+<div class="klab-aufgabe">
+    <h3>Aufgabe 1: Wer bezahlt?</h3>
+    <p>Am Ende des Spiels steht im Protokoll, wie sich Geld, Zeit und Qualität bei jeder Entscheidung verändert haben. Wähle daraus <strong>zwei Entscheidungen</strong> aus: eine, die du wieder so treffen würdest, und eine, die du bereust. Notiere jeweils die drei Werte davor und danach.</p>
+    <p><strong>Erkläre</strong></p>
+    <p>für beide Entscheidungen, welche Größe du verbessert hast und welche dafür schlechter geworden ist. Wenn eine Folge erst später kam, gehört sie dazu.</p>
+</div>
+
+<div class="klab-aufgabe">
+    <h3>Aufgabe 2: Ein Projekt aus dem Beruf</h3>
+    <p>Spiele nun die Bäckerei-Kassen oder die Turnhalle. Auch hier gibt es einen festen Termin und ein festes Budget, aber andere Folgen.</p>
+    <p><strong>Vergleiche</strong></p>
+    <p>das Projekt mit der Abifeier: Bei welcher der drei Größen konntest du am ehesten nachgeben, und bei welcher auf keinen Fall? Begründe mit den Menschen, die mit dem Ergebnis leben müssen.</p>
+</div>
+
+<p class="klab-klein">Schon fertig? Spiele dasselbe Projekt noch einmal mit einem anderen Ziel. Unter dem Ergebnis stehen deine Durchgänge nebeneinander.</p>
+<p class="klab-klein">Alle Personen, Firmen und Beträge sind erfunden, die Größenordnungen vereinfacht. Spielidee angeregt durch „Project Pulse“ (Melpermo Space).</p>
+
+<script>
+(function () {
+    // ======================================================================
+    //  Die drei Projekte
+    //  e: [Geld in Euro, Zeit in Tagen, Qualität in Punkten] – plus ist gut, minus ist schlecht
+    //  merke: Stichwort, an das sich das Spiel für Spätfolgen erinnert
+    //  wenn: Karte kommt nur, wenn die Funktion true liefert (m = gemerkte Stichwörter)
+    //  chance: Karte kommt nur mit dieser Wahrscheinlichkeit
+    // ======================================================================
+    var PROJEKTE = [
+    {
+        id: "abi", name: "Die Abifeier", kurz: "320 Gäste, ein Abend, eine Stufenkasse.", rolle: "Du leitest das Abikomitee.",
+        geld: 2500, zeit: 14, quali: 50,
+        einleitung: [
+            "Du leitest das Abikomitee: sechs Leute, die nebenbei noch Prüfungen schreiben. In zwölf Wochen feiern 84 Abiturientinnen und Abiturienten mit Familien und Lehrkräften, zusammen 320 Gäste.",
+            "<strong>Termin:</strong> Der Samstag nach der Zeugnisausgabe. Er steht fest, die Großeltern haben schon Zugtickets.",
+            "<strong>Geld:</strong> 16.000 € aus Kartenverkauf und Stufenkasse. 13.500 € sind für das Nötigste verplant, <strong>2.500 € Reserve</strong> bleiben.",
+            "<strong>Zeit:</strong> Wenn alles glattgeht, seid ihr <strong>14 Tage vor der Feier</strong> fertig. Das ist euer Puffer.",
+            "<strong>Qualität</strong> heißt hier: Wie gern denken die Gäste in zehn Jahren an den Abend zurück?"
+        ],
+        qualiWort: "Wie gut wird der Abend?",
+        krise: {
+            euroJeTag: 130, euroJePunkt: 65, tagInEuro: 260, tagInPunkten: 3,
+            geldZeit: "Kuchenbasar und Autowaschen: Das bringt Geld, kostet aber eure Nachmittage.",
+            geldQuali: "Das Programm zusammenstreichen und absagen, was noch nicht bezahlt ist.",
+            zeitGeld: "Expresszuschläge zahlen und Aufgaben an Firmen abgeben.",
+            zeitQuali: "Programmpunkte streichen, für die keine Zeit mehr bleibt.",
+            qualiGeld: "Geld in die Hand nehmen und die größten Schwachstellen beheben.",
+            qualiZeit: "Alle zusammentrommeln und gemeinsam nacharbeiten.",
+            aus: "Das Komitee sagt die Feier ab. Die Gäste bekommen ihr Kartengeld zurück."
+        },
+        karten: [
+            { phase: "Planen", titel: "Wo wird gefeiert?",
+              text: "Drei Angebote liegen auf dem Tisch. Der Festsaal will bis morgen eine Antwort, es gibt noch andere Interessenten. Die Schulleiterin würde euch die Sporthalle geben, „aber sauber zurück“.",
+              wissen: "Beliebte Säle sind oft ein Jahr im Voraus ausgebucht. In Räumen mit mehr als 200 Gästen gelten strengere Regeln für Rettungswege und Brandschutz. In einem Festsaal ist das schon geklärt, in einer Sporthalle müsst ihr euch selbst kümmern.",
+              optionen: [
+                { text: "Festsaal am Elbufer mit Tischen, Bühne und Personal", e: [-1500, 2, 14], folge: "Alle sind begeistert, als das Foto in der Stufengruppe landet. Tische, Bühne und Brandschutz sind erledigt. Die Reserve ist dafür mehr als halbiert.", merke: "saal" },
+                { text: "Sporthalle der Schule, fast umsonst", e: [1200, -6, -6], folge: "Ihr spart viel Geld. Dafür müsst ihr den Hallenboden abdecken, 320 Stühle leihen und das Sicherheitskonzept schreiben. Und es riecht ein bisschen nach Turnschuh.", merke: "halle" },
+                { text: "Wiese am Bootshaus, Feiern unter freiem Himmel", e: [300, -2, 9], folge: "Sonnenuntergang über der Elbe: Die Idee kommt sehr gut an. Strom und Toiletten müsst ihr noch organisieren. Über das Wetter spricht keiner.", merke: "draussen" }
+              ] },
+            { phase: "Planen", titel: "Wer macht was?",
+              text: "Erstes Treffen. Alle reden durcheinander, zwei müssen gleich zum Training. Jemand sagt: „Läuft schon, wir haben doch die Gruppe im Messenger.“",
+              wissen: "In echten Projekten gibt es für jede Aufgabe genau eine verantwortliche Person und einen Termin. Das aufzuschreiben kostet am Anfang Zeit, in der scheinbar nichts vorangeht.",
+              optionen: [
+                { text: "Aufgabenliste mit Namen und Terminen, jede Woche ein kurzes Treffen", e: [0, -3, 4], folge: "Die ersten Tage gehen nur für das Planen drauf. Dafür weiß jetzt jeder, was er zu tun hat.", merke: "plan" },
+                { text: "Absprachen laufen über die Messenger-Gruppe", e: [0, 1, 0], folge: "Ihr legt sofort los. Nach zwei Tagen stehen 140 neue Nachrichten in der Gruppe.", merke: "chaos" },
+                { text: "Du nimmst das meiste selbst in die Hand", e: [0, 2, 3], folge: "Keine Diskussionen, keine Missverständnisse. Es geht schnell voran, solange du durchhältst.", merke: "allein" }
+              ] },
+            { phase: "Planen", titel: "Was gibt es zu essen?",
+              text: "320 Menschen haben Hunger, 41 davon essen kein Fleisch. Mehrere Eltern haben angeboten zu helfen. Ein Caterer aus Pieschen macht ein Angebot mit warmem Buffet.",
+              wissen: "Essen ist bei Feiern meist der größte Posten. Wer selbst kocht, muss Kühlung, Transport, Geschirr und Allergien im Blick haben.",
+              optionen: [
+                { text: "Caterer mit warmem Buffet und Geschirr", e: [-900, 0, 10], folge: "Das Probeessen überzeugt. Um Geschirr und Kühlung müsst ihr euch nicht kümmern." },
+                { text: "Mitbring-Buffet: Jede Familie steuert etwas bei", e: [1400, -4, -3], folge: "Das entlastet die Kasse enorm. Nur: 84 Familien wollen gefragt, erinnert und koordiniert werden.", merke: "buffet" },
+                { text: "Zwei Foodtrucks, die Gäste zahlen selbst", e: [600, -1, 2], folge: "Wenig Aufwand, gutes Essen. Einige Eltern finden es nicht schön, dass sie nach dem Kartenkauf noch einmal zahlen.", merke: "trucks" }
+              ] },
+            { wenn: function (m) { return m.chaos; }, zwischenfall: true, phase: "Vorbereiten", titel: "Zwei Verträge, keine Toiletten",
+              text: "Zwei Leute haben unabhängig voneinander eine Tonanlage gemietet. Um die Toilettenwagen und die zusätzlichen Stühle hat sich dagegen niemand gekümmert, „das stand doch in der Gruppe“.",
+              grund: "Spätfolge: Bei euch war nie festgelegt, wer wofür verantwortlich ist.", e: [-450, -4, -2] },
+            { wenn: function (m) { return m.allein; }, zwischenfall: true, phase: "Vorbereiten", titel: "Du liegst mit Fieber im Bett",
+              text: "Fünf Tage geht gar nichts. Die anderen wollen helfen, aber alle Absprachen, Passwörter und Telefonnummern sind nur in deinem Kopf.",
+              grund: "Spätfolge: Du hast das meiste allein gemacht. Niemand konnte für dich einspringen.", e: [0, -6, -2] },
+            { phase: "Vorbereiten", titel: "Wer macht die Musik?",
+              text: "Die Band von Jannes’ Bruder hätte Zeit. Eine Discjockey aus der Neustadt auch. Und Samir sagt, seine Playlist reicht völlig.",
+              wissen: "Bei öffentlichen Feiern fallen Gebühren an die GEMA an, egal ob Band oder Playlist. Eine Band braucht außerdem Bühne, Soundcheck und Pausen.",
+              optionen: [
+                { text: "Liveband, danach Discjockey", e: [-1300, -2, 13], folge: "Das wird das Gesprächsthema auf dem Schulhof. Ihr müsst noch Bühnenplan und Soundcheck abstimmen." },
+                { text: "Nur die Discjockey mit eigener Anlage", e: [-450, 0, 6], folge: "Sie bringt alles mit und hat schon dreißig Abifeiern hinter sich. Solide Lösung." },
+                { text: "Samirs Playlist und geliehene Boxen", e: [300, -1, -6], folge: "Günstig. Auf die Frage nach dem Eröffnungswalzer für die Eltern antwortet Samir: „Was für ein Walzer?“", merke: "playlist" }
+              ] },
+            { phase: "Vorbereiten", titel: "Die Kasse gefällt dir nicht",
+              text: "Eure Kassenwartin zeigt dir die Zahlen und fragt, ob ihr noch etwas einnehmen wollt. Eine Karte kostet bisher 38 €. Manche Familien kaufen fünf davon.",
+              wissen: "Mehr Geld bekommt man auf zwei Wegen: höhere Preise oder mehr Arbeit. Höhere Preise treffen zuerst die Familien, die wenig haben.",
+              optionen: [
+                { text: "Kartenpreis auf 43 € erhöhen", e: [1300, 0, -8], folge: "Das Geld ist sofort da. Drei Familien sagen ab, in der Stufe gibt es Streit.", merke: "teuer" },
+                { text: "Sponsoren suchen und Kuchen verkaufen", e: [900, -5, 0], folge: "Eine Fahrschule und eine Apotheke geben etwas dazu, der Kuchen ist nach einer Pause weg. Dafür habt ihr eine Woche lang kaum etwas anderes geschafft." },
+                { text: "Alles so lassen und sparsam bleiben", e: [0, 0, 0], folge: "Die Preise bleiben, der Frieden auch. Das Geld wird dadurch nicht mehr." }
+              ] },
+            { phase: "Vorbereiten", titel: "Falsche Uhrzeit auf 320 Einladungen",
+              text: "Die Einladungen sind gedruckt und wunderschön. Nur steht darauf „Einlass 8 Uhr“ statt „18 Uhr“. Keiner hat vor dem Druck noch einmal drübergeschaut.",
+              wissen: "Einen Fehler vor dem Druck zu korrigieren dauert eine Minute. Nach dem Druck kostet derselbe Fehler Geld, Zeit oder Ansehen.",
+              optionen: [
+                { text: "Über Nacht neu drucken lassen", e: [-350, -1, 2], folge: "Die Druckerei liefert am nächsten Nachmittag. Diesmal haben vier Leute Korrektur gelesen." },
+                { text: "Alle 320 Karten mit der Hand ausbessern", e: [0, -4, -1], folge: "Drei Abende mit Lineal und schwarzem Stift. Man sieht es, wenn man genau hinschaut." },
+                { text: "Eine Rundmail schicken, das merkt schon jeder", e: [0, 0, -8], folge: "Die Mail erreicht nicht alle. Mehrere Großeltern rufen im Sekretariat an, und die Schulleiterin ruft dich an." }
+              ] },
+            { wenn: function (m) { return m.buffet && !m.plan; }, zwischenfall: true, phase: "Vorbereiten", titel: "Vierzehn Nudelsalate",
+              text: "Die Rückmeldungen für das Buffet sind da: vierzehnmal Nudelsalat, zweimal Brot, kein einziges warmes Gericht. Ihr müsst nachkaufen.",
+              grund: "Spätfolge: Ein Mitbring-Buffet ohne Liste. Niemand wusste, was die anderen bringen.", e: [-400, -2, -5] },
+            { wenn: function (m) { return m.buffet && m.plan; }, zwischenfall: true, phase: "Vorbereiten", titel: "Die Liste zahlt sich aus",
+              text: "Weil auf eurer Aufgabenliste auch das Buffet stand, sind alle Gerichte verteilt, sogar mit Angaben zu Allergien. Zwei Väter übernehmen den Grill.",
+              grund: "Spätfolge: Die Zeit, die ihr am Anfang in die Aufgabenliste gesteckt habt, spart jetzt Arbeit.", e: [0, 1, 5] },
+            { phase: "Vorbereiten", titel: "Was, wenn etwas passiert?",
+              text: "Der Vater einer Mitschülerin arbeitet bei einer Versicherung und fragt, wer haftet, wenn jemand stürzt oder eine Tür zu Bruch geht. Stille am Tisch.",
+              wissen: "Wer eine Feier veranstaltet, kann für Schäden haften. Eine Veranstalterhaftpflicht gibt es schon für wenig Geld. Man zahlt für etwas, das hoffentlich nie gebraucht wird.",
+              optionen: [
+                { text: "Versicherung und zwei Leute vom Sicherheitsdienst", e: [-750, -1, 6], folge: "Die Schulleiterin ist sichtlich erleichtert. Am Abend muss keiner von euch den Türsteher spielen.", merke: "sicher" },
+                { text: "Nur die Versicherung abschließen", e: [-200, 0, 1], folge: "Schnell erledigt. Den Einlass müsst ihr selbst machen.", merke: "sicher" },
+                { text: "Es darauf ankommen lassen", e: [0, 0, -3], folge: "Ihr spart das Geld. Ein paar Eltern runzeln die Stirn.", merke: "ohne" }
+              ] },
+            { phase: "Umsetzen", titel: "Wie soll es aussehen?",
+              text: "Das Motto lautet „Letzte Runde“. Lina hat ein Moodboard mit Lichterketten, Spielkarten und einem drei Meter hohen Würfel gebaut. Alle wollen den Würfel.",
+              wissen: "Selbst machen ist selten umsonst: Es kostet Material und vor allem Arbeitszeit. Im Beruf wird diese Zeit als Kosten mitgerechnet.",
+              optionen: [
+                { text: "Dekofirma beauftragen", e: [-850, 1, 8], folge: "Ein Anruf, ein Termin, fertig. Der Würfel wird sogar beleuchtet." },
+                { text: "Alles selbst bauen", e: [-150, -5, 9], folge: "Der Kunstraum sieht eine Woche lang aus wie ein Sägewerk. Der Würfel ist schief, und alle lieben ihn." },
+                { text: "Luftballons und Servietten in Schulfarben", e: [-50, 0, -4], folge: "In zwanzig Minuten eingekauft. Lina sagt nichts, aber man sieht es ihr an." }
+              ] },
+            { phase: "Umsetzen", titel: "Noch ein Wunsch, kurz vor Schluss",
+              text: "Der Elternrat meldet sich zehn Tage vor der Feier: Eine Fotobox wäre doch schön. Und um Mitternacht ein Feuerwerk! „Das kann ja nicht so schwer sein.“",
+              wissen: "Späte Zusatzwünsche kommen in fast jedem Projekt vor. Jeder einzelne klingt klein. Ein Feuerwerk außerhalb von Silvester braucht aber eine Genehmigung.",
+              optionen: [
+                { text: "Fotobox und Feuerwerk, wenn schon, denn schon", e: [-1000, -4, 9], folge: "Der Antrag beim Amt frisst Nerven, aber das wird ein großer Moment." },
+                { text: "Nur die Fotobox", e: [-300, -1, 4], folge: "Ein guter Kompromiss. Der Elternrat gibt sich zufrieden." },
+                { text: "Freundlich ablehnen", e: [0, 0, -3], folge: "Zwei Eltern sind enttäuscht. Dein Team atmet auf." }
+              ] },
+            { wenn: function (m) { return m.draussen; }, zwischenfall: true, phase: "Umsetzen", titel: "Die Wetter-App zeigt Wolken",
+              text: "Noch drei Tage. Für den Samstagabend sind jetzt 50 Prozent Regenwahrscheinlichkeit gemeldet, dazu Gewitter. Alle schauen dich an.",
+              grund: "Spätfolge: Ihr feiert draußen und habt keinen Plan für schlechtes Wetter.",
+              optionen: [
+                { text: "Großes Zelt mieten", e: [-1100, -1, 2], folge: "Kurz vor dem Termin sind Zelte teuer. Dafür könnt ihr wieder schlafen.", merke: "zelt" },
+                { text: "In die Sporthalle umziehen", e: [0, -4, -9], folge: "Ihr plant in drei Tagen alles um. Der Sonnenuntergang findet ohne euch statt.", merke: "umzug" },
+                { text: "Hoffen, dass es hält", e: [0, 0, 0], folge: "Ihr lasst alles, wie es ist.", merke: "gehofft",
+                  zufall: { p: 0.5, gut: { text: "Am Samstagmittag reißt der Himmel auf. Es wird der wärmste Abend des Jahres. Ihr hattet Glück.", e: [0, 0, 6] },
+                            schlecht: { text: "Um 20:40 Uhr kommt der Wolkenbruch. Die Gäste flüchten ins Bootshaus, die geliehene Technik steht im Wasser.", e: [-600, 0, -22] } } }
+              ] },
+            { phase: "Umsetzen", titel: "Wer baut auf?",
+              text: "Freitag, 14 Uhr. Tische, Bühne, Licht, Deko: Das sind etwa 60 Arbeitsstunden. Viele aus der Stufe sind „leider schon verabredet“.",
+              wissen: "60 Arbeitsstunden heißt: 6 Leute brauchen 10 Stunden, 30 Leute nur 2. Aber 30 Leute muss man auch einteilen.",
+              optionen: [
+                { text: "Eine Firma für Auf- und Abbau bezahlen", e: [-650, 3, 4], folge: "Vier Profis mit Sackkarren. Nach drei Stunden steht alles, und es wackelt nichts." },
+                { text: "Die ganze Stufe einteilen, in Schichten", e: [0, -3, 2], folge: "Das Einteilen dauert länger als der Aufbau selbst. Am Ende packen 31 Leute an." },
+                { text: "Nachtschicht zu sechst", e: [0, 0, -8], folge: "Um drei Uhr früh hängt die letzte Lichterkette. Auf der eigenen Feier schlaft ihr fast ein.", merke: "muede" }
+              ] },
+            { wenn: function (m) { return m.ohne; }, chance: 0.5, glueck: "unversichert", zwischenfall: true, phase: "Die Feier", titel: "Eine Glastür geht zu Bruch",
+              text: "Beim Tanzen stolpert jemand rückwärts in die Tür. Verletzt ist niemand, aber die Rechnung geht an euch als Veranstalter.",
+              grund: "Spätfolge: Ihr habt auf die Versicherung verzichtet.", e: [-900, 0, -3] }
+        ],
+        ende: function (m, s) {
+            var a = [];
+            if (s.quali >= 75) { a.push(["Oma Renate, 81", "„Ich war auf drei Abibällen. Das war der schönste. Und ich habe getanzt!“"]); }
+            else if (s.quali >= 50) { a.push(["Oma Renate, 81", "„Ein netter Abend. Das Wichtigste war doch, dass alle da waren.“"]); }
+            else { a.push(["Oma Renate, 81", "„Ach, es war … die Zeugnisausgabe war sehr schön.“"]); }
+            if (s.geld >= 1250) { a.push(["Kassenwartin", "„Wir haben noch " + euro(s.geld) + " übrig. Soll das in die Klassentreffen-Kasse?“"]); }
+            else { a.push(["Kassenwartin", "„Es ging gerade so auf. Noch eine Rechnung, und ich hätte meine Eltern anrufen müssen.“"]); }
+            if (m.muede) { a.push(["Lina aus dem Komitee", "„Vom Abend weiß ich nicht viel. Ich bin um zehn auf den Jacken eingeschlafen.“"]); }
+            else if (s.zeit >= 7) { a.push(["Lina aus dem Komitee", "„Am Tag vorher war ich beim Friseur. Entspannter ging es nicht.“"]); }
+            else { a.push(["Lina aus dem Komitee", "„Nie wieder. Na gut, vielleicht zum Klassentreffen.“"]); }
+            if (m.playlist) { a.push(["Samir", "„Okay, die Werbung zwischen den Liedern hätte ich vorher abschalten können.“"]); }
+            if (m.teuer) { a.push(["Eine Mitschülerin", "„Mein Onkel ist nicht gekommen. 43 Euro für eine Karte waren ihm zu viel.“"]); }
+            if (m.unversichert) { a.push(["Der Vater von der Versicherung", "„Nichts passiert? Da habt ihr Glück gehabt. Planen nennt man das nicht.“"]); }
+            return a;
+        }
+    },
+    {
+        id: "kasse", name: "Neue Kassen für die Bäckerei", kurz: "12 Filialen, 70 Beschäftigte, und bald ist Weihnachten.", rolle: "Du leitest IT-Projekte in einem Softwarehaus.",
+        geld: 15000, zeit: 24, quali: 55,
+        einleitung: [
+            "Du leitest Projekte in einem kleinen Dresdner Softwarehaus. Euer Kunde ist die Bäckerei Krustenreich mit 12 Filialen und 70 Beschäftigten im Verkauf. Die alten Kassen stürzen ab und werden nicht mehr repariert.",
+            "<strong>Termin:</strong> Am 1. Dezember beginnt das Weihnachtsgeschäft. Dann müssen alle neuen Kassen laufen.",
+            "<strong>Geld:</strong> 90.000 € hat der Kunde bewilligt. 75.000 € sind verplant, <strong>15.000 € Reserve</strong> bleiben.",
+            "<strong>Zeit:</strong> Nach Plan seid ihr <strong>24 Arbeitstage vorher</strong> fertig. Das ist euer Puffer.",
+            "<strong>Qualität</strong> heißt hier: Wie zuverlässig läuft die Kasse, und wie schnell kommt man damit zurecht, wenn morgens um sieben 15 Leute anstehen?"
+        ],
+        qualiWort: "Wie gut laufen die Kassen?",
+        krise: {
+            euroJeTag: 600, euroJePunkt: 330, tagInEuro: 1100, tagInPunkten: 3,
+            geldZeit: "Aufträge an andere Firmen zurückziehen und alles selbst machen. Das dauert länger.",
+            geldQuali: "Funktionen streichen, die noch nicht fertig programmiert sind.",
+            zeitGeld: "Zwei zusätzliche Fachleute für einige Tage einkaufen.",
+            zeitQuali: "Funktionen streichen und weniger testen.",
+            qualiGeld: "Eine andere Firma die schlimmsten Fehler beheben lassen.",
+            qualiZeit: "Alles anhalten und im Team Fehler beheben.",
+            aus: "Der Kunde kündigt den Vertrag. Die Filialen verkaufen im Advent mit Taschenrechner und Geldkassette."
+        },
+        karten: [
+            { phase: "Planen", titel: "Was soll die Kasse können?",
+              text: "Der Geschäftsführer hat eine Liste mit 30 Wünschen geschickt. Du fragst dich, ob er selbst schon einmal an der Kasse gestanden hat.",
+              wissen: "Wer eine Software bezahlt, ist oft nicht der, der sie benutzt. Viele IT-Projekte scheitern nicht am Programmieren, sondern an falsch verstandenen Anforderungen.",
+              optionen: [
+                { text: "Eine Woche lang in zwei Filialen hinter der Theke zuschauen", e: [-1500, -5, 12], folge: "Nach einer Stunde im Morgenansturm weißt du, worauf es ankommt: große Tasten, wenige Schritte, Bedienung mit einer Hand." },
+                { text: "Kurzer Fragebogen an alle 70 Beschäftigten", e: [-300, -3, 6], folge: "38 Antworten kommen zurück. Die häufigste: „Bitte nicht noch komplizierter!“" },
+                { text: "Die Liste des Geschäftsführers genügt", e: [0, 0, 0], folge: "Ihr könnt sofort anfangen. Mit den Verkäuferinnen und Verkäufern hat niemand gesprochen.", merke: "chefliste" }
+              ] },
+            { phase: "Planen", titel: "Kaufen oder selbst programmieren?",
+              text: "Es gibt fertige Kassensoftware. Dein Entwicklungsteam würde am liebsten alles neu schreiben: „Dann passt es genau.“",
+              wissen: "Elektronische Kassen brauchen in Deutschland eine zertifizierte technische Sicherheitseinrichtung, damit niemand Umsätze nachträglich löscht. Fertige Produkte bringen das meist schon mit.",
+              optionen: [
+                { text: "Fertige Software ohne Änderungen", e: [2000, 3, -4], folge: "Schnell installiert. Für „halbes Brot, geschnitten“ braucht man jetzt fünf Klicks." },
+                { text: "Fertige Software an die Bäckerei anpassen", e: [-3000, -4, 8], folge: "Ihr ändert Tasten und Abläufe. Der Rest ist erprobt." },
+                { text: "Alles selbst entwickeln", e: [-7000, -8, 16], folge: "Es wird genau die Kasse, die der Kunde braucht. Die Zertifizierung dauert, und jeder Fehler ist jetzt euer Fehler." }
+              ] },
+            { phase: "Planen", titel: "Auf welchen Geräten läuft sie?",
+              text: "Ihr braucht 24 Geräte. Im Laden ist es warm, es staubt Mehl, und manchmal landet ein Kaffee auf der Theke.",
+              wissen: "Der Kaufpreis ist nur ein Teil der Kosten. Geräte, die ausfallen, kosten jedes Mal Ersatz, Anfahrt und verärgerte Kundschaft.",
+              optionen: [
+                { text: "Robuste Kassengeräte mit fünf Jahren Garantie", e: [-4000, 0, 9], folge: "Schwer, hässlich, unkaputtbar. Genau richtig." },
+                { text: "Normale Tablets mit Halterung", e: [2500, -1, -2], folge: "Sieht modern aus und schont das Budget. Im Datenblatt steht „nicht für staubige Umgebungen“.", merke: "tablets" },
+                { text: "Gebrauchte, überholte Kassengeräte", e: [1000, -3, 1], folge: "Gute Geräte, aber vier verschiedene Modelle. Jedes muss einzeln eingerichtet werden." }
+              ] },
+            { wenn: function (m) { return m.chefliste; }, zwischenfall: true, phase: "Umsetzen", titel: "„Damit kann ich nicht arbeiten“",
+              text: "Du zeigst den ersten Stand in einer Filiale. Die Verkäuferin tippt zweimal und legt das Gerät weg: Es gibt keine Taste für Brötchen vom Vortag, und der Pfandbon fehlt ganz. Beides braucht sie hundertmal am Tag.",
+              grund: "Spätfolge: Ihr habt nur den Geschäftsführer gefragt, nicht die Menschen an der Kasse.", e: [-2500, -5, -3] },
+            { phase: "Umsetzen", titel: "Deine wichtigste Entwicklerin fällt aus",
+              text: "Sie kennt die Schnittstelle zur Buchhaltung als Einzige und ist drei Wochen krankgeschrieben. Der Rest des Teams schaut betreten auf den Plan.",
+              wissen: "Neue Leute helfen nicht sofort: Sie müssen sich einarbeiten, und jemand muss ihnen alles erklären. Ein Freelancer kostet in der IT schnell mehrere Hundert Euro am Tag.",
+              optionen: [
+                { text: "Einen Freelancer holen", e: [-4500, -1, 2], folge: "Teuer, aber gut. Nach zwei Tagen Einarbeitung läuft es wieder." },
+                { text: "Das Team macht Überstunden", e: [-800, -1, -3], folge: "Alle ziehen mit. Nach zehn Tagen liegen überall Pizzakartons, und die Fehler im Code werden mehr.", merke: "ueberstunden" },
+                { text: "Warten, bis sie wieder da ist", e: [0, -8, 0], folge: "Kein Stress, keine Mehrkosten. Der Puffer schmilzt jeden Tag." }
+              ] },
+            { phase: "Umsetzen", titel: "Der Chef hat eine Idee",
+              text: "Der Geschäftsführer war auf einer Messe. Jetzt will er eine Kundenkarte mit Treuepunkten, natürlich noch vor Weihnachten. „Das ist doch nur ein Knopf mehr, oder?“",
+              wissen: "Neue Wünsche mitten im Projekt nennt man Änderungsanforderungen. Profis sagen weder sofort Ja noch Nein, sondern nennen den Preis in Geld und Tagen.",
+              optionen: [
+                { text: "Zusagen und einbauen", e: [-3500, -5, 8], folge: "Aus dem einen Knopf werden eine Datenbank, eine Datenschutzerklärung und ein Kartendrucker. Der Kunde ist glücklich." },
+                { text: "Kleine Lösung: Treuestempel auf dem Kassenbon", e: [-700, -2, 3], folge: "Zehn Bons, ein Brot gratis. Überraschend beliebt." },
+                { text: "Auf die zweite Version im Frühjahr verschieben", e: [0, 0, -2], folge: "Er brummt, aber er versteht es. Das Weihnachtsgeschäft geht vor." }
+              ] },
+            { wenn: function (m) { return m.ueberstunden; }, zwischenfall: true, phase: "Umsetzen", titel: "Der Nächste meldet sich krank",
+              text: "Nach zwei Wochen mit Elf-Stunden-Tagen bleibt auch dein zweiter Entwickler zu Hause. Seine letzten Änderungen müsst ihr wieder ausbauen.",
+              grund: "Spätfolge: Überstunden sehen im Plan kostenlos aus. Bezahlt hat sie das Team.", e: [0, -5, -4] },
+            { phase: "Umsetzen", titel: "Wie gründlich wird getestet?",
+              text: "Die Software läuft bei euch im Büro. Dort drückt aber niemand mit Mehl an den Fingern fünf Tasten gleichzeitig.",
+              wissen: "Testen bringt keine neuen Funktionen. Deshalb wird es als Erstes gekürzt, wenn die Zeit knapp wird. Fehler, die erst beim Kunden auffallen, sind am teuersten.",
+              optionen: [
+                { text: "Zwei Wochen Probebetrieb in zwei Filialen", e: [-1500, -7, 13], folge: "Ihr findet 23 Fehler, drei davon hätten im Advent alles lahmgelegt." },
+                { text: "Zwei Tage testen im Büro", e: [-200, -2, 3], folge: "Die offensichtlichen Fehler sind weg. Den Morgenansturm habt ihr nicht nachgestellt." },
+                { text: "Testen überspringen, es läuft ja", e: [0, 2, -6], folge: "Ihr gewinnt Zeit. Ein Entwickler fragt leise, ob das dein Ernst ist.", merke: "ungetestet" }
+              ] },
+            { phase: "Umsetzen", titel: "Passwort: baecker123",
+              text: "Für die Fernwartung nutzen alle Kassen dasselbe Passwort. Wer es kennt, kommt an jede Kasse in jeder Filiale.",
+              wissen: "Eine Sicherheitslücke merkt man nicht, solange niemand sie ausnutzt. Deshalb wirkt Sicherheit im Projekt oft wie unnötiger Aufwand.",
+              optionen: [
+                { text: "Sicherheitsfirma mit einer Prüfung beauftragen", e: [-1800, -2, 7], folge: "Sie kommt in 20 Minuten in euer System. Danach wisst ihr genau, was zu tun ist." },
+                { text: "Selbst eine Checkliste abarbeiten", e: [0, -3, 4], folge: "Jede Kasse bekommt ein eigenes Passwort, unnötige Zugänge sind abgeschaltet." },
+                { text: "Nach Weihnachten kümmern", e: [0, 0, -2], folge: "Es kommt auf die Liste „später“. Dort steht schon einiges.", merke: "unsicher" }
+              ] },
+            { wenn: function (m) { return m.tablets; }, zwischenfall: true, phase: "Umsetzen", titel: "Mehl im Ladeanschluss",
+              text: "Schon beim Aufbau fallen drei Tablets aus. Zwei laden nicht mehr, eines ist neben dem Ofen zu heiß geworden. Ihr kauft Schutzhüllen und Ersatzgeräte.",
+              grund: "Spätfolge: Die Tablets waren günstig, aber nicht für eine Bäckerei gebaut.", e: [-1800, -2, -3] },
+            { phase: "Einführen", titel: "Wer erklärt es den 70 Leuten?",
+              text: "Manche freuen sich auf die neue Kasse. Frau Seidel arbeitet seit 31 Jahren mit der alten und sagt: „Die Neue fass ich nicht an.“",
+              wissen: "Eine gute Software, die niemand bedienen will, ist ein gescheitertes Projekt. Zeit für Schulungen wird in Plänen gern vergessen.",
+              optionen: [
+                { text: "Schulung in jeder Filiale, mit Üben an der echten Kasse", e: [-3000, -3, 10], folge: "Nach einer halben Stunde erklärt Frau Seidel den anderen, wie man storniert." },
+                { text: "Fünf kurze Videos drehen", e: [-900, -2, 4], folge: "Die Videos sind gut. Wie viele sie wirklich ansehen, weißt du nicht." },
+                { text: "Anleitung als PDF verschicken, 48 Seiten", e: [0, 0, -6], folge: "Drei Leute öffnen die Datei. Einer druckt sie aus.", merke: "pdf" }
+              ] },
+            { phase: "Einführen", titel: "Die Bondrucker stecken im Zoll",
+              text: "24 Drucker sollten heute ankommen. Die Spedition sagt: „Vielleicht nächste Woche, vielleicht auch nicht.“ Ohne Drucker gibt es keinen Kassenbon, und die alten passen nicht zur neuen Software.",
+              wissen: "Lieferungen kann man nicht beschleunigen, indem man sich ärgert. Für so etwas ist der Puffer da, wenn man ihn noch hat.",
+              optionen: [
+                { text: "Bei einem anderen Händler per Express bestellen", e: [-1700, 0, 1], folge: "Am nächsten Morgen sind sie da. Die anderen schickt ihr später zurück." },
+                { text: "Warten", e: [0, -5, 0], folge: "Nach fünf Tagen klingelt die Spedition. Es fehlt nur ein Karton." },
+                { text: "Die alten Drucker anschließen", e: [0, -1, -5], folge: "Ein Entwickler bastelt einen Tag lang einen Adapter. Jeder zwanzigste Bon kommt halb leer heraus." }
+              ] },
+            { phase: "Einführen", titel: "Alle auf einmal oder nacheinander?",
+              text: "Jetzt wird umgestellt. Der Kunde drängt: „Einmal nachts alle zwölf, dann haben wir es hinter uns.“",
+              wissen: "Alles auf einen Schlag umzustellen geht schnell. Wenn aber etwas nicht funktioniert, funktioniert es überall gleichzeitig nicht.",
+              optionen: [
+                { text: "Jede Nacht eine Filiale, mit Betreuung am Morgen", e: [-1300, -5, 8], folge: "In Filiale 1 klemmt einiges, in Filiale 5 noch wenig, ab Filiale 7 läuft es von allein." },
+                { text: "Erst eine Filiale, eine Woche später den Rest", e: [-500, -3, 4], folge: "Die Generalprobe klappt fast. Ihr bessert nach und stellt dann alle um." },
+                { text: "Alle zwölf in einer Nacht", e: [0, 2, -4], folge: "Um vier Uhr früh sind alle Kassen angeschlossen. Um sechs öffnen die Läden.", merke: "alle" }
+              ] },
+            { wenn: function (m) { return m.ungetestet; }, zwischenfall: true, phase: "Betrieb", titel: "Drei Brötchen für 0,00 €",
+              text: "Am ersten Samstag rechnet die Kasse den Mengenrabatt falsch. Bis es jemand merkt, sind 600 Bons falsch, und ihr müsst alles nachbuchen.",
+              grund: "Spätfolge: Beim Testen wäre der Fehler nach fünf Minuten aufgefallen.", e: [-2800, -3, -7] },
+            { wenn: function (m) { return m.unsicher; }, chance: 0.5, glueck: "offen", zwischenfall: true, phase: "Betrieb", titel: "Jemand war an der Kasse",
+              text: "In Filiale 3 steht morgens auf dem Display: „Schönes Passwort!“ Gestohlen wurde nichts, aber ihr müsst alle Geräte prüfen und den Vorfall dokumentieren.",
+              grund: "Spätfolge: Das gemeinsame Passwort war bekannt und wurde nie geändert.", e: [-2000, -3, -7] },
+            { wenn: function (m) { return m.pdf; }, zwischenfall: true, phase: "Betrieb", titel: "Das Telefon steht nicht still",
+              text: "„Wie storniere ich?“ – „Wo ist der Kaffee?“ – „Das Ding piept!“ Zwei Leute aus deinem Team machen tagelang nur noch Telefondienst.",
+              grund: "Spätfolge: Niemand hat die 48 Seiten gelesen.", e: [-1000, -3, -2] }
+        ],
+        ende: function (m, s) {
+            var a = [];
+            if (s.quali >= 75) { a.push(["Frau Seidel, Verkäuferin", "„Ich sag’s ungern, aber die neue Kasse ist besser als die alte. Viel besser.“"]); }
+            else if (s.quali >= 50) { a.push(["Frau Seidel, Verkäuferin", "„Man gewöhnt sich dran. Beim Storno fluche ich noch.“"]); }
+            else { a.push(["Frau Seidel, Verkäuferin", "„Ich habe den alten Taschenrechner unter der Theke. Den brauche ich täglich.“"]); }
+            if (s.geld >= 7500) { a.push(["Geschäftsführer", "„Unter dem Budget geblieben? Das hatte ich noch nie. Sie rufe ich wieder an.“"]); }
+            else { a.push(["Geschäftsführer", "„Das Geld ist aufgebraucht. Für die zweite Version müssen wir erst einmal Brötchen verkaufen.“"]); }
+            if (s.zeit >= 12) { a.push(["Dein Entwicklungsteam", "„Zum ersten Mal fertig, bevor jemand nervös wird. Können wir das immer so machen?“"]); }
+            else { a.push(["Dein Entwicklungsteam", "„Wir sind am 30. November um 23 Uhr fertig geworden. Das steht auf keiner Rechnung.“"]); }
+            if (m.alle) { a.push(["Filialleiter", "„In der Umstellungsnacht habe ich kein Auge zugemacht. Bei Ihnen brannte auch noch Licht.“"]); }
+            if (m.offen) { a.push(["Eine Freundin aus der IT-Sicherheit", "„Baecker123 ist immer noch aktiv? Dann ist bisher nur nichts passiert.“"]); }
+            return a;
+        }
+    },
+    {
+        id: "halle", name: "Turnhalle in den Sommerferien", kurz: "Ein Gebäude von 1978, sechs Wochen, viele Handwerker.", rolle: "Du bist Bauleiterin oder Bauleiter.",
+        geld: 50000, zeit: 18, quali: 55,
+        einleitung: [
+            "Du arbeitest in einem Ingenieurbüro und leitest die Sanierung einer Schulturnhalle von 1978. Auftraggeber ist die Stadt. Das Dach tropft, der Boden ist stumpf, das Licht flackert.",
+            "<strong>Termin:</strong> Am ersten Schultag nach den Sommerferien haben 18 Klassen Sport. Abends warten fünf Vereine.",
+            "<strong>Geld:</strong> 490.000 € hat der Stadtrat beschlossen. 440.000 € sind verplant, <strong>50.000 € Reserve</strong> bleiben.",
+            "<strong>Zeit:</strong> Nach Plan seid ihr <strong>18 Tage vor Schulbeginn</strong> fertig. Das ist euer Puffer.",
+            "<strong>Qualität</strong> heißt hier: Wie sicher und wie gut nutzbar ist die Halle, und wie viele Jahre hält sie?"
+        ],
+        qualiWort: "Wie gut wird die Halle?",
+        krise: {
+            euroJeTag: 2600, euroJePunkt: 1250, tagInEuro: 4600, tagInPunkten: 3,
+            geldZeit: "Günstigere Angebote einholen und neu verhandeln. Das dauert.",
+            geldQuali: "Arbeiten streichen und einfacheres Material nehmen.",
+            zeitGeld: "Zusätzliche Kolonnen und Wochenendarbeit bezahlen.",
+            zeitQuali: "Arbeiten weglassen, die man von außen nicht sieht.",
+            qualiGeld: "Mangelhafte Teile von einer Fachfirma erneuern lassen.",
+            qualiZeit: "Die Baustelle anhalten und Mängel nacharbeiten.",
+            aus: "Die Stadt stoppt den Bau. Der Sportunterricht findet bis auf Weiteres im Stadtpark statt."
+        },
+        karten: [
+            { phase: "Planen", titel: "Wer bekommt den Auftrag?",
+              text: "Drei Firmen haben sich beworben. Die günstigste liegt weit unter den anderen. Dein Chef sagt: „Schau dir an, warum.“",
+              wissen: "Städte müssen Bauaufträge ausschreiben. Den Zuschlag bekommt das wirtschaftlichste Angebot, nicht automatisch das billigste. Auch Erfahrung und Termintreue dürfen zählen.",
+              optionen: [
+                { text: "Die günstigste Firma", e: [14000, 0, -7], folge: "Die Stadtkämmerin freut sich. Am ersten Tag kommen drei statt acht Leute.", merke: "billig" },
+                { text: "Die Firma aus der Region mit guten Referenzen", e: [-5000, 0, 8], folge: "Du kennst zwei ihrer Hallen. Beide sehen nach zehn Jahren noch gut aus." },
+                { text: "Die große Firma mit eigenen Leuten für alles", e: [-15000, 5, 8], folge: "Dach, Boden, Elektrik aus einer Hand. Keiner muss auf den anderen warten." }
+              ] },
+            { phase: "Planen", titel: "Was steckt unter dem alten Boden?",
+              text: "Das Gebäude ist von 1978. Aus dieser Zeit gibt es keine vollständigen Unterlagen mehr. Ein Labor könnte vor dem Start Proben nehmen.",
+              wissen: "In Gebäuden aus dieser Zeit findet man manchmal Asbest, zum Beispiel in Bodenklebern. Er darf nur von Fachfirmen entfernt werden. Seit 1993 ist Asbest in Deutschland verboten.",
+              optionen: [
+                { text: "Gründliche Untersuchung mit Proben aus allen Räumen", e: [-5000, -3, 4], folge: "Drei Tage lang passiert auf der Baustelle scheinbar nichts. Dann kommt der Laborbericht.", merke: "gruendlich" },
+                { text: "Zwei Stichproben", e: [-1500, -1, 1], folge: "Beide Proben sind unauffällig. Sie stammen allerdings nur aus der Umkleide.", merke: "stichprobe" },
+                { text: "Verzichten, es wird schon nichts sein", e: [0, 0, -2], folge: "Die Bagger können gleich anfangen.", merke: "keineprobe" }
+              ] },
+            { wenn: function (m) { return m.gruendlich; }, zwischenfall: true, phase: "Planen", titel: "Asbest im Kleber, rechtzeitig entdeckt",
+              text: "Im Kleber unter dem Hallenboden ist Asbest. Weil ihr es vor dem Start wisst, plant ihr die Fachfirma gleich ein. Am Dach kann parallel gearbeitet werden.",
+              grund: "Die Untersuchung hat das Problem nicht verhindert, aber billiger und kürzer gemacht.", e: [-7000, -1, 0] },
+            { wenn: function (m) { return m.stichprobe || m.keineprobe; }, zwischenfall: true, phase: "Umsetzen", titel: "Baustopp: Asbest im Kleber",
+              text: "Als der alte Boden schon halb herausgerissen ist, hält ein Arbeiter inne. Das Labor bestätigt: Asbest. Die Halle wird gesperrt, und eine Fachfirma muss kurzfristig kommen.",
+              grund: "Spätfolge: Vor dem Start wurde nicht gründlich untersucht.", e: [-15000, -6, -2] },
+            { phase: "Umsetzen", titel: "Ein Dach, durch das es tropft",
+              text: "Der Dachdecker zeigt dir Fotos. Drei Stellen sind undicht. „Flicken kann ich das. Aber in fünf Jahren sehen wir uns wieder.“",
+              wissen: "Öffentliche Gebäude werden über Jahrzehnte genutzt. Wer heute beim Dach spart, verschiebt die Kosten oft nur auf später.",
+              optionen: [
+                { text: "Das ganze Dach erneuern und dämmen", e: [-14000, -4, 13], folge: "Die nächsten 30 Jahre ist Ruhe, und die Heizkosten sinken." },
+                { text: "Die Hälfte erneuern, den Rest später", e: [-7000, -2, 6], folge: "Die schlimmste Seite ist neu. Auf den Rest legt ihr eine Schutzschicht." },
+                { text: "Nur die drei Stellen flicken", e: [0, 0, -5], folge: "In zwei Stunden erledigt. Du hoffst auf einen trockenen Sommer.", merke: "geflickt" }
+              ] },
+            { phase: "Umsetzen", titel: "Welcher Sportboden?",
+              text: "Die Sportlehrkräfte wünschen sich einen Boden, der beim Springen nachgibt. Der Vertreter hat Muster dabei, du darfst hüpfen.",
+              wissen: "Ein federnder Boden schont die Gelenke und verringert Verletzungen. Den Unterschied sieht man auf keinem Foto, man spürt ihn jeden Tag.",
+              optionen: [
+                { text: "Federnder Holzboden", e: [-12000, -3, 13], folge: "Der Volleyballverein fragt schon jetzt, wann er hineindarf." },
+                { text: "Kunststoffboden auf dünner Dämmung", e: [-3000, -1, 5], folge: "Ordentlich, pflegeleicht, unauffällig." },
+                { text: "Den einfachsten Belag, der zugelassen ist", e: [8000, 1, -8], folge: "Er erfüllt die Vorschrift. Nach der ersten Probestunde reibt sich eine Lehrerin die Knie." }
+              ] },
+            { phase: "Umsetzen", titel: "Der Estrich ist noch feucht",
+              text: "Unter dem Sportboden liegt frischer Estrich. Das Messgerät sagt: noch zu nass. Die Bodenleger stehen mit laufendem Motor vor der Tür.",
+              wissen: "Manche Vorgänge lassen sich kaum beschleunigen. Estrich trocknet über Wochen. Legt man zu früh einen Boden darauf, kann er sich wölben.",
+              optionen: [
+                { text: "Warten, bis er trocken ist", e: [0, -6, 4], folge: "Die Bodenleger fahren wieder. Du schaust jeden Morgen auf das Messgerät." },
+                { text: "Bautrockner aufstellen", e: [-5500, -2, 2], folge: "Zwölf Geräte dröhnen Tag und Nacht. Der Stromzähler dreht sich, der Estrich trocknet." },
+                { text: "Den Boden trotzdem verlegen", e: [0, 0, -3], folge: "Der Bodenleger lässt sich schriftlich geben, dass du das angeordnet hast.", merke: "feucht" }
+              ] },
+            { wenn: function (m) { return m.geflickt; }, chance: 0.5, glueck: "trocken", zwischenfall: true, phase: "Umsetzen", titel: "Sommergewitter",
+              text: "40 Liter Regen in einer Stunde. An einer vierten Stelle läuft das Wasser herein, genau auf die frisch verputzte Wand.",
+              grund: "Spätfolge: Das Dach wurde nur geflickt.", e: [-7000, -3, -6] },
+            { phase: "Umsetzen", titel: "Der Verein möchte klettern",
+              text: "Der größte Sportverein hat Mitglieder im Stadtrat. Er schlägt eine Kletterwand vor, „wenn die Halle sowieso zu ist“.",
+              wissen: "Auf dem Bau sind Änderungen nach dem Start besonders teuer, weil Pläne, Statik und Aufträge angepasst werden müssen.",
+              optionen: [
+                { text: "Kletterwand einbauen", e: [-9000, -3, 9], folge: "Der Statiker rechnet zwei Tage. Dann hängt die Wand, und die Zeitung kommt zum Fototermin." },
+                { text: "Nur die Befestigungen vorbereiten", e: [-1800, -1, 3], folge: "Die Wand kann später ohne Umbau dazukommen. Der Verein sammelt Spenden." },
+                { text: "Ablehnen", e: [0, 0, -2], folge: "Der Vereinsvorsitzende grüßt dich nicht mehr. Dein Plan bleibt, wie er ist." }
+              ] },
+            { phase: "Umsetzen", titel: "Wie kommt man hinein?",
+              text: "Am Eingang sind vier Stufen, die Duschen haben hohe Kanten. Ein Schüler der siebten Klasse sitzt im Rollstuhl und kam bisher nur durch den Hintereingang herein.",
+              wissen: "Bei öffentlichen Gebäuden ist Barrierefreiheit in der Regel vorgeschrieben. Wer davon abweicht, muss das begründen.",
+              optionen: [
+                { text: "Rampe und barrierefreie Duschen", e: [-8000, -3, 11], folge: "Auch der Seniorensport und Eltern mit Kinderwagen profitieren davon." },
+                { text: "Erst einmal nur die Rampe", e: [-3000, -1, 5], folge: "Alle kommen durch den Haupteingang. Die Duschen bleiben ein Problem." },
+                { text: "Auf die nächste Sanierung verschieben", e: [0, 0, -7], folge: "Du schreibst die Begründung. Wohl ist dir dabei nicht.", merke: "stufen" }
+              ] },
+            { phase: "Umsetzen", titel: "Die Maler kommen zu spät",
+              text: "Die Malerfirma hängt auf einer anderen Baustelle fest. Elektriker, Maler und Bodenleger wollen jetzt alle in derselben Woche in die Halle.",
+              wissen: "Auf dem Bau hat jede Firma ihren Platz in der Reihenfolge. Arbeiten alle gleichzeitig, geht es schneller, aber sie stehen sich im Weg.",
+              optionen: [
+                { text: "Samstagsarbeit bezahlen", e: [-6000, 3, 1], folge: "Mit Zuschlag geht es auch am Wochenende. Die Nachbarn hören es." },
+                { text: "Die Reihenfolge einhalten und warten", e: [0, -4, 2], folge: "Einer nach dem anderen, sauber und ruhig. Der Kalender rückt näher." },
+                { text: "Alle gleichzeitig hineinlassen", e: [0, 2, -5], folge: "Es ist laut, eng und schnell. Auf dem neuen Boden steht eine Leiter ohne Unterlage.", merke: "gedraenge" }
+              ] },
+            { wenn: function (m) { return m.feucht; }, zwischenfall: true, phase: "Umsetzen", titel: "Der Boden schlägt Wellen",
+              text: "Nach zwei Wochen wölbt sich der neue Boden an der Mittellinie. Ein Drittel muss wieder heraus, trocknen und neu verlegt werden.",
+              grund: "Spätfolge: Der Estrich war noch feucht, als der Boden verlegt wurde.", e: [-9000, -5, -9] },
+            { phase: "Abschluss", titel: "Das Licht",
+              text: "Die alten Leuchten flackern und brauchen viel Strom. Der Elektriker hat zwei Angebote für LED-Leuchten mitgebracht.",
+              wissen: "Teurere Technik kann sich über niedrigere Stromkosten bezahlt machen. Das Geld spart dann aber die Stadt in den nächsten Jahren, nicht dein Projekt.",
+              optionen: [
+                { text: "LED, die sich nach Tageslicht selbst regelt", e: [-7000, -1, 8], folge: "Gleichmäßiges Licht, kein Blenden beim Aufschlag, deutlich weniger Strom." },
+                { text: "Einfache LED-Leuchten", e: [-2500, 0, 4], folge: "Hell und sparsam. Reicht für den Unterricht." },
+                { text: "Alte Leuchten putzen und neue Röhren einsetzen", e: [1500, 0, -6], folge: "Es flackert jetzt seltener." }
+              ] },
+            { phase: "Abschluss", titel: "Die Abnahme",
+              text: "Ihr geht mit der Stadt durch die Halle. Auf der Liste stehen 31 Mängel: ein wackelndes Geländer, fehlende Fugen, Farbkleckse, eine Tür, die klemmt.",
+              wissen: "Mit der Abnahme übernimmt der Auftraggeber das Bauwerk. Vorher muss die Baufirma beweisen, dass alles stimmt. Danach muss der Auftraggeber beweisen, dass etwas nicht stimmt.",
+              optionen: [
+                { text: "Erst alle 31 Mängel beheben lassen", e: [-3500, -4, 9], folge: "Es dauert und kostet Aufsicht. Am Ende klemmt nichts mehr." },
+                { text: "Alles beheben, was die Sicherheit betrifft", e: [-1000, -1, 3], folge: "Das Geländer ist fest. Die Farbkleckse werden Geschichte schreiben." },
+                { text: "Unterschreiben und fertig", e: [0, 1, -8], folge: "Alle schütteln sich die Hände. Die Liste verschwindet in einem Ordner.", merke: "unterschrieben" }
+              ] },
+            { wenn: function (m) { return m.billig; }, zwischenfall: true, phase: "Abschluss", titel: "Die Firma ist nicht mehr erreichbar",
+              text: "Zwei Duschen laufen nicht ab. Die günstige Firma geht nicht mehr ans Telefon. Eine andere muss die Rohre noch einmal freilegen.",
+              grund: "Spätfolge: Du hast das billigste Angebot genommen.", e: [-8000, -3, -5] }
+        ],
+        ende: function (m, s) {
+            var a = [];
+            if (s.quali >= 75) { a.push(["Sportlehrerin", "„Ich unterrichte seit 20 Jahren. So eine Halle hatte ich noch nie.“"]); }
+            else if (s.quali >= 50) { a.push(["Sportlehrerin", "„Dicht, hell, benutzbar. Mehr hatte ich ehrlich gesagt nicht erwartet.“"]); }
+            else { a.push(["Sportlehrerin", "„Neu gestrichen ist sie. Den Rest merken die Kinder auch.“"]); }
+            if (s.geld >= 25000) { a.push(["Stadtkämmerin", "„" + euro(s.geld) + " bleiben übrig. Davon richten wir den Schulhof her.“"]); }
+            else { a.push(["Stadtkämmerin", "„Das Budget ist ausgeschöpft. Der Schulhof muss warten.“"]); }
+            if (s.zeit >= 9) { a.push(["Schulleiter", "„Die Halle war vor den Stundenplänen fertig. Das glaubt mir niemand.“"]); }
+            else { a.push(["Schulleiter", "„Am letzten Ferientag wurde noch gestrichen. Die ersten Klassen hatten bunte Turnschuhe.“"]); }
+            if (m.stufen) { a.push(["Der Schüler aus der Siebten", "„Neue Halle, alter Hintereingang. Schade.“"]); }
+            if (m.trocken) { a.push(["Dachdecker", "„Trockener Sommer, Glück gehabt. Ich speichere Ihre Nummer trotzdem.“"]); }
+            if (m.unterschrieben) { a.push(["Hausmeister", "„Das Geländer wackelt. Die Firma sagt, ich soll beweisen, dass es vorher schon so war.“"]); }
+            if (m.gedraenge) { a.push(["Bodenleger", "„Sehen Sie den Kratzer da? Das war die Leiter vom Elektriker.“"]); }
+            return a;
+        }
+    }
+    ];
+
+    var ZIELE = {
+        geld: ["Kosten", "Am Ende soll noch Geld übrig sein."],
+        zeit: ["Zeit", "Wir wollen ohne Hektik fertig werden."],
+        quali: ["Qualität", "Das Ergebnis soll richtig gut werden."]
+    };
+
+    // ---------- Spielstand ----------
+    var kiste = document.getElementById("pl");
+    var P = null;           // aktuelles Projekt
+    var s = null;           // Werte: geld, zeit, quali
+    var vor = null;         // Werte vor der letzten Änderung
+    var m = {};             // gemerkte Stichwörter
+    var nr = -1;            // Index der aktuellen Karte
+    var zaehler = 0;        // wievielte Entscheidung
+    var ziel = "quali";
+    var protokoll = [];
+    var krisen = 0;
+    var durchgaenge = [];
+
+    // ---------- Hilfsfunktionen ----------
+    function zahl(n) {
+        var t = String(Math.abs(n)), r = "";
+        while (t.length > 3) { r = "." + t.slice(-3) + r; t = t.slice(0, -3); }
+        return t + r;
+    }
+    function euro(n) { return (n < 0 ? "−" : "") + zahl(n) + " €"; }
+    function tage(n) { return (n < 0 ? "−" : "") + Math.abs(n) + (Math.abs(n) === 1 ? " Tag" : " Tage"); }
+    function kopie(w) { return { geld: w.geld, zeit: w.zeit, quali: w.quali }; }
+    function grenze(w, a, b) { return Math.max(a, Math.min(b, w)); }
+    function entscheidungen() {
+        var n = 0;
+        for (var i = 0; i < P.karten.length; i++) { if (!P.karten[i].zwischenfall) { n++; } }
+        return n;
+    }
+    function bekannt(e) {
+        var t = [];
+        if (e[0] < 0) { t.push("kostet " + euro(-e[0])); }
+        if (e[0] > 0) { t.push("spart " + euro(e[0])); }
+        if (e[1] < 0) { t.push("kostet " + tage(-e[1])); }
+        if (e[1] > 0) { t.push("spart " + tage(e[1])); }
+        if (t.length === 0) { return "kostet weder Geld noch Zeit"; }
+        return t.join(" | ");
+    }
+    function marken(e) {
+        var h = '<ul class="pl-marken">';
+        function marke(text, w, wert) {
+            h += '<li class="' + (w > 0 ? "plus" : (w < 0 ? "minus" : "")) + '">' + text + ": " + (w === 0 ? "unverändert" : (w > 0 ? "+" : "") + wert) + "</li>";
+        }
+        marke("Geld", e[0], euro(e[0]));
+        marke("Zeit", e[1], tage(e[1]));
+        marke("Qualität", e[2], (e[2] < 0 ? "−" : "") + Math.abs(e[2]));
+        return h + "</ul>";
+    }
+
+    // Werte ändern und ins Protokoll schreiben
+    function wende(e, titel, wahl) {
+        vor = kopie(s);
+        s.geld += e[0];
+        s.zeit += e[1];
+        s.quali = grenze(s.quali + e[2], 0, 100);
+        protokoll.push({ titel: titel, wahl: wahl, vor: kopie(vor), nach: kopie(s) });
+        return [s.geld - vor.geld, s.zeit - vor.zeit, s.quali - vor.quali];
+    }
+
+    // ---------- Anzeige: Dreieck und Balken ----------
+    function anteil(w) {
+        return {
+            geld: grenze(w.geld / (P.geld * 1.5), 0.03, 1),
+            zeit: grenze(w.zeit / (P.zeit * 1.5), 0.03, 1),
+            quali: grenze(w.quali / 100, 0.03, 1)
+        };
+    }
+    function dreieck(a) {
+        // Mittelpunkt (110, 112), Ecken: Qualität oben, Kosten links unten, Zeit rechts unten
+        var R = 84;
+        return (110) + "," + (112 - R * a.quali).toFixed(1) + " " +
+            (110 - R * 0.866 * a.geld).toFixed(1) + "," + (112 + R * 0.5 * a.geld).toFixed(1) + " " +
+            (110 + R * 0.866 * a.zeit).toFixed(1) + "," + (112 + R * 0.5 * a.zeit).toFixed(1);
+    }
+    function standHtml() {
+        var a = anteil(s), h = '<div class="pl-stand"><svg viewBox="0 0 220 186" role="img" aria-label="Dreieck mit den Ecken Qualität, Kosten und Zeit: je weiter die Fläche in eine Ecke reicht, desto besser steht es dort">';
+        for (var i = 1; i <= 3; i++) {
+            h += '<polygon class="pl-netz" points="' + dreieck({ geld: i / 3, zeit: i / 3, quali: i / 3 }) + '"/>';
+        }
+        h += '<polygon class="pl-flaeche" points="' + dreieck(a) + '"/>';
+        if (vor) { h += '<polygon class="pl-vorher" points="' + dreieck(anteil(vor)) + '"/>'; }
+        h += '<text class="pl-ecke" x="110" y="20">Qualität</text><text class="pl-ecke" x="34" y="174">Kosten</text><text class="pl-ecke" x="186" y="174">Zeit</text></svg>';
+        function balken(name, text, teil, knapp) {
+            h += '<div class="pl-wert"><div class="pl-wert-kopf"><span>' + name + "</span><b>" + text + '</b></div><div class="pl-balken"><i class="' + (knapp ? "knapp" : "") + '" style="width:' + Math.round(teil * 100) + '%"></i></div></div>';
+        }
+        balken("Geldreserve", euro(s.geld), a.geld, s.geld < P.geld * 0.25);
+        balken("Zeitpuffer", tage(s.zeit), a.zeit, s.zeit < P.zeit * 0.25);
+        balken("Qualität", s.quali + " von 100", a.quali, s.quali < 35);
+        h += '<p class="klab-klein" style="margin:.6em 0 0">Qualität: ' + P.qualiWort + "<br>Dein Ziel: " + ZIELE[ziel][0] + "</p></div>";
+        return h;
+    }
+    function zeichne(inhalt) {
+        kiste.innerHTML = '<div class="pl-spiel">' + standHtml() + '<div class="pl-karte" aria-live="polite">' + inhalt + "</div></div>";
+        oben();
+    }
+    // Nach einem Klick den Anfang des Spiels zeigen, falls er aus dem Bild gerutscht ist
+    function oben() {
+        var y = kiste.getBoundingClientRect().top;
+        if (y < 110) { window.scrollBy(0, y - 120); }
+    }
+    function klick(auswahl, aktion) {
+        var k = kiste.querySelectorAll(auswahl);
+        for (var i = 0; i < k.length; i++) {
+            k[i].addEventListener("click", function () { aktion(this.getAttribute("data-i")); });
+        }
+    }
+
+    // ---------- Start: Projekt wählen, Lage lesen ----------
+    function auswahl() {
+        var h = '<div class=pl-titel role=heading aria-level=3>Welches Projekt übernimmst du?</div><div class="pl-auswahl">';
+        for (var i = 0; i < PROJEKTE.length; i++) {
+            h += '<button type="button" class="pl-projekt" data-i="' + i + '"><strong>' + PROJEKTE[i].name + "</strong>" + PROJEKTE[i].kurz + '<span class="pl-rolle">' + PROJEKTE[i].rolle + "</span></button>";
+        }
+        kiste.innerHTML = h + "</div>" + durchgangHtml();
+        oben();
+        klick(".pl-projekt", function (i) { einleitung(PROJEKTE[i]); });
+    }
+    function einleitung(projekt) {
+        P = projekt;
+        var h = "<div class=pl-titel role=heading aria-level=3>" + P.name + "</div>", k;
+        for (var i = 0; i < P.einleitung.length; i++) { h += "<p>" + P.einleitung[i] + "</p>"; }
+        h += "<p><strong>Was soll am Ende auf jeden Fall stimmen?</strong> Wähle dein Ziel, dann geht es los.</p><div class=\"pl-priori\">";
+        for (k in ZIELE) {
+            h += '<button type="button" class="pl-option pl-ziel" data-i="' + k + '"><strong>' + ZIELE[k][0] + "</strong>" + ZIELE[k][1] + "</button>";
+        }
+        kiste.innerHTML = h + '</div><div class="pl-knoepfe"><button type="button" class="pl-neben pl-zurueck">Anderes Projekt</button></div>';
+        oben();
+        klick(".pl-ziel", function (z) { ziel = z; start(); });
+        klick(".pl-zurueck", auswahl);
+    }
+    function start() {
+        s = { geld: P.geld, zeit: P.zeit, quali: P.quali };
+        vor = null; m = {}; nr = -1; zaehler = 0; protokoll = []; krisen = 0;
+        naechste();
+    }
+
+    // ---------- Karten ----------
+    function naechste() {
+        if (pruefeKrise()) { return; }
+        nr++;
+        if (nr >= P.karten.length) { ende(false); return; }
+        var k = P.karten[nr];
+        if (k.wenn && !k.wenn(m)) { naechste(); return; }
+        if (k.chance && Math.random() >= k.chance) {
+            if (k.glueck) { m[k.glueck] = true; }
+            naechste(); return;
+        }
+        if (!k.zwischenfall) { zaehler++; }
+        if (k.optionen) { frage(k); } else { ereignis(k); }
+    }
+    function kopfHtml(k) {
+        return '<div class="pl-kopf"><span>' + P.name + " | " + k.phase + "</span><span>" +
+            (k.zwischenfall ? "" : "Entscheidung " + zaehler + " von " + entscheidungen()) + "</span></div>" +
+            (k.zwischenfall ? '<span class="pl-label">Zwischenfall</span>' : "") + "<div class=pl-titel role=heading aria-level=3>" + k.titel + "</div><p>" + k.text + "</p>";
+    }
+    function frage(k) {
+        var h = kopfHtml(k);
+        vor = null;
+        if (k.grund) { h += '<div class="pl-wissen">' + k.grund + "</div>"; }
+        if (k.wissen) { h += '<div class="pl-wissen"><strong>Gut zu wissen:</strong> ' + k.wissen + "</div>"; }
+        h += '<div class="pl-optionen">';
+        for (var i = 0; i < k.optionen.length; i++) {
+            h += '<button type="button" class="pl-option" data-i="' + i + '"><strong>' + k.optionen[i].text + '</strong><span class="pl-bekannt">' + bekannt(k.optionen[i].e) + "</span></button>";
+        }
+        zeichne(h + "</div>");
+        klick(".pl-option", function (i) { gewaehlt(k, k.optionen[i]); });
+    }
+    function gewaehlt(k, o) {
+        var e = o.e, text = "<p>" + o.folge + "</p>";
+        if (o.merke) { m[o.merke] = true; }
+        if (o.zufall) {
+            var z = Math.random() < o.zufall.p ? o.zufall.gut : o.zufall.schlecht;
+            e = [e[0] + z.e[0], e[1] + z.e[1], e[2] + z.e[2]];
+            text += "<p>" + z.text + "</p>";
+        }
+        var d = wende(e, k.titel, o.text);
+        zeichne(kopfKurz(k) + '<div class="pl-folge"><p><strong>Deine Wahl: ' + o.text + "</strong></p>" + text + marken(d) + "</div>" + weiterHtml());
+        klick(".pl-weiter", naechste);
+    }
+    function kopfKurz(k) {
+        return '<div class="pl-kopf"><span>' + P.name + " | " + k.phase + "</span><span>" +
+            (k.zwischenfall ? "" : "Entscheidung " + zaehler + " von " + entscheidungen()) + "</span></div><div class=pl-titel role=heading aria-level=3>" + k.titel + "</div>";
+    }
+    function ereignis(k) {
+        var d = wende(k.e, k.titel, "Zwischenfall");
+        zeichne(kopfHtml(k) + '<div class="pl-folge"><p>' + k.grund + "</p>" + marken(d) + "</div>" + weiterHtml());
+        klick(".pl-weiter", naechste);
+    }
+    function weiterHtml() {
+        return '<p class="klab-klein">Vergleiche im Dreieck: gestrichelt = davor, blau = jetzt.</p><div class="pl-knoepfe"><button type="button" class="pl-haupt pl-weiter">Weiter</button></div>';
+    }
+
+    // ---------- Krise: Eine Ecke ist überzogen, eine andere muss bezahlen ----------
+    function pruefeKrise() {
+        var K = P.krise, o = [], titel, text, fehlt;
+        if (s.geld < 0) {
+            fehlt = -s.geld + Math.round(P.geld * 0.3 / 10) * 10;
+            titel = "Krise: Das Geld ist alle";
+            text = "Es fehlen " + euro(-s.geld) + ". Ohne Geld geht es nicht weiter. Was gibst du dafür her?";
+            o.push({ text: K.geldZeit, e: [fehlt, -Math.ceil(fehlt / K.euroJeTag), 0] });
+            o.push({ text: K.geldQuali, e: [fehlt, 0, -Math.ceil(fehlt / K.euroJePunkt)] });
+        } else if (s.zeit < 0) {
+            fehlt = -s.zeit + Math.round(P.zeit * 0.2);
+            titel = "Krise: Der Termin ist in Gefahr";
+            text = "Ihr liegt " + tage(-s.zeit) + " hinter dem Plan. Der Termin lässt sich nicht verschieben. Was gibst du dafür her?";
+            o.push({ text: K.zeitGeld, e: [-fehlt * K.tagInEuro, fehlt, 0] });
+            o.push({ text: K.zeitQuali, e: [0, fehlt, -fehlt * K.tagInPunkten] });
+        } else if (s.quali < 20) {
+            fehlt = 30 - s.quali;
+            titel = "Krise: So kann das nicht bleiben";
+            text = "Die Qualität ist so schlecht, dass das Projekt auf der Kippe steht. Womit besserst du nach?";
+            o.push({ text: K.qualiGeld, e: [-Math.ceil(fehlt * K.euroJePunkt * 1.5 / 10) * 10, 0, fehlt] });
+            o.push({ text: K.qualiZeit, e: [0, -Math.ceil(fehlt / K.tagInPunkten * 1.5), fehlt] });
+        } else { return false; }
+
+        var moeglich = 0, h, i;
+        krisen++;
+        vor = null;
+        h = '<div class="pl-kopf"><span>' + P.name + '</span></div><div class=pl-titel role=heading aria-level=3>' + titel + "</div><p>" + text + '</p><div class="pl-optionen">';
+        for (i = 0; i < o.length; i++) {
+            // Eine Lösung zählt nur, wenn sie nicht sofort die nächste Ecke überzieht
+            o[i].geht = (o[i].e[0] >= 0 || s.geld + o[i].e[0] >= 0) && (o[i].e[1] >= 0 || s.zeit + o[i].e[1] >= 0) && (o[i].e[2] >= 0 || s.quali + o[i].e[2] >= 20);
+            if (o[i].geht) { moeglich++; }
+            h += '<button type="button" class="pl-option" data-i="' + i + '"' + (o[i].geht ? "" : " disabled") + "><strong>" + o[i].text + '</strong><span class="pl-bekannt">' +
+                bekanntKrise(o[i].e) + (o[i].geht ? "" : " – dafür reicht es nicht mehr") + "</span></button>";
+        }
+        h += "</div>";
+        if (moeglich === 0) { h += '<div class="pl-knoepfe"><button type="button" class="pl-haupt pl-aus">Weiter</button></div>'; }
+        zeichne(h);
+        klick(".pl-option", function (j) {
+            var d = wende(o[j].e, titel, o[j].text);
+            zeichne('<div class="pl-kopf"><span>' + P.name + '</span></div><div class=pl-titel role=heading aria-level=3>' + titel + '</div><div class="pl-folge krise"><p><strong>Deine Wahl: ' + o[j].text + "</strong></p>" + marken(d) + "</div>" + weiterHtml());
+            klick(".pl-weiter", naechste);
+        });
+        klick(".pl-aus", function () { ende(true); });
+        return true;
+    }
+    function bekanntKrise(e) {
+        var t = [];
+        if (e[0] > 0) { t.push("bringt " + euro(e[0])); }
+        if (e[1] > 0) { t.push("bringt " + tage(e[1])); }
+        if (e[2] > 0) { t.push("bringt " + e[2] + " Punkte Qualität"); }
+        if (e[0] < 0) { t.push("kostet " + euro(-e[0])); }
+        if (e[1] < 0) { t.push("kostet " + tage(-e[1])); }
+        if (e[2] < 0) { t.push("kostet " + (-e[2]) + " Punkte Qualität"); }
+        return t.join(" | ");
+    }
+
+    // ---------- Ende ----------
+    function stufe(k) {
+        var w = s[k];
+        if (k === "quali") { return w >= 75 ? 2 : (w >= 45 ? 1 : 0); }
+        var teil = w / P[k];
+        return teil >= 0.5 ? 2 : (teil >= 0.1 ? 1 : 0);
+    }
+    function ende(abbruch) {
+        var h, i, st, WORT = ["auf der Strecke geblieben", "gerade so gehalten", "gut gehalten"];
+        vor = { geld: P.geld, zeit: P.zeit, quali: P.quali };
+        durchgaenge.push({ name: P.name, ziel: ZIELE[ziel][0], geld: s.geld, zeit: s.zeit, quali: s.quali, krisen: krisen, abbruch: abbruch });
+        h = '<div class="pl-kopf"><span>' + P.name + " | Rückblick</span></div>";
+        if (abbruch) {
+            h += "<div class=pl-titel role=heading aria-level=3>Das Projekt ist gescheitert</div><div class=\"pl-folge krise\"><p>" + P.krise.aus + "</p></div><p>Im Protokoll siehst du, ab wann es eng wurde.</p>";
+        } else {
+            h += "<div class=pl-titel role=heading aria-level=3>Geschafft. Und wie war es?</div><ul class=\"pl-stimmen\">";
+            st = P.ende(m, s);
+            for (i = 0; i < st.length; i++) { h += "<li><b>" + st[i][0] + "</b>" + st[i][1] + "</li>"; }
+            h += "</ul><p><strong>Dein Ziel war " + ZIELE[ziel][0] + ":</strong> " + WORT[stufe(ziel)] + ".</p><ul>";
+            for (i in ZIELE) {
+                h += "<li>" + ZIELE[i][0] + ": " + WORT[stufe(i)] + " (" + (i === "geld" ? euro(s.geld) + " Reserve übrig" : (i === "zeit" ? tage(s.zeit) + " Puffer übrig" : s.quali + " von 100")) + ")</li>";
+            }
+            h += "</ul><p>" + (krisen === 0 ? "Du bist ohne Krise durchgekommen." : "Krisen unterwegs: " + krisen + ".") + "</p>";
+        }
+        h += '<p class="klab-klein">Gut gehalten heißt: mindestens die Hälfte der Reserve oder des Puffers ist übrig, bei der Qualität mindestens 75 von 100. Im Dreieck: gestrichelt = Start, blau = Ende.</p><div class="pl-knoepfe"><button type="button" class="pl-haupt pl-nochmal">Dieses Projekt noch einmal</button><button type="button" class="pl-neben pl-anderes">Anderes Projekt</button></div>';
+        zeichne(h);
+        kiste.insertAdjacentHTML("beforeend", protokollHtml() + durchgangHtml());
+        klick(".pl-nochmal", function () { einleitung(P); });
+        klick(".pl-anderes", auswahl);
+    }
+    function protokollHtml() {
+        var h = '<div class="pl-titel unten" role="heading" aria-level="3">Protokoll: alle Entscheidungen, davor → danach</div><div class="pl-tabelle"><table><thead><tr><th>Worum ging es?</th><th>Deine Wahl</th><th>Geldreserve</th><th>Zeitpuffer</th><th>Qualität</th></tr></thead><tbody>';
+        for (var i = 0; i < protokoll.length; i++) {
+            var z = protokoll[i];
+            h += "<tr><td>" + z.titel + "</td><td>" + z.wahl + "</td><td>" + euro(z.vor.geld) + " → " + euro(z.nach.geld) + "</td><td>" + tage(z.vor.zeit) + " → " + tage(z.nach.zeit) + "</td><td>" + z.vor.quali + " → " + z.nach.quali + "</td></tr>";
+        }
+        return h + "</tbody></table></div>";
+    }
+    function durchgangHtml() {
+        if (durchgaenge.length === 0) { return ""; }
+        var h = '<div class="pl-titel unten" role="heading" aria-level="3">Deine Durchgänge</div><div class="pl-tabelle"><table><thead><tr><th>Projekt</th><th>Ziel</th><th>Geldreserve</th><th>Zeitpuffer</th><th>Qualität</th><th>Krisen</th></tr></thead><tbody>';
+        for (var i = 0; i < durchgaenge.length; i++) {
+            var d = durchgaenge[i];
+            h += "<tr><td>" + d.name + (d.abbruch ? " (gescheitert)" : "") + "</td><td>" + d.ziel + "</td><td>" + euro(d.geld) + "</td><td>" + tage(d.zeit) + "</td><td>" + d.quali + "</td><td>" + d.krisen + "</td></tr>";
+        }
+        return h + "</tbody></table></div>";
+    }
+
+    auswahl();
+})();
+</script>
+
+</div>
+
+
+<nav class="blaettern" aria-label="Themen blättern"><a class="zurueck" href="../11-3-ki-modelle-optimieren/index.html"><small>← Vorheriges Thema</small>10.3 KI-Systeme: Training und Optimierung</a><a class="vor" href="../10-2-klassisch-vs-agil/index.html"><small>Nächstes Thema →</small>11.2 Klassisches und agiles Projektmanagement</a></nav>
+</main>
+<aside class="toc" id="toc" aria-label="Auf dieser Seite"></aside>
+</div>
+</div>
+<footer class="fuss">
+  <span>© 2026 René Richter und Anne Hermsdörfer · Inhalte: CC BY 4.0</span>
+  <a href="../../hinweise.html">Hinweise, Lizenzen und Bildnachweise</a>
+</footer>
+<script src="../../assets/prism.js"></script>
+<script src="../../assets/seite.js"></script>
+</body>
+</html>
