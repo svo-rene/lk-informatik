@@ -705,8 +705,8 @@ def einbettung_html(attribute, root):
     # nur <span>, weil Einbettungen auch in <p> stehen
     return (f'<span class="extern extern-{art}" style="max-width:{breite}" data-src="{e(src)}" data-titel="{e(titel)}">'
             f'<span class="extern-anbieter">{e(anbieter)}</span><span class="extern-titel">{e(titel)}</span>'
-            f'<span class="extern-text">Beim Laden überträgt dein Browser Daten, zum Beispiel deine IP-Adresse, an {e(was)}. '
-            f'Mit dem Klick stimmst du dem zu. <a href="{root}datenschutz.html#{anker}">Mehr dazu</a></span>'
+            f'<span class="extern-text">Beim Laden gehen Daten (z. B. deine IP-Adresse) an {e(was)}. '
+            f'Mit dem Klick stimmst du zu. <a href="{root}datenschutz.html#{anker}">Datenschutz</a></span>'
             f'<span class="extern-knoepfe"><button type="button" class="extern-laden">{laden}</button>'
             f'<a href="{e(link)}" target="_blank" rel="noopener">{e(oeffnen)}</a></span></span>')
 
@@ -795,7 +795,7 @@ Einzelheiten: <a href="https://github.com/svo-rene/lk-informatik/blob/main/LIZEN
 <p>Bildschirmfotos zeigen die Programme Filius, Thonny, Forgejo, DB Browser for SQLite, LibreOffice und schulKI bei der Benutzung.</p>
 <h2>Python im Browser</h2>
 <p>Programme mit dem Knopf „Ausführen“ laufen mit <a href="https://natter.wi7.net/">Natter</a> (Julian Dorn, MIT-Lizenz) direkt im Browser.
-Natter wird erst beim ersten Klick über jsDelivr geladen; dabei überträgt der Browser seine IP-Adresse an jsDelivr (<a href="datenschutz.html#python">mehr dazu</a>).</p>
+Natter wird erst beim ersten Klick über jsDelivr geladen; dabei überträgt der Browser seine IP-Adresse an jsDelivr.</p>
 <h2>Weitere Bestandteile der Seite</h2>
 <p>Syntaxfärbung: <a href="https://prismjs.com">Prism</a> (Lea Verou, MIT-Lizenz). Schrift: IBM Plex Sans und IBM Plex Mono (IBM Corp., SIL Open Font License 1.1).</p>
 <h2>Verlinkte Angebote</h2>
