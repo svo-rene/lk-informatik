@@ -32,17 +32,7 @@ MAPPE_ORDNER = "mappe-7c3e91"
 # Für Stunden, in denen der Fundort noch nichts über das Thema verraten soll.
 KURZLINKS = {
     "wanderwege": "lb3-datenstrukturen/material/wanderwege.html",
-    "labyrinth": "pythonia/?welt=labyrinth",
     "aschenhain": "https://svo-rene.github.io/aschenhain/",
-    # Weihnachts-Escape LK 11/12 (Dez. 2026): Spiel-Rätsel, siehe _Lehrer/Weihnachts-Escape_2026
-    "frost-castle": "https://svo-rene.github.io/automate-the-castle/weihnachten.html",
-    "frost-schwarm": "https://svo-rene.github.io/projekt-schwarm/?weihnachten=1",
-    "frost-pythonia": "pythonia/index.html?welt=frostbert",
-    "frost-pythonia12": "pythonia/index.html?welt=frostbert&lk=12",
-    "frost-aschenhain": "https://svo-rene.github.io/aschenhain/?welt=frostbert",
-    "frost-aschenhain12": "https://svo-rene.github.io/aschenhain/?welt=frostbert&lk=12",
-    "frost-survivor11": "https://lern-survivor.de/?bereich=weihnachten-lk11",
-    "frost-survivor12": "https://lern-survivor.de/?bereich=weihnachten-lk12",
 }
 # Aufgelöste Seiten (LB 9, Dez. 2026): alte Adresse -> Seite, auf der der Inhalt jetzt steht.
 UMGEZOGEN = {
@@ -53,12 +43,6 @@ UMGEZOGEN = {
     "lb9-datenmanagement/2-4-selbstcheck": "../3-15-selbstcheck/index.html#check-nosql",
     "lb9-datenmanagement/3-12-uebung-erm-daten-verarbeiten": "../3-5-bereinigen/uebungen.html",
 }
-# Lernspiel Pythonia (eigenes Repo) wird als Kopie unter /pythonia/ mit ausgeliefert,
-# damit im Unterricht nur die Schuladresse zu sehen ist.
-PYTHONIA = os.path.join(HIER, "..", "..", "..", "..", "pythonia")
-# Weihnachts-Escape Physik 7 (14.12.2026): Rätsel 4 "Wichtelwerkstatt" für die iPads unter
-# informatikinschule.de/weihnachten (und wie bisher /wichtel) – die Datei liegt im Physikkurs, hier wird sie nur mitkopiert.
-WICHTEL = os.path.join(HIER, "..", "..", "..", "PHY", "7_physik", "lehrer", "escape-wichtelwerkstatt.html")
 
 # Schnellzugriff oben rechts in der Kopfzeile (Text, Adresse, Tooltip)
 SCHNELLZUGRIFF = [
@@ -908,12 +892,6 @@ def bauen():
     schreibe(os.path.join(SITE, "datenschutz.html"), datenschutzseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "werkzeuge.html"), werkzeugseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "projekte.html"), projekteseite(kurs, bereiche))
-    if os.path.isfile(os.path.join(PYTHONIA, "index.html")):
-        shutil.copytree(PYTHONIA, os.path.join(SITE, "pythonia"),
-                        ignore=shutil.ignore_patterns(".git", ".claude", "tools", "README.md", "node_modules"))
-        print("Pythonia nach pythonia/ kopiert.")
-    else:
-        print("Hinweis: Pythonia nicht gefunden –", PYTHONIA)
     weiter = {f"{name}/index.html": z if z.startswith("http") else "../" + z for name, z in KURZLINKS.items()}
     for ordner, z in UMGEZOGEN.items():
         weiter[ordner + "/index.html"] = weiter[ordner + "/uebungen.html"] = z
@@ -922,13 +900,6 @@ def bauen():
                  '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">'
                  f'<meta http-equiv="refresh" content="0; url={ziel_seite}"><meta name="robots" content="noindex">'
                  f'<title>Weiterleitung</title></head><body><p><a href="{ziel_seite}">Weiter</a></p></body></html>')
-    if os.path.isfile(WICHTEL):
-        for ziel in ("weihnachten", "wichtel"):
-            os.makedirs(os.path.join(SITE, ziel), exist_ok=True)
-            shutil.copy2(WICHTEL, os.path.join(SITE, ziel, "index.html"))
-        print("Wichtelwerkstatt nach weihnachten/ und wichtel/ kopiert.")
-    else:
-        print("Hinweis: Wichtelwerkstatt nicht gefunden –", WICHTEL)
     anzahl = 6
     for b in bereiche:
         quelle = os.path.join(INHALT, b["slug"])
