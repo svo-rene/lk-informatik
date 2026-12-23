@@ -845,91 +845,46 @@ def impressumseite(kurs, bereiche):
 <h2>Anbieter</h2>
 {anschrift_html(d)}
 <h2>Kontakt</h2>
-{kontakt_html(d)}
-<h2>Über diese Seite</h2>
-<p>{DOMAIN} ist ein privat betriebenes, kostenloses und werbefreies Angebot mit Unterrichtsmaterial für den Leistungskurs Informatik.
-Es ist keine offizielle Seite einer Schule oder Behörde.</p>
-<p>Urheber und Lizenzen stehen unter <a href="hinweise.html">Hinweise, Lizenzen und Bildnachweise</a>,
-Angaben zu deinen Daten in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>"""
+{kontakt_html(d)}"""
     return geruest(kurs, bereiche, "", "Impressum", inhalt)
 
 
 def datenschutzseite(kurs, bereiche):
     d = impressum_daten()
     inhalt = f"""<h1>Datenschutzerklärung</h1>
-<p>Stand: Dezember 2026</p>
-<div class="merke">
-<p><strong>Kurz gesagt:</strong> Du kannst diese Seite ohne Anmeldung und ohne Namen benutzen. Es gibt keine Werbung, keine Statistik und kein Tracking,
-und die Kursseiten setzen keine Cookies. Videos und Übungen von anderen Anbietern werden erst geladen, wenn du darauf klickst.</p>
-</div>
-
 <h2>Verantwortlich</h2>
 {anschrift_html(d)}
 {kontakt_html(d)}
 
-<h2 id="hosting">Aufruf der Seite (GitHub Pages)</h2>
-<p>Die Seite liegt bei GitHub Pages, einem Dienst von GitHub (GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA;
-in Europa GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande). Beim Aufruf überträgt dein Browser technisch bedingt
-deine IP-Adresse und Angaben wie die aufgerufene Adresse, den Zeitpunkt und den verwendeten Browser.
-GitHub speichert die IP-Adresse nach
-<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" target="_blank" rel="noopener">eigenen Angaben</a>
-aus Sicherheitsgründen. Ich selbst habe auf diese Daten keinen Zugriff.</p>
-<p>Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Mein berechtigtes Interesse ist, das Unterrichtsmaterial zuverlässig und sicher bereitzustellen.
-Dabei können Daten in die USA gelangen. GitHub ist nach dem EU-US-Datenschutzrahmen (Data Privacy Framework) zertifiziert.
-Wie lange GitHub die Daten speichert, steht in der
-<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+<h2 id="hosting">Aufruf der Seite</h2>
+<p>Die Seite liegt bei GitHub Pages (GitHub, Inc., USA). GitHub verarbeitet beim Aufruf deine IP-Adresse, um die Seite auszuliefern und zu sichern.
+Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO, das berechtigte Interesse ist der sichere Betrieb der Seite. GitHub ist nach dem EU-US-Datenschutzrahmen zertifiziert.
+Speicherdauer: siehe <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
 
-<h2 id="speicher">Speicher in deinem Browser</h2>
-<p>Einige Funktionen merken sich etwas im lokalen Speicher (localStorage) deines Browsers: ob du die helle oder dunkle Ansicht gewählt hast,
-welche Kapitel aufgeklappt sind, welche Lernziele du abgehakt hast und welchen Stand du in Übungen und Lernspielen erreicht hast.
-Diese Angaben bleiben auf deinem Gerät, die Seite überträgt sie nicht. Du kannst sie jederzeit löschen, indem du in deinem Browser die Websitedaten löschst.</p>
-<p>Das Speichern ist nötig, damit die von dir benutzten Funktionen arbeiten (§ 25 Abs. 2 Nr. 2 TDDDG). Eine Einwilligung ist dafür nicht erforderlich.</p>
+<h2 id="einbettungen">Videos und Übungen anderer Anbieter</h2>
+<p>Sie werden erst geladen, wenn du darauf klickst. Dann erhält der Anbieter deine IP-Adresse und kann Cookies setzen.
+Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO, § 25 Abs. 1 TDDDG). Du kannst sie jederzeit für die Zukunft widerrufen, indem du die Seite neu lädst.
+Speicherdauer: siehe Datenschutzerklärung des Anbieters.</p>
+<ul>
+<li id="youtube">YouTube: Google Ireland Limited, Irland, und Google LLC, USA (nach dem EU-US-Datenschutzrahmen zertifiziert),
+<a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener">Datenschutzerklärung</a></li>
+<li id="learningapps">LearningApps: Verein LearningApps interaktive Bausteine, Schweiz (Angemessenheitsbeschluss der EU-Kommission),
+<a href="https://learningapps.org/rechtliches.php" target="_blank" rel="noopener">Datenschutzerklärung</a>. LearningApps bindet Dienste von Cloudflare und teilweise Google (USA) ein.</li>
+</ul>
 
-<h2 id="einbettungen">Eingebettete Videos und Übungen</h2>
-<p>An Stellen mit Videos oder Übungen anderer Anbieter siehst du zuerst nur einen Platzhalter. Erst wenn du auf „laden“ klickst, baut dein Browser eine
-Verbindung zum Anbieter auf. Dieser erfährt dann mindestens deine IP-Adresse und kann Cookies oder ähnliche Techniken einsetzen.</p>
-<p>Rechtsgrundlage ist deine Einwilligung durch den Klick (Art. 6 Abs. 1 Buchst. a DSGVO, § 25 Abs. 1 TDDDG). Sie ist freiwillig und gilt nur für das eine Video
-oder die eine Übung, bis du die Seite neu lädst oder verlässt. Deine Wahl wird nicht gespeichert, und du kannst die Einwilligung jederzeit für die Zukunft widerrufen: Lade dazu
-die Seite neu. Was bis dahin übertragen wurde, bleibt davon unberührt. Bist du noch nicht 16 Jahre alt, lade die Inhalte bitte nur, wenn deine Eltern einverstanden sind.</p>
-<h3 id="youtube">YouTube</h3>
-<p>Anbieter ist Google (in Europa: Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Die Videos sind im „erweiterten Datenschutzmodus“
-eingebunden (youtube-nocookie.com). Auch dabei werden Daten an Google übertragen, möglicherweise auch in die USA. Google LLC ist nach dem
-EU-US-Datenschutzrahmen zertifiziert. Mehr dazu:
-<a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener">Datenschutzerklärung von Google</a>.</p>
-<h3 id="learningapps">LearningApps</h3>
-<p>Anbieter ist der gemeinnützige Verein „LearningApps interaktive Bausteine“ in der Schweiz. LearningApps erfasst nach eigenen Angaben Zugriffsdaten wie die IP-Adresse,
-den Zeitpunkt und den Namen der aufgerufenen Datei für anonymisierte Statistiken sowie Informationen zum Aufruf und Bearbeitungsstand der Übungen.
-Beim Laden einer Übung werden außerdem ein Statistikdienst von Cloudflare und bei manchen Übungen Schriften von Google abgerufen; auch diese Anbieter (USA) erfahren deine IP-Adresse.
-Für die Schweiz hat die EU-Kommission ein angemessenes Datenschutzniveau festgestellt. Mehr dazu:
-<a href="https://learningapps.org/rechtliches.php" target="_blank" rel="noopener">Datenschutz bei LearningApps</a>.</p>
+<h2 id="python">Python ausführen</h2>
+<p>Beim Klick auf „Ausführen“ wird das Programm Natter von jsDelivr geladen (Volentio JSD Limited, Vereinigtes Königreich, Angemessenheitsbeschluss der EU-Kommission).
+jsDelivr erhält dabei deine IP-Adresse. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO, das berechtigte Interesse ist das Ausführen von Programmen ohne Installation.
+Speicherdauer: siehe <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" target="_blank" rel="noopener">Datenschutzerklärung von jsDelivr</a>.</p>
 
-<h2 id="python">Python im Browser (jsDelivr)</h2>
-<p>Klickst du bei einem Programm auf „Ausführen“, lädt dein Browser die Python-Umgebung Natter vom Dienst jsDelivr
-(Volentio JSD Limited, England). Dabei erfährt jsDelivr unter anderem deine IP-Adresse, deinen Browser und den Zeitpunkt. Cookies setzt jsDelivr nach eigenen Angaben nicht.
-Dein Programm läuft danach auf deinem Gerät und wird nicht an mich übertragen. Ruft ein Programm selbst Daten aus dem Internet ab, zum Beispiel Wetterdaten,
-sieht auch dieser Dienst deine IP-Adresse.</p>
-<p>Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Mein berechtigtes Interesse ist, dass du Programme ohne Installation ausprobieren kannst.
-Für das Vereinigte Königreich hat die EU-Kommission ein angemessenes Datenschutzniveau festgestellt. jsDelivr liefert Dateien über weitere Dienstleister aus,
-dabei können Daten auch in andere Länder gelangen. Mehr dazu:
-<a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" target="_blank" rel="noopener">Datenschutzerklärung von jsDelivr</a>.</p>
-
-<h2 id="mail">Rückmeldungen und E-Mails</h2>
-<p>Das Rückmeldeformular bei den Lernprojekten überträgt nichts, es öffnet nur dein Mailprogramm mit einem fertigen Text. Schickst du mir eine E-Mail, verarbeite ich deine
-Adresse und den Inhalt, um dir zu antworten und das Material zu verbessern (Art. 6 Abs. 1 Buchst. f DSGVO). Ich lösche die Nachricht, wenn sie dafür nicht mehr gebraucht wird
-und keine gesetzliche Pflicht zur Aufbewahrung besteht.</p>
-
-<h2 id="links">Links zu anderen Seiten</h2>
-<p>Bei gewöhnlichen Links werden erst dann Daten an die andere Seite übertragen, wenn du sie anklickst. Dort gilt die Datenschutzerklärung des jeweiligen Anbieters.</p>
+<h2 id="mail">E-Mails</h2>
+<p>Schreibst du mir, verarbeite ich deine Angaben, um zu antworten (Art. 6 Abs. 1 Buchst. f DSGVO), und lösche sie, wenn sie nicht mehr gebraucht werden.</p>
 
 <h2 id="rechte">Deine Rechte</h2>
-<p>Du hast nach der DSGVO das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18)
-und Datenübertragbarkeit (Art. 20). Schreib mir dazu einfach an die oben genannte Adresse.</p>
-<p><strong>Widerspruchsrecht (Art. 21 DSGVO): Verarbeite ich Daten auf Grundlage eines berechtigten Interesses, kannst du dem aus Gründen, die sich aus deiner besonderen
-Situation ergeben, jederzeit widersprechen.</strong></p>
-<p>Du kannst dich außerdem bei einer Datenschutzaufsichtsbehörde beschweren (Art. 77 DSGVO). In Sachsen ist das die Sächsische Datenschutz- und Transparenzbeauftragte,
-Maternistraße 17, 01067 Dresden, <a href="https://www.datenschutz.sachsen.de" target="_blank" rel="noopener">www.datenschutz.sachsen.de</a>.</p>
-<p>Du bist nicht verpflichtet, Daten bereitzustellen. Ohne die Verbindungsdaten lässt sich die Seite aber technisch nicht aufrufen.
-Eine automatisierte Entscheidungsfindung oder Profilbildung findet durch mich nicht statt.</p>"""
+<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit (Art. 15 bis 20 DSGVO)
+und kannst dich bei einer Datenschutzaufsichtsbehörde beschweren (Art. 77 DSGVO).</p>
+<p><strong>Widerspruchsrecht: Einer Verarbeitung nach Art. 6 Abs. 1 Buchst. f DSGVO kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben,
+jederzeit widersprechen (Art. 21 DSGVO).</strong></p>"""
     return geruest(kurs, bereiche, "", "Datenschutzerklärung", inhalt)
 
 
