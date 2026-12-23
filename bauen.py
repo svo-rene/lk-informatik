@@ -234,6 +234,8 @@ def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema
 <footer class="fuss">
   <span>© 2026 René Richter und Anne Hermsdörfer · Inhalte: CC BY 4.0</span>
   <a href="{root}hinweise.html">Hinweise, Lizenzen und Bildnachweise</a>
+  <a href="{root}impressum.html">Impressum</a>
+  <a href="{root}datenschutz.html">Datenschutz</a>
 </footer>
 <script src="{root}assets/prism.js"></script>
 <script src="{root}assets/seite.js"></script>
@@ -673,6 +675,47 @@ def rechnungen(roh):
     return re.sub(r'<pre class="rechnung">(.*?)</pre>', lambda m: rechnung_html(m.group(1)), roh, flags=re.S)
 
 
+# ---------------------------------------------------------------------------
+# Fremde Inhalte erst nach Klick (§ 25 TDDDG, DSGVO): Jedes <iframe> mit fremder Adresse wird beim Bauen durch einen
+# Platzhalter ersetzt. seite.js setzt den Rahmen erst ein, wenn jemand auf „laden“ klickt; gespeichert wird die Wahl nicht.
+# In inhalt/ steht weiter das normale <iframe>, neue Einbettungen sind damit von selbst abgedeckt.
+def einbettung_html(attribute, root):
+    def attr(name):
+        m = re.search(rf'\b{name}\s*=\s*"([^"]*)"', attribute)
+        return html.unescape(m.group(1)).strip() if m else ""
+    src, titel = attr("src"), attr("title")
+    host = re.sub(r"^(https?:)?//(www\.)?", "", src).split("/")[0].lower()
+    video = re.search(r"youtube(?:-nocookie)?\.com/embed/([\w-]+)", src)
+    if video:
+        src = f"https://www.youtube-nocookie.com/embed/{video.group(1)}"
+        link = f"https://www.youtube.com/watch?v={video.group(1)}"
+        if titel.lower() in ("", "youtube video player"):
+            titel = "Video"
+        art, anbieter, was, anker, breite = "video", "YouTube", "YouTube (Google)", "youtube", "640px"
+        laden, oeffnen = "Video laden", "Auf YouTube ansehen"
+    else:
+        link = src
+        lapp = host == "learningapps.org"
+        anbieter = was = "LearningApps" if lapp else host
+        titel = titel or "Interaktive Übung"
+        art, anker = "uebung", "learningapps" if lapp else "einbettungen"
+        m = re.search(r"max-width:\s*(\d+px)", attr("style")) or re.search(r"(?<![-\w])width:\s*(\d+px)", attr("style"))
+        breite = m.group(1) if m else "1000px"
+        laden, oeffnen = "Übung laden", f"Auf {anbieter} öffnen"
+    # nur <span>, weil Einbettungen auch in <p> stehen
+    return (f'<span class="extern extern-{art}" style="max-width:{breite}" data-src="{e(src)}" data-titel="{e(titel)}">'
+            f'<span class="extern-anbieter">{e(anbieter)}</span><span class="extern-titel">{e(titel)}</span>'
+            f'<span class="extern-text">Beim Laden überträgt dein Browser Daten, zum Beispiel deine IP-Adresse, an {e(was)}. '
+            f'Mit dem Klick stimmst du dem zu. <a href="{root}datenschutz.html#{anker}">Mehr dazu</a></span>'
+            f'<span class="extern-knoepfe"><button type="button" class="extern-laden">{laden}</button>'
+            f'<a href="{e(link)}" target="_blank" rel="noopener">{e(oeffnen)}</a></span></span>')
+
+
+def einbettungen(roh, root):
+    return re.sub(r'<iframe\b([^>]*\bsrc\s*=\s*"(?:https?:)?//[^>]*)>.*?</iframe>',
+                  lambda m: einbettung_html(m.group(1), root), roh, flags=re.S | re.I)
+
+
 SVG_VOLLBILD = SVG.format('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')
 SVG_NEUER_TAB = SVG.format('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')
 SVG_ZURUECK = SVG.format('<path d="M15 18l-6-6 6-6"/>')
@@ -691,7 +734,7 @@ def zusatz_leiste(seite):
 def themenseite(kurs, bereiche, b, t, seite, vorher, nachher):
     root = "../../"
     pfad = os.path.join(INHALT, b["slug"], t["slug"], seite["datei"])
-    roh = rechnungen(lies(pfad))
+    roh = einbettungen(rechnungen(lies(pfad)), root)
     reiter = []
     for s in t["seiten"]:
         if s.get("versteckt"):
@@ -752,13 +795,142 @@ Einzelheiten: <a href="https://github.com/svo-rene/lk-informatik/blob/main/LIZEN
 <p>Bildschirmfotos zeigen die Programme Filius, Thonny, Forgejo, DB Browser for SQLite, LibreOffice und schulKI bei der Benutzung.</p>
 <h2>Python im Browser</h2>
 <p>Programme mit dem Knopf „Ausführen“ laufen mit <a href="https://natter.wi7.net/">Natter</a> (Julian Dorn, MIT-Lizenz) direkt im Browser.
-Natter wird erst beim ersten Klick über jsDelivr geladen; dabei überträgt der Browser seine IP-Adresse an jsDelivr.</p>
+Natter wird erst beim ersten Klick über jsDelivr geladen; dabei überträgt der Browser seine IP-Adresse an jsDelivr (<a href="datenschutz.html#python">mehr dazu</a>).</p>
 <h2>Weitere Bestandteile der Seite</h2>
 <p>Syntaxfärbung: <a href="https://prismjs.com">Prism</a> (Lea Verou, MIT-Lizenz). Schrift: IBM Plex Sans und IBM Plex Mono (IBM Corp., SIL Open Font License 1.1).</p>
 <h2>Verlinkte Angebote</h2>
 <p>Links zu anderen Webseiten (z.&nbsp;B. Jupyter, FLACI, inf-schule) führen zu Angeboten Dritter. Für deren Inhalte sind die jeweiligen Anbieter verantwortlich.</p>
 """
     return geruest(kurs, bereiche, "", "Hinweise", inhalt)
+
+
+# ---------------------------------------------------------------------------
+# Impressum und Datenschutzerklärung. Anschrift, E-Mail und Telefon stehen in impressum.json (Vorlage: impressum.beispiel.json).
+# Die Datei steht in .gitignore, damit die Anschrift nicht im öffentlichen Repo und dessen Verlauf landet.
+IMPRESSUM = os.path.join(HIER, "impressum.json")
+IMPRESSUM_PFLICHT = {"strasse": "Straße und Hausnummer", "ort": "PLZ und Ort", "email": "E-Mail-Adresse"}
+
+
+def impressum_daten():
+    d = lies_json(IMPRESSUM) if os.path.isfile(IMPRESSUM) else {}
+    d = {k: str(v).strip() for k, v in d.items()}
+    d["name"] = d.get("name") or "René Richter"
+    return d
+
+
+def impressum_fehlt():
+    d = impressum_daten()
+    return [text for k, text in IMPRESSUM_PFLICHT.items() if not d.get(k)]
+
+
+def anschrift_html(d):
+    def feld(k):
+        return e(d[k]) if d.get(k) else f'<mark>[{IMPRESSUM_PFLICHT[k]} wird ergänzt]</mark>'
+    return f'<p>{e(d["name"])}<br>{feld("strasse")}<br>{feld("ort")}</p>'
+
+
+def kontakt_html(d):
+    if d.get("email"):
+        mail = f'<a href="mailto:{e(d["email"])}">{e(d["email"])}</a>'
+    else:
+        mail = f'<mark>[{IMPRESSUM_PFLICHT["email"]} wird ergänzt]</mark>'
+    tel = f'<br>Telefon: {e(d["telefon"])}' if d.get("telefon") else ""
+    return f"<p>E-Mail: {mail}{tel}</p>"
+
+
+def impressumseite(kurs, bereiche):
+    d = impressum_daten()
+    inhalt = f"""<h1>Impressum</h1>
+<p>Angaben nach § 5 DDG und § 18 Abs. 1 MStV</p>
+<h2>Anbieter</h2>
+{anschrift_html(d)}
+<h2>Kontakt</h2>
+{kontakt_html(d)}
+<h2>Über diese Seite</h2>
+<p>{DOMAIN} ist ein privat betriebenes, kostenloses und werbefreies Angebot mit Unterrichtsmaterial für den Leistungskurs Informatik.
+Es ist keine offizielle Seite einer Schule oder Behörde.</p>
+<p>Urheber und Lizenzen stehen unter <a href="hinweise.html">Hinweise, Lizenzen und Bildnachweise</a>,
+Angaben zu deinen Daten in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>"""
+    return geruest(kurs, bereiche, "", "Impressum", inhalt)
+
+
+def datenschutzseite(kurs, bereiche):
+    d = impressum_daten()
+    inhalt = f"""<h1>Datenschutzerklärung</h1>
+<p>Stand: Dezember 2026</p>
+<div class="merke">
+<p><strong>Kurz gesagt:</strong> Du kannst diese Seite ohne Anmeldung und ohne Namen benutzen. Es gibt keine Werbung, keine Statistik und kein Tracking,
+und die Kursseiten setzen keine Cookies. Videos und Übungen von anderen Anbietern werden erst geladen, wenn du darauf klickst.</p>
+</div>
+
+<h2>Verantwortlich</h2>
+{anschrift_html(d)}
+{kontakt_html(d)}
+
+<h2 id="hosting">Aufruf der Seite (GitHub Pages)</h2>
+<p>Die Seite liegt bei GitHub Pages, einem Dienst von GitHub (GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA;
+in Europa GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande). Beim Aufruf überträgt dein Browser technisch bedingt
+deine IP-Adresse und Angaben wie die aufgerufene Adresse, den Zeitpunkt und den verwendeten Browser.
+GitHub speichert die IP-Adresse nach
+<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" target="_blank" rel="noopener">eigenen Angaben</a>
+aus Sicherheitsgründen. Ich selbst habe auf diese Daten keinen Zugriff.</p>
+<p>Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Mein berechtigtes Interesse ist, das Unterrichtsmaterial zuverlässig und sicher bereitzustellen.
+Dabei können Daten in die USA gelangen. GitHub ist nach dem EU-US-Datenschutzrahmen (Data Privacy Framework) zertifiziert.
+Wie lange GitHub die Daten speichert, steht in der
+<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+
+<h2 id="speicher">Speicher in deinem Browser</h2>
+<p>Einige Funktionen merken sich etwas im lokalen Speicher (localStorage) deines Browsers: ob du die helle oder dunkle Ansicht gewählt hast,
+welche Kapitel aufgeklappt sind, welche Lernziele du abgehakt hast und welchen Stand du in Übungen und Lernspielen erreicht hast.
+Diese Angaben bleiben auf deinem Gerät, die Seite überträgt sie nicht. Du kannst sie jederzeit löschen, indem du in deinem Browser die Websitedaten löschst.</p>
+<p>Das Speichern ist nötig, damit die von dir benutzten Funktionen arbeiten (§ 25 Abs. 2 Nr. 2 TDDDG). Eine Einwilligung ist dafür nicht erforderlich.</p>
+
+<h2 id="einbettungen">Eingebettete Videos und Übungen</h2>
+<p>An Stellen mit Videos oder Übungen anderer Anbieter siehst du zuerst nur einen Platzhalter. Erst wenn du auf „laden“ klickst, baut dein Browser eine
+Verbindung zum Anbieter auf. Dieser erfährt dann mindestens deine IP-Adresse und kann Cookies oder ähnliche Techniken einsetzen.</p>
+<p>Rechtsgrundlage ist deine Einwilligung durch den Klick (Art. 6 Abs. 1 Buchst. a DSGVO, § 25 Abs. 1 TDDDG). Sie ist freiwillig und gilt nur für das eine Video
+oder die eine Übung, bis du die Seite neu lädst oder verlässt. Deine Wahl wird nicht gespeichert, und du kannst die Einwilligung jederzeit für die Zukunft widerrufen: Lade dazu
+die Seite neu. Was bis dahin übertragen wurde, bleibt davon unberührt. Bist du noch nicht 16 Jahre alt, lade die Inhalte bitte nur, wenn deine Eltern einverstanden sind.</p>
+<h3 id="youtube">YouTube</h3>
+<p>Anbieter ist Google (in Europa: Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Die Videos sind im „erweiterten Datenschutzmodus“
+eingebunden (youtube-nocookie.com). Auch dabei werden Daten an Google übertragen, möglicherweise auch in die USA. Google LLC ist nach dem
+EU-US-Datenschutzrahmen zertifiziert. Mehr dazu:
+<a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener">Datenschutzerklärung von Google</a>.</p>
+<h3 id="learningapps">LearningApps</h3>
+<p>Anbieter ist der gemeinnützige Verein „LearningApps interaktive Bausteine“ in der Schweiz. LearningApps erfasst nach eigenen Angaben Zugriffsdaten wie die IP-Adresse,
+den Zeitpunkt und den Namen der aufgerufenen Datei für anonymisierte Statistiken sowie Informationen zum Aufruf und Bearbeitungsstand der Übungen.
+Beim Laden einer Übung werden außerdem ein Statistikdienst von Cloudflare und bei manchen Übungen Schriften von Google abgerufen; auch diese Anbieter (USA) erfahren deine IP-Adresse.
+Für die Schweiz hat die EU-Kommission ein angemessenes Datenschutzniveau festgestellt. Mehr dazu:
+<a href="https://learningapps.org/rechtliches.php" target="_blank" rel="noopener">Datenschutz bei LearningApps</a>.</p>
+
+<h2 id="python">Python im Browser (jsDelivr)</h2>
+<p>Klickst du bei einem Programm auf „Ausführen“, lädt dein Browser die Python-Umgebung Natter vom Dienst jsDelivr
+(Volentio JSD Limited, England). Dabei erfährt jsDelivr unter anderem deine IP-Adresse, deinen Browser und den Zeitpunkt. Cookies setzt jsDelivr nach eigenen Angaben nicht.
+Dein Programm läuft danach auf deinem Gerät und wird nicht an mich übertragen. Ruft ein Programm selbst Daten aus dem Internet ab, zum Beispiel Wetterdaten,
+sieht auch dieser Dienst deine IP-Adresse.</p>
+<p>Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO. Mein berechtigtes Interesse ist, dass du Programme ohne Installation ausprobieren kannst.
+Für das Vereinigte Königreich hat die EU-Kommission ein angemessenes Datenschutzniveau festgestellt. jsDelivr liefert Dateien über weitere Dienstleister aus,
+dabei können Daten auch in andere Länder gelangen. Mehr dazu:
+<a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" target="_blank" rel="noopener">Datenschutzerklärung von jsDelivr</a>.</p>
+
+<h2 id="mail">Rückmeldungen und E-Mails</h2>
+<p>Das Rückmeldeformular bei den Lernprojekten überträgt nichts, es öffnet nur dein Mailprogramm mit einem fertigen Text. Schickst du mir eine E-Mail, verarbeite ich deine
+Adresse und den Inhalt, um dir zu antworten und das Material zu verbessern (Art. 6 Abs. 1 Buchst. f DSGVO). Ich lösche die Nachricht, wenn sie dafür nicht mehr gebraucht wird
+und keine gesetzliche Pflicht zur Aufbewahrung besteht.</p>
+
+<h2 id="links">Links zu anderen Seiten</h2>
+<p>Bei gewöhnlichen Links werden erst dann Daten an die andere Seite übertragen, wenn du sie anklickst. Dort gilt die Datenschutzerklärung des jeweiligen Anbieters.</p>
+
+<h2 id="rechte">Deine Rechte</h2>
+<p>Du hast nach der DSGVO das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18)
+und Datenübertragbarkeit (Art. 20). Schreib mir dazu einfach an die oben genannte Adresse.</p>
+<p><strong>Widerspruchsrecht (Art. 21 DSGVO): Verarbeite ich Daten auf Grundlage eines berechtigten Interesses, kannst du dem aus Gründen, die sich aus deiner besonderen
+Situation ergeben, jederzeit widersprechen.</strong></p>
+<p>Du kannst dich außerdem bei einer Datenschutzaufsichtsbehörde beschweren (Art. 77 DSGVO). In Sachsen ist das die Sächsische Datenschutz- und Transparenzbeauftragte,
+Maternistraße 17, 01067 Dresden, <a href="https://www.datenschutz.sachsen.de" target="_blank" rel="noopener">www.datenschutz.sachsen.de</a>.</p>
+<p>Du bist nicht verpflichtet, Daten bereitzustellen. Ohne die Verbindungsdaten lässt sich die Seite aber technisch nicht aufrufen.
+Eine automatisierte Entscheidungsfindung oder Profilbildung findet durch mich nicht statt.</p>"""
+    return geruest(kurs, bereiche, "", "Datenschutzerklärung", inhalt)
 
 
 # ---------------------------------------------------------------------------
@@ -777,6 +949,8 @@ def bauen():
     schreibe(os.path.join(SITE, "CNAME"), DOMAIN)  # nur der Name, ohne Zeilenumbruch (GitHub-Vorgabe)
     schreibe(os.path.join(SITE, "index.html"), startseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "hinweise.html"), hinweisseite(kurs, bereiche))
+    schreibe(os.path.join(SITE, "impressum.html"), impressumseite(kurs, bereiche))
+    schreibe(os.path.join(SITE, "datenschutz.html"), datenschutzseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "werkzeuge.html"), werkzeugseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "projekte.html"), projekteseite(kurs, bereiche))
     if os.path.isfile(os.path.join(PYTHONIA, "index.html")):
@@ -800,7 +974,7 @@ def bauen():
         print("Wichtelwerkstatt nach weihnachten/ und wichtel/ kopiert.")
     else:
         print("Hinweis: Wichtelwerkstatt nicht gefunden –", WICHTEL)
-    anzahl = 5
+    anzahl = 6
     for b in bereiche:
         quelle = os.path.join(INHALT, b["slug"])
         ziel = os.path.join(SITE, b["slug"])
@@ -825,6 +999,9 @@ def bauen():
                 schreibe(os.path.join(ziel, t["slug"], s["datei"]), themenseite(kurs, bereiche, b, t, s, vorher, nachher))
                 anzahl += 1
     print(f"{anzahl} Seiten nach {SITE} geschrieben.")
+    if impressum_fehlt():
+        print("ACHTUNG: Impressum und Datenschutzerklärung sind unvollständig, es fehlt:", aufzaehlung(impressum_fehlt()))
+        print("         impressum.beispiel.json als impressum.json kopieren und ausfüllen (bleibt nur auf diesem Rechner).")
     if os.path.isfile(os.path.join(MAPPE_SITE, "index.html")):
         shutil.copytree(MAPPE_SITE, os.path.join(SITE, MAPPE_ORDNER), ignore=shutil.ignore_patterns(".git", "robots.txt", "loesung"))
         # Einzeln per Code freigegebene Musterlösungen (verschlüsselt) unter loesung/, ohne Hinweis auf die Mappe

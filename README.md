@@ -60,6 +60,19 @@ ein Kästchen-Raster (eine Ziffer je Kästchen, Kommas untereinander):
 3. Weitere Reiter (z. B. eine interaktive Zusatzseite) in `thema.json` unter `seiten` ergänzen,
    mit `"zusatz": true` bekommt der Reiter die Marke „interaktiv“.
 
+## Videos und Übungen anderer Anbieter
+
+In `inhalt/` ganz normal als `<iframe src="https://…" title="Titel des Videos">` einfügen. `bauen.py` macht daraus einen Platzhalter,
+geladen wird erst nach einem Klick; YouTube-Adressen werden auf `youtube-nocookie.com` umgestellt.
+Das gilt nur für Themenseiten, nicht für fertige HTML-Dateien in `material/`. Kommt ein neuer Anbieter dazu,
+gehört er auch in die Datenschutzerklärung (`datenschutzseite` in `bauen.py`).
+
+## Impressum und Datenschutz
+
+Beide Seiten erzeugt `bauen.py`. Anschrift, E-Mail und (freiwillig) Telefon stehen in `impressum.json`: `impressum.beispiel.json` kopieren,
+umbenennen, ausfüllen. Die Datei wird nicht eingecheckt und muss auf jedem Rechner liegen, von dem aus veröffentlicht wird.
+Fehlt sie, stehen Platzhalter auf der Seite und `bauen.py` warnt.
+
 ## Lokal ansehen und veröffentlichen
 
 ```
