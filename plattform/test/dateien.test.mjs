@@ -79,3 +79,12 @@ test('Python: .py dazu, alte Zeichensätze, alle Dateien als ZIP', async () => {
 test('Python: eine CSV gehört nur dann nach Python, wenn Python offen ist', async () => {
   assert.equal((await lies(datei('a;b\n1;2', 'd.csv'), 'python')).stand.offen, 'd.csv');
 });
+
+test('Jupyter-Notebook: Text wird Dokument, Code wird Programm', async () => {
+  const nb = { nbformat: 4, cells: [{ cell_type: 'markdown', source: ['# Meine **Queue**\n', 'Text'] }, { cell_type: 'code', source: ['%matplotlib inline\n', 'x = 1'] }, { cell_type: 'code', source: 'print(x)' }, { cell_type: 'code', source: [] }] };
+  const r = await lies(datei(JSON.stringify(nb), '3-2_queue.ipynb'));
+  assert.equal(r.app, 'python'); assert.equal(r.dokument.titel, 'Meine Queue'); assert.match(r.dokument.text, /```python\nprint\(x\)\n```/);
+  assert.deepEqual(Object.values(r.stand.dateien), ['# %matplotlib inline\nx = 1\n\nprint(x)\n']); assert.match(r.stand.offen, /\.py$/);
+  await assert.rejects(lies(datei('{"cells":[]}', 'a.ipynb')), /steht nichts/); await assert.rejects(lies(datei('{', 'a.ipynb')), /beschädigt/);
+  await assert.rejects(lies(datei('{"x":1}', 'fremd.json')), /nicht aus dem Labor/);
+});

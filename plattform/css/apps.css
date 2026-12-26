@@ -142,3 +142,19 @@ body.ablegen::after { content: 'Datei hier loslassen'; position: fixed; inset: 1
 .palette button.teil > :last-child { overflow-wrap: anywhere; hyphens: auto; } .leiste .tempo { margin-left: 8px; }
 .platz.plan .auswahlleiste:not([hidden]) { inset: auto 0 0; border-bottom: 0; border-top: 1px solid var(--linie); } .platz.plan .auswahlleiste:not([hidden]) ~ .diagramm-hinweis { display: none; } .palette[hidden] { display: none; }
 @container buehne (max-width: 480px) { .diagramme > .leiste { gap: 2px 0; } .diagramme > .leiste > .weit span { display: none; } }
+
+/* Labor herunterladen */
+#packen { display: none; } .packt #packen { display: block; } .packt :is(#kacheln, #aufgaben, #dokumente, #herunterladen) { display: none; }
+#packen { padding-bottom: 0; } #packen h2 { font-size: 32px; letter-spacing: -.015em; } #packen h3 { font-size: 19px; margin-bottom: 8px; } #packen h4 { font-size: 15px; margin: 14px 0 4px; } #packen .artenkopf { margin-bottom: 6px; } #packen .artenkopf h4 { margin: 0; } #packen h5 { font-size: 13px; color: var(--ink2); margin: 0 0 2px; } #packen .einleitung { max-width: 68ch; margin: 10px 0 22px; } #packen .zurueck { display: inline-block; padding: 6px 0; margin-bottom: 8px; font-size: 15px; }
+#herunterladen .hilfe { max-width: 68ch; margin: -8px 0 0; font-size: 15px; } #herunterladen { padding-top: 0; }
+.packkopf { display: flex; flex-wrap: wrap; gap: 14px 28px; margin-bottom: 22px; } .packkopf .feld { margin: 0; align-content: start; } .packkopf label.feld { flex: 1; max-width: 380px; min-width: 220px; } .packkopf .reihe-wahl .kn { border: 0; }
+.laborwahlen { columns: 330px; column-gap: 18px; } .laborwahl { margin-bottom: 18px; break-inside: avoid; border: 1px solid var(--linie); border-radius: 8px; overflow: hidden; } .laborwahl.breit { column-span: all; margin-top: 18px; } .laborwahl.aus { opacity: .75; }
+.laborkopf { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: var(--a); color: var(--a-ink); cursor: pointer; font-size: 18px; } .laborwahl.aus .laborkopf { background: var(--bg2); color: var(--ink2); } .laborkopf i { width: 34px; height: 34px; flex: none; } .laborkopf i svg { width: 100%; height: 100%; display: block; }
+#packen input[type=checkbox] { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; accent-color: light-dark(#15181d, #eceef1); }
+.wahlzeile { display: flex; gap: 11px; align-items: center; min-height: 40px; padding: 5px 0; line-height: 1.35; cursor: pointer; font-size: 15px; } .wahlzeile:has(:disabled) { opacity: .5; cursor: default; }
+.wahlen { padding: 8px 14px 12px; } .laborwahl.breit .wahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 0 24px; } .artenwahl { border-top: 1px solid var(--linie); padding: 6px 14px 14px; } .artenkopf { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .artengruppen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px 24px; }
+.packrest { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px 40px; margin: 34px 0 28px; } .packrest ul { margin: 0; padding-left: 20px; font-size: 15px; } .packrest li + li { margin-top: 8px; }
+.packfuss { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 12px 0; background: var(--bg); border-top: 1px solid var(--linie); } .packfuss .hilfe { margin: 0; font-size: 15px; }
+.marke span { font-weight: 400; margin-left: 12px; font-size: 15px; }
+@media (max-width: 560px) { .packfuss .kn { width: 100%; } .kopf nav a.breit { display: none; } }
+.unten:not(:has(:not(:empty))) { display: none; } .gelesen:empty { display: none; }

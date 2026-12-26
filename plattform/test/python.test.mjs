@@ -28,3 +28,8 @@ test('Struktogramm und Klassendiagramm', () => {
   const k = klassendiagramm('class Tier:\n    def __init__(self, name):\n        self.name = name\n        self.__alter = 1\nclass Hund(Tier):\n    def bellen(self):\n        pass\n'), u = typeof k === 'string' ? k : JSON.stringify(k); for (const w of ['Tier', 'Hund', 'bellen', 'name', 'alter']) assert.ok(u.includes(w), w);
 });
 test('GUI-Designer erzeugt lauffähiges tkinter', async () => { const r = await P.stumm(guiCode(neuesGui())); assert.equal(r.fehler, null, r.fehler?.text); });
+
+test('Beteiligte Dateien: nur die gestartete und was sie importiert', () => {
+  const d = { 'main.py': 'from turtle import *\n', 'a.py': 'import b, math as m\nfrom paket import teil\n', 'b.py': '  from .c import x\n', 'c.py': 'import a\n', 'paket/teil.py': '', 'fremd.py': 'import tkinter' };
+  assert.deepEqual(Object.keys(P.beteiligt(d, 'a.py')).sort(), ['a.py', 'b.py', 'c.py', 'paket/teil.py']); assert.deepEqual(Object.keys(P.beteiligt(d, 'main.py')), ['main.py']);
+});

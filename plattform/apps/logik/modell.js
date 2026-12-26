@@ -150,11 +150,12 @@ export function tabelle(s, max = 10) {
 /** Formel lesen. Baum: { op: 'v'|'k'|'not'|'and'|'or'|'xor'|'imp'|'aeq'|'nand'|'nor', … } */
 export function liesFormel(text) {
   const t = [];
-  const re = /\s*(<->|<=>|->|=>|&&|\|\||[()¬!~∧&*·∨|+⊕^→↔≡'’01]|NICHT\b|NOT\b|UND\b|AND\b|ODER\b|OR\b|XNOR\b|XOR\b|NAND\b|NOR\b|[A-Za-zÄÖÜäöü][A-Za-zÄÖÜäöü]*[0-9_]*)/gy;
+  const re = /\s*(<->|<=>|->|=>|&&|\|\||[()¬!~∧&*·∨|+⊕^→↔≡'’01]|NICHT\b|NOT\b|UND\b|AND\b|ODER\b|OR\b|XNOR\b|XOR\b|NAND\b|NOR\b|nicht\b|not\b|und\b|and\b|oder\b|or\b|xnor\b|xor\b|nand\b|nor\b|[A-Za-zÄÖÜäöü][A-Za-zÄÖÜäöü]*[0-9_]*)/gy;
   const s = text.trim();
   while (re.lastIndex < s.length) { const p = re.lastIndex, m = re.exec(s); if (!m) throw new Error(`Das Zeichen „${s.slice(p).trim()[0]}“ verstehe ich nicht.`); t.push(m[1]); }
   let i = 0;
   const NAME = { '&&': 'and', '&': 'and', '*': 'and', '·': 'and', '∧': 'and', UND: 'and', AND: 'and', '||': 'or', '|': 'or', '+': 'or', '∨': 'or', ODER: 'or', OR: 'or', '⊕': 'xor', '^': 'xor', XOR: 'xor', XNOR: 'aeq', NAND: 'nand', NOR: 'nor', '->': 'imp', '=>': 'imp', '→': 'imp', '<->': 'aeq', '<=>': 'aeq', '↔': 'aeq', '≡': 'aeq', '¬': 'not', '!': 'not', '~': 'not', NICHT: 'not', NOT: 'not' };
+  for (const n of Object.keys(NAME)) if (/^[A-Z]+$/.test(n)) NAME[n.toLowerCase()] = NAME[n];
   const op = () => NAME[t[i]];
   const stufen = [['aeq'], ['imp'], ['or', 'nor'], ['xor'], ['and', 'nand']];
   const stufe = (k) => {

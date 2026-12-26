@@ -7,8 +7,15 @@
 import { h, dialog, dateiname, speichereDatei } from './kern.js';
 import { APPS, KERN } from './apps.js';
 
-const geladen = {};
-export const formateVon = (app) => (geladen[app] ??= import(`../apps/${app}/dateien.js`));
+const geladen = {}, LADER = {
+  /*[app-automaten*/ automaten: () => import('../apps/automaten/dateien.js'), /*]*/
+  /*[app-netz*/ netz: () => import('../apps/netz/dateien.js'), /*]*/
+  /*[app-python*/ python: () => import('../apps/python/dateien.js'), /*]*/
+  /*[app-logik*/ logik: () => import('../apps/logik/dateien.js'), /*]*/
+  /*[app-daten*/ daten: () => import('../apps/daten/dateien.js'), /*]*/
+  /*[app-diagramme*/ diagramme: () => import('../apps/diagramme/dateien.js'), /*]*/
+};
+export const formateVon = (app) => (geladen[app] ??= LADER[app]());
 const endung = (n) => (n.match(/\.(\w+)$/)?.[1] ?? '').toLowerCase();
 
 /** Inhalt einer eigenen Datei. dok: { id, titel, text, aufgabe? } oder null */
@@ -41,6 +48,7 @@ export async function liesDatei(datei, { app: jetzt, stand: holeStand }) {
     if (j?.art === 'labor-datei') { if (!KERN.includes(j.app) || typeof j.stand !== 'object') throw new Error('Diese Datei stammt aus einer App, die es hier nicht gibt.'); return { art: 'stand', app: j.app, stand: j.stand, name: j.dokument?.titel || name, dokument: j.dokument }; }
     for (const a of KERN) { const s = (await formateVon(a)).kennt?.(j); if (s) return { art: 'stand', app: a, stand: s, name }; }
   }
+  if (e === 'json' && jetzt !== 'python') throw new Error('Diese JSON-Datei stammt nicht aus dem Labor.');
   // Zuerst die offene App: eine .csv oder .sql kann in Python eine Datendatei sein, in der Datenbank ein Skript.
   for (const a of [...new Set([jetzt, ...KERN])].filter((x) => KERN.includes(x))) { const f = await formateVon(a); if (!(f.endungen.includes(e) || (a === jetzt && f.auch?.includes(e)))) continue; const r = await f.lies(datei, await holeStand(a)); if (r) return { art: 'stand', app: a, name: r.name ?? datei.name, ...r }; }
   if (e === 'txt') return { art: 'dokument', text: await datei.text(), name };

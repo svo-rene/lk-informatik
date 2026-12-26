@@ -3,10 +3,10 @@ import { h, knopf, sym, menue, dialog, melde, verlauf, flaeche, schalterreihe, z
 import * as M from './modell.js';
 import { plan as zeichnePlan, planBild, kasten, symbol, paket, ort } from './zeichnen.js';
 import { PROGRAMME, SYMBOL, firewallFelder } from './programme.js';
-import { BEISPIELE } from './beispiele.js';
+/*[beispiele*/ import { BEISPIELE } from './beispiele.js'; /*]*/
 
 const leer = () => ({ plan: { knoten: [], kabel: [] }, tempo: 6 });
-export default { leer, anfang: () => ({ plan: BEISPIELE[0].plan(), tempo: 6 }), bild: (s) => planBild(s.plan), pruefe: (s, spec) => M.pruefe(structuredClone(s.plan), spec), mount };
+export default { leer, /*[beispiele*/ anfang: () => ({ plan: BEISPIELE[0].plan(), tempo: 6 }), /*]*/ bild: (s) => planBild(s.plan), /*[pruefen*/ pruefe: (s, spec) => M.pruefe(structuredClone(s.plan), spec), /*]*/ mount };
 
 const tief = (x) => structuredClone(x);
 function mount(el, ctx) {
@@ -19,13 +19,13 @@ function mount(el, ctx) {
   const undo = knopf('undo', 'Rückgängig', () => hist.undo(), { nurSymbol: true }), redo = knopf('redo', 'Wiederholen', () => hist.redo(), { nurSymbol: true });
   const wahlModus = schalterreihe([['entwurf', 'Entwurf', 'stift'], ['aktion', 'Aktion', 'play']], 'entwurf', setzeModus, { name: 'Modus' });
   const tempo = h('input', { type: 'range', min: 1, max: 10, value: 6, oninput: () => { s.tempo = +tempo.value; ctx.geaendert(); } });
-  const mitschnitt = knopf('tabelle', 'Datenaustausch', () => { if (austausch) zuAustausch(); else { const g = [...netz.geraete.values()].filter((x) => x.nics.length); if (!g.length) return melde('Es gibt noch keinen Rechner.'); menue(mitschnitt, [{ titel: 'Mitschnitt zeigen von' }, ...g.map((x) => [null, x.k.name, () => zeigeAustausch(x)])]); } }, { klasse: 'still' });
+  /*[n-austausch*/ const mitschnitt = knopf('tabelle', 'Datenaustausch', () => { if (austausch) zuAustausch(); else { const g = [...netz.geraete.values()].filter((x) => x.nics.length); if (!g.length) return melde('Es gibt noch keinen Rechner.'); menue(mitschnitt, [{ titel: 'Mitschnitt zeigen von' }, ...g.map((x) => [null, x.k.name, () => zeigeAustausch(x)])]); } }, { klasse: 'still' }); /*]*/
   const datei = knopf('oeffnen', 'Datei', () => menue(datei, [
-    { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b.titel, () => uebernimm(b.plan())]), '-',
-    ['oeffnen', 'Öffnen, auch aus Filius', ctx.dateiOeffnen], ['laden', 'Speichern', ctx.dateiSpeichern], '-',
+    /*[beispiele*/ { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b.titel, () => uebernimm(b.plan())]), '-', /*]*/
+    /*[oeffnen*/ ['oeffnen', 'Öffnen, auch aus Filius', ctx.dateiOeffnen], /*]*/ ['laden', 'Speichern', ctx.dateiSpeichern], '-',
     ['weg', 'Alles löschen', () => { uebernimm(leer().plan); melde('Gelöscht.', '', ['Rückgängig', () => hist.undo()]); }],
   ]), { klasse: 'still weit' });
-  const nurEntwurf = [undo, redo], nurAktion = [h('label', { class: 'tempo' }, 'Tempo', tempo), mitschnitt];
+  const nurEntwurf = [undo, redo], nurAktion = [h('label', { class: 'tempo' }, 'Tempo', tempo), /*[n-austausch*/ mitschnitt /*]*/];
   const palette = h('div', { class: 'palette' }), platz = h('div', { class: 'platz' }, svg), seite = h('div', { class: 'seitenfeld', hidden: true });
   const info = h('div', { class: 'leerhinweis' }, h('p', {}, 'Zieh Rechner und Switches aus der Leiste hierher und verbinde sie mit Kabeln. In der Aktion laufen dann die Pakete.'));
   platz.append(info);
@@ -117,7 +117,7 @@ function mount(el, ctx) {
     }
   });
   svg.addEventListener('pointercancel', () => { griff = null; });
-  svg.addEventListener('contextmenu', (e) => { const n = e.target.closest('[data-n]'); if (!n) return; e.preventDefault(); if (modus === 'aktion') { const g = netz.geraet(n.dataset.n); menue({ x: e.clientX, y: e.clientY }, [[null, 'Öffnen', () => oeffneGeraet(g.id)], g.nics.length && ['tabelle', 'Datenaustausch zeigen', () => zeigeAustausch(g)]]); } });
+  svg.addEventListener('contextmenu', (e) => { const n = e.target.closest('[data-n]'); if (!n) return; e.preventDefault(); if (modus === 'aktion') { const g = netz.geraet(n.dataset.n); menue({ x: e.clientX, y: e.clientY }, [[null, 'Öffnen', () => oeffneGeraet(g.id)], /*[n-austausch*/ g.nics.length && ['tabelle', 'Datenaustausch zeigen', () => zeigeAustausch(g)] /*]*/]); } });
   svg.addEventListener('keydown', (e) => {
     const strg = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (modus !== 'entwurf') return;
@@ -177,7 +177,7 @@ function mount(el, ctx) {
   let oben = 5;
   function neuesFenster(g, titel) {
     const da = fenster.find((x) => x.g === g); if (da) { da.el.style.zIndex = ++oben; return null; }
-    const kopfTitel = h('b', {}, titel), extra = h('span', { class: 'zeile', style: 'gap:0;flex-wrap:nowrap' }), kopf = h('header', {}, extra, kopfTitel, g.nics.length ? knopf('tabelle', 'Datenaustausch', () => zeigeAustausch(g), { nurSymbol: true }) : '', knopf('zu', 'Fenster schließen', () => x.zu(), { nurSymbol: true })), inhalt = h('div', { class: 'inhalt' });
+    const kopfTitel = h('b', {}, titel), extra = h('span', { class: 'zeile', style: 'gap:0;flex-wrap:nowrap' }), kopf = h('header', {}, extra, kopfTitel, /*[n-austausch*/ g.nics.length ? knopf('tabelle', 'Datenaustausch', () => zeigeAustausch(g), { nurSymbol: true }) : '', /*]*/ knopf('zu', 'Fenster schließen', () => x.zu(), { nurSymbol: true })), inhalt = h('div', { class: 'inhalt' });
     const fe = h('section', { class: 'fenster', 'aria-label': titel, onpointerdown: () => { fe.style.zIndex = ++oben; } }, kopf, inhalt), x = { g, el: fe, inhalt, titel: kopfTitel, extra, frisch() {}, zuApp() {}, zu() { x.zuApp(); fe.remove(); fenster = fenster.filter((y) => y !== x); } };
     fe.style.zIndex = ++oben; const v = (fenster.length % 5) * 26; fe.style.left = 8 + v + 'px'; fe.style.top = 8 + v + 'px';
     kopf.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; const x0 = e.clientX - fe.offsetLeft, y0 = e.clientY - fe.offsetTop; kopf.setPointerCapture(e.pointerId); const z = (m) => { fe.style.left = klemme(m.clientX - x0, 60 - fe.offsetWidth, platz.clientWidth - 60) + 'px'; fe.style.top = klemme(m.clientY - y0, 0, platz.clientHeight - 40) + 'px'; }; kopf.addEventListener('pointermove', z); kopf.addEventListener('lostpointercapture', () => kopf.removeEventListener('pointermove', z), { once: true }); });
@@ -210,8 +210,8 @@ function mount(el, ctx) {
 
   // ---------------------------------------------------------------- Aktion: Datenaustausch
   let austausch = null;
-  function zuAustausch() { austausch = null; unten.hidden = true; unten.replaceChildren(); mitschnitt.setAttribute('aria-pressed', 'false'); }
-  function zeigeAustausch(g, nic = 0) {
+  function zuAustausch() { austausch = null; unten.hidden = true; unten.replaceChildren(); /*[n-austausch*/ mitschnitt.setAttribute('aria-pressed', 'false'); /*]*/ }
+  /*[n-austausch*/ function zeigeAustausch(g, nic = 0) {
     let filter = '', gewaehlt = null, stand = '';
     unten.hidden = false; mitschnitt.setAttribute('aria-pressed', 'true');
     const wer = h('select', { 'aria-label': 'Schnittstelle', onchange: () => { const [i, n] = wer.value.split('|'); zeigeAustausch(netz.geraet(i), +n); } }, [...netz.geraete.values()].flatMap((x) => x.nics.map((c, n) => h('option', { value: `${x.id}|${n}`, selected: x === g && n === nic }, `${x.k.name}${x.nics.length > 1 ? `, ${c.ip}` : ''}`))));
@@ -228,7 +228,7 @@ function mount(el, ctx) {
     function zeigeEbenen(z) { rechts.hidden = false; rechts.replaceChildren(...[...z.ebenen].reverse().map((e) => h('section', {}, h('h5', {}, e.titel, ' ', h('small', {}, e.schicht + 'sschicht')), e.roh !== undefined ? h('pre', { class: 'mono' }, e.roh) : h('dl', {}, e.felder.map(([a, b]) => [h('dt', {}, a), h('dd', {}, String(b))]))))); }
     unten.replaceChildren(h('div', { class: 'leiste' }, wer, fil, knopf('weg', 'Leeren', () => { g.log[nic] = []; stand = ''; rechts.hidden = true; frisch(); }, { klasse: 'still' }), knopf('zu', 'Datenaustausch schließen', zuAustausch, { nurSymbol: true, klasse: 'weit' })), h('div', { class: 'geteilt' }, links, rechts));
     austausch = { g, frisch }; frisch(); links.scrollTop = links.scrollHeight;
-  }
+  } /*]*/
 
   for (const e of nurAktion) e.hidden = true;
   return {

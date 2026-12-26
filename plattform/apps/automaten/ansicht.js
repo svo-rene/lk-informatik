@@ -2,7 +2,7 @@
 import { h, knopf, menue, dialog, melde, verlauf as schritteVerlauf, flaeche, verzoegert, eingabe } from '../../js/kern.js';
 import * as M from './modell.js';
 import { inhalt, kasten, automatBild, baumBild } from './zeichnen.js';
-import { BEISPIELE } from './beispiele.js';
+/*[beispiele*/ import { BEISPIELE } from './beispiele.js'; /*]*/
 
 const leerAutomat = () => ({ typ: 'DEA', zustaende: [], kanten: [], boden: '#', akz: 'end', wort: '' });
 const leer = () => ({ bereich: 'automat', automat: leerAutomat(), grammatik: '', gwort: '', regex: '', rworte: '' });
@@ -11,9 +11,9 @@ const ERKLAERT = { DEA: 'Mehrere Zeichen mit Komma trennen.', NEA: 'Mehrere Zeic
 
 export default {
   leer,
-  anfang: () => structuredClone(BEISPIELE[0].stand),
+  /*[beispiele*/ anfang: () => structuredClone(BEISPIELE[0].stand), /*]*/
   bild: (s) => (s.bereich === 'grammatik' ? `<pre>${s.grammatik.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>` : s.bereich === 'regex' ? `<pre>${(s.regex || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>` : automatBild(s.automat)),
-  pruefe: (s, spec) => M.pruefe(s, spec),
+  /*[pruefen*/ pruefe: (s, spec) => M.pruefe(s, spec), /*]*/
   mount,
 };
 
@@ -22,19 +22,20 @@ function mount(el, ctx) {
   const geaendert = () => ctx.geaendert();
   const app = h('div', { class: 'app automaten' });
   el.append(app);
-  const tabs = Object.entries({ automat: 'Automat', grammatik: 'Grammatik', regex: 'Regulärer Ausdruck' }).map(([k, t]) => h('button', { type: 'button', role: 'tab', 'data-b': k, onclick: () => { s.bereich = k; geaendert(); zeigeBereich(); } }, t));
+  const tabs = Object.entries({ automat: 'Automat', /*[a-gram*/ grammatik: 'Grammatik', /*]*/ /*[a-regex*/ regex: 'Regulärer Ausdruck' /*]*/ }).map(([k, t]) => h('button', { type: 'button', role: 'tab', 'data-b': k, onclick: () => { s.bereich = k; geaendert(); zeigeBereich(); } }, t));
   const datei = knopf('oeffnen', 'Datei', () => menue(datei, [
-    { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b.titel, () => { uebernimm(structuredClone({ ...s, ...b.stand })); }]), '-',
-    ['oeffnen', 'Öffnen, auch von FLACI', ctx.dateiOeffnen], ['laden', 'Speichern', ctx.dateiSpeichern],
+    /*[beispiele*/ { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b.titel, () => { uebernimm(structuredClone({ ...s, ...b.stand })); }]), '-', /*]*/
+    /*[oeffnen*/ ['oeffnen', 'Öffnen, auch von FLACI', ctx.dateiOeffnen], /*]*/ ['laden', 'Speichern', ctx.dateiSpeichern],
   ]), { klasse: 'still weit' });
   app.append(h('div', { class: 'reiter', role: 'tablist' }, tabs, datei));
   const bereich = h('div', { class: 'app', style: 'flex:1;height:auto' });
   app.append(bereich);
   function uebernimm(neu) { s = neu; wahl = {}; geaendert(); zeigeBereich(); hist.merke(); passe(); }
   function zeigeBereich() {
+    if (!tabs.some((t) => t.dataset.b === s.bereich)) s.bereich = 'automat';
     for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.b === s.bereich));
     halt();
-    bereich.replaceChildren(...{ automat: () => automatTeile, grammatik: grammatikTeile, regex: regexTeile }[s.bereich]());
+    bereich.replaceChildren(...{ automat: () => automatTeile, /*[a-gram*/ grammatik: grammatikTeile, /*]*/ /*[a-regex*/ regex: regexTeile /*]*/ }[s.bereich]());
     if (s.bereich === 'automat') { typwahl.value = s.automat.typ; wort.value = s.automat.wort ?? ''; zeichne(); }
   }
 
@@ -47,13 +48,13 @@ function mount(el, ctx) {
   const wkz = [['zeiger', 'Auswählen und verschieben'], ['plus', 'Zustand setzen'], ['kabel', 'Übergang ziehen']].map(([k, t]) => knopf(k, t, () => setzeWerkzeug(k), { nurSymbol: true, 'aria-pressed': 'false' }));
   const setzeWerkzeug = (k) => { werkzeug = k; wkz.forEach((b, i) => b.setAttribute('aria-pressed', String(['zeiger', 'plus', 'kabel'][i] === k))); svg.style.cursor = k === 'plus' ? 'copy' : k === 'kabel' ? 'crosshair' : 'default'; };
   const undo = knopf('undo', 'Rückgängig', () => hist.undo(), { nurSymbol: true }), redo = knopf('redo', 'Wiederholen', () => hist.redo(), { nurSymbol: true });
-  const wandel = knopf(null, 'Umwandeln', () => menue(wandel, wandlungen()));
+  const wandel = knopf(null, /*[a-wandel*/ true ? 'Umwandeln' : /*]*/ 'Bearbeiten', () => menue(wandel, wandlungen()));
   const auswahl = h('div', { class: 'auswahlleiste', hidden: true });
   const platz = h('div', { class: 'platz' }, svg);
   const leerInfo = h('div', { class: 'leerhinweis' }, h('p', {}, 'Tippe doppelt auf die Fläche, um einen Zustand zu setzen. Einen Übergang ziehst du am blauen Pfeil eines ausgewählten Zustands.'));
   platz.append(leerInfo, auswahl); // über der Zeichnung, damit sie beim Auswählen nicht springt
   const unten = h('div', { class: 'unten' });
-  const automatTeile = [h('div', { class: 'leiste' }, typwahl, h('hr'), wkz, h('hr'), undo, redo, knopf('einpassen', 'Alles zeigen', () => passe(), { nurSymbol: true }), h('hr'), wandel, knopf('tabelle', 'Tabelle', zeigeTabelle, { klasse: 'still' })), platz, unten];
+  const automatTeile = [h('div', { class: 'leiste' }, typwahl, h('hr'), wkz, h('hr'), undo, redo, knopf('einpassen', 'Alles zeigen', () => passe(), { nurSymbol: true }), h('hr'), wandel, /*[a-tab*/ knopf('tabelle', 'Tabelle', zeigeTabelle, { klasse: 'still' }) /*]*/), platz, unten];
   const hist = schritteVerlauf(() => s.automat, (a) => { s.automat = a; wahl = {}; halt(); geaendert(); typwahl.value = a.typ; zeichne(); }, (v) => { undo.disabled = !v.kannUndo; redo.disabled = !v.kannRedo; });
   const passe = () => requestAnimationFrame(() => f.passe(kasten(A())));
 
@@ -137,12 +138,12 @@ function mount(el, ctx) {
   });
 
   // ---------------------------------------------------------------- Simulation
-  const wort = h('input', { type: 'text', class: 'schmal mono', id: 'a-wort', placeholder: 'leeres Wort', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', oninput: () => { A().wort = wort.value; halt(); geaendert(); }, onkeydown: (e) => { if (e.key === 'Enter') spring(Infinity); } });
-  const kn = { anfang: knopf('anfang', 'Zum Anfang', () => { starte(); if (lauf) { lauf.i = 0; zeichne(); } }, { nurSymbol: true }), zurueck: knopf('zurueck', 'Schritt zurück', () => spring(-1), { nurSymbol: true }), play: knopf('play', 'Abspielen', spiele, { klasse: 'haupt' }), vor: knopf('vor', 'Schritt vor', () => spring(1), { nurSymbol: true }) };
+  const wort = h('input', { type: 'text', class: 'schmal mono', id: 'a-wort', placeholder: 'leeres Wort', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', oninput: () => { A().wort = wort.value; halt(); geaendert(); }, onkeydown: (e) => { /*[a-sim*/ if (e.key === 'Enter') spring(Infinity); /*]*/ } });
+  /*[a-sim*/ const kn = { anfang: knopf('anfang', 'Zum Anfang', () => { starte(); if (lauf) { lauf.i = 0; zeichne(); } }, { nurSymbol: true }), zurueck: knopf('zurueck', 'Schritt zurück', () => spring(-1), { nurSymbol: true }), play: knopf('play', 'Abspielen', spiele, { klasse: 'haupt' }), vor: knopf('vor', 'Schritt vor', () => spring(1), { nurSymbol: true }) }; /*]*/
   const laufAus = h('div', { class: 'simu' }), problem = h('ul', { class: 'liste-meldung' });
-  unten.append(h('div', { class: 'zeile' }, h('label', { class: 'zeile', style: 'font-weight:600;font-size:14px;flex-wrap:nowrap' }, 'Wort', wort), kn.anfang, kn.zurueck, kn.play, kn.vor, knopf('liste', 'Viele Wörter', vieleWoerter, { klasse: 'still' })), laufAus, problem);
-  function halt() { clearInterval(takt); takt = null; lauf = null; kn.play.lastChild.textContent = 'Abspielen'; if (s.bereich === 'automat') { const st = svg.innerHTML && A(); if (st) { svg.innerHTML = inhalt(A(), { wahl }); zeichneLauf(); } } }
-  function starte() { if (lauf) return true; if (!A().zustaende.length) { melde('Zeichne zuerst einen Automaten.'); return false; } lauf = { erg: M.simuliere(A(), wort.value), i: 0 }; if (!lauf.erg.schritte.length) { melde(lauf.erg.grund, 'schlecht'); lauf = null; return false; } return true; }
+  unten.append(/*[a-sim*/ h('div', { class: 'zeile' }, h('label', { class: 'zeile', style: 'font-weight:600;font-size:14px;flex-wrap:nowrap' }, 'Wort', wort), kn.anfang, kn.zurueck, kn.play, kn.vor, knopf('liste', 'Viele Wörter', vieleWoerter, { klasse: 'still' })), /*]*/ laufAus, problem);
+  function halt() { clearInterval(takt); takt = null; lauf = null; /*[a-sim*/ kn.play.lastChild.textContent = 'Abspielen'; /*]*/ if (s.bereich === 'automat') { const st = svg.innerHTML && A(); if (st) { svg.innerHTML = inhalt(A(), { wahl }); zeichneLauf(); } } }
+  /*[a-sim*/ function starte() { if (lauf) return true; if (!A().zustaende.length) { melde('Zeichne zuerst einen Automaten.'); return false; } lauf = { erg: M.simuliere(A(), wort.value), i: 0 }; if (!lauf.erg.schritte.length) { melde(lauf.erg.grund, 'schlecht'); lauf = null; return false; } return true; }
   function spring(d) { clearInterval(takt); takt = null; kn.play.lastChild.textContent = 'Abspielen'; if (!lauf) { if (!starte()) return; if (d === 1) { zeichne(); return; } } lauf.i = Math.max(0, Math.min(lauf.erg.schritte.length - 1, lauf.i + d)); zeichne(); }
   function spiele() {
     if (takt) { clearInterval(takt); takt = null; kn.play.lastChild.textContent = 'Abspielen'; return; }
@@ -151,10 +152,10 @@ function mount(el, ctx) {
     zeichne();
     kn.play.lastChild.textContent = 'Anhalten';
     takt = setInterval(() => { if (!lauf || lauf.i >= lauf.erg.schritte.length - 1) { clearInterval(takt); takt = null; kn.play.lastChild.textContent = 'Abspielen'; return; } lauf.i++; zeichne(); }, lauf.erg.schritte.length > 40 ? 180 : 650);
-  }
+  } /*]*/
   function zeichneLauf() {
     const a = A();
-    problem.replaceChildren(...M.pruefeAufbau(a).slice(0, 4).map((x) => h('li', { class: x.art === 'fehler' ? 'achtung' : '' }, x.text)));
+    /*[a-hinweise*/ problem.replaceChildren(...M.pruefeAufbau(a).slice(0, 4).map((x) => h('li', { class: x.art === 'fehler' ? 'achtung' : '' }, x.text))); /*]*/
     problem.style.marginTop = problem.children.length ? '8px' : '0';
     if (!lauf) { laufAus.replaceChildren(); return; }
     const { erg, i } = lauf, st = erg.schritte[i], w = [...(a.wort ?? '')], ende = i === erg.schritte.length - 1;
@@ -164,16 +165,16 @@ function mount(el, ctx) {
       h('span', {}, `Schritt ${i} von ${erg.schritte.length - 1}`), ende ? h('span', { class: 'urteil ' + (erg.ok ? 'gut' : 'schlecht') }, `${['MEALY', 'MOORE'].includes(a.typ) && erg.ok ? '' : erg.ok ? 'Akzeptiert. ' : 'Abgelehnt. '}${erg.grund}`) : '');
     laufAus.querySelector('.hier')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
-  function vieleWoerter() {
+  /*[a-sim*/ function vieleWoerter() {
     const t = h('textarea', { rows: 8, class: 'mono', id: 'a-worte', placeholder: 'ab\naab\nε', autocapitalize: 'off', spellcheck: 'false', value: s.worte ?? '', oninput: rechne }), aus = h('div', { class: 'rollt' });
     function rechne() { s.worte = t.value; geaendert(); const l = t.value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 200); aus.replaceChildren(l.length ? h('table', { class: 'tab' }, h('tbody', {}, l.map((w) => { const r = M.simuliere(A(), w === 'ε' ? '' : w); return h('tr', {}, h('td', { class: 'links mono' }, w), h('td', { class: 'links' }, h('span', { class: 'urteil ' + (r.ok ? 'gut' : 'schlecht') }, r.ausgabe !== undefined ? `Ausgabe ${r.ausgabe || 'ε'}` : r.ok ? 'akzeptiert' : 'abgelehnt'))); }))) : ''); }
     rechne();
     dialog('Viele Wörter testen', h('div', { class: 'spalten', style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px' }, h('label', { class: 'feld' }, 'Ein Wort je Zeile', t), aus), [['ok', 'Fertig']], { breit: true });
-  }
+  } /*]*/
 
   // ---------------------------------------------------------------- Tabelle und Umwandlungen
   function tabelleEl(kopf, zeilen) { return h('div', { class: 'rollt' }, h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, kopf.map((k) => h('th', {}, k)))), h('tbody', {}, zeilen.map((z) => h('tr', {}, z.map((x) => h('td', {}, x))))))); }
-  function zeigeTabelle() {
+  /*[a-tab*/ function zeigeTabelle() {
     const a = A(), u = M.uebergaenge(a);
     if (!a.zustaende.length) { melde('Es gibt noch keinen Automaten.'); return; }
     const n = (z) => (z.start ? '→ ' : '') + z.name + (z.end ? ' *' : '');
@@ -181,65 +182,66 @@ function mount(el, ctx) {
     if (['DEA', 'NEA', 'MOORE', 'MEALY'].includes(a.typ)) { const al = M.alphabet(a); if (u.some((x) => x.l === '')) al.push(''); inh = tabelleEl(['Zustand', ...al.map((c) => c || 'ε'), ...(a.typ === 'MOORE' ? ['Ausgabe'] : [])], a.zustaende.map((z) => [n(z), ...al.map((c) => { const zi = u.filter((x) => x.von === z.id && x.l === c); const l = zi.map((x) => M.nameVon(a, x.nach) + (a.typ === 'MEALY' ? ' / ' + (x.aus || 'ε') : '')); return a.typ === 'NEA' ? (l.length ? `{${l.join(', ')}}` : '∅') : l.join(', ') || '–'; }), ...(a.typ === 'MOORE' ? [z.aus || 'ε'] : [])])); } else if (a.typ === 'TM') inh = tabelleEl(['Zustand', 'liest', 'schreibt', 'Richtung', 'neuer Zustand'], u.map((x) => [n(a.zustaende.find((z) => z.id === x.von)), x.l, x.s, x.r, M.nameVon(a, x.nach)]));
     else inh = tabelleEl(['Zustand', 'Eingabe', 'Kellerspitze', 'neuer Zustand', 'neue Spitze'], u.map((x) => [n(a.zustaende.find((z) => z.id === x.von)), x.l || 'ε', x.k || 'ε', M.nameVon(a, x.nach), x.s || 'ε']));
     dialog('Übergangstabelle', h('div', {}, inh, h('p', { class: 'hilfe', style: 'margin-top:10px' }, '→ Startzustand, * Endzustand')), [['ok', 'Fertig']], { breit: true });
-  }
+  } /*]*/
   const ersetze = (a, text) => { s.automat = { ...leerAutomat(), ...a, wort: A().wort ?? '' }; wahl = {}; typwahl.value = a.typ; halt(); fertig(); passe(); if (text) melde(text, '', ['Rückgängig', () => hist.undo()]); };
   function wandlungen() {
-    const a = A(), ea = a.typ === 'DEA' || a.typ === 'NEA', ok = ea && M.startVon(a) && a.zustaende.length, sperre = { disabled: !ok }, bau = (f) => () => { if (M.pruefeAufbau(a).some((x) => x.art === 'fehler')) { melde('Behebe zuerst die Fehler, die unten stehen.', 'schlecht'); return; } try { f(); } catch (e) { melde(e.message, 'schlecht'); } };
+    const a = A();
+    /*[a-wandel*/ const ea = a.typ === 'DEA' || a.typ === 'NEA', ok = ea && M.startVon(a) && a.zustaende.length, sperre = { disabled: !ok }, bau = (f) => () => { if (M.pruefeAufbau(a).some((x) => x.art === 'fehler')) { melde('Behebe zuerst die Fehler, die unten stehen.', 'schlecht'); return; } try { f(); } catch (e) { melde(e.message, 'schlecht'); } }; /*]*/
     return [
-      { titel: 'Endlicher Automat' },
+      /*[a-wandel*/ { titel: 'Endlicher Automat' },
       [null, 'NEA in DEA umwandeln', bau(async () => { const r = M.neaZuDea(a); ersetze(r.automat); await dialog('Potenzmengenkonstruktion', h('div', {}, h('p', {}, 'Jeder Zustand des DEA steht für die Menge der Zustände, in denen der NEA gleichzeitig sein kann.'), tabelleEl(['Zustand', ...r.alphabet], r.tabelle.map((z) => [(z.start ? '→ ' : '') + z.name + (z.end ? ' *' : ''), ...r.alphabet.map((c) => z.ziele[c])]))), [['ok', 'Fertig']], { breit: true }); }), sperre],
       [null, 'Minimieren', bau(() => { const r = M.minimiere(a); ersetze(r.automat, r.zusammen.length ? `Zusammengelegt: ${r.zusammen.map((g) => g.join(' und ')).join('; ')}.` : 'Es gibt keine gleichwertigen Zustände, der Automat war schon minimal.'); }), sperre],
       [null, 'Vervollständigen (Fangzustand)', bau(() => { const r = M.vervollstaendige(a); if (r.ergaenzt) ersetze(r.automat, `${r.ergaenzt} Übergänge ergänzt.`); else melde('Der Automat ist schon vollständig.'); }), sperre],
       [null, 'ε-Übergänge entfernen', bau(() => ersetze(M.ohneEps(a), 'ε-Übergänge entfernt.')), sperre],
-      [null, 'In regulären Ausdruck', bau(() => { s.regex = M.zuRegex(a); s.bereich = 'regex'; geaendert(); zeigeBereich(); }), sperre],
-      [null, 'In Grammatik', bau(() => { const r = M.automatZuGrammatik(a); s.grammatik = r.text; s.bereich = 'grammatik'; geaendert(); zeigeBereich(); melde(r.zuordnung.join(', ')); }), sperre],
-      [null, 'Mit regulärem Ausdruck vergleichen', bau(async () => { const r = await eingabe('Vergleichen', 'Regulärer Ausdruck', s.regex); if (r === null) return; vergleiche(r); }), sperre], '-',
+      /*[a-regex*/ [null, 'In regulären Ausdruck', bau(() => { s.regex = M.zuRegex(a); s.bereich = 'regex'; geaendert(); zeigeBereich(); }), sperre], /*]*/
+      /*[a-gram*/ [null, 'In Grammatik', bau(() => { const r = M.automatZuGrammatik(a); s.grammatik = r.text; s.bereich = 'grammatik'; geaendert(); zeigeBereich(); melde(r.zuordnung.join(', ')); }), sperre], /*]*/
+      [null, 'Mit regulärem Ausdruck vergleichen', bau(async () => { const r = await eingabe('Vergleichen', 'Regulärer Ausdruck', s.regex); if (r === null) return; vergleiche(r); }), sperre], '-', /*]*/
       ['einpassen', 'Zustände neu anordnen', () => { M.anordnen(a); fertig(); passe(); }], ['weg', 'Alles löschen', () => ersetze({ ...leerAutomat(), typ: a.typ }, 'Gelöscht.')],
     ];
   }
-  function vergleiche(r) { try { const v = M.vergleiche(A(), M.regexZuNea(r)); dialog(v.gleich ? 'Gleichwertig' : 'Nicht gleichwertig', v.gleich ? 'Automat und Ausdruck beschreiben dieselbe Sprache.' : `Das kürzeste Wort mit einem Unterschied ist ${M.zeigeWort(v.wort)}: Der Automat ${v.a ? 'akzeptiert' : 'verwirft'} es, der Ausdruck ${v.b ? 'enthält' : 'enthält'} es ${v.b ? '' : 'nicht'}.`.replace(' .', '.')); } catch (e) { melde(e.message, 'schlecht'); } }
+  /*[a-wandel*/ function vergleiche(r) { try { const v = M.vergleiche(A(), M.regexZuNea(r)); dialog(v.gleich ? 'Gleichwertig' : 'Nicht gleichwertig', v.gleich ? 'Automat und Ausdruck beschreiben dieselbe Sprache.' : `Das kürzeste Wort mit einem Unterschied ist ${M.zeigeWort(v.wort)}: Der Automat ${v.a ? 'akzeptiert' : 'verwirft'} es, der Ausdruck ${v.b ? 'enthält' : 'enthält'} es ${v.b ? '' : 'nicht'}.`.replace(' .', '.')); } catch (e) { melde(e.message, 'schlecht'); } } /*]*/
 
   // ================================================================ Grammatik
-  function grammatikTeile() {
+  /*[a-gram*/ function grammatikTeile() {
     const t = h('textarea', { class: 'mono', rows: 9, id: 'g-text', value: s.grammatik, placeholder: 'S -> aSb | ε', spellcheck: 'false', autocapitalize: 'off', 'aria-label': 'Regeln', oninput: () => { s.grammatik = t.value; geaendert(); spaeter(); } });
     const w = h('input', { type: 'text', class: 'mono', id: 'g-wort', value: s.gwort, placeholder: 'leeres Wort', spellcheck: 'false', autocapitalize: 'off', oninput: () => { s.gwort = w.value; geaendert(); spaeter(); } });
     const art = h('div'), meld = h('ul', { class: 'liste-meldung', style: 'margin:10px 0' }), beisp = h('div', { class: 'worte' }), beispKopf = h('h3', {}, 'Die kürzesten Wörter der Sprache'), abl = h('div'), mehr = h('div');
-    const mach = (f) => () => { try { f(M.lieseGrammatik(s.grammatik)); } catch (e) { melde(e.message, 'schlecht'); } };
-    const zumAutomaten = (a) => { s.bereich = 'automat'; zeigeBereich(); ersetze(a, 'Automat erzeugt.'); };
+    /*[a-wandel*/ const mach = (f) => () => { try { f(M.lieseGrammatik(s.grammatik)); } catch (e) { melde(e.message, 'schlecht'); } }; /*]*/
+    /*[a-wandel*/ const zumAutomaten = (a) => { s.bereich = 'automat'; zeigeBereich(); ersetze(a, 'Automat erzeugt.'); }; /*]*/
     function rechne() {
       const g = M.lieseGrammatik(s.grammatik), c = g.fehler.some((x) => !x.hinweis) ? null : M.chomsky(g);
       meld.replaceChildren(...g.fehler.map((x) => h('li', { class: x.hinweis ? '' : 'achtung' }, x.text)));
       if (!c) { art.replaceChildren(h('p', { class: 'hilfe' }, 'Schreibe Regeln auf, zum Beispiel S -> aSb | ab. Großbuchstaben und <Namen> sind Nichtterminale, das erste ist das Startsymbol.')); beisp.replaceChildren(); beispKopf.hidden = true; abl.replaceChildren(); return; }
-      art.replaceChildren(h('div', { class: 'typ' }, h('b', {}, c.typ), h('div', {}, h('strong', {}, `Typ ${c.typ}, ${c.name}`), c.grund)));
-      const l = M.beispielwoerter(g); beispKopf.hidden = false;
+      /*[a-typ*/ art.replaceChildren(h('div', { class: 'typ' }, h('b', {}, c.typ), h('div', {}, h('strong', {}, `Typ ${c.typ}, ${c.name}`), c.grund))); /*]*/
+      /*[a-ableiten*/ const l = M.beispielwoerter(g); beispKopf.hidden = false;
       beisp.replaceChildren(...(l.length ? l.map((x) => h('span', {}, x || 'ε')) : [h('span', {}, 'keine kurzen Wörter gefunden')]));
       const typ2 = c.typ >= 2, b = typ2 ? M.ableitungsbaum(g, s.gwort) : null, folge = typ2 ? b && M.linksableitung(b) : M.suche(g, s.gwort);
       abl.replaceChildren(h('p', {}, h('span', { class: 'urteil ' + (folge ? 'gut' : 'schlecht') }, folge ? `${M.zeigeWort(s.gwort)} gehört zur Sprache` : folge === undefined ? 'Zu viele Möglichkeiten, Suche abgebrochen' : `${M.zeigeWort(s.gwort)} gehört nicht zur Sprache`)),
-        folge ? h('div', { class: 'ableitung' }, folge.map((form, i) => [i ? ' ' : '', h('span', {}, i ? '⇒ ' : '', form.map((x) => (x.nt ? h('b', {}, x.s) : x.s)))])) : '', b ? h('div', { class: 'baum rollt', html: baumBild(b) }) : '');
+        folge ? h('div', { class: 'ableitung' }, folge.map((form, i) => [i ? ' ' : '', h('span', {}, i ? '⇒ ' : '', form.map((x) => (x.nt ? h('b', {}, x.s) : x.s)))])) : '', b ? h('div', { class: 'baum rollt', html: baumBild(b) }) : ''); /*]*/
     }
     const spaeter = verzoegert(rechne, 180);
     setTimeout(rechne);
     return [h('div', { class: 'blatt' }, h('div', { class: 'spalten' },
-      h('div', {}, h('h3', {}, 'Regeln'), t, meld, art, h('h3', {}, 'Umwandeln'), h('div', { class: 'knopfreihe' }, knopf(null, 'In NEA (Typ 3)', mach((g) => zumAutomaten(M.grammatikZuNea(g)))), knopf(null, 'In Kellerautomat', mach((g) => zumAutomaten(M.grammatikZuKeller(g)))), knopf(null, 'Chomsky-Normalform', mach((g) => { const r = M.cnf(g); mehr.replaceChildren(...(r.schritte.length ? r.schritte : [{ titel: 'Die Grammatik ist schon in Normalform', text: r.text }]).map((x, i) => h('div', {}, h('h3', {}, r.schritte.length ? `${i + 1}. ${x.titel}` : x.titel), h('pre', { class: 'formel' }, x.text)))); mehr.scrollIntoView({ block: 'nearest' }); }))), mehr),
-      h('div', {}, h('h3', {}, 'Wort ableiten'), w, abl, beispKopf, beisp)))];
-  }
+      h('div', {}, h('h3', {}, 'Regeln'), t, meld, art, /*[a-wandel*/ h('h3', {}, 'Umwandeln'), h('div', { class: 'knopfreihe' }, knopf(null, 'In NEA (Typ 3)', mach((g) => zumAutomaten(M.grammatikZuNea(g)))), knopf(null, 'In Kellerautomat', mach((g) => zumAutomaten(M.grammatikZuKeller(g)))), knopf(null, 'Chomsky-Normalform', mach((g) => { const r = M.cnf(g); mehr.replaceChildren(...(r.schritte.length ? r.schritte : [{ titel: 'Die Grammatik ist schon in Normalform', text: r.text }]).map((x, i) => h('div', {}, h('h3', {}, r.schritte.length ? `${i + 1}. ${x.titel}` : x.titel), h('pre', { class: 'formel' }, x.text)))); mehr.scrollIntoView({ block: 'nearest' }); }))), /*]*/ mehr),
+      /*[a-ableiten*/ h('div', {}, h('h3', {}, 'Wort ableiten'), w, abl, beispKopf, beisp) /*]*/))];
+  } /*]*/
 
   // ================================================================ Regulärer Ausdruck
-  function regexTeile() {
+  /*[a-regex*/ function regexTeile() {
     const r = h('input', { type: 'text', class: 'mono', id: 'r-text', value: s.regex, placeholder: '(a|b)*abb', spellcheck: 'false', autocapitalize: 'off', 'aria-label': 'Regulärer Ausdruck', oninput: () => { s.regex = r.value; geaendert(); rechne(); } });
     const w = h('textarea', { class: 'mono', rows: 6, id: 'r-worte', value: s.rworte, placeholder: 'abb\naabb\nab', spellcheck: 'false', autocapitalize: 'off', oninput: () => { s.rworte = w.value; geaendert(); rechne(); } });
     const meld = h('div', { style: 'margin:10px 0' }), aus = h('div', { class: 'worte' }), bsp = h('div', { class: 'worte' }), bspTeil = h('div', { style: 'margin-bottom:26px', hidden: true }, h('h3', {}, 'Die kürzesten passenden Wörter'), bsp);
-    const zumAutomaten = (o) => () => { try { const a = M.regexZuNea(s.regex, o); s.bereich = 'automat'; zeigeBereich(); ersetze(a, 'Automat erzeugt.'); } catch (e) { melde(e.message, 'schlecht'); } };
+    /*[a-wandel*/ const zumAutomaten = (o) => () => { try { const a = M.regexZuNea(s.regex, o); s.bereich = 'automat'; zeigeBereich(); ersetze(a, 'Automat erzeugt.'); } catch (e) { melde(e.message, 'schlecht'); } }; /*]*/
     function rechne() {
       let n; bspTeil.hidden = true;
       try { n = M.regexZuNea(s.regex); meld.replaceChildren(); } catch (e) { meld.replaceChildren(h('span', { class: 'urteil schlecht' }, e.message)); aus.replaceChildren(); bsp.replaceChildren(); return; }
-      aus.replaceChildren(...s.rworte.split('\n').map((x) => x.trim()).filter(Boolean).map((x) => { const ok = M.akzeptiert(n, x === 'ε' ? '' : x); return h('span', { class: ok ? 'gut' : 'schlecht' }, `${x} ${ok ? 'passt' : 'passt nicht'}`); }));
-      bsp.replaceChildren(...M.beispielwoerter(M.lieseGrammatik(M.automatZuGrammatik(M.minimiere(n).automat).text)).map((x) => h('span', {}, x || 'ε'))); bspTeil.hidden = !s.regex.trim() || !bsp.childElementCount;
+      /*[a-sim*/ aus.replaceChildren(...s.rworte.split('\n').map((x) => x.trim()).filter(Boolean).map((x) => { const ok = M.akzeptiert(n, x === 'ε' ? '' : x); return h('span', { class: ok ? 'gut' : 'schlecht' }, `${x} ${ok ? 'passt' : 'passt nicht'}`); })); /*]*/
+      /*[a-ableiten*/ bsp.replaceChildren(...M.beispielwoerter(M.lieseGrammatik(M.automatZuGrammatik(M.minimiere(n).automat).text)).map((x) => h('span', {}, x || 'ε'))); bspTeil.hidden = !s.regex.trim() || !bsp.childElementCount; /*]*/
     }
     setTimeout(rechne);
-    return [h('div', { class: 'blatt' }, h('h3', {}, 'Ausdruck'), r, meld, h('div', { class: 'knopfreihe' }, knopf(null, 'In NEA nach Thompson', zumAutomaten({})), knopf(null, 'In kompakten NEA', zumAutomaten({ kompakt: true })), knopf(null, 'Mit dem Automaten vergleichen', () => (M.startVon(A()) && ['DEA', 'NEA'].includes(A().typ) ? vergleiche(s.regex) : melde('Dafür brauchst du im Bereich „Automat“ einen DEA oder NEA.')))),
-      h('div', { class: 'spalten' }, h('div', {}, h('h3', {}, 'Wörter testen'), w, h('div', { style: 'height:10px' }), aus), h('div', {}, bspTeil, h('h3', { style: 'margin-top:0' }, 'Schreibweise'), h('table', { class: 'tab' }, h('tbody', {}, [['a|b', 'a oder b'], ['a*', 'beliebig oft, auch gar nicht'], ['a+', 'mindestens einmal'], ['a?', 'einmal oder gar nicht'], ['[a-c]', 'eines der Zeichen a bis c'], ['(ab)*', 'Klammern fassen zusammen'], ['\\*', 'das Zeichen * selbst']].map(([a, b]) => h('tr', {}, h('td', { class: 'mono' }, a), h('td', { class: 'links' }, b))))))))];
-  }
+    return [h('div', { class: 'blatt' }, h('h3', {}, 'Ausdruck'), r, meld, /*[a-wandel*/ h('div', { class: 'knopfreihe' }, knopf(null, 'In NEA nach Thompson', zumAutomaten({})), knopf(null, 'In kompakten NEA', zumAutomaten({ kompakt: true })), knopf(null, 'Mit dem Automaten vergleichen', () => (M.startVon(A()) && ['DEA', 'NEA'].includes(A().typ) ? vergleiche(s.regex) : melde('Dafür brauchst du im Bereich „Automat“ einen DEA oder NEA.')))), /*]*/
+      h('div', { class: 'spalten' }, /*[a-sim*/ h('div', {}, h('h3', {}, 'Wörter testen'), w, h('div', { style: 'height:10px' }), aus), /*]*/ h('div', {}, bspTeil, h('h3', { style: 'margin-top:0' }, 'Schreibweise'), h('table', { class: 'tab' }, h('tbody', {}, [['a|b', 'a oder b'], ['a*', 'beliebig oft, auch gar nicht'], ['a+', 'mindestens einmal'], ['a?', 'einmal oder gar nicht'], ['[a-c]', 'eines der Zeichen a bis c'], ['(ab)*', 'Klammern fassen zusammen'], ['\\*', 'das Zeichen * selbst']].map(([a, b]) => h('tr', {}, h('td', { class: 'mono' }, a), h('td', { class: 'links' }, b))))))))];
+  } /*]*/
 
   setzeWerkzeug('zeiger');
   return {

@@ -5,7 +5,7 @@
 //   pruefen <app>           Zeilen „schlüssel: wert“, die der App-Stand erfüllen muss.
 //   antwort                 Textfeld, in das man beim Lesen direkt schreiben kann.
 //   tipp <Titel>, loesung   aufklappbar
-import { h, knopf, schalterreihe, sym, esc, liesAngaben, melde, menue, dateiname, speichereDatei, frage, verzoegert, eingabe } from './kern.js';
+import { h, knopf, schalterreihe, sym, esc, liesAngaben, melde, menue, dateiname, speichereDatei, frage, verzoegert, eingabe, mehrzeilig } from './kern.js';
 import { APPS, ladeApp } from './apps.js';
 import * as E from '../vendor/editor.js';
 
@@ -90,14 +90,14 @@ export function macheDoku(el, dok, modus, ctx) {
     melde('Eingefügt.');
   };
   const T = { nurSymbol: true };
-  const bloecke = knopf('plus', 'Block', () => menue(bloecke, [['code', 'Programmcode', () => block('```python\n\n```', 10)], ['tabelle', 'Tabelle', () => block('| Spalte | Spalte |\n|---|---|\n|  |  |', 2, 6)], ['stift', 'Antwortfeld', () => block('```antwort\n\n```', 11)], ['frage', 'Aufklappbarer Tipp', () => block('```tipp Tipp\nText\n```', 13, 4)], ['kasten', 'Prüfung für die App', () => block(`\`\`\`pruefen ${ctx.app()}\n${{ automaten: 'typ: DEA\nakzeptiert: ab, aab\nabgelehnt: ε, ba', netz: 'ping: PC 1 -> PC 2', logik: 'formel: f = A ∧ B', python: 'ausgabe: Hallo' }[ctx.app()]}\n\`\`\``)]]), { klasse: 'still', titel: 'Block einfügen' });
+  const bloecke = knopf('plus', 'Block', () => menue(bloecke, [['code', 'Programmcode', () => block('```python\n\n```', 10)], ['tabelle', 'Tabelle', () => block('| Spalte | Spalte |\n|---|---|\n|  |  |', 2, 6)], ['stift', 'Antwortfeld', () => block('```antwort\n\n```', 11)], ['frage', 'Aufklappbarer Tipp', () => block('```tipp Tipp\nText\n```', 13, 4)], /*[pruefen*/ ['kasten', 'Prüfung für die App', () => block(`\`\`\`pruefen ${ctx.app()}\n${{ automaten: 'typ: DEA\nakzeptiert: ab, aab\nabgelehnt: ε, ba', netz: 'ping: PC 1 -> PC 2', logik: 'formel: f = A ∧ B', python: 'ausgabe: Hallo' }[ctx.app()]}\n\`\`\``)] /*]*/]), { klasse: 'still', titel: 'Block einfügen' });
   werk.append(knopf('text', 'Überschrift', () => praefix('## ', /^#+ /), T), knopf('fett', 'Fett (Strg+B)', () => umfasse('**', 'fett'), T), knopf('liste', 'Liste', () => praefix('- ', /^[-*] (?!\[)/), T), knopf('liste1', 'Nummerierte Liste', () => praefix((i) => `${i + 1}. `, /^\d+\. /), T), knopf('kasten', 'Kästchen zum Abhaken', () => praefix('- [ ] ', /^[-*] \[.\] /), T), bloecke, knopf('anlegen', 'App-Stand einfügen', standEinfuegen, { klasse: 'still', titel: 'Den jetzigen Stand der App in das Dokument legen' }));
 
   function schreiben() {
     flaeche.replaceChildren();
     sicht = new E.EditorView({
       parent: flaeche,
-      state: E.EditorState.create({ doc: text, extensions: [
+      state: E.EditorState.create({ doc: text, extensions: [mehrzeilig(E),
         E.history(), E.drawSelection(), E.EditorView.lineWrapping, E.markdown({ base: E.markdownLanguage, codeLanguages: (n) => (n === 'python' ? E.python().language : null) }), E.syntaxHighlighting(farben), chipFeld(ctx.aufgabe), E.highlightSelectionMatches(),
         E.placeholder('Schreib hier. ## macht eine Überschrift, - eine Liste.'), E.EditorView.contentAttributes.of({ 'aria-label': 'Dokument bearbeiten', spellcheck: 'true' }),
         E.keymap.of([{ key: 'Mod-b', run: () => { umfasse('**', 'fett'); return true; } }, { key: 'Mod-i', run: () => { umfasse('*', 'kursiv'); return true; } }, ...E.searchKeymap, ...E.historyKeymap, ...E.defaultKeymap]),
@@ -122,7 +122,7 @@ export function macheDoku(el, dok, modus, ctx) {
       ladeApp(app).then((m) => { bild.innerHTML = m.bild(stand) ?? ''; }).catch(() => {});
       return h('div', { class: 'karte', 'data-app': app }, bild, h('footer', {}, h('span', {}, name), knopf('nurrechts', 'In der App öffnen', () => ctx.standSetzen(app, stand, name), { klasse: 'haupt' })));
     }
-    if (art === 'pruefen' && APPS[app]) {
+    /*[pruefen*/ if (art === 'pruefen' && APPS[app]) {
       const aus = h('ul', { class: 'liste-meldung', 'aria-live': 'polite' }), spec = liesAngaben(b.text);
       const kn = knopf('haken', 'Prüfen', async () => {
         kn.disabled = true;
@@ -135,9 +135,11 @@ export function macheDoku(el, dok, modus, ctx) {
       }, { klasse: 'haupt' });
       const info = h('span', {}, spec.titel ?? `prüft, was gerade in „${APPS[app].titel}“ steht`);
       return h('div', { class: 'pruefung', 'data-app': app }, h('div', {}, kn, info), aus);
-    }
+    } /*]*/
+    if (art === 'pruefen') return h('span', { hidden: true });
+    if (art === 'app') return h('p', { class: 'hilfe' }, 'Dieser Stand gehört zu einer App, die in dieser Fassung fehlt.');
     const code = h('pre', {}, h('code', {}, b.text.replace(/\n$/, '')));
-    if (art !== 'python') return code;
+    if (art !== 'python' || !APPS.python) return code;
     return h('div', { class: 'codeblock', 'data-app': 'python' }, code, knopf('play', 'Ausprobieren', () => ctx.standSetzen('python', { dateien: { 'main.py': b.text }, offen: 'main.py' }, 'Beispiel aus dem Blatt')));
   }
   function lies(ziel, quelle, zaehler) {

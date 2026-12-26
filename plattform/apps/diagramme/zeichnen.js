@@ -23,7 +23,7 @@ export function blattSvg(b, F, o = {}) {
   if (b.art === 'syntax') return { x: 0, y: 0, ...syntaxSvg(b, F) };
   if (b.art === 'gantt') return ganttPlanSvg(b, F, o);
   if (b.art === 'kanban') return kanbanSvg(b, F, o);
-  if (b.art === 'netzplan' && b.gantt) return { x: 0, y: 0, ...ganttSvg(b, F) };
+  /*[g-zeiten*/ if (b.art === 'netzplan' && b.gantt) return { x: 0, y: 0, ...ganttSvg(b, F) }; /*]*/
   const A = ARTEN[b.art], { knoten, kanten } = bereit(b), W = wege(knoten, kanten, A.linie), wahl = o.wahl ?? new Set(); let s = '';
   const hinten = knoten.filter((n) => FORMEN[n.form].behaelter), vorn = knoten.filter((n) => !FORMEN[n.form].behaelter), g = (n) => `<g data-n="${n.id}">${FORMEN[n.form].svg(n, F)}</g>`;
   s += hinten.map(g).join('');

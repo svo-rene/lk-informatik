@@ -60,7 +60,7 @@ export function rechneNetz(b) {
 }
 /** Knoten eines Blatts mit Maßen und gerechneten Werten, bereit zum Zeichnen. */
 export function bereit(b) {
-  const netz = b.art === 'netzplan' && !b.verdeckt ? rechneNetz(b) : null;
+  const netz = /*[g-zeiten*/ b.art === 'netzplan' && !b.verdeckt ? rechneNetz(b) : /*]*/ null;
   const kn = b.knoten.map((n) => mitMass(netz && n.form === 'paket' ? { ...n, netz: netz.R.get(n.id) } : n));
   const kritisch = (k) => netz?.R.get(k.von)?.kritisch && netz.R.get(k.nach)?.kritisch && netz.R.get(k.von).FE === netz.R.get(k.nach).FA;
   const kanten = b.kanten.map((k) => ({ ...k, ...(k.lose ? { linie: 'gerade' } : {}), ...(kritisch(k) ? { rot: true } : {}) }));
@@ -93,7 +93,7 @@ export function hinweise(b) {
   if (b.art === 'aktivitaet' && K.length > 1) { if (!von('start').length) h('Es fehlt der Startpunkt.'); if (!von('ende').length) h('Es fehlt der Endpunkt.'); for (const n of von('entscheidung')) { const aus = b.kanten.filter((k) => k.von === n.id && !k.lose); if (aus.length > 1 && aus.some((k) => !k.text)) h('An der Entscheidung fehlt eine Bedingung, zum Beispiel [Preis bezahlt].'); } }
   if (b.art === 'zustand' && K.length > 1 && !von('start').length) h('Es fehlt der Startpunkt.');
   if (b.art === 'baum' && K.length) { const w = K.filter((n) => n.form !== 'notiz' && !b.kanten.some((k) => k.nach === n.id && !k.lose)); if (w.length > 1) h(`Es gibt ${w.length} Wurzeln, ein Baum hat genau eine.`); }
-  if (b.art === 'netzplan') { const r = rechneNetz(b); if (r && r.ordnung.length > 1 && !b.verdeckt) o.push({ art: 'info', text: `Projektdauer ${zahl(r.dauer)}, kritischer Pfad ${r.kritisch.map((n) => n.text).join(' → ')}` }); }
+  /*[g-zeiten*/ if (b.art === 'netzplan') { const r = rechneNetz(b); if (r && r.ordnung.length > 1 && !b.verdeckt) o.push({ art: 'info', text: `Projektdauer ${zahl(r.dauer)}, kritischer Pfad ${r.kritisch.map((n) => n.text).join(' → ')}` }); } /*]*/
   return o;
 }
 const zahl = (x) => String(x).replace('.', ',');
@@ -319,7 +319,8 @@ export async function pruefe(s, spec) {
   if (b.art === 'netzplan') { const r = rechneNetz(b), P = r?.ordnung ?? []; for (const z of mz(spec.paket)) { const m = z.match(/^(.+?)\s+([\d,.]+)(?:\s+nach\s+(.+))?$/); const n = P.find((x) => gleich(x.text, m[1])); if (!n) { sag(false, '', `Das Paket ${erster(m[1])} fehlt.`); continue; } const vor = b.kanten.filter((k) => k.nach === n.id).map((k) => knotenVon(b, k.von)).filter((x) => x.form === 'paket'), soll = liste(m[3]); if (Number(n.dauer) !== Number(m[2].replace(',', '.'))) sag(false, '', `${n.text}: Die Dauer stimmt nicht.`); else if (vor.length !== soll.length || !soll.every((x) => vor.some((v) => gleich(v.text, x)))) sag(false, '', `${n.text}: Prüfe die Vorgänger.`); else sag(true, `${n.text} stimmt.`); } if (spec.dauer) sag(r?.dauer === +spec.dauer, `Die Projektdauer beträgt ${r?.dauer}.`, `Die Projektdauer ist ${r?.dauer ?? 0}, erwartet wird etwas anderes.`); if (spec.kritisch) { const l = liste(spec.kritisch), ist = r?.kritisch ?? []; sag(ist.length === l.length && l.every((x) => ist.some((n) => gleich(n.text, x))), `Kritischer Pfad: ${ist.map((n) => n.text).join(' → ')}.`, 'Der kritische Pfad stimmt noch nicht.'); } }
   if (['gantt', 'kanban'].includes(b.art)) pruefePlan(b, spec, { sag, gleich, liste, mz, erster });
   if (['struktogramm', 'pap'].includes(b.art) && (spec.eingabe !== undefined || spec.ausgabe !== undefined || spec.aufruf !== undefined)) {
-    let code; try { code = b.art === 'pap' ? papZuPython(b) : alsPython(b); } catch (e) { return [...out, { ok: false, text: e.message }]; }
+    let code; try { code = /*[g-stpy*/ true ? (b.art === 'pap' ? papZuPython(b) : alsPython(b)) : /*]*/ null; } catch (e) { return [...out, { ok: false, text: e.message }]; }
+    if (code === null) return [...out, { ok: false, text: 'In dieser Fassung lässt sich das nicht prüfen.' }];
     const { pruefe: py } = await import('../python/lauf.js'); const { eingabe, ausgabe, aufruf } = spec, erg = await py({ dateien: { 'main.py': code }, offen: 'main.py' }, { ...(eingabe !== undefined ? { eingabe } : {}), ...(ausgabe !== undefined ? { ausgabe } : {}), ...(aufruf !== undefined ? { aufruf } : {}) }); out.push(...erg);
   }
   if (b.art === 'struktogramm' && spec.enthaelt) { const da = new Set(ausFlach(b.block).map((x) => x.a)), W = { verzweigung: 'wenn', fallunterscheidung: 'fall', kopfgesteuert: 'solange', zaehlschleife: 'zaehl', fussgesteuert: 'bis' }; for (const x of liste(spec.enthaelt)) sag(da.has(W[norm(x)] ?? x), `Es gibt eine ${x}.`, `Verlangt ist eine ${x}.`); }

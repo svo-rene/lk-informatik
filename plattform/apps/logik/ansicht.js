@@ -2,10 +2,10 @@
 import { h, knopf, menue, dialog, melde, verlauf, flaeche, eingabe, frage, ziehbar } from '../../js/kern.js';
 import * as M from './modell.js';
 import { form, pin, draht, teil, schaltung, kasten, schaltungBild, LED } from './zeichnen.js';
-import { BEISPIELE } from './beispiele.js';
+/*[beispiele*/ import { BEISPIELE } from './beispiele.js'; /*]*/
 
 const leer = () => ({ teile: [], draehte: [], module: {}, norm: 'iec' });
-export default { leer, anfang: () => structuredClone(BEISPIELE[0].stand()), bild: (s) => schaltungBild({ ...leer(), ...s }), pruefe: (s, spec) => M.pruefe(s, spec), mount };
+export default { leer, /*[beispiele*/ anfang: () => structuredClone(BEISPIELE[0].stand()), /*]*/ bild: (s) => schaltungBild({ ...leer(), ...s }), /*[pruefen*/ pruefe: (s, spec) => M.pruefe(s, spec), /*]*/ mount };
 
 function mount(el, ctx) {
   let s = leer(), lauf = new M.Lauf(s), wahl = new Set(), feld = null, takt = null, tempo = 1, ablage = null;
@@ -14,8 +14,8 @@ function mount(el, ctx) {
   const f = flaeche(svg, { max: 3 });
   const hist = verlauf(() => s, (n) => { s = n; wahl.clear(); lauf = new M.Lauf(s); ctx.geaendert(); zeichnePalette(); alles(); }, (v) => { undo.disabled = !v.kannUndo; redo.disabled = !v.kannRedo; });
   const datei = knopf('oeffnen', 'Datei', () => menue(datei, [
-    { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b.titel, () => uebernimm({ ...b.stand(), module: { ...s.module, ...(b.stand().module ?? {}) } })]), '-',
-    ['oeffnen', 'Öffnen, auch aus LogicSim', ctx.dateiOeffnen], ['laden', 'Speichern', ctx.dateiSpeichern], '-',
+    /*[beispiele*/ { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b.titel, () => uebernimm({ ...b.stand(), module: { ...s.module, ...(b.stand().module ?? {}) } })]), '-', /*]*/
+    /*[oeffnen*/ ['oeffnen', 'Öffnen, auch aus LogicSim', ctx.dateiOeffnen], /*]*/ ['laden', 'Speichern', ctx.dateiSpeichern], '-',
     [null, s.norm === 'ansi' ? 'Eckige Symbole (IEC)' : 'Runde Symbole (ANSI)', () => { s.norm = s.norm === 'ansi' ? 'iec' : 'ansi'; fertig(); zeichnePalette(); }],
     ['weg', 'Alles löschen', () => { uebernimm({ ...leer(), module: s.module, norm: s.norm }); melde('Gelöscht.', '', ['Rückgängig', () => hist.undo()]); }],
   ]), { klasse: 'still weit' });
@@ -28,7 +28,7 @@ function mount(el, ctx) {
   const info = h('div', { class: 'leerhinweis' }, h('p', {}, 'Zieh Bauteile aus der Leiste hierher und verbinde ihre Anschlüsse. Ein Tipp auf einen Schalter legt ihn um.'));
   platz.append(info, auswahl); // über der Zeichnung, damit sie beim Auswählen nicht springt
   const mitte = h('div', { class: 'mitte mit-feld' }, h('div', { class: 'mitte', style: 'flex:1' }, palette, platz), seite);
-  el.append(h('div', { class: 'app' }, h('div', { class: 'leiste' }, undo, redo, knopf('einpassen', 'Alles zeigen', () => f.passe(kasten(s)), { nurSymbol: true }), taktTeil, h('hr'), tabKn, forKn, knopf('anlegen', 'Baustein', baustein, { klasse: 'still', titel: 'Aus dieser Schaltung einen eigenen Baustein machen' }), datei), mitte));
+  el.append(h('div', { class: 'app' }, h('div', { class: 'leiste' }, undo, redo, knopf('einpassen', 'Alles zeigen', () => f.passe(kasten(s)), { nurSymbol: true }), taktTeil, h('hr'), /*[l-tab*/ tabKn, /*]*/ /*[l-formel|l-bauen*/ forKn, /*]*/ /*[l-baustein*/ knopf('anlegen', 'Baustein', baustein, { klasse: 'still', titel: 'Aus dieser Schaltung einen eigenen Baustein machen' }), /*]*/ datei), mitte));
 
   // ---------------------------------------------------------------- Grundlagen
   function fertig() { lauf.setze(s); hist.merke(); ctx.geaendert(); alles(); }
@@ -143,7 +143,7 @@ function mount(el, ctx) {
   }
 
   // ---------------------------------------------------------------- Eigene Bausteine
-  async function baustein() {
+  /*[l-baustein*/ async function baustein() {
     if (!M.eingabeTeile(s).length || !M.ausgabeTeile(s).length) { melde('Ein Baustein braucht mindestens einen Schalter (Eingang) und eine LED (Ausgang).', 'schlecht'); return; }
     const n = (await eingabe('Eigener Baustein', 'Name', s.offen ?? '', { ok: 'Anlegen', hilfe: 'Schalter werden zu Eingängen, LEDs zu Ausgängen, in der Reihenfolge von oben nach unten. Ihre Namen stehen später am Baustein.' }))?.trim();
     if (!n) return;
@@ -151,9 +151,9 @@ function mount(el, ctx) {
     if (s.module[n] && s.offen !== n && !await frage('Baustein ersetzen?', `„${n}“ gibt es schon.`, 'Ersetzen')) return;
     s.module = { ...s.module, [n]: structuredClone({ teile: s.teile, draehte: s.draehte }) };
     if (await frage('Baustein angelegt', `„${n}“ steht jetzt links unter „Eigene Bausteine“. Mit einer leeren Fläche weitermachen?`, 'Leere Fläche')) uebernimm({ ...leer(), module: s.module, norm: s.norm }); else { fertig(); zeichnePalette(); }
-  }
+  } /*]*/
   async function innen(n) {
-    const w = await dialog(n, h('div', { html: schaltungBild({ ...s.module[n], module: s.module, norm: s.norm }), class: 'baum' }), [['laden', 'Bearbeiten'], ['ok', 'Fertig']], { breit: true });
+    const w = await dialog(n, h('div', { html: schaltungBild({ ...s.module[n], module: s.module, norm: s.norm }), class: 'baum' }), [/*[l-baustein*/ ['laden', 'Bearbeiten'], /*]*/ ['ok', 'Fertig']], { breit: true });
     if (w === 'laden') { uebernimm({ ...structuredClone(s.module[n]), module: s.module, norm: s.norm, offen: n }); melde(`Ändere „${n}“ und speichere ihn wieder mit „Baustein“.`, '', ['Zurück zur Schaltung', () => hist.undo()]); }
   }
 
@@ -162,24 +162,24 @@ function mount(el, ctx) {
   function zeichneFeld() {
     if (!feld) return;
     const zu = knopf('zu', 'Schließen', () => zeigeFeld(feld), { nurSymbol: true });
-    if (feld === 'tabelle') {
+    /*[l-tab*/ if (feld === 'tabelle') {
       const t = M.tabelle(s);
       if (t.fehler) { seite.replaceChildren(h('h3', {}, 'Wahrheitstabelle', zu), h('p', { class: 'hilfe' }, t.fehler)); return; }
       const jetzt = t.ein.map((x) => (x.an ? 1 : 0)).join('');
       seite.replaceChildren(h('h3', {}, 'Wahrheitstabelle', zu), t.speicher ? h('p', { class: 'hilfe' }, 'Die Schaltung hat ein Gedächtnis. Die Ausgänge hängen deshalb auch davon ab, was vorher war.') : '', h('div', { class: 'rollt' }, h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, t.einNamen.map((n) => h('th', {}, n)), t.ausNamen.map((n, i) => h('th', { class: i ? '' : 'aus' }, n)))), h('tbody', {}, t.zeilen.map((z) => { const k = z.ein.map(Number).join(''); return h('tr', { class: k === jetzt ? 'jetzt' : '', style: 'cursor:pointer', title: 'Schalter so stellen', onclick: () => { t.ein.forEach((x, i) => { x.an = z.ein[i]; }); lauf.rechne(t.ein.map((x) => x.id)); ctx.geaendert(); zeichne(); zeichneFeld(); } }, z.ein.map((x) => h('td', {}, x ? '1' : '0')), z.aus.map((x, i) => h('td', { class: (x ? 'an ' : '') + (i ? '' : 'aus') }, x ? '1' : '0'))); })))), h('p', { class: 'hilfe', style: 'margin-top:10px' }, 'Ein Tipp auf eine Zeile stellt die Schalter.'));
       return;
-    }
-    let aus;
-    try {
+    } /*]*/
+    let aus = [];
+    /*[l-formel*/ try {
       const t = M.tabelle(s, 8);
       if (t.fehler) throw new Error(t.fehler);
       aus = M.formeln(s).map((x, i) => { const n = M.normalformen(t.einNamen, t.zeilen.map((z) => z.aus[i])); return h('div', {}, h('h4', {}, `Ausgang ${x.name}`), [['aus der Schaltung abgelesen', M.schreibeFormel(x.baum)], ['so kurz wie möglich', n.min], ['disjunktive Normalform', n.dnf], ['konjunktive Normalform', n.knf]].map(([a, b]) => h('div', { class: 'formel' }, h('small', {}, a), `${x.name} = ${b}`))); });
-    } catch (e) { aus = h('p', { class: 'hilfe' }, e.message); }
-    let bau = seite.querySelector('.bau');
-    if (!bau) {
-      const i = h('textarea', { rows: 2, id: 'l-formel', class: 'mono', placeholder: 'S = A ⊕ B\nÜ = A ∧ B', spellcheck: 'false', autocapitalize: 'off' }), nand = h('input', { type: 'checkbox' });
+    } catch (e) { aus = h('p', { class: 'hilfe' }, e.message); } /*]*/
+    if (!seite.querySelector('.gelesen')) {
+      let bau = '';
+      /*[l-bauen*/ const i = h('textarea', { rows: 2, id: 'l-formel', class: 'mono', placeholder: 'S = A ⊕ B\nÜ = A ∧ B', spellcheck: 'false', autocapitalize: 'off' }), nand = h('input', { type: 'checkbox' });
       const ein = (z) => knopf(null, z, () => { i.setRangeText(z, i.selectionStart, i.selectionEnd, 'end'); i.focus(); }, { klasse: 'still' });
-      bau = h('div', { class: 'bau' }, h('h4', {}, 'Schaltung aus Formel bauen'), i, h('div', { class: 'zeile' }, ['¬', '∧', '∨', '⊕', '→', '↔'].map(ein)), h('label', { class: 'haken' }, nand, 'nur NAND-Gatter'), knopf('play', 'Bauen', () => { try { uebernimm({ ...M.ausFormeln(i.value, { nand: nand.checked }), module: s.module, norm: s.norm }); melde('Schaltung gebaut.', '', ['Rückgängig', () => hist.undo()]); } catch (e) { melde(e.message, 'schlecht'); } }, { klasse: 'haupt' }), h('p', { class: 'hilfe', style: 'margin-top:8px' }, 'Du kannst auch UND, ODER, NICHT, XOR oder &, |, ! schreiben.'));
+      bau = h('div', { class: 'bau' }, h('h4', {}, 'Schaltung aus Formel bauen'), i, h('div', { class: 'zeile' }, ['¬', '∧', '∨', '⊕', '→', '↔'].map(ein)), h('label', { class: 'haken' }, nand, 'nur NAND-Gatter'), knopf('play', 'Bauen', () => { try { uebernimm({ ...M.ausFormeln(i.value, { nand: nand.checked }), module: s.module, norm: s.norm }); melde('Schaltung gebaut.', '', ['Rückgängig', () => hist.undo()]); } catch (e) { melde(e.message, 'schlecht'); } }, { klasse: 'haupt' }), h('p', { class: 'hilfe', style: 'margin-top:8px' }, 'Du kannst auch UND, ODER, NICHT, XOR oder &, |, ! schreiben.')); /*]*/
       seite.replaceChildren(h('h3', {}, 'Formel', zu), h('div', { class: 'gelesen' }), bau);
     }
     seite.querySelector('.gelesen').replaceChildren(...[aus].flat());

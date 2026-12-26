@@ -42,3 +42,10 @@ test('Prüfen: Ergebnis, Reihenfolge, Struktur', async () => {
   assert.deepEqual(await p('SELECT n, w FROM P', e), [false]); assert.deepEqual(await p('', e), [false]); assert.deepEqual(await p('SELECT n FROM P WHERE w > 1', e), [false]);
   assert.deepEqual(await p('', { tabelle: 'P(n, w)\nQ', stimmt: 'SELECT COUNT(*) FROM P = 3' }), [true, false, true]);
 });
+
+test('CSV: Kopfzeile erkennen, Name neben vorhandener Tabelle', () => {
+  const k = (t) => M.hatKopf(M.liesCsv(t));
+  assert.equal(k('Krause,Stefanie,74343\nBrandt,Mandy,68199\n'), false); assert.equal(k('Name;Alter\nEva;12\n'), true); assert.equal(k('Land;2020;2021\nA;1;2\n'), true); assert.equal(k('1,5;2\n3;4\n'), false);
+  const st = [{ name: 'Schueler', spalten: [{ name: 's_id' }, { name: 'Name' }] }];
+  assert.equal(M.freierName(st, 'schueler', ['name']), 'schueler'); assert.equal(M.freierName(st, 'schueler', ['Name', 'Alter']), 'schueler_2'); assert.equal(M.freierName(st, 'neu', ['x']), 'neu'); assert.equal(M.freierName(st, 'schueler', false), 'schueler_2');
+});

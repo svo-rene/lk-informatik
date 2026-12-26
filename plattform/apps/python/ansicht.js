@@ -1,15 +1,16 @@
 // Oberfläche der Python-Umgebung: Editor, Debugger, Konsole, Shell, Bühne, GUI-Designer und Diagramme.
 import * as E from '../../vendor/editor.js';
-import { h, knopf, menue, melde, eingabe, frage, esc, schalterreihe, speicher } from '../../js/kern.js';
+import { h, knopf, menue, melde, eingabe, frage, esc, schalterreihe, speicher, mehrzeilig } from '../../js/kern.js';
 import * as L from './lauf.js';
 import { macheTk } from './tk.js';
-import { macheDesigner, neuesGui, guiCode, benenneUm } from './designer.js';
-import { struktogramm, klassendiagramm } from './diagramme.js';
-import { BEISPIELE } from './beispiele.js';
+/*[p-gui*/ import { macheDesigner, neuesGui, guiCode, benenneUm } from './designer.js'; /*]*/
+/*[p-ablauf*/ import { struktogramm } from './diagramme.js'; /*]*/
+/*[p-klassen*/ import { klassendiagramm } from './diagramme.js'; /*]*/
+/*[beispiele*/ import { BEISPIELE } from './beispiele.js'; /*]*/
 
 const leer = () => ({ dateien: { 'main.py': '' }, offen: 'main.py' });
-const vonBeispiel = ([, d, gui]) => { const s = { dateien: { ...d }, offen: 'main.py' }; if (gui) { s.gui = structuredClone(gui); s.dateien['main.py'] = guiCode(s.gui); } return s; };
-export default { leer, anfang: () => vonBeispiel(BEISPIELE[1]), bild: (s) => `<pre class="codebild">${esc((s.dateien?.[s.offen] ?? s.dateien?.['main.py'] ?? '').split('\n').slice(0, 24).join('\n'))}</pre>`, pruefe: (s, spec) => L.pruefe({ ...leer(), ...s }, spec), mount };
+const vonBeispiel = ([, d, gui]) => { const s = { dateien: { ...d }, offen: 'main.py' }; /*[p-gui*/ if (gui) { s.gui = structuredClone(gui); s.dateien['main.py'] = guiCode(s.gui); } /*]*/ return s; };
+export default { leer, /*[beispiele*/ anfang: () => vonBeispiel(BEISPIELE[1]), /*]*/ bild: (s) => `<pre class="codebild">${esc((s.dateien?.[s.offen] ?? s.dateien?.['main.py'] ?? '').split('\n').slice(0, 24).join('\n'))}</pre>`, /*[pruefen*/ pruefe: (s, spec) => L.pruefe({ ...leer(), ...s }, spec), /*]*/ mount };
 
 const T = E.tags, FARBEN = E.HighlightStyle.define([
   { tag: [T.keyword, T.operatorKeyword, T.controlKeyword, T.definitionKeyword, T.moduleKeyword], color: 'light-dark(#8a1fa8, #e39bff)', fontWeight: '600' }, { tag: [T.string, T.special(T.string)], color: 'light-dark(#0a6b34, #86e0a5)' }, { tag: [T.number, T.bool, T.null], color: 'light-dark(#b04a00, #ffb37a)' },
@@ -27,21 +28,21 @@ function mount(el, ctx) {
   const start = knopf('play', 'Start', () => (laeuft() ? runner.stop() : lauf(false)), { titel: 'Programm starten (F5)' }), debug = knopf('kaefer', 'Debug', () => lauf(true), { klasse: 'still knapp', titel: 'Debug: schrittweise ausführen (Strg+F5)' });
   const schritte = h('span', { hidden: true, style: 'display:contents' }, knopf('drueber', 'Schritt darüber (F6)', () => runner.step('over'), { nurSymbol: true }), knopf('hinein', 'Schritt hinein (F7)', () => runner.step('into'), { nurSymbol: true }), knopf('hinaus', 'Schritt heraus', () => runner.step('out'), { nurSymbol: true }), knopf('vor', 'Weiter bis zum nächsten Haltepunkt (F8)', () => runner.continue(), { nurSymbol: true }));
   const varKn = knopf('tabelle', 'Variablen', () => { zeigeVars = !zeigeVars; speicher.schreibe('python.vars', zeigeVars); variablen(); }, { klasse: 'still knapp', titel: 'Variablen zeigen' });
-  const sicht = schalterreihe([['code', 'Code'], ['gui', 'GUI'], ['ablauf', 'Struktogramm'], ['klassen', 'Klassen']], 'code', (m) => zeigeModus(m), { name: 'Ansicht' });
-  const datei = knopf('oeffnen', 'Datei', () => menue(datei, [['plus', 'Neue Datei', neueDatei], ['oeffnen', 'Öffnen', ctx.dateiOeffnen], ['laden', 'Speichern', ctx.dateiSpeichern], '-', ['stift', 'Umbenennen', umbenennen], ['weg', 'Datei löschen', loeschen, { disabled: Object.keys(s.dateien).length < 2 }], { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b[0], () => { const alt = structuredClone(api.holen()); api.setzen(vonBeispiel(b)); ctx.geaendert(); if (b[2]) { sicht.setze('gui'); zeigeModus('gui'); } melde(`„${b[0]}“ geöffnet.`, '', ['Rückgängig', () => { api.setzen(alt); ctx.geaendert(); }]); }])]), { klasse: 'still weit' });
+  const sicht = schalterreihe([['code', 'Code'], /*[p-gui*/ ['gui', 'GUI'], /*]*/ /*[p-ablauf*/ ['ablauf', 'Struktogramm'], /*]*/ /*[p-klassen*/ ['klassen', 'Klassen'] /*]*/], 'code', (m) => zeigeModus(m), { name: 'Ansicht' });
+  const datei = knopf('oeffnen', 'Datei', () => menue(datei, [['plus', 'Neue Datei', neueDatei], /*[oeffnen*/ ['oeffnen', 'Öffnen', ctx.dateiOeffnen], /*]*/ ['laden', 'Speichern', ctx.dateiSpeichern], '-', ['stift', 'Umbenennen', umbenennen], ['weg', 'Datei löschen', loeschen, { disabled: Object.keys(s.dateien).length < 2 }], /*[beispiele*/ { titel: 'Beispiele' }, ...BEISPIELE.filter((b) => /*[p-gui*/ true || /*]*/ !b[2]).map((b) => [null, b[0], () => { const alt = structuredClone(api.holen()); api.setzen(vonBeispiel(b)); ctx.geaendert(); if (b[2]) { sicht.setze('gui'); zeigeModus('gui'); } melde(`„${b[0]}“ geöffnet.`, '', ['Rückgängig', () => { api.setzen(alt); ctx.geaendert(); }]); }]) /*]*/]), { klasse: 'still weit' });
   const reiter = h('div', { class: 'dateireiter', role: 'tablist' }), edPlatz = h('div', { class: 'py-editor' }), ersatz = h('div', { hidden: true, style: 'flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column' });
   const buehne = h('div', { class: 'py-buehne', hidden: true }), konsPlatz = h('div', { class: 'konsolenplatz' }), vars = h('div', { class: 'py-vars', hidden: true });
   const shellEin = h('input', { type: 'text', 'aria-label': 'Python-Shell', placeholder: 'Ausdruck auswerten', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' }), shell = h('form', { class: 'shell' }, h('span', { 'aria-hidden': 'true' }, '>>>'), shellEin);
   const links = h('div', { class: 'py-links' }, reiter, edPlatz), rechts = h('div', { class: 'py-rechts' }, buehne, h('div', { class: 'py-aus' }, konsPlatz, vars, shell)), mitte = h('div', { class: 'py-mitte' }, links, rechts);
-  el.append(h('div', { class: 'app' }, h('div', { class: 'leiste' }, start, debug, schritte, varKn, h('hr'), sicht, datei), mitte, ersatz));
+  el.append(h('div', { class: 'app' }, h('div', { class: 'leiste' }, start, /*[p-debug*/ debug, schritte, varKn, /*]*/ h('hr'), sicht, datei), mitte, ersatz));
 
   // ---------------------------------------------------------------- Editor
   const readonly = new E.Compartment();
   const editor = new E.EditorView({ parent: edPlatz });
   const erweiterungen = [
-    punktFeld, zeilenFeld, readonly.of([]), E.lineNumbers(), E.history(), E.drawSelection(), E.indentOnInput(), E.bracketMatching(), E.closeBrackets(), E.autocompletion({ activateOnTyping: true }), E.highlightActiveLine(), E.highlightActiveLineGutter(), E.highlightSelectionMatches(), E.indentUnit.of('    '), E.EditorState.tabSize.of(4), E.python(), E.syntaxHighlighting(FARBEN),
-    E.gutter({ class: 'cm-haltepunkt', markers: (v) => v.state.field(punktFeld), initialSpacer: () => PUNKT, domEventHandlers: { mousedown(v, z) { v.dispatch({ effects: punktUm.of(z.from) }); punkteMerken(); return true; } } }),
-    E.keymap.of([...E.closeBracketsKeymap, ...E.defaultKeymap, ...E.searchKeymap, ...E.historyKeymap, ...E.completionKeymap, E.indentWithTab]),
+    mehrzeilig(E), punktFeld, zeilenFeld, readonly.of([]), E.lineNumbers(), E.history(), E.drawSelection(), E.indentOnInput(), E.bracketMatching(), E.closeBrackets(), /*[p-vervoll*/ E.autocompletion({ activateOnTyping: true }), /*]*/ E.highlightActiveLine(), E.highlightActiveLineGutter(), E.highlightSelectionMatches(), E.indentUnit.of('    '), E.EditorState.tabSize.of(4), E.python(), E.syntaxHighlighting(FARBEN),
+    /*[p-debug*/ E.gutter({ class: 'cm-haltepunkt', markers: (v) => v.state.field(punktFeld), initialSpacer: () => PUNKT, domEventHandlers: { mousedown(v, z) { v.dispatch({ effects: punktUm.of(z.from) }); punkteMerken(); return true; } } }), /*]*/
+    E.keymap.of([...E.closeBracketsKeymap, ...E.defaultKeymap, ...E.searchKeymap, ...E.historyKeymap, /*[p-vervoll*/ ...E.completionKeymap, /*]*/ E.indentWithTab]),
     E.EditorView.contentAttributes.of({ 'aria-label': 'Quelltext', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
     E.EditorView.updateListener.of((u) => { if (u.docChanged && !still) { s.dateien[s.offen] = u.state.doc.toString(); punkteMerken(); ctx.geaendert(); } }),
   ];
@@ -73,19 +74,19 @@ function mount(el, ctx) {
     const n = ++gestellt, haupt = /\.py$/.test(s.offen) ? s.offen : 'main.py', code = s.dateien[haupt];
     if (code === undefined) { melde('Öffne zuerst eine Python-Datei.', 'schlecht'); return; }
     for (const m of module) m.destroy?.(); module = []; buehne.replaceChildren(); konsPlatz.replaceChildren(); markiere(0); vorher = new Map();
-    const dateien = L.laufDateien(s.dateien), alles = Object.entries(dateien).filter(([k]) => /\.py$/.test(k) && k !== '.fenster.py').map(([, v]) => v).join('\n'), tk = L.nutztTk(s.dateien), art = L.detectModules(alles).filter((x) => !tk || x !== 'pgzero'), bilder = await masse(s.dateien);
+    const dateien = L.laufDateien(s.dateien), dabei = L.beteiligt(s.dateien, haupt), alles = Object.values(dabei).join('\n'), tk = L.nutztTk(dabei), art = L.detectModules(alles).filter((x) => !tk || x !== 'pgzero'), bilder = await masse(s.dateien);
     if (n !== gestellt) return;
     const r = runner = L.macheRunner({});
     const kons = L.createConsole(konsPlatz, { lang: 'de', onSubmit: (t) => r.sendInput(t), onLineClick: (z, f) => { if (s.dateien[f] !== undefined) oeffne(f, z); }, file: haupt }); kons.connect(r); r.kons = kons;
     const flaeche = tk || art.length > 0; buehne.hidden = !flaeche; requestAnimationFrame(() => { editor.scrollDOM.scrollLeft = 0; }); buehne.style.cssText = tk ? '' : 'display:block;padding:0;overflow:hidden;position:relative';
     const platz = () => { const p = h('div', { style: 'position:absolute;inset:0;overflow:auto' }); buehne.append(p); return p; };
     if (tk) r.use(macheTk(buehne, { bilder, hinweis: (t) => kons.write(t + '\n', 'info') }));
-    for (const a of art) { const m = { turtle: () => L.module.createTurtle(platz(), { lang: 'de', width: 700, height: 560 }), kara: () => L.module.createKara(platz(), { assets: { baseUrl: L.BILDER } }), pgzero: () => L.module.createPgzero(platz(), { lang: 'de', assets: [], images: bilder }), forms: () => L.module.createForms(platz(), { lang: 'de', images: bilder }), plot: () => L.module.createPlot(platz(), { lang: 'de' }) }[a]?.(); if (m) { r.use(m); module.push(m); } }
+    for (const a of art) { const m = { turtle: () => L.module.createTurtle(platz(), { lang: 'de', width: 700, height: 560 }), kara: () => L.module.createKara(platz(), { assets: L.BILDER }), pgzero: () => L.module.createPgzero(platz(), { lang: 'de', assets: [], images: bilder }), forms: () => L.module.createForms(platz(), { lang: 'de', images: bilder }), plot: () => L.module.createPlot(platz(), { lang: 'de' }) }[a]?.(); if (m) { r.use(m); module.push(m); } }
     if (schrittweise) r.use({ start: () => r.pause() });
     r.on('state', (z, info) => { if (r !== runner) return; zustand = z; knoepfe(); if (z === 'paused') { const f = info?.file ?? haupt; if (s.dateien[f] !== undefined) { if (f !== s.offen) oeffne(f, info.line, 'steht'); else { markiere(info.line, 'steht'); editor.dispatch({ effects: E.EditorView.scrollIntoView(editor.state.doc.line(Math.min(info.line, editor.state.doc.lines)).from, { y: 'nearest', yMargin: 60 }) }); } } } else if (z !== 'error') markiere(0); if (z !== 'running') variablen(); });
-    r.on('error', (e) => { const d = L.describeError(e, { source: code, files: dateien, file: haupt }); const f = d.trace?.findLast?.((t) => s.dateien[t.file] !== undefined && t.line) ?? d; const [zf, zl] = s.dateien[d.file] !== undefined ? [d.file, d.line] : [f.file, f.line]; if (zl && s.dateien[zf] !== undefined) oeffne(zf, zl); });
+    r.on('error', (e) => { const d = L.describeError(e, { source: code, files: dateien, file: haupt }); if (d.roh !== d.text) { const w = document.createTreeWalker(konsPlatz, NodeFilter.SHOW_TEXT); let k; while ((k = w.nextNode())) if (k.data.includes(d.roh)) k.data = k.data.replace(d.roh, d.text); } const f = d.trace?.findLast?.((t) => s.dateien[t.file] !== undefined && t.line) ?? d; const [zf, zl] = s.dateien[d.file] !== undefined ? [d.file, d.line] : [f.file, f.line]; if (zl && s.dateien[zf] !== undefined) oeffne(zf, zl); });
     r.on('file', (p, t) => { if (p === '.fenster.py') return; if (t === null) { if (Object.keys(s.dateien).length > 1) { delete s.dateien[p]; staende.delete(p); if (s.offen === p) oeffne(Object.keys(s.dateien)[0]); } } else { s.dateien[p] = t; if (s.offen === p) oeffne(p); else staende.delete(p); } zeichneReiter(); ctx.geaendert(); });
-    await r.run(code, { files: dateien, file: haupt, breakpoints: s.haltepunkte ?? {}, debug: schrittweise });
+    await r.run(code, { files: dateien, file: haupt, breakpoints: /*[p-debug*/ s.haltepunkte ?? /*]*/ {}, debug: schrittweise });
   }
   function knoepfe() {
     const an = laeuft(); start.replaceChildren(...knopf(an ? 'stopp' : 'play', an ? 'Stopp' : 'Start').childNodes); schritte.hidden = zustand !== 'paused'; schritte.style.display = zustand === 'paused' ? 'contents' : 'none'; debug.hidden = zustand === 'paused';
@@ -113,18 +114,18 @@ function mount(el, ctx) {
   function zeigeModus(m) {
     modus = m; mitte.hidden = m !== 'code'; mitte.style.display = m === 'code' ? '' : 'none'; ersatz.hidden = m === 'code'; ersatz.style.display = m === 'code' ? 'none' : 'flex'; ersatz.replaceChildren(); designer = null;
     if (m === 'code') { oeffne(s.offen); return; }
-    if (m === 'gui') {
+    /*[p-gui*/ if (m === 'gui') {
       if (!s.gui) { s.gui = neuesGui(); let n = 'main.py'; if ((s.dateien[n] ?? '').trim()) { n = 'fenster.py'; for (let i = 2; n in s.dateien; i++) n = `fenster${i}.py`; } s.gui.datei = n; schreibGui(); }
       designer = macheDesigner(ersatz, { holen: () => s.gui, geaendert: schreibGui, umbenannt: (a, n) => { s.dateien[s.gui.datei] = benenneUm(s.dateien[s.gui.datei] ?? '', a, n); }, zumCode: (me) => { schreibGui(); sicht.setze('code'); zeigeModus('code'); const i = s.dateien[s.gui.datei].split('\n').findIndex((z) => z.includes(`def ${me}(`)); oeffne(s.gui.datei); if (i >= 0) { const l = editor.state.doc.line(Math.min(i + 2, editor.state.doc.lines)); editor.dispatch({ selection: { anchor: l.to }, effects: E.EditorView.scrollIntoView(l.from, { y: 'center' }) }); editor.focus(); } } });
       return;
-    }
+    } /*]*/
     const code = s.dateien[s.offen] ?? ''; let inhalt;
-    try { inhalt = m === 'ablauf' ? struktogramm(code) : klassendiagramm(code); } catch (e) { const d = e.code ? L.describeError(e.toJSON?.() ?? e, { source: code }) : { title: 'Fehler', text: String(e.message) }; inhalt = `<p>Das Diagramm entsteht aus dem Quelltext, und der hat noch einen Fehler.</p><p><strong>${esc(d.title)}</strong> ${esc(d.text)}</p>`; }
+    try { /*[p-ablauf*/ if (m === 'ablauf') inhalt = struktogramm(code); /*]*/ /*[p-klassen*/ if (m === 'klassen') inhalt = klassendiagramm(code); /*]*/ } catch (e) { const d = e.code ? L.describeError(e.toJSON?.() ?? e, { source: code }) : { title: 'Fehler', text: String(e.message) }; inhalt = `<p>Das Diagramm entsteht aus dem Quelltext, und der hat noch einen Fehler.</p><p><strong>${esc(d.title)}</strong> ${esc(d.text)}</p>`; }
     const leerText = m === 'ablauf' ? 'In dieser Datei steht noch kein Programm.' : 'In dieser Datei gibt es keine Klasse.';
     ersatz.append(h('div', { class: 'stg', html: (inhalt || `<p>${leerText}</p>`) }));
   }
-  function schreibGui() { const g = s.gui; g.datei ??= 'main.py'; s.dateien[g.datei] = guiCode(g, s.dateien[g.datei] ?? ''); staende.delete(g.datei); s.offen = g.datei; zeichneReiter(); ctx.geaendert(); }
-  const tasten = (e) => { if (!el.isConnected || !el.offsetParent) return; if (e.key === 'F5') { e.preventDefault(); if (e.ctrlKey) lauf(true); else if (e.shiftKey || zustand !== 'paused') lauf(false); else runner.continue(); } if (zustand === 'paused' && ['F6', 'F7', 'F8'].includes(e.key)) { e.preventDefault(); if (e.key === 'F6') runner.step('over'); else if (e.key === 'F7') runner.step('into'); else runner.continue(); } };
+  /*[p-gui*/ function schreibGui() { const g = s.gui; g.datei ??= 'main.py'; s.dateien[g.datei] = guiCode(g, s.dateien[g.datei] ?? ''); staende.delete(g.datei); s.offen = g.datei; zeichneReiter(); ctx.geaendert(); } /*]*/
+  const tasten = (e) => { if (!el.isConnected || !el.offsetParent) return; if (e.key === 'F5') { e.preventDefault(); /*[p-debug*/ if (e.ctrlKey) lauf(true); else /*]*/ if (e.shiftKey || zustand !== 'paused') lauf(false); else runner.continue(); } if (zustand === 'paused' && ['F6', 'F7', 'F8'].includes(e.key)) { e.preventDefault(); if (e.key === 'F6') runner.step('over'); else if (e.key === 'F7') runner.step('into'); else runner.continue(); } };
   window.addEventListener('keydown', tasten);
 
   const api = {

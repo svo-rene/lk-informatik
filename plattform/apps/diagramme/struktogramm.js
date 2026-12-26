@@ -101,7 +101,7 @@ export function anweisung(t, umfeld = '') {
   return null;
 }
 const um = (x, d) => (/^-?\d+$/.test(x) ? String(+x + d) : (() => { const m = x.match(/^(.*\S)\s*([+-])\s*1$/); return m && (m[2] === '-') === (d > 0) && /^[\w.()[\] ]+$/.test(m[1]) ? m[1] : `${x} ${d > 0 ? '+' : '-'} 1`; })());
-export function schleife(t) {
+export function leseSchleife(t) {
   const s = t.trim().replace(/[:;]$/, ''); let m;
   if ((m = s.match(new RegExp(`^(?:zähle|für|for|wiederhole für|von)?\\s*(${NAME})\\s*(?:von|=|←|:=)\\s*(.+?)\\s+(abwärts bis|bis)\\s+(.+?)(?:\\s*[,(]?\\s*(?:mit\\s+)?(?:schrittweite|schritt|step)\\s*:?\\s*(.+?)\\)?)?$`, 'i')))) { let [, i, a, wie, b, c] = m; a = ausdruck(a); b = ausdruck(b); c = c && ausdruck(c); const ab = /abwärts/i.test(wie) || /^-/.test(c ?? '') || (/^\d+$/.test(a) && /^-?\d+$/.test(b) && +a > +b); if (ab) c = c ? (/^-/.test(c) ? c : '-' + c) : '-1'; return `for ${i} in range(${a === '0' && !c ? '' : a + ', '}${um(b, ab ? -1 : 1)}${c && c !== '1' ? ', ' + c : ''}):`; }
   if ((m = s.match(new RegExp(`^(?:wiederhole\\s+)?(?:für|for)\\s+(?:jedes|jede|jeden|alle)?\\s*(${NAME})\\s+(?:in|aus|von)\\s+(.+)$`, 'i')))) return `for ${m[1]} in ${ausdruck(m[2])}:`;
@@ -121,7 +121,7 @@ export function alsPython({ block, titel = '', umfeld }) {
   const teil = (e) => {
     if (e.a === 'wenn') { const c = ausdruck(e.t.replace(/^(wenn|falls)\s+/i, '')); if (!e.ja.length && e.nein.length) return [`if not (${c}):`, ...I(koerper(e.nein))]; const n = e.nein.length === 1 && e.nein[0].a === 'wenn' && e.nein[0].ja.length ? teil(e.nein[0]) : null; return [`if ${c}:`, ...I(koerper(e.ja)), ...(n ? ['el' + n[0], ...n.slice(1)] : e.nein.length ? ['else:', ...I(koerper(e.nein))] : [])]; }
     if (e.a === 'fall') { const z = []; e.faelle.forEach((f, i) => { const sonst = i && i === e.faelle.length - 1 && /^(sonst|default|andernfalls|)$/i.test(f.t.trim()); if (sonst && !f.block.length) return; z.push(sonst ? 'else:' : `${i ? 'elif' : 'if'} ${fallTest(e.t, f.t)}:`, ...I(koerper(f.block))); }); return z; }
-    if (e.a === 'zaehl' || e.a === 'solange') { const s = schleife(e.t); if (s && (e.a === 'zaehl' || !/^\s*(wiederhole,?\s*)?solange\b/i.test(e.t))) return [s, ...I(koerper(e.block))]; if (/endlos|immer/i.test(e.t)) return ['while True:', ...I(koerper(e.block))]; return [`while ${bedingung(e.t)}:`, ...I(koerper(e.block))]; }
+    if (e.a === 'zaehl' || e.a === 'solange') { const s = leseSchleife(e.t); if (s && (e.a === 'zaehl' || !/^\s*(wiederhole,?\s*)?solange\b/i.test(e.t))) return [s, ...I(koerper(e.block))]; if (/endlos|immer/i.test(e.t)) return ['while True:', ...I(koerper(e.block))]; return [`while ${bedingung(e.t)}:`, ...I(koerper(e.block))]; }
     if (e.a === 'bis') { const c = bedingung(e.t); return ['while True:', ...I(e.block.length ? koerper(e.block) : []), `    if ${/^\s*(wiederhole,?\s*)?bis\b/i.test(e.t) ? c : `not (${c})`}:`, '        break']; }
     return e.t.split('\n').flatMap((t) => anweisung(t, alles) ?? ['# ' + t]);
   };

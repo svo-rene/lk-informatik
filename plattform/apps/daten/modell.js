@@ -1,9 +1,10 @@
 // Datenbank ohne Oberfläche: SQLite (sql.js) öffnen, Struktur lesen, Befehle zerlegen, CSV einlesen, Aufgaben prüfen.
 import initSqlJs from '../../vendor/sqlite/sqlite.js';
+import { adresse } from '../../js/umgebung.js';
 
 let motor = null;
 /** SQLite laden. wasm: Inhalt der Datei (nur für Tests nötig). */
-export const lade = (wasm) => (motor ??= initSqlJs(wasm ? { wasmBinary: wasm } : { locateFile: () => new URL('../../vendor/sqlite/sqlite.wasm', import.meta.url).href }));
+export const lade = (wasm) => (motor ??= initSqlJs(wasm ? { wasmBinary: wasm } : { locateFile: () => adresse('vendor/sqlite/sqlite.wasm') }));
 export const q = (n) => (/^[A-Za-z_ÄÖÜäöüß][\wÄÖÜäöüß]*$/.test(n) && !WORTE.has(n.toUpperCase()) ? n : `"${String(n).replaceAll('"', '""')}"`);
 const WORTE = new Set('ADD ALL ALTER AND AS ASC AUTOINCREMENT BETWEEN BY CASE CHECK COLLATE COMMIT CONSTRAINT CREATE CROSS DEFAULT DELETE DESC DISTINCT DROP ELSE EXCEPT EXISTS FOREIGN FROM FULL GROUP HAVING IN INDEX INNER INSERT INTERSECT INTO IS JOIN KEY LEFT LIKE LIMIT NATURAL NOT NULL OFFSET ON OR ORDER OUTER PRIMARY REFERENCES RIGHT SELECT SET TABLE THEN TO TRANSACTION TRIGGER UNION UNIQUE UPDATE USING VALUES VIEW WHEN WHERE WITH'.split(' '));
 export const wert = (v) => (v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(v) : v instanceof Uint8Array ? `X'${[...v].map((b) => b.toString(16).padStart(2, '0')).join('')}'` : `'${String(v).replaceAll("'", "''")}'`);
@@ -89,6 +90,13 @@ export function liesCsv(text, t = csvTrenner(text)) {
   return r;
 }
 export const csvTyp = (l) => { const v = l.filter((x) => x !== ''); return !v.length ? 'TEXT' : v.every((x) => /^[+-]?(0|[1-9]\d*)$/.test(x)) ? 'INTEGER' : v.every((x) => /^[+-]?\d+(\.\d+)?$/.test(x) && !/^0\d/.test(x)) ? 'REAL' : 'TEXT'; };
+/** Steht in der ersten Zeile eine Überschrift? Zahlen sprechen dagegen, Jahreszahlen nicht. */
+export const hatKopf = (z) => !(z[0] ?? []).some((x) => /^[+-]?\d+([.,]\d+)?$/.test(x.trim()) && !/^(19|20)\d\d$/.test(x.trim()));
+/** Name für eine neue Tabelle: Eine vorhandene kommt nur infrage, wenn die Spalten passen. */
+export function freierName(tabellen, name, spalten) {
+  const passt = (n) => { const t = tabellen.find((x) => x.name.toLowerCase() === n.toLowerCase()); return !t || (spalten && spalten.every((s) => t.spalten.some((x) => x.name.toLowerCase() === s.trim().toLowerCase()))); };
+  let n = name; for (let i = 2; !passt(n); i++) n = `${name}_${i}`; return n;
+}
 /** CSV in eine neue oder vorhandene Tabelle schreiben. → Anzahl der Zeilen */
 export function csvImport(db, name, text, { trenner, kopf = true } = {}) {
   let z = liesCsv(text, trenner); if (!z.length) throw new Error('Die Datei ist leer.');

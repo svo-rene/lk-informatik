@@ -1,4 +1,5 @@
 // Gemeinsame Helfer: Elemente bauen, Symbole, Dialoge, Speichern, Dateien.
+import { PAKET } from './umgebung.js';
 
 export function h(tag, attrs, ...kinder) {
   const e = document.createElement(tag);
@@ -89,11 +90,14 @@ export function melde(text, art = '', aktion = null) {
   clearTimeout(meldeTimer);
   const m = h('div', { class: 'meldung ' + art, role: 'status' }, text, aktion && h('button', { type: 'button', onclick: () => { m.remove(); aktion[1](); } }, aktion[0]));
   document.body.append(m);
+  // nicht über Ergebnissen am unteren Rand der App, auch wenn sie erst danach erscheinen
+  const unten = [...document.querySelectorAll('.buehne .unten, .buehne .diagramm-hinweis')], lege = () => { const oben = Math.min(innerHeight, ...unten.map((e) => e.getBoundingClientRect()).filter((b) => b.height > 8 && b.height < 220 && b.bottom > innerHeight - 90).map((b) => b.top)); if (!m.isConnected) wache.disconnect(); else m.style.bottom = oben < innerHeight ? innerHeight - oben + 10 + 'px' : ''; }, wache = new ResizeObserver(lege);
+  for (const e of unten) wache.observe(e); lege();
   meldeTimer = setTimeout(() => m.remove(), art === 'schlecht' || aktion ? 8000 : 3500);
 }
 
 // ---------------------------------------------------------------- Speicher im Browser
-const P = 'labor.';
+const P = PAKET ? `labor-${PAKET.id}.` : 'labor.'; // jede heruntergeladene Fassung hat ihren eigenen Speicher
 const notfall = new Map();
 export const speicher = {
   lies(k, sonst = null) { if (notfall.has(k)) return notfall.get(k); try { const s = localStorage.getItem(P + k); return s === null ? notfall.get(k) ?? sonst : JSON.parse(s); } catch { return notfall.get(k) ?? sonst; } },
@@ -191,3 +195,6 @@ export function ziehbar(b, { leiste, ziel, geist, ablegen, antippen, ueber }) {
     addEventListener('pointermove', bewege); addEventListener('pointerup', ende); addEventListener('pointercancel', ende);
   });
 }
+
+/** Für alle Editoren: Diktat und Bildschirmtastatur setzen mehrere Zeilen auf einmal ein. CodeMirror verliert dabei in langen Texten einen Umbruch, deshalb hier von Hand. */
+export const mehrzeilig = (E) => E.EditorView.domEventHandlers({ beforeinput(e, v) { if (!/^insert/.test(e.inputType) || !e.data?.includes('\n') || v.state.readOnly) return false; e.preventDefault(); v.dispatch(v.state.replaceSelection(e.data), { scrollIntoView: true, userEvent: 'input' }); return true; } });

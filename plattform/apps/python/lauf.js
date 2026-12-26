@@ -1,21 +1,37 @@
 // Python ausführen: sichtbar mit Bühne oder verborgen zum Prüfen. Der Interpreter ist Natter (vendor/natter).
 import * as N from '../../vendor/natter/natter-web.js';
 import { liesTk } from './tk-py.js';
+import { PAKET, adresse } from '../../js/umgebung.js';
+
+const KARA = 'vendor/natter/bilder/kara/';
 
 export const { createConsole, detectModules } = N;
 /** Fehlermeldung auf Deutsch; ergänzt, was der Interpreter nicht weiß. */
 export function describeError(e, o) {
-  const d = N.describeError(e, o);
-  if (/fileNotFound/.test(d.text)) d.text = 'Diese Datei gibt es hier nicht. Lege sie mit „+“ neben main.py an oder öffne sie über „Datei“.';
+  const d = N.describeError(e, o); d.roh = d.text;
+  if (/fileNotFound/.test(d.text)) d.text = `${d.traceback?.match(/No such file or directory: '([^'\n]+)'/)?.[1].replace(/^/, '„').replace(/$/, '“') ?? 'Diese Datei'} gibt es hier nicht. Lege die Datei mit „+“ an oder öffne sie über „Datei“.`;
   const m = d.text.match(/^Das Modul „([\w.]+)“ gibt es nicht/);
-  if (m) d.text = `Das Modul „${m[1]}“ gibt es hier nicht.${/^(pandas|sklearn|scipy|tensorflow|torch|keras)/.test(m[1]) ? ' Vorhanden sind unter anderem csv, json, numpy und matplotlib.' : ' Ist es eine eigene Datei, dann lege sie mit „+“ an.'}`;
+  if (m) d.text = `Das Modul „${m[1]}“ gibt es hier nicht.${/^(pandas|sklearn|scipy|tensorflow|torch|keras)/.test(m[1]) ? ' Vorhanden sind unter anderem csv, json, numpy und matplotlib.' : ' Ist es eine eigene Datei, dann lege sie mit „+“ an oder öffne sie über „Datei“.'}`;
   return d;
 }
-export const BILDER = new URL('../../vendor/natter/bilder/', import.meta.url).href;
+/** Bilder für Kara: vom Server oder aus der heruntergeladenen Fassung */
+export const BILDER = PAKET ? { baseUrl: '/', catalog: { assets: Object.entries(PAKET.dateien).filter(([n]) => n.startsWith(KARA)).map(([n, file]) => ({ name: n.slice(KARA.length, -4), file })) } } : { baseUrl: adresse('vendor/natter/bilder/') };
 export const istText = (v) => typeof v === 'string' && !v.startsWith('data:image');
 const textdateien = (d) => Object.fromEntries(Object.entries(d).filter(([, v]) => istText(v)));
 /** Benutzt das Programm (oder eine seiner Dateien) tkinter? */
 export const nutztTk = (dateien) => Object.entries(dateien).some(([n, t]) => /\.py$/.test(n) && /^\s*(import|from)\s+tkinter\b/m.test(t));
+/** Die gestartete Datei und alles, was sie selbst oder über andere Dateien importiert */
+export function beteiligt(dateien, haupt) {
+  const da = {}, offen = [haupt];
+  while (offen.length) {
+    const n = offen.pop(); if (n in da || !(n in dateien)) continue; da[n] = dateien[n];
+    for (const [, von, namen, liste] of String(dateien[n]).matchAll(/^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+import[ \t]+([^#\n]+)|import[ \t]+([^#\n]+))/gm)) {
+      const teile = (t) => t.split(',').map((x) => x.trim().split(/\s/)[0].replace(/[()]/g, '')).filter(Boolean), wege = von ? [von, ...teile(namen).map((x) => `${von}.${x}`)] : teile(liste);
+      for (const w of wege) { const p = w.replace(/^\.+/, '').replaceAll('.', '/'); offen.push(...Object.keys(dateien).filter((k) => k === `${p}.py` || k.endsWith(`/${p}.py`) || k === `${p}/__init__.py`)); }
+    }
+  }
+  return da;
+}
 /** Natter lädt das Fensterpaket nach, sobald eine Datei guizero importiert – tkinter braucht daraus nur die Brücke zur Seite. */
 export const laufDateien = (d) => ({ ...textdateien(d), ...(nutztTk(d) ? { '.fenster.py': 'import guizero\n' } : {}) });
 export const macheRunner = (o = {}) => N.createRunner({ ...o, host: { readModule: liesTk, ...o.host }, globals: { ...N.karaGlobals() } });

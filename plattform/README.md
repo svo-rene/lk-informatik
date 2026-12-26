@@ -38,6 +38,7 @@ index.html, css/, js/start.js    Startseite, geteilter Bildschirm, Dokumente, Si
 js/doku.js                       Markdown schreiben und lesen, besondere Blöcke
 js/dateien.js, js/zip.js         Dateien speichern, erkennen und öffnen
 js/apps.js, js/bilder.js         Liste der Apps, Kachelbilder
+js/herunterladen.js, js/packen.js, js/funktionen.js   Offline-Fassung zusammenstellen
 apps/<name>/ansicht.js           Oberfläche einer App
 apps/<name>/modell.js u. a.      Rechenteil ohne Oberfläche, wird von den Tests benutzt
 aufgaben/liste.json, *.md        Übungsaufgaben
@@ -54,8 +55,23 @@ Die passende App öffnet sich von selbst. Eine `.csv` gehört zu Python oder zur
 
 Eigenes Format: `{ "art": "labor-datei", "version": 1, "app": "netz", "stand": {…}, "dokument": { "titel", "text", "aufgabe" } }`, `dokument` kann fehlen.
 
+Ein Jupyter-Notebook (`.ipynb`) wird geteilt: Text und Code werden zum Dokument, aller Code zusammen zum Python-Programm.
+
 Fremde Formate beschreibt jede App in `apps/<name>/dateien.js`: `formate(stand)` zum Speichern, `endungen` und `lies(datei, stand)` zum
 Öffnen, `kennt(json)` für fremdes JSON. `test/dateien.test.mjs` schreibt und liest jedes Format.
+
+## Offline-Fassung
+
+`#herunterladen` baut im Browser eine einzelne HTML-Datei mit den gewählten Laboren, Funktionen, Diagrammarten und Aufgaben. Sie läuft ohne Netz,
+die CSP der Datei erlaubt keine Verbindungen nach außen. Was abgewählt ist, steht nicht in der Datei und lässt sich deshalb nicht einschalten.
+
+- `js/funktionen.js` nennt die Funktionen. Der dritte Eintrag `true` heißt: in der Vorlage „Klausur“ aus. `BRAUCHT` nennt Abhängigkeiten.
+- Im Quelltext umschließen Marken den Code einer Funktion: `/*[p-klassen*/ … /*]*/`, mit `|` für „eine davon genügt“, verschachtelt erlaubt.
+- `js/packen.js` schneidet die Marken heraus und wirft danach weg, was niemand mehr benutzt.
+- `js/umgebung.js` liefert Dateien vom Server oder aus dem Paket. Eigener Code lädt Dateien nur darüber.
+
+`test/packen.test.mjs` schaltet jede Funktion einzeln ab und an und sucht nach unbekannten Namen und verbotenen Resten.
+Simulationen der Kursseite sind nicht enthalten. Die Datei sperrt keine anderen Programme oder Webseiten auf dem Rechner.
 
 ## Eigene Aufgabe
 

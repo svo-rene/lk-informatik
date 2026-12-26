@@ -90,3 +90,8 @@ test('FLACI-Datei', () => {
   const a = M.ausFlaci({ name: 'x', type: 'DEA', automaton: { simulationInput: ['a'], Alphabet: ['a'], States: [{ ID: 1, Name: 'q0', x: 5, y: 6, Start: true, Final: false, Transitions: [{ Source: 1, Target: 2, Labels: ['a'] }] }, { ID: 2, Name: 'q1', x: 50, y: 6, Final: 'true', Transitions: [] }] } });
   assert.ok(M.akzeptiert(a, 'a'));
 });
+
+test('Zeichnung: jede hat eigene Pfeilspitzen', async () => {
+  const { inhalt } = await import('../apps/automaten/zeichnen.js'), a = aut('DEA', ['>*q0'], [['q0', 'q0', 'a']]), ids = (s) => [...s.matchAll(/id="(pf\w+)"/g)].map((m) => m[1]), s = [inhalt(a), inhalt(a, { kanten: [0] })];
+  assert.equal(new Set(s.flatMap(ids)).size, 4); for (const x of s) for (const [, id] of x.matchAll(/url\(#(\w+)\)/g)) assert.ok(ids(x).includes(id));
+});

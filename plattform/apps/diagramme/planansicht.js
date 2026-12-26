@@ -2,6 +2,7 @@
 import { h, knopf, menue, melde, eingabe } from '../../js/kern.js';
 import { FARBEN, SCHIRM, r1 } from './formen.js';
 import * as P from './planung.js';
+import { ARTEN } from './arten.js';
 
 /** o: { B, wahl(neu?), fertig, alles, zeichne, passe, schreibe, feld, f, svg, letzte, dazu, ctx } */
 export function planung(o) {
@@ -21,7 +22,7 @@ export function planung(o) {
   function knoepfe() {
     const b = B(), K = (art, titel) => knopf('plus', titel, () => neu(art), { klasse: 'still' }); if (!gantt()) return [K('karte', 'Karte'), K('spalte', 'Spalte')];
     const achse = knopf('liste', 'Zeitachse', () => menue(achse, [...Object.entries(P.EINHEIT).map(([e, t]) => [b.einheit === e ? 'haken' : null, t, () => { b.einheit = e; fertig(); }]), '-', [null, b.beginn ? `Startdatum: ${P.schreibDatum(b.beginn)}` : 'Startdatum festlegen', async () => { const t = await eingabe('Startdatum', 'Datum', b.beginn ? P.schreibDatum(b.beginn) : '', { hilfe: 'Zum Beispiel 3.5.2027. Das ist der Beginn der ersten Spalte.' }); if (!t) return; const d = P.liesDatum(t); if (!d) { melde('Schreib das Datum so: 3.5.2027', 'schlecht'); return; } b.beginn = d; fertig(); }], ...(b.beginn ? [[null, 'Wieder durchzählen (1, 2, 3)', () => { delete b.beginn; fertig(); }]] : [])]), { klasse: 'still', titel: 'Tage, Wochen oder Monate, mit oder ohne Datum' });
-    return [K('vorgang', 'Vorgang'), K('meilenstein', 'Meilenstein'), achse, knopf('vor', 'Nachrücken', () => { const n = P.rueckeNach(b); if (n) { fertig(); passe(); melde(n === 1 ? 'Ein Vorgang ist nach hinten gerückt.' : `${n} Vorgänge sind nach hinten gerückt.`); } else melde('Kein Vorgang beginnt zu früh.'); }, { klasse: 'still', titel: 'Vorgänge, die zu früh beginnen, nach hinten schieben' }), knopf('tausch', 'Als Netzplan', () => { if (!b.vorgaenge.length) { melde('Lege zuerst einen Vorgang an.'); return; } o.dazu(o.netzplan(b)); }, { klasse: 'still', titel: 'Neuer Netzplan aus Dauern und Abhängigkeiten' })];
+    return [K('vorgang', 'Vorgang'), K('meilenstein', 'Meilenstein'), achse, knopf('vor', 'Nachrücken', () => { const n = P.rueckeNach(b); if (n) { fertig(); passe(); melde(n === 1 ? 'Ein Vorgang ist nach hinten gerückt.' : `${n} Vorgänge sind nach hinten gerückt.`); } else melde('Kein Vorgang beginnt zu früh.'); }, { klasse: 'still', titel: 'Vorgänge, die zu früh beginnen, nach hinten schieben' }), /*[g-plan*/ ARTEN.netzplan && knopf('tausch', 'Als Netzplan', () => { if (!b.vorgaenge.length) { melde('Lege zuerst einen Vorgang an.'); return; } o.dazu(o.netzplan(b)); }, { klasse: 'still', titel: 'Neuer Netzplan aus Dauern und Abhängigkeiten' }) /*]*/].filter(Boolean);
   }
   const zahl = (l, hol, setz, min, titel) => { const i = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', style: 'width:52px', title: titel, value: hol(), oninput: () => { const n = Math.round(Number(i.value.replace(',', '.'))); if (i.value.trim() && n >= min && n <= 400) { setz(n); o.ctx.geaendert(); zeichne(); } }, onchange: () => { i.value = hol(); fertig(); }, onkeydown: (e) => { if (['Enter', 'Escape'].includes(e.key)) { i.blur(); svg.focus({ preventScroll: true }); } e.stopPropagation(); } }); werte.push([i, hol]); return h('label', {}, l, i); };
   /** Liste mit Kommas. Vorschläge aus dem Board ergänzen, was schon dasteht. */

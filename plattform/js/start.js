@@ -3,7 +3,9 @@ import { h, knopf, schalterreihe, speicher, melde, verzoegert, waehleDatei, spei
 import { APPS, KERN, SIMULATIONEN, NAME, ladeApp } from './apps.js';
 import { szene, zeichen } from './bilder.js';
 import { macheDoku, kopfUndText } from './doku.js';
-import { speichern, liesDatei } from './dateien.js';
+import { speichern } from './dateien.js';
+/*[oeffnen*/ import { liesDatei } from './dateien.js'; /*]*/
+import { PAKET, text } from './umgebung.js';
 
 const start = document.querySelector('#start'), arbeit = document.querySelector('#arbeit');
 const ui = { modus: 'beide', teil: 42, dok: null, app: 'automaten', ansicht: 'schreiben', stufe: 'alle', ...speicher.lies('ui', {}) };
@@ -42,10 +44,10 @@ async function oeffneDatei(f) {
 const dateiSpeichern = async () => { const app = ui.app; if (APPS[app].extern) { melde('Eine Simulation hat keinen Stand zum Speichern.'); return; } await speichern(app, structuredClone(laufend?.app === app ? laufend.ansicht.alles?.() ?? laufend.ansicht.holen() : await standHolen(app)), doks.find((d) => d.id === ui.dok) ?? null); };
 // Dateien lassen sich auch ins Fenster ziehen
 const mitDateien = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files');
-addEventListener('dragover', (e) => { if (mitDateien(e)) { e.preventDefault(); e.stopPropagation(); document.body.classList.add('ablegen'); } }, true);
+addEventListener('dragover', (e) => { if (mitDateien(e)) { e.preventDefault(); e.stopPropagation(); /*[oeffnen*/ document.body.classList.add('ablegen'); /*]*/ } }, true);
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('ablegen'); });
-addEventListener('drop', (e) => { document.body.classList.remove('ablegen'); if (mitDateien(e)) { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer.files[0]) oeffneDatei(e.dataTransfer.files[0]); } }, true);
-const aufgabeText = async (slug) => { const r = await fetch(`aufgaben/${slug}.md`); if (!r.ok) throw new Error('Die Aufgabe wurde nicht gefunden.'); return kopfUndText(await r.text()).text; };
+addEventListener('drop', (e) => { document.body.classList.remove('ablegen'); if (mitDateien(e)) { e.preventDefault(); e.stopPropagation(); /*[oeffnen*/ if (e.dataTransfer.files[0]) oeffneDatei(e.dataTransfer.files[0]); /*]*/ } }, true);
+const aufgabeText = async (slug) => kopfUndText(await text(`aufgaben/${slug}.md`)).text;
 async function oeffneAufgabe(slug) {
   const a = aufgaben.find((x) => x.slug === slug);
   if (!a) { melde('Diese Aufgabe gibt es nicht.', 'schlecht'); location.hash = ''; return; }
@@ -64,23 +66,32 @@ async function oeffneAufgabe(slug) {
 const schmal = () => matchMedia('(max-width: 820px)').matches;
 
 // ---------------------------------------------------------------- Startseite
-document.querySelector('#kacheln').append(...KERN.map((k) => { const a = APPS[k]; const e = h('a', { class: 'kachel', href: '#' + k, style: `--k:${a.k};--ki:${a.ki}` }, h('div', {}, h('h2', {}, a.titel), h('p', {}, a.text))); e.insertAdjacentHTML('beforeend', szene[k]()); return e; }));
+document.querySelector('#kacheln').append(...KERN.map((k) => { const a = APPS[k]; const e = h('a', { class: 'kachel', href: '#' + k, style: `--k:${a.k};--ki:${a.ki}` }, h('div', {}, h('h2', {}, a.titel), h('p', {}, PAKET ? a.kurz : a.text))); e.insertAdjacentHTML('beforeend', szene[k]()); return e; }));
 if (SIMULATIONEN.length) {
   const karte = (s) => h('a', { class: 'sim', href: '#' + s.slug }, h('img', { src: s.bild, alt: '', loading: 'lazy', width: 800, height: 500 }), h('b', {}, s.titel), h('span', {}, s.text)), teil = (t, l) => [h('div', { class: 'band-kopf' }, h('h2', {}, t)), h('div', { class: 'sims' }, l.map(karte))];
   document.querySelector('#aufgaben').before(h('section', { class: 'band', id: 'labore' }, teil('Simulationen und Labore', SIMULATIONEN.filter((s) => !s.spiel)), teil('Spiele', SIMULATIONEN.filter((s) => s.spiel))));
   document.querySelector('.kopf nav').prepend(h('a', { href: '#labore' }, 'Simulationen'));
 }
-document.querySelector('.fuss').append(h('p', {}, 'Die Apps sind eigenständig für dieses Labor geschrieben. Vorbilder sind ', ...[['FLACI', 'https://flaci.com'], ['Filius', 'https://www.lernsoftware-filius.de'], ['Thonny', 'https://thonny.org'], ['GuiPy', 'https://guipy.de'], ['LogicSim', 'https://activityworkshop.net/software/logicsim/'], ['DB Browser for SQLite', 'https://sqlitebrowser.org']].flatMap(([t, u], i, l) => [i ? (i === l.length - 1 ? ' und ' : ', ') : '', h('a', { href: u, target: '_blank', rel: 'noopener' }, t)]), '. Mit diesen Projekten besteht keine Verbindung.'));
+document.querySelector('.fuss').append(h('p', {}, 'Die Apps sind eigenständig für dieses Labor geschrieben. Vorbilder sind ', ...[['FLACI', 'https://flaci.com'], ['Filius', 'https://www.lernsoftware-filius.de'], ['Thonny', 'https://thonny.org'], ['GuiPy', 'https://guipy.de'], ['LogicSim', 'https://activityworkshop.net/software/logicsim/'], ['DB Browser for SQLite', 'https://sqlitebrowser.org']].flatMap(([t, u], i, l) => [i ? (i === l.length - 1 ? ' und ' : ', ') : '', PAKET ? t : h('a', { href: u, target: '_blank', rel: 'noopener' }, t)]), '. Mit diesen Projekten besteht keine Verbindung.'));
+if (PAKET) {
+  document.querySelector('.marke').append(h('span', {}, PAKET.titel)); document.querySelector('.kopf a[href="#dokumente"]').hidden = false;
+  document.querySelector('.fuss').prepend(h('p', {}, h('b', {}, `Heruntergeladene Fassung „${PAKET.titel}“ vom ${PAKET.datum}.`), PAKET.ohne.length ? ` Nicht enthalten: ${PAKET.ohne.join(', ')}.` : ' Alle Funktionen sind enthalten.'));
+}
+/*[packen*/
+const packenSeite = document.querySelector('#herunterladen');
+packenSeite.append(h('div', { class: 'band-kopf' }, h('h2', {}, 'Labor herunterladen'), knopf('laden', 'Auswählen und herunterladen', () => { location.hash = 'herunterladen'; }, { klasse: 'haupt' })), h('p', { class: 'hilfe' }, 'Eine einzelne HTML-Datei, die ohne Internet läuft. Für Klausuren lassen sich Labore und einzelne Funktionen weglassen.'));
+/*]*/
 document.querySelector('.fuss').append(h('p', {}, 'Alles läuft im Browser. Dokumente und Arbeitsstände bleiben auf diesem Gerät, es gibt kein Konto und keinen Server, der etwas mitliest. Auf gemeinsam genutzten Rechnern am Ende der Stunde sichern und löschen.'));
-const aufgabeEl = (a) => h('a', { class: 'aufgabe', 'data-app': a.app, href: '#aufgabe-' + a.slug }, h('i', { html: zeichen(a.app) }), h('b', {}, a.titel), h('span', {}, `${a.stufe}, ${a.thema}${doks.some((d) => d.aufgabe === a.slug) ? ', angefangen' : ''}`));
-const passt = (a) => ui.stufe === 'alle' || (ui.stufe === '1' ? /klasse/i : /kurs/i).test(a.stufe);
+const aufgabeEl = (a) => h('a', { class: 'aufgabe', 'data-app': a.app, href: '#aufgabe-' + a.slug }, h('i', { html: zeichen(a.app) }), h('b', {}, a.titel), h('span', {}, [a.stufe, a.thema, doks.some((d) => d.aufgabe === a.slug) && 'angefangen'].filter(Boolean).join(', ')));
+const passt = (a) => ui.stufe === 'alle' || !a.stufe || (ui.stufe === '1' ? /klasse/i : /kurs/i).test(a.stufe);
 const stufenwahl = (neu) => schalterreihe([['alle', 'Alle'], ['1', 'Sek I'], ['2', 'Sek II']], ui.stufe, (w) => { ui.stufe = w; uiSichern(); neu(); }, { name: 'Stufe' });
 function dokZeile(d, oeffne) { return h('div', { class: 'dokument' }, h('button', { type: 'button', onclick: oeffne }, d.titel, h('small', {}, datum(d.zeit))), knopf('weg', `„${d.titel}“ löschen`, () => loescheDok(d), { nurSymbol: true })); }
 const oeffneDok = (d) => { Object.assign(ui, { dok: d.id, modus: ui.modus === 'app' ? 'beide' : ui.modus, ansicht: d.text.trim() ? 'lesen' : 'schreiben' }); uiSichern(); if (location.hash === '#' + ui.app) zeigeArbeit(); else location.hash = ui.app; };
 function zeichneListen() {
-  document.querySelector('#aufgaben').replaceChildren(h('div', { class: 'band-kopf' }, h('h2', {}, 'Übungsaufgaben'), stufenwahl(zeichneListen)), h('div', { class: 'aufgaben' }, aufgaben.filter(passt).map(aufgabeEl)));
+  for (const e of [document.querySelector('#aufgaben'), document.querySelector('.kopf a[href="#aufgaben"]')]) e.hidden = !aufgaben.length;
+  document.querySelector('#aufgaben').replaceChildren(h('div', { class: 'band-kopf' }, h('h2', {}, aufgaben.some((a) => a.stufe) ? 'Übungsaufgaben' : 'Aufgaben'), aufgaben.some((a) => a.stufe) && stufenwahl(zeichneListen)), h('div', { class: 'aufgaben' }, aufgaben.filter(passt).map(aufgabeEl)));
   document.querySelector('#dokumente').replaceChildren(
-    h('div', { class: 'band-kopf' }, h('h2', {}, 'Meine Dokumente'), h('div', {}, knopf('plus', 'Neues Dokument', () => oeffneDok(neuesDok('Notizen', '')), { klasse: 'haupt' }), knopf('oeffnen', 'Datei öffnen', () => oeffneDatei()), knopf('laden', 'Alles sichern', sichern))),
+    h('div', { class: 'band-kopf' }, h('h2', {}, 'Meine Dokumente'), h('div', {}, knopf('plus', 'Neues Dokument', () => oeffneDok(neuesDok('Notizen', '')), { klasse: 'haupt' }), /*[oeffnen*/ knopf('oeffnen', 'Datei öffnen', () => oeffneDatei()), /*]*/ knopf('laden', 'Alles sichern', sichern))),
     h('div', { class: 'dokumente' }, doks.map((d) => dokZeile(d, () => oeffneDok(d)))),
     doks.length ? null : h('p', { class: 'hilfe' }, 'Noch nichts da. Wenn du eine Aufgabe öffnest oder etwas aufschreibst, findest du es hier wieder.'));
 }
@@ -92,13 +103,13 @@ function wiederherstellen(j) {
 /** Alles in eine Datei packen oder daraus wiederherstellen */
 async function sichern() {
   sofortSichern();
-  const w = await dialog('Sichern und wiederherstellen', 'Die Sicherung enthält alle Dokumente und den Stand aller Apps. Damit kannst du an einem anderen Rechner weiterarbeiten.', [['alles', 'Alles löschen'], ['her', 'Sicherung öffnen'], ['weg', 'Sicherung speichern']]);
+  const w = await dialog('Sichern und wiederherstellen', 'Die Sicherung enthält alle Dokumente und den Stand aller Apps. Damit kannst du an einem anderen Rechner weiterarbeiten.', [['alles', 'Alles löschen'], /*[oeffnen*/ ['her', 'Sicherung öffnen'], /*]*/ ['weg', 'Sicherung speichern']]);
   if (w === 'weg') await speichereDatei(`${NAME}-${new Date().toLocaleDateString('sv')}.json`, JSON.stringify({ art: 'labor-sicherung', doks, staende: Object.fromEntries(KERN.map((a) => [a, speicher.lies('stand.' + a)])) }), 'application/json');
-  if (w === 'her') {
+  /*[oeffnen*/ if (w === 'her') {
     const f = await waehleDatei('.json');
     if (!f) return;
     try { const j = JSON.parse(await f.text()); if (j.art !== 'labor-sicherung') throw 0; wiederherstellen(j); } catch { melde('Das ist keine Sicherung aus dem Informatiklabor.', 'schlecht'); }
-  }
+  } /*]*/
   if (w === 'alles' && await frage('Wirklich alles löschen?', 'Alle Dokumente und Arbeitsstände in diesem Browser werden gelöscht. Das lässt sich nicht rückgängig machen.', 'Alles löschen')) {
     doks = []; speicher.weg('doks'); for (const a of Object.keys(APPS)) { speicher.weg('stand.' + a); speicher.weg('vorher.' + a); }
     ui.dok = null; uiSichern(); schliesseApp(true); zeichneListen(); melde('Alles gelöscht.');
@@ -154,11 +165,11 @@ function zeichneDoku() {
   doku?.weg(); doku = null;
   const d = doks.find((x) => x.id === ui.dok);
   if (!d) {
-    const hier = aufgaben.filter((a) => a.app === ui.app && passt(a)), andere = doks;
+    const hier = aufgaben.filter((a) => (a.app === ui.app || !a.stufe) && passt(a)), andere = doks;
     const auf = (x) => { ui.dok = x.id; ui.ansicht = x.text.trim() ? 'lesen' : 'schreiben'; uiSichern(); zeichneDoku(); };
     dokuEl.replaceChildren(h('div', { class: 'wahl-blatt' },
-      h('section', {}, h('h2', {}, 'Selbst schreiben'), h('div', { class: 'knopfreihe' }, knopf('plus', 'Neues Dokument', () => { auf(neuesDok('Notizen', '')); setTimeout(() => document.querySelector('#arbeit .cm-content')?.focus(), 60); }, { klasse: 'haupt' }), knopf('oeffnen', 'Datei öffnen', () => oeffneDatei())), h('div', { class: andere.length ? 'dokumente' : '' }, andere.slice(0, 8).map((x) => dokZeile(x, () => auf(x))))),
-      APPS[ui.app].extern ? null : h('section', {}, h('div', { class: 'band-kopf' }, h('h2', { style: 'margin:0' }, `Aufgaben: ${APPS[ui.app].titel}`), stufenwahl(zeichneDoku)), h('div', {}, hier.map(aufgabeEl)), hier.length || APPS[ui.app].extern ? null : h('p', { class: 'hilfe' }, 'Für diese Stufe gibt es hier noch keine Aufgabe.'))));
+      h('section', {}, h('h2', {}, 'Selbst schreiben'), h('div', { class: 'knopfreihe' }, knopf('plus', 'Neues Dokument', () => { auf(neuesDok('Notizen', '')); setTimeout(() => document.querySelector('#arbeit .cm-content')?.focus(), 60); }, { klasse: 'haupt' }), /*[oeffnen*/ knopf('oeffnen', 'Datei öffnen', () => oeffneDatei()) /*]*/), h('div', { class: andere.length ? 'dokumente' : '' }, andere.slice(0, 8).map((x) => dokZeile(x, () => auf(x))))),
+      APPS[ui.app].extern || !aufgaben.length ? null : h('section', {}, h('div', { class: 'band-kopf' }, h('h2', { style: 'margin:0' }, `Aufgaben: ${APPS[ui.app].titel}`), hier.some((a) => a.stufe) && stufenwahl(zeichneDoku)), h('div', {}, hier.map(aufgabeEl)), hier.length || !aufgaben.length ? null : h('p', { class: 'hilfe' }, 'Für diese Stufe gibt es hier noch keine Aufgabe.'))));
     return;
   }
   doku = macheDoku(dokuEl, d, ui.ansicht, {
@@ -184,7 +195,7 @@ async function zeigeArbeit() {
     const app = ui.app, m = await ladeApp(app);
     if (ich !== gang) return;
     buehne.replaceChildren();
-    const ansicht = m.mount(buehne, { geaendert: standSichern, sichern: sofortSichern, oeffne: standSetzen, hole: standHolen, dateiOeffnen: () => oeffneDatei(), dateiSpeichern });
+    const ansicht = m.mount(buehne, { geaendert: standSichern, sichern: sofortSichern, oeffne: standSetzen, hole: standHolen, /*[oeffnen*/ dateiOeffnen: () => oeffneDatei(), /*]*/ dateiSpeichern, hat: (a) => !!APPS[a] });
     laufend = { app, ansicht };
     let stand = speicher.lies('stand.' + app);
     try { ansicht.setzen({ ...m.leer(), ...(stand ?? m.anfang?.() ?? {}) }); } catch (e) { console.error(e); ansicht.setzen(m.leer()); melde('Der gespeicherte Stand ließ sich nicht öffnen.', 'schlecht'); }
@@ -199,6 +210,8 @@ function zeigeStart(ziel) {
 }
 function route() {
   const z = location.hash.slice(1);
+  start.classList.toggle('packt', z === 'herunterladen');
+  /*[packen*/ if (z === 'herunterladen') { zeigeStart(); import('./herunterladen.js').then((m) => m.zeige(document.querySelector('#packen'), doks)).catch((e) => melde(e.message, 'schlecht')); scrollTo(0, 0); return; } /*]*/
   if (APPS[z]) { ui.app = z; uiSichern(); zeigeArbeit(); } else if (z.startsWith('aufgabe-')) oeffneAufgabe(z.slice(8)); else zeigeStart(z);
 }
 addEventListener('hashchange', route);
@@ -206,4 +219,4 @@ addEventListener('pagehide', sofortSichern);
 addEventListener('visibilitychange', () => { if (document.hidden) sofortSichern(); });
 matchMedia('(max-width: 820px)').addEventListener('change', setzeModus);
 zeichneListen();
-fetch('aufgaben/liste.json').then((r) => r.json()).then((l) => { aufgaben = l; zeichneListen(); }).catch(() => {}).finally(route);
+text('aufgaben/liste.json').then(JSON.parse).then((l) => { aufgaben = l.filter((a) => APPS[a.app]); zeichneListen(); }).catch(() => {}).finally(route);
