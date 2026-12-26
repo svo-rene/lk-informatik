@@ -1,0 +1,42 @@
+// Was sich beim Herunterladen weglassen lässt. Im Quelltext steht jede Funktion zwischen Marken:
+//   /*[name*/ … /*]*/       bleibt nur, wenn „name“ gewählt ist
+//   /*[name|andere*/ … /*]*/  bleibt, wenn eine von beiden gewählt ist
+// js/packen.js schneidet Abgewähltes heraus und wirft danach alles weg, was niemand mehr aufruft.
+// Eintrag: [name, Titel, in der Vorlage „Klausur“ weglassen?]
+export const ALLGEMEIN = [
+  ['pruefen', 'Aufgaben automatisch prüfen', true],
+  ['loesungen', 'Lösungen in Aufgaben zeigen', true],
+  ['beispiele', 'Beispiele in den Apps', true],
+  ['oeffnen', 'Dateien öffnen', true],
+];
+export const FUNKTIONEN = {
+  automaten: [
+    ['a-gram', 'Grammatiken'], ['a-regex', 'Reguläre Ausdrücke'],
+    ['a-sim', 'Wörter abspielen und testen', true], ['a-tab', 'Übergangstabelle anzeigen', true],
+    ['a-wandel', 'Umwandeln, minimieren und vergleichen', true], ['a-ableiten', 'Wörter ableiten, kürzeste Wörter zeigen', true],
+    ['a-typ', 'Chomsky-Typ einer Grammatik bestimmen', true], ['a-hinweise', 'Hinweise auf Fehler im Automaten', true],
+  ],
+  netz: [['n-austausch', 'Datenaustausch mitlesen']],
+  python: [
+    ['p-debug', 'Debugger und Variablen'], ['p-gui', 'GUI-Designer'], ['p-vervoll', 'Wörter beim Tippen vorschlagen'],
+    ['p-ablauf', 'Struktogramm aus dem Programm zeichnen', true], ['p-klassen', 'Klassendiagramm aus dem Programm zeichnen', true],
+  ],
+  logik: [
+    ['l-tab', 'Wahrheitstabelle anzeigen', true], ['l-formel', 'Formeln und Normalformen ablesen', true],
+    ['l-bauen', 'Schaltung aus einer Formel bauen', true], ['l-baustein', 'Eigene Bausteine anlegen'],
+  ],
+  daten: [
+    ['d-bauen', 'Tabellen ohne SQL anlegen und ändern', true], ['d-zeilen', 'Datensätze ohne SQL ändern', true],
+    ['d-create', 'CREATE-Befehle anzeigen', true], ['d-bild', 'Beziehungen als Bild'],
+  ],
+  diagramme: [
+    ['g-erm', 'ER-Modell in Relationen umwandeln', true], ['g-sql', 'SQL aus Relationen erzeugen', true],
+    ['g-klpy', 'Klassendiagramm in Python-Code umwandeln', true], ['g-pykl', 'Klassendiagramm aus Python-Code', true],
+    ['g-stpy', 'Struktogramm in Python-Code umwandeln', true], ['g-pyst', 'Struktogramm aus Python-Code', true],
+    ['g-zeiten', 'Zeiten und kritischen Pfad im Netzplan berechnen', true], ['g-plan', 'Netzplan und Gantt-Diagramm ineinander umwandeln', true],
+    ['g-baum', 'Baum durchlaufen und einsortieren', true], ['g-hinweise', 'Hinweise auf Fehler im Diagramm', true],
+  ],
+};
+export const DIAGRAMMARTEN = ['erm', 'relationen', 'klassen', 'objekte', 'sequenz', 'anwendungsfall', 'aktivitaet', 'zustand', 'pap', 'struktogramm', 'netzplan', 'gantt', 'kanban', 'baum', 'mindmap', 'syntax', 'frei'];
+/** Funktionen, die ohne eine bestimmte Diagrammart sinnlos sind */
+export const BRAUCHT = { 'g-erm': ['erm', 'relationen'], 'g-sql': ['relationen'], 'g-klpy': ['klassen'], 'g-pykl': ['klassen'], 'g-stpy': ['struktogramm'], 'g-pyst': ['struktogramm'], 'g-zeiten': ['netzplan'], 'g-plan': ['netzplan', 'gantt'], 'g-baum': ['baum'] };

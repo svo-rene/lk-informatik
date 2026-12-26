@@ -320,7 +320,7 @@
 <span class="zusatz-leiste-text">Interaktiv: mehr Platz?</span>
 <button type="button" class="zusatz-knopf" id="vollbild-knopf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button>
 <a class="zusatz-knopf nur-im-kurs" href="dijkstra-simulator.html?vollseite" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>In neuem Tab öffnen</span></a>
-<a class="zusatz-knopf nur-vollseite" href="dijkstra-simulator.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Zur Kursseite</span></a>
+<a class="zusatz-knopf nur-vollseite" href="dijkstra-simulator.html" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Zur Kursseite</span></a>
 </div>
 <style>
             /* nur für den Simulator auf dieser Seite */
@@ -343,13 +343,13 @@
             .dsim table th, .dsim table td { padding: 0.35em 0.6em; text-align: center; white-space: nowrap; }
             .dsim td.neu { background: #fde68a; }
             .dsim tr.aktuell td { border-bottom: 2px solid #b45309; }
-            .dsim-code { display: grid; grid-template-columns: 3fr 2fr; gap: 0.8em; }
+            .dsim-code { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0.8em; }
             .dsim-code pre { margin: 0.4em 0; font-size: 0.82em; }
             .dsim-code pre span { display: block; padding: 0 0.3em; border-radius: 3px; }
             .dsim-code pre span.aktiv { background: #fde68a; }
             .dsim-code pre span .nr { color: #9ca3af; display: inline-block; width: 2em; }
             .dsim-ergebnis li { margin: 0.2em 0; }
-            @media (max-width: 700px) { .dsim-code { grid-template-columns: 1fr; } }
+            @media (max-width: 760px) { .dsim-code { grid-template-columns: minmax(0, 1fr); } }
         </style>
 <p>Auf Seite 3.9 hast du den Dijkstra-Algorithmus an einem Beispiel und im Code kennengelernt. Auf dieser Seite kannst du ihn selbst laufen lassen: Klick für Klick siehst du, welcher Knoten fertig wird, welche Kante gerade relaxiert wird und wie sich die Tabelle füllt. Gleichzeitig läuft der Python-Code von Seite 3.9 Zeile für Zeile mit. Du kannst auch eigene Graphen eingeben, zum Beispiel aus einer Aufgabe, und damit deine Tabelle kontrollieren.</p>
 
@@ -1158,7 +1158,7 @@
 </div>
 </div>
 <footer class="fuss">
-  <span>© 2026 René Richter und Anne Hermsdörfer · Inhalte: CC BY 4.0</span>
+  <span>© 2026 René Richter · Inhalte: CC BY 4.0</span>
   <a href="../../hinweise.html">Hinweise, Lizenzen und Bildnachweise</a>
 </footer>
 <script src="../../assets/prism.js"></script>
