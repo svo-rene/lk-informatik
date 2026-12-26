@@ -65,6 +65,7 @@ export class Lauf {
       this.abfluss.get(d.von[0]).add(d.nach[0]);
     }
     for (const id of this.werte.keys()) if (!this.teile.has(id)) { this.werte.delete(id); this.speicher.delete(id); }
+    this.getaktet = new Set(s.teile.filter((t) => ARTEN[t.art]?.takt !== undefined || (t.art === 'modul' && merkt(s.module?.[t.modul], s.module ?? {}))).map((t) => t.id));
     // neue Flipflops: das Einschwingen beim Einbauen zählt nicht als Taktflanke
     const neu = s.teile.filter((t) => !this.speicher.has(t.id)).map((t) => { const m = { neu: true }; this.speicher.set(t.id, m); return m; });
     this.rechne(s.teile.map((t) => t.id));
@@ -77,22 +78,20 @@ export class Lauf {
     return einNamen(t, this.s).map((_, i) => (z[i] ? this.wert(...z[i]) : false) !== !!t.inv?.[i]);
   }
 
-  /** Änderungen ausbreiten, ein Teil nach dem anderen (so funktionieren auch rückgekoppelte Gatter). */
+  /** Änderungen ausbreiten: erst die Gatter, eins nach dem anderen (so funktionieren auch rückgekoppelte), dann alle getakteten Teile
+      gemeinsam. Sie lesen ihre Eingänge, bevor eines umschaltet, sonst liefe eine 1 mit einem Takt durch das ganze Schieberegister. */
   rechne(ids) {
-    const q = [...ids], drin = new Set(q);
+    const q = [], getaktet = new Set(), drin = new Set(), dazu = (id) => { if (this.getaktet.has(id)) getaktet.add(id); else if (!drin.has(id)) { drin.add(id); q.push(id); } };
+    const setze = (id, neu) => { const alt = this.werte.get(id); this.werte.set(id, neu); if (!alt || alt.length !== neu.length || alt.some((x, i) => x !== neu[i])) for (const z of this.abfluss.get(id) ?? []) dazu(z); };
+    ids.forEach(dazu);
     let n = 0;
     const grenze = 400 + this.s.teile.length * 60;
     this.schwingt = false;
-    while (q.length) {
+    while (q.length || getaktet.size) {
       if (++n > grenze) { this.schwingt = true; return; }
-      const id = q.shift();
-      drin.delete(id);
-      const t = this.teile.get(id);
-      if (!t) continue;
-      const neu = this.auswerten(t), alt = this.werte.get(id);
-      this.werte.set(id, neu);
-      if (alt && alt.length === neu.length && alt.every((x, i) => x === neu[i])) continue;
-      for (const z of this.abfluss.get(id) ?? []) if (!drin.has(z)) { drin.add(z); q.push(z); }
+      if (q.length) { const id = q.shift(); drin.delete(id); const x = this.teile.get(id); if (x) setze(id, this.auswerten(x)); continue; }
+      const l = [...getaktet].map((id) => this.teile.get(id)).filter(Boolean); getaktet.clear();
+      l.map((x) => [x.id, this.auswerten(x)]).forEach((x) => setze(...x));
     }
   }
 
@@ -116,6 +115,8 @@ export function enthaelt(module, name, gesucht) {
 }
 
 const hatSpeicher = (s, module = s.module ?? {}) => s.teile.some((t) => ARTEN[t.art]?.speicher || (t.art === 'modul' && module[t.modul] && hatSpeicher(module[t.modul], module)));
+/** Behält die Schaltung etwas über einen Takt hinaus, durch Flipflops oder durch Rückkopplung, auch tief in Bausteinen? */
+const merkt = (s, module = s?.module ?? {}) => !!s && (hatSpeicher(s, module) || hatKreis(s) || s.teile.some((t) => t.art === 'modul' && merkt(module[t.modul], module)));
 function hatKreis(s) {
   const farbe = new Map(), nach = new Map();
   for (const d of s.draehte) { if (!nach.has(d.von[0])) nach.set(d.von[0], []); nach.get(d.von[0]).push(d.nach[0]); }
@@ -135,7 +136,7 @@ export function tabelle(s, max = 10) {
   const b = benannt(s);
   if (!b.ein.length || !b.aus.length) return { ...b, zeilen: [], fehler: 'Für eine Wahrheitstabelle brauchst du mindestens einen Schalter und eine LED.' };
   if (b.ein.length > max) return { ...b, zeilen: [], fehler: `Mit ${b.ein.length} Eingängen hätte die Tabelle ${2 ** b.ein.length} Zeilen, das ist zu viel (höchstens ${max} Eingänge).` };
-  const speicher = hatSpeicher(s) || hatKreis(s);
+  const speicher = merkt(s);
   const k = structuredClone(s), l = new Lauf(k), ein = eingabeTeile(k), aus = ausgabeTeile(k), zeilen = [];
   for (let n = 0; n < 2 ** ein.length; n++) {
     ein.forEach((t, i) => { t.an = !!((n >> (ein.length - 1 - i)) & 1); });
@@ -211,7 +212,7 @@ export function schreibeFormel(b) {
 
 /** Formel zu jeder LED aus der Schaltung ablesen (nur Schaltnetze aus Gattern). */
 export function formeln(s) {
-  if (hatSpeicher(s) || hatKreis(s)) throw new Error('Die Schaltung hat Rückkopplungen oder Flipflops. Eine Formel gibt es nur für Schaltnetze.');
+  if (merkt(s)) throw new Error('Die Schaltung hat Rückkopplungen oder Flipflops. Eine Formel gibt es nur für Schaltnetze.');
   const b = benannt(s), zu = new Map(), name = new Map(b.ein.map((t, i) => [t.id, b.einNamen[i]])), nach = new Map(s.teile.map((t) => [t.id, t]));
   for (const d of s.draehte) zu.set(d.nach.join(':'), d.von);
   const eingang = (t, i) => { const v = zu.get(`${t.id}:${i}`), x = v ? baum(nach.get(v[0]), v[1]) : { op: 'k', w: false }; return t.inv?.[i] ? { op: 'not', x: [x] } : x; };

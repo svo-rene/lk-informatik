@@ -61,3 +61,14 @@ test('LogicSim-Datei aus dem Kurs', () => {
   assert.deepEqual([t.einNamen, t.ausNamen], [['A', 'B'], ['f']]);
   assert.deepEqual(t.zeilen.map((z) => +z.aus[0]), [1, 0, 0, 1]); // (A ∧ B) ∨ (¬A ∧ ¬B)
 });
+test('Gemeinsamer Takt: Schieberegister und Zähler schalten gleichzeitig, auch aus eigenen Bausteinen', () => {
+  const g = (id, a, b) => ({ id, art: 'nand', n: 2, a, b }), T = (l) => l.map(({ a, b, ...t }) => ({ x: 0, y: 0, ...t }));
+  // D-Flipflop nur aus NAND-Gattern (Master-Slave) als Baustein
+  const nand = [g('n1', 'D', 'ci'), g('n2', 'n1', 'ci'), g('m1', 'n1', 'm2'), g('m2', 'n2', 'm1'), g('n3', 'm1', 'C'), g('n4', 'm2', 'C'), g('q', 'n3', 'p'), g('p', 'n4', 'q'), g('ci', 'C', 'C')];
+  const baustein = { teile: T([{ id: 'D', art: 'schalter', name: 'D', y: 0 }, { id: 'C', art: 'schalter', name: 'C', y: 50 }, ...nand, { id: 'L', art: 'led', name: 'Q' }]).map((t) => (t.id === 'C' ? { ...t, y: 50 } : t)), draehte: [...nand.flatMap((n) => [{ von: [n.a, 0], nach: [n.id, 0] }, { von: [n.b, 0], nach: [n.id, 1] }]), { von: ['q', 0], nach: ['L', 0] }] };
+  for (const [art, extra] of [['d', {}], ['modul', { modul: 'FF' }]]) for (const um of [false, true]) {
+    const s = { module: { FF: baustein }, teile: T([{ id: 'x', art: 'schalter' }, { id: 'c', art: 'schalter' }, ...[0, 1, 2].map((i) => ({ id: 'f' + i, art, ...extra }))]), draehte: [0, 1, 2].flatMap((i) => [{ von: i ? ['f' + (i - 1), 0] : ['x', 0], nach: ['f' + i, 0] }, { von: ['c', 0], nach: ['f' + i, 1] }]) }; if (um) { s.teile.reverse(); s.draehte.reverse(); }
+    const l = new L.Lauf(s), setze = (id, an) => { s.teile.find((t) => t.id === id).an = an; l.rechne([id]); }; for (const i of [0, 1, 2]) { setze('c', true); setze('c', false); } let soll = [0, 0, 0];
+    for (const x of [1, 0, 1, 1, 0, 0]) { setze('x', !!x); setze('c', true); setze('c', false); soll = [x, soll[0], soll[1]]; assert.deepEqual([0, 1, 2].map((i) => +l.wert('f' + i)), soll, art + um); }
+  }
+});

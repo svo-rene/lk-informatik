@@ -86,3 +86,7 @@ test('Netzplan nennt jeden kritischen Pfad für sich', () => {
   const b = graph('netzplan', 'x', [['paket', 'A', 0, 0, { dauer: 2 }], ['paket', 'B', 0, 0, { dauer: 2 }], ['paket', 'C', 0, 0, { dauer: 3 }], ['paket', 'D', 0, 0, { dauer: 3 }]], [[0, 2], [1, 3]]);
   assert.match(M.hinweise(b).find((h) => h.art === 'info').text, /2 kritische Pfade: A → C · B → D/);
 });
+test('Syntaxdiagramm: Wiederholungen stehen in Laufrichtung', async () => {
+  const { syntaxSvg } = await import('../apps/diagramme/syntax.js'), folge = (t) => [...syntaxSvg({ text: t }, DRUCK).svg.matchAll(/<text[^>]*x="([\d.-]+)"[^>]*>(?:<tspan[^>]*>)?([^<]+)/g)].map((m) => [+m[1], m[2]]).filter(([, w]) => w !== 'A').sort((p, q) => p[0] - q[0]).map(([, w]) => w).join('');
+  assert.equal(folge('A = "1" "2" ;'), '12'); assert.equal(folge('A = "0" { "1" "2" "3" } ;'), '0321'); assert.equal(folge('A = { "1" { "2" "3" } } ;'), '231');
+});
