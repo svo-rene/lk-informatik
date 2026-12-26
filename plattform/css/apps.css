@@ -112,3 +112,21 @@ svg.zeichnung:focus-visible { outline: 2px solid var(--linie2); outline-offset: 
 @container buehne (max-width: 560px) { .dbsql { grid-template-columns: minmax(0, 1fr); } .dbliste { display: none; } }
 .zeichnung.maus { outline: none !important; }
 .gitter td { overflow-wrap: normal; word-break: normal; }
+
+/* ---------------------------------------------------------------- Diagramme */
+.blattreiter button { font-family: var(--schrift); font-size: 14px; flex: none; } .blattreiter button.neu { display: flex; align-items: center; gap: 6px; color: var(--a-text); border-right: 0; } .blattreiter button.neu svg { width: 16px; height: 16px; }
+.art-knoepfe { display: contents; }
+.griffpunkt { cursor: crosshair; }
+.diagramm-hinweis { position: absolute; left: 10px; bottom: 10px; z-index: 2; max-width: calc(100% - 20px); padding: 6px 12px; border: 1px solid var(--linie); border-radius: 6px; background: var(--bg); color: var(--ink2); font-size: 14px; text-align: left; cursor: pointer; }
+.diagramm-hinweis.fehler { background: var(--schlecht-bg); color: var(--schlecht); border-color: transparent; } .diagramm-hinweis.info { background: var(--a-weich); color: var(--a-text); font-weight: 600; border-color: transparent; }
+.diagramm-wahl { display: grid; gap: 16px; } .diagramm-wahl h3 { font-size: 15px; margin: 0 0 8px; } .diagramm-wahl section > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.code-dialog { margin: 0 0 12px; padding: 12px 14px; max-height: 52vh; overflow: auto; background: var(--bg2); border-radius: 6px; font: 14px/1.55 var(--code); white-space: pre; user-select: text; }
+.auswahlleiste textarea { font-size: 14px; padding: 4px 8px; resize: none; line-height: 1.35; } .auswahlleiste select { width: auto; font-size: 14px; min-height: 34px; } .auswahlleiste .haken { gap: 5px; } .auswahlleiste .kn { min-height: 34px; }
+.kn.klein { min-width: 36px; min-height: 34px; padding: 2px 9px; font-size: 14px; justify-content: center; } .kn.klein[aria-pressed=true] { background: var(--a); color: var(--a-ink); border-color: transparent; }
+.feldzeile { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 4px; margin-bottom: 10px; align-items: center; } .feldzeile input, .feldzeile select { font-size: 14px; min-height: 36px; padding: 4px 8px; } .feldzeile .kn.klein { min-height: 32px; } .feldzeile { grid-template-columns: minmax(0, 1fr) 92px; } .feldzeile > :nth-child(1), .feldzeile > :nth-child(2) { grid-row: 1; }
+.diagramme .seitenfeld textarea { font: 14px/1.5 var(--code); }
+.palette.breit { width: min(300px, 44cqi); } .palette .ebnf { width: 100%; min-height: 220px; font: 14px/1.55 var(--code); resize: vertical; } .palette.breit .hilfe { margin: 8px 6px; font-size: 14px; }
+@container buehne (max-width: 620px) { .palette.breit { width: 100%; flex-direction: column; } .palette .ebnf { min-height: 96px; } }
+@container buehne (max-width: 900px) { .diagramme .mitte.mit-feld .seitenfeld:not([hidden]) { columns: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0 20px; align-content: start; } .diagramme .seitenfeld > :is(h3, h4, .hilfe) { grid-column: 1 / -1; } .diagramme .seitenfeld h4 { margin-top: 6px; } }
+@container buehne (min-width: 621px) { .diagramme .palette:not(.breit) { width: 190px; } }
+@container buehne (max-width: 900px) { .diagramme .mitte.mit-feld .seitenfeld > * { align-self: start; align-content: start; } .diagramme .mitte.mit-feld .seitenfeld :is(input:not([type=checkbox]), select) { height: 40px; } }

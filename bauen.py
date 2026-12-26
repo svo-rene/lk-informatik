@@ -154,7 +154,6 @@ def seitenleiste(bereiche, root, aktiv_bereich=None, aktiv_thema=None):
     z = ['<nav class="leiste" id="leiste" aria-label="Lernbereiche">',
          '<div class="suche">' + SVG_LUPE + '<input type="search" id="filter" placeholder="Thema suchen …" aria-label="Thema suchen"></div>',
          f'<a class="leiste-start{" aktiv" if aktiv_bereich is None else ""}" href="{root}index.html">Überblick</a>',
-         f'<a class="leiste-start" href="{root}labor/index.html">Informatiklabor</a>',
          f'<a class="leiste-start{" aktiv" if aktiv_bereich == "werkzeuge" else ""}" href="{root}werkzeuge.html">Werkzeuge</a>',
          f'<a class="leiste-start{" aktiv" if aktiv_bereich == "projekte" else ""}" href="{root}projekte.html">Lernprojekte</a>']
     for b in bereiche:
@@ -176,14 +175,13 @@ def seitenleiste(bereiche, root, aktiv_bereich=None, aktiv_thema=None):
     return "\n".join(z)
 
 
-def schnellzugriff(root):
+def schnellzugriff():
     """Links oben rechts: nebeneinander auf breiten Bildschirmen, sonst aufklappbar unter „Links“."""
     links = "".join(f'<a href="{e(url)}" target="_blank" rel="noopener" title="{e(tip)}">{e(text)}</a>'
                     for text, url, tip in SCHNELLZUGRIFF)
-    labor = f'<a href="{root}labor/index.html" title="Automaten, Netzwerke, Python, Logik und Datenbanken im Browser">Informatiklabor</a>'
-    return (f'<nav class="schnell" aria-label="Informatiklabor und oft benötigte Links">{labor}<span class="schnell-titel">Oft benötigte Links:</span>{links}</nav>'
+    return (f'<nav class="schnell" aria-label="Oft benötigte Links"><span class="schnell-titel">Oft benötigte Links:</span>{links}</nav>'
             f'<details class="schnell-menue"><summary class="knopf-rund">Links</summary>'
-            f'<div class="schnell-liste">{labor}<span class="schnell-titel">Oft benötigte Links</span>{links}</div></details>')
+            f'<div class="schnell-liste"><span class="schnell-titel">Oft benötigte Links</span>{links}</div></details>')
 
 
 def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema=None, toc=False):
@@ -203,7 +201,7 @@ def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema
   <button class="menue-knopf" id="menue-knopf" aria-controls="leiste" aria-expanded="false">{SVG_MENUE}<span>Themen</span></button>
   <a class="marke" href="{root}index.html" aria-label="{e(kurs["titel"])} – Startseite"><span class="marke-wort">Informatik in Schule<span class="cursor" aria-hidden="true">_</span></span></a>
   <div class="kopf-rechts">
-    {schnellzugriff(root)}
+    {schnellzugriff()}
     <button class="knopf-rund" id="thema-knopf" title="Hell oder dunkel" aria-label="Hell oder dunkel umschalten">
       <span class="thema-dunkel">{SVG_MOND}</span><span class="thema-hell">{SVG_SONNE}</span>
     </button>
@@ -281,7 +279,7 @@ def werkzeuge_sammeln(bereiche):
                                   "bild": slug_klein_bindestrich(s["titel"])})
                 for v in re.findall(r'class="sortierlabor"[^>]*data-verfahren="([^"]+)"', roh):
                     if labor is None:
-                        labor = {"art": "Labor", "titel": "Sortierlabor", "verfahren": [], "link": link,
+                        labor = {"art": "Labor", "titel": "Sortierlabor", "verfahren": [], "link": "sortierlabor.html",
                                  "thema": thema, "bild": "sortierlabor"}
                         liste.append(labor)
                     for x in v.split(","):
@@ -290,7 +288,7 @@ def werkzeuge_sammeln(bereiche):
                             labor["verfahren"].append(name)
         if labor:
             labor["text"] = ("Sortieren Schritt für Schritt: Du sagst vorher, was passiert, und siehst Vergleiche und Vertauschungen. "
-                             "Auf den Themenseiten mit " + ", ".join(labor["verfahren"]) + ".")
+                             "Mit Bubblesort, Insertionsort, Selectionsort, Mergesort und Quicksort.")
         if liste:
             je_bereich.append((b, liste))
     return je_bereich
@@ -301,14 +299,43 @@ def slug_klein_bindestrich(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
+# Apps im Informatiklabor: Adresse, Name, Beschreibung, Vergleichbar mit
+LABOR_APPS = (
+    ("automaten", "Automaten", "Endliche Automaten, Kellerautomaten, Turingmaschinen, Grammatiken und reguläre Ausdrücke.", "ähnlich wie FLACI"),
+    ("netz", "Netzwerke", "Rechner verkabeln, Adressen vergeben, Server einrichten und die Pakete beobachten.", "ähnlich wie Filius"),
+    ("python", "Python", "Programmieren mit Debugger, Turtle, Kara, Fenstern und GUI-Designer.", "ähnlich wie Thonny"),
+    ("logik", "Logik", "Schaltungen aus Gattern und Flipflops bauen, Wahrheitstabellen und Formeln ablesen.", "ähnlich wie LogicSim"),
+    ("daten", "Datenbank", "SQLite-Datenbanken öffnen oder anlegen und mit SQL abfragen.", "ähnlich wie DB Browser for SQLite"),
+    ("diagramme", "Diagramme", "ER-Modelle, Klassendiagramme, Struktogramme, Ablaufpläne, Netzpläne und mehr zeichnen und umwandeln.", "15 Diagrammarten"),
+)
+
+
+def sortierlaborseite(kurs, bereiche):
+    """Das Sortierlabor mit allen Verfahren auf einer Seite (auf den Themenseiten steckt jeweils nur ein Verfahren)."""
+    inhalt = """<p class="pfad"><a href="index.html">Überblick</a> › <a href="werkzeuge.html">Werkzeuge</a> › Sortierlabor</p>
+<h1>Sortierlabor</h1>
+<div id="seiteninhalt">
+<div class="sortierlabor" data-verfahren="bubble" data-auswahl="bubble,insertion,selection,merge,quick" data-liste="5, 2, 9, 3, 4, 6"></div>
+<h2>Verfahren im Rennen</h2>
+<div class="sortierlabor" data-verfahren="rennen"></div>
+</div>
+<script src="lb2-programmieren-algorithmen/sortierlabor.js" defer></script>"""
+    return geruest(kurs, bereiche, "", "Sortierlabor", inhalt, aktiv_bereich="werkzeuge")
+
+
 def werkzeugseite(kurs, bereiche):
-    karten = []
+    apps = "".join(f"""<a class="karte werkzeug-karte" href="labor/index.html#{name}"><img class="karte-bild" src="assets/werkzeuge/labor-{name}.webp" alt="Bildschirmfoto: {e(titel)}" width="800" height="500">
+  <span class="karte-titel">{e(titel)}</span>
+  <span class="karte-text">{e(text)}</span>
+  <span class="karte-fuss">{e(fuss)}</span>
+</a>""" for name, titel, text, fuss in LABOR_APPS)
+    karten, spiele = [], []
     for b, liste in werkzeuge_sammeln(bereiche):
         for w in liste:
             bild = os.path.join(VORLAGE, "werkzeuge", w["bild"] + ".webp")
             img = (f'<img class="karte-bild" src="assets/werkzeuge/{w["bild"]}.webp" alt="Bildschirmfoto: {e(w["titel"])}" '
                    f'loading="lazy" width="800" height="500">') if os.path.exists(bild) else ""
-            karten.append(f"""<a class="karte werkzeug-karte" href="{w["link"]}">{img}
+            (spiele if w["titel"].startswith("Spiel") else karten).append(f"""<a class="karte werkzeug-karte" href="{w["link"]}">{img}
   <span class="karte-nr">{e(b["nr"])} {e(b["titel"])}</span>
   <span class="karte-titel">{e(w["titel"])}</span>
   <span class="karte-text">{e(w["text"])}</span>
@@ -316,9 +343,19 @@ def werkzeugseite(kurs, bereiche):
 </a>""")
     inhalt = f"""<p class="pfad"><a href="index.html">Überblick</a> › Werkzeuge</p>
 <h1>Werkzeuge</h1>
-<p class="unterzeile">Selbst gebaute Simulationen und Labore zum Ausprobieren. Sie laufen direkt im Browser.</p>
+<p class="unterzeile">Alles läuft direkt im Browser, ohne Installation und ohne Anmeldung.</p>
+<h2 id="informatiklabor">Informatiklabor</h2>
+<p>Sechs Programme für den Informatikunterricht. Neben jeder App öffnest du Übungsaufgaben, die sich selbst prüfen, oder schreibst eigene Notizen. <a href="labor/index.html">Zur Startseite des Informatiklabors</a></p>
+<div class="karten karten-bild">
+{apps}
+</div>
+<h2>Simulationen und Labore</h2>
 <div class="karten karten-bild">
 {"".join(karten)}
+</div>
+<h2>Spiele</h2>
+<div class="karten karten-bild">
+{"".join(spiele)}
 </div>
 <p class="werkzeug-hinweis">Kleinere interaktive Übungen findest du direkt auf den Themenseiten.</p>"""
     return geruest(kurs, bereiche, "", "Werkzeuge", inhalt, aktiv_bereich="werkzeuge")
@@ -442,10 +479,8 @@ def startseite(kurs, bereiche):
 
 <h2>Mehr zum Ausprobieren</h2>
 <div class="karten">
-<a class="karte" href="labor/index.html"><span class="karte-nr">Sek I und Sek II</span><span class="karte-titel">Informatiklabor</span>
-<span class="karte-text">Automaten, Netzwerke, Python, Logikschaltungen und Datenbanken direkt im Browser, daneben Aufgaben oder eigene Notizen.</span></a>
 <a class="karte" href="werkzeuge.html"><span class="karte-nr">alle Themen</span><span class="karte-titel">Werkzeuge</span>
-<span class="karte-text">Selbst gebaute Simulationen und Labore: Zeiger-Werkstatt, Dijkstra-Simulator, Sortierlabor.</span></a>
+<span class="karte-text">Informatiklabor mit Automaten, Netzwerken, Python, Logik, Datenbanken und Diagrammen, dazu Simulationen und Spiele.</span></a>
 <a class="karte projekt-karte" href="projekte.html"><span class="karte-nr">Spiele</span><span class="karte-titel">Lernprojekte</span>
 <span class="karte-text">{e(aufzaehlung([p["titel"] for p in kurs.get("lernprojekte") or []]))}: Spiele, mit denen du die Kursinhalte übst.</span></a>
 </div>
@@ -716,7 +751,7 @@ def zusatz_leiste(seite):
 <span class="zusatz-leiste-text">Interaktiv: mehr Platz?</span>
 <button type="button" class="zusatz-knopf" id="vollbild-knopf">{SVG_VOLLBILD}<span>Vollbild</span></button>
 <a class="zusatz-knopf nur-im-kurs" href="{seite["datei"]}?vollseite" target="_blank" rel="noopener">{SVG_NEUER_TAB}<span>In neuem Tab öffnen</span></a>
-<a class="zusatz-knopf nur-vollseite" href="{seite["datei"]}">{SVG_ZURUECK}<span>Zur Kursseite</span></a>
+<a class="zusatz-knopf nur-vollseite" href="{seite["datei"]}" target="_top">{SVG_ZURUECK}<span>Zur Kursseite</span></a>
 </div>"""
 
 
@@ -789,7 +824,8 @@ Natter wird erst beim ersten Klick über jsDelivr geladen; dabei überträgt der
 <p>Syntaxfärbung: <a href="https://prismjs.com">Prism</a> (Lea Verou, MIT-Lizenz). Schrift: IBM Plex Sans und IBM Plex Mono (IBM Corp., SIL Open Font License 1.1).</p>
 <p>Im <a href="labor/index.html">Informatiklabor</a> stecken Natter (Julian Dorn), <a href="https://sql.js.org/">sql.js</a>,
 <a href="https://codemirror.net/">CodeMirror</a> (Marijn Haverbeke u. a.) und <a href="https://github.com/markdown-it/markdown-it">markdown-it</a>, alle unter MIT-Lizenz.
-Sie liegen auf dieser Seite selbst, das Labor lädt nichts von anderen Servern. FLACI, Filius, Thonny, LogicSim und DB Browser for SQLite waren Vorbilder, ihr Code ist nicht enthalten.</p>
+Sie liegen auf dieser Seite selbst, das Labor lädt nichts von anderen Servern. Die Apps sind eigenständig für diese Seite geschrieben.
+Vorbilder waren FLACI, Filius, Thonny, GuiPy, LogicSim und DB Browser for SQLite. Ihr Code ist nicht enthalten, und mit diesen Projekten besteht keine Verbindung.</p>
 <h2>Verlinkte Angebote</h2>
 <p>Links zu anderen Webseiten (z.&nbsp;B. Jupyter, FLACI, inf-schule) führen zu Angeboten Dritter. Für deren Inhalte sind die jeweiligen Anbieter verantwortlich.</p>
 """
@@ -881,8 +917,13 @@ jederzeit widersprechen (Art. 21 DSGVO).</strong></p>"""
 
 
 # ---------------------------------------------------------------------------
-def labor_kopieren():
-    """plattform/ nach _site/labor/ (ohne Tests); Rückweg zur Kursseite, Pflichtlinks und Hell/Dunkel-Wahl werden ergänzt."""
+def labor_kopieren(bereiche):
+    """plattform/ nach _site/labor/ (ohne Tests); Rückweg zur Kursseite, Pflichtlinks, Hell/Dunkel-Wahl und die
+    Simulationen des Kurses (öffnen sich im Labor neben dem Editor) werden ergänzt."""
+    simulationen = [{"slug": "kurs-" + slug_klein_bindestrich(w["titel"]), "titel": re.sub(r"^Spiel: ", "", w["titel"]), "text": w["text"],
+                     "link": "../" + w["link"], "bild": f'../assets/werkzeuge/{w["bild"]}.webp', "spiel": w["titel"].startswith("Spiel")}
+                    for _, liste in werkzeuge_sammeln(bereiche) for w in liste if not w["link"].endswith("netz-spiele.html")
+                    and os.path.exists(os.path.join(VORLAGE, "werkzeuge", w["bild"] + ".webp"))]
     ziel = os.path.join(SITE, "labor")
     shutil.copytree(PLATTFORM, ziel, ignore=shutil.ignore_patterns("test", "package.json", "README.md", "node_modules"))
     seite = lies(os.path.join(ziel, "index.html"))
@@ -891,6 +932,8 @@ def labor_kopieren():
          '<script>try{var t=localStorage.getItem("thema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>\n'
          '<link rel="stylesheet" href="css/basis.css">'),
         ('<a href="#dokumente">Dokumente</a>', '<a href="#dokumente">Dokumente</a><a href="../index.html">Kursseite</a>'),
+        ('<script type="application/json" id="simulationen">[]</script>',
+         '<script type="application/json" id="simulationen">' + json.dumps(simulationen, ensure_ascii=False).replace("</", "<\\/") + "</script>"),
         ('<footer class="fuss"></footer>',
          '<footer class="fuss"><p><a href="../hinweise.html">Hinweise, Lizenzen und Bildnachweise</a> · '
          '<a href="../impressum.html">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a></p></footer>')):
@@ -910,7 +953,7 @@ def bauen():
         shutil.rmtree(SITE, onexc=schreibbar)
     os.makedirs(SITE)
     shutil.copytree(VORLAGE, os.path.join(SITE, "assets"))
-    labor_kopieren()
+    labor_kopieren(bereiche)
     schreibe(os.path.join(SITE, ".nojekyll"), "")
     # gh-pages wird per Force-Push ersetzt – ohne CNAME-Datei wäre die eigene Domain danach weg
     schreibe(os.path.join(SITE, "CNAME"), DOMAIN)  # nur der Name, ohne Zeilenumbruch (GitHub-Vorgabe)
@@ -919,6 +962,7 @@ def bauen():
     schreibe(os.path.join(SITE, "impressum.html"), impressumseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "datenschutz.html"), datenschutzseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "werkzeuge.html"), werkzeugseite(kurs, bereiche))
+    schreibe(os.path.join(SITE, "sortierlabor.html"), sortierlaborseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "projekte.html"), projekteseite(kurs, bereiche))
     weiter = {f"{name}/index.html": z if z.startswith("http") else "../" + z for name, z in KURZLINKS.items()}
     for ordner, z in UMGEZOGEN.items():
@@ -928,7 +972,7 @@ def bauen():
                  '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">'
                  f'<meta http-equiv="refresh" content="0; url={ziel_seite}"><meta name="robots" content="noindex">'
                  f'<title>Weiterleitung</title></head><body><p><a href="{ziel_seite}">Weiter</a></p></body></html>')
-    anzahl = 6
+    anzahl = 7
     for b in bereiche:
         quelle = os.path.join(INHALT, b["slug"])
         ziel = os.path.join(SITE, b["slug"])

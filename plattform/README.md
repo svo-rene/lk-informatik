@@ -1,6 +1,6 @@
 # Informatiklabor
 
-Fünf Werkzeuge für den Informatikunterricht in Sek I und Sek II, die ohne Installation und ohne Konto im Browser laufen.
+Sechs Werkzeuge für den Informatikunterricht in Sek I und Sek II, die ohne Installation und ohne Konto im Browser laufen.
 Rechts steht die App, links ein Markdown-Dokument: eigene Notizen oder eine Übungsaufgabe, die sich selbst prüft.
 
 | App | Adresse | Vorbild | Öffnet Dateien von dort |
@@ -10,6 +10,12 @@ Rechts steht die App, links ein Markdown-Dokument: eigene Notizen oder eine Übu
 | Python mit Debugger, Turtle, Kara, GUI-Designer, Struktogramm | `#python` | Thonny, GuiPy | `.py` |
 | Logik | `#logik` | LogicSim | `.lsim` |
 | Datenbank | `#daten` | DB Browser for SQLite | `.sqlite`, `.sql`, `.csv` |
+| Diagramme: ER-Modell, Relationen, UML, Struktogramm, Ablaufplan, Netzplan, Baum, Mindmap, Syntaxdiagramm | `#diagramme` | keins | eigenes JSON |
+
+Die Apps sind eigenständig geschrieben und enthalten keinen Code, keine Grafiken und keine Texte der Vorbilder. Mit deren Projekten besteht keine Verbindung.
+
+Auf der Kursseite trägt `bauen.py` außerdem die Simulationen und Spiele des Kurses in `<script id="simulationen">` ein. Sie bekommen Kacheln
+auf der Startseite und öffnen sich ebenfalls neben dem Editor. Ein Bild `vorlage/werkzeuge/<name>.webp` (800 × 500) ist Voraussetzung.
 
 Alles liegt im Browser (localStorage, Schlüssel `labor.…`). Es gibt keinen Server und keine Abrufe von fremden Adressen.
 
@@ -61,6 +67,7 @@ Angaben in `pruefen`, je Zeile `schlüssel: wert`:
 | netz | `geraete`, `ping`, `dns`, `http`, `dhcp` |
 | python | `aufruf: f(2) = 4`, `eingabe`, `ausgabe`, `enthaelt`, `ohne`, `fehlerfrei`, `beeren`, `datei` |
 | daten | `ergebnis` (Muster-Abfrage), `reihenfolge: ja`, `enthaelt`, `ohne`, `tabelle`, `schluessel`, `fremdschluessel`, `stimmt` |
+| diagramme | immer `art`; dann `entitaet: Kurs(Nr*, Name)`, `beziehung: A 1 - n B (Attribute)`, `relation: Name(Nr*, ↑FremdNr)`, `klasse: Name(attribute; methoden)`, `verbindung: A 1 aggregation 0..16 B`, `nachricht: A -> B: text`, `paket: P2 2 nach P1`, `dauer`, `kritisch`, `praeordnung`, `inordnung`, `postordnung`, `ebenen`, `suchbaum: ja`, `hoehe`, `knoten`, `kante: A -> B: text`, `sauber: ja`; Struktogramm und Ablaufplan werden mit `eingabe`, `ausgabe`, `aufruf` ausgeführt; mehrere erlaubte Namen mit <code>&#124;</code>, zusätzliche Teile erlaubt `weitere: ja` |
 
 Die mitgelieferten Aufgaben zeigen alle Schreibweisen. Die Angaben sind im Browser lesbar, wer sucht, findet also die Lösung.
 Für Leistungskontrollen ist das Labor nicht gedacht.

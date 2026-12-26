@@ -33,6 +33,7 @@
 [data-app=netz] { --a: light-dark(#0b5a5e, #1b8389); --a-ink: #fff; --a-text: light-dark(#0b5a5e, #6cd0d4); --a-weich: light-dark(#dcf0f0, #123537); }
 [data-app=python] { --a: light-dark(#2a50d8, #4a6cf0); --a-ink: #fff; --a-text: light-dark(#2344bd, #9db2ff); --a-weich: light-dark(#e5ebfd, #1d2a55); }
 [data-app=daten] { --a: light-dark(#5b1f4d, #8d3a7a); --a-ink: #fff; --a-text: light-dark(#7a2a68, #f0a6dd); --a-weich: light-dark(#f8e8f4, #3d1a35); }
+[data-app=diagramme] { --a: light-dark(#1f7a4d, #2f9a64); --a-ink: #fff; --a-text: light-dark(#176040, #7fdca9); --a-weich: light-dark(#e3f1e8, #17352a); }
 [data-app=logik] { --a: light-dark(#d63f1a, #f0532d); --a-ink: #fff; --a-text: light-dark(#b2330f, #ff9a7d); --a-weich: light-dark(#fde8e1, #45211a); }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -207,3 +208,9 @@ dialog footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 
 .menue button:disabled { opacity: .45; } .menue hr { width: 100%; border: 0; border-top: 1px solid var(--linie); margin: 5px 0; } .menue .titel { padding: 8px 12px 4px; font-size: 13px; color: var(--ink2); font-weight: 600; }
 @media print { body.arbeitet { height: auto; overflow: visible; } #start, .arbeit-kopf, .griff, .buehne, .doku-kopf, .doku-werk, .text .kn, .meldung { display: none !important; } #arbeit, .teiler, .doku, .doku-flaeche { display: block !important; height: auto !important; overflow: visible !important; } .text { padding: 0; max-width: none; } :root { color-scheme: light; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+.sims { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 28px 24px; } .sims + .band-kopf { margin-top: 48px; }
+.sim { display: flex; flex-direction: column; text-decoration: none; } .sim img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; border: 1px solid var(--linie); border-radius: 8px; background: #fff; } .sim b { font-size: 17px; line-height: 1.25; margin-top: 10px; } .sim:hover b { text-decoration: underline; text-underline-offset: 3px; } .sim span { font-size: 14px; line-height: 1.4; color: var(--ink2); margin-top: 4px; }
+iframe.simulation { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); }
+.fuss p + p { margin-top: 8px; }
+.arbeit-kopf .apps a.extern[aria-current], .arbeit-kopf:has(.extern:not([hidden])) .reihe-wahl button[aria-pressed=true] { color: light-dark(#15181d, #eceef1); }
+@media (max-width: 560px) { .kopf { flex-wrap: wrap; gap: 0 16px; padding-block: 8px; } .kopf nav { flex-wrap: wrap; gap: 0 10px; margin-left: -6px; } .kopf nav a { white-space: nowrap; padding: 8px 6px; } }

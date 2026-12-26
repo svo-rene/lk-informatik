@@ -26,6 +26,7 @@ const I = {
   weg: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', zu: 'M6 6l12 12M18 6L6 18', haken: 'M5 13l5 5L20 7',
   undo: 'M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6', redo: 'M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6', oeffnen: 'M3 19V6h6l2 2h8v3M3 19l3-8h16l-3 8z', laden: 'M12 4v11M8 11l4 4 4-4M5 20h14', stift: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', auge: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   drucken: 'M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z', teilen: 'M3 5h18v14H3zM12 5v14', nurlinks: 'M3 5h18v14H3zM15 5v14M6 9h5M6 12h5M6 15h3', nurrechts: 'M3 5h18v14H3zM9 5v14', anlegen: 'M12 3v9M8 8l4 4 4-4M4 14v6h16v-6', zahnrad: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3',
+  ordnen: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4', hoch: 'M12 20V5M6 11l6-6 6 6', runter: 'M12 4v15M6 13l6 6 6-6', tausch: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4', lupe: 'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM15 15l5 5',
   zeiger: 'M6 3l12 9-6 1 4 7-3 1-3-7-4 4z', kabel: 'M4 8h4v4H4zM16 12h4v4h-4zM8 10h3c4 0 1 4 5 4', text: 'M5 6h14M12 6v13', einpassen: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', liste: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', liste1: 'M10 6h10M10 12h10M10 18h10M4 5l1-1v4M4 11h2l-2 3h2', kasten: 'M4 5h16v14H4zM8 12l3 3 5-6', link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1', code: 'M8 7l-5 5 5 5M16 7l5 5-5 5', tabelle: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14', bild: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4', doku: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', pfeil: 'M5 12h14M13 6l6 6-6 6', kopie: 'M8 8h11v12H8zM16 8V4H5v12h3', menue: 'M4 7h16M4 12h16M4 17h16', frage: 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.01',
 };
 /** Symbol als SVG. Ein ! am Ende des Pfads heißt: gefüllt. */
@@ -167,7 +168,7 @@ export function flaeche(svg, { beiZoom = () => {}, min = 0.3, max = 2.5 } = {}) 
 }
 
 /** Teil aus einer Leiste auf eine Zeichenfläche ziehen oder antippen. */
-export function ziehbar(b, { leiste, ziel, geist, ablegen, antippen }) {
+export function ziehbar(b, { leiste, ziel, geist, ablegen, antippen, ueber }) {
   b.addEventListener('click', (e) => { if (e.detail === 0) antippen(); }); // Tastatur
   b.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
@@ -175,12 +176,12 @@ export function ziehbar(b, { leiste, ziel, geist, ablegen, antippen }) {
     const bewege = (m) => {
       if (!g && Math.hypot(m.clientX - x0, m.clientY - y0) > 8) { g = h('div', { style: 'position:fixed;z-index:50;pointer-events:none;width:70px;opacity:.8', html: geist() }); document.body.append(g); }
       if (!g) return;
-      g.style.left = m.clientX - 35 + 'px'; g.style.top = m.clientY - 25 + 'px';
+      g.style.left = m.clientX - 35 + 'px'; g.style.top = m.clientY - 25 + 'px'; ueber?.(m);
       const r = leiste.getBoundingClientRect();
       if (m.pointerType !== 'mouse' && m.clientX < r.right && m.clientY < r.bottom) { if (quer) leiste.scrollLeft -= m.movementX; else leiste.scrollTop -= m.movementY; }
     };
     const ende = (m) => {
-      removeEventListener('pointermove', bewege); removeEventListener('pointerup', ende); removeEventListener('pointercancel', ende); g?.remove();
+      removeEventListener('pointermove', bewege); removeEventListener('pointerup', ende); removeEventListener('pointercancel', ende); g?.remove(); if (g) ueber?.(null);
       if (m.type === 'pointercancel') return;
       if (!g) { antippen(); return; }
       const r = ziel.getBoundingClientRect();

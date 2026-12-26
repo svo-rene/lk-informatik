@@ -20,7 +20,7 @@ inhalt/
       vertiefung.html               Vertiefung: anspruchsvolle Aufgaben, Lösungswege
     img/  vid/  material/  notebooks/   Dateien, in den Seiten verlinkt als ../img/… usw.
 vorlage/                            Stylesheets, Skripte, Icon der Seite
-plattform/                          Informatiklabor (Automaten, Netzwerke, Python, Logik, Datenbank), online unter /labor/
+plattform/                          Informatiklabor (Automaten, Netzwerke, Python, Logik, Datenbank, Diagramme), online unter /labor/
 bauen.py                            erzeugt _site/ aus inhalt/
 ```
 
@@ -56,7 +56,8 @@ ein Kästchen-Raster (eine Ziffer je Kästchen, Kommas untereinander):
 ## Informatiklabor
 
 `plattform/` ist eine eigenständige Webanwendung. `bauen.py` kopiert sie nach `_site/labor/` und ergänzt den Rückweg zur Kursseite,
-Impressum und Datenschutz. Eine Themenseite kann direkt eine Aufgabe oder App öffnen, zum Beispiel mit
+Impressum und Datenschutz. Auf der Seite „Werkzeuge“ stehen die Apps ganz oben, umgekehrt bekommen die Simulationen und Spiele des Kurses
+eine Kachel im Labor (Bild: `vorlage/werkzeuge/<name>.webp`, 800 × 500). Eine Themenseite kann direkt eine Aufgabe oder App öffnen, zum Beispiel mit
 `<a href="../../labor/index.html#aufgabe-zahlenschloss">` oder `<a href="../../labor/index.html#netz">`.
 Aufbau, eigene Aufgaben und Tests stehen in [plattform/README.md](plattform/README.md).
 

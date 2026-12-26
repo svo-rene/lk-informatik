@@ -1,11 +1,12 @@
 // Startseite, Arbeitsfläche und alles, was gespeichert wird.
 import { h, knopf, schalterreihe, speicher, melde, verzoegert, waehleDatei, speichereDatei, dialog, frage, klemme } from './kern.js';
-import { APPS, NAME, ladeApp } from './apps.js';
+import { APPS, KERN, SIMULATIONEN, NAME, ladeApp } from './apps.js';
 import { szene, zeichen } from './bilder.js';
 import { macheDoku, kopfUndText } from './doku.js';
 
 const start = document.querySelector('#start'), arbeit = document.querySelector('#arbeit');
 const ui = { modus: 'beide', teil: 42, dok: null, app: 'automaten', ansicht: 'schreiben', stufe: 'alle', ...speicher.lies('ui', {}) };
+if (!APPS[ui.app]) ui.app = KERN[0];
 let doks = speicher.lies('doks', []);
 let aufgaben = [];
 const uiSichern = () => speicher.schreibe('ui', ui);
@@ -48,7 +49,13 @@ async function oeffneAufgabe(slug) {
 const schmal = () => matchMedia('(max-width: 820px)').matches;
 
 // ---------------------------------------------------------------- Startseite
-document.querySelector('#kacheln').append(...Object.entries(APPS).map(([k, a]) => { const e = h('a', { class: 'kachel', href: '#' + k, style: `--k:${a.k};--ki:${a.ki}` }, h('div', {}, h('h2', {}, a.titel), h('p', {}, a.text))); e.insertAdjacentHTML('beforeend', szene[k]()); return e; }));
+document.querySelector('#kacheln').append(...KERN.map((k) => { const a = APPS[k]; const e = h('a', { class: 'kachel', href: '#' + k, style: `--k:${a.k};--ki:${a.ki}` }, h('div', {}, h('h2', {}, a.titel), h('p', {}, a.text))); e.insertAdjacentHTML('beforeend', szene[k]()); return e; }));
+if (SIMULATIONEN.length) {
+  const karte = (s) => h('a', { class: 'sim', href: '#' + s.slug }, h('img', { src: s.bild, alt: '', loading: 'lazy', width: 800, height: 500 }), h('b', {}, s.titel), h('span', {}, s.text)), teil = (t, l) => [h('div', { class: 'band-kopf' }, h('h2', {}, t)), h('div', { class: 'sims' }, l.map(karte))];
+  document.querySelector('#aufgaben').before(h('section', { class: 'band', id: 'labore' }, teil('Simulationen und Labore', SIMULATIONEN.filter((s) => !s.spiel)), teil('Spiele', SIMULATIONEN.filter((s) => s.spiel))));
+  document.querySelector('.kopf nav').prepend(h('a', { href: '#labore' }, 'Simulationen'));
+}
+document.querySelector('.fuss').append(h('p', {}, 'Die Apps sind eigenständig für dieses Labor geschrieben. Vorbilder sind ', ...[['FLACI', 'https://flaci.com'], ['Filius', 'https://www.lernsoftware-filius.de'], ['Thonny', 'https://thonny.org'], ['GuiPy', 'https://guipy.de'], ['LogicSim', 'https://activityworkshop.net/software/logicsim/'], ['DB Browser for SQLite', 'https://sqlitebrowser.org']].flatMap(([t, u], i, l) => [i ? (i === l.length - 1 ? ' und ' : ', ') : '', h('a', { href: u, target: '_blank', rel: 'noopener' }, t)]), '. Mit diesen Projekten besteht keine Verbindung.'));
 document.querySelector('.fuss').append(h('p', {}, 'Alles läuft im Browser. Dokumente und Arbeitsstände bleiben auf diesem Gerät, es gibt kein Konto und keinen Server, der etwas mitliest. Auf gemeinsam genutzten Rechnern am Ende der Stunde sichern und löschen.'));
 const aufgabeEl = (a) => h('a', { class: 'aufgabe', 'data-app': a.app, href: '#aufgabe-' + a.slug }, h('i', { html: zeichen(a.app) }), h('b', {}, a.titel), h('span', {}, `${a.stufe}, ${a.thema}${doks.some((d) => d.aufgabe === a.slug) ? ', angefangen' : ''}`));
 const passt = (a) => ui.stufe === 'alle' || (ui.stufe === '1' ? /klasse/i : /kurs/i).test(a.stufe);
@@ -66,7 +73,7 @@ function zeichneListen() {
 async function sichern() {
   sofortSichern();
   const w = await dialog('Sichern und wiederherstellen', 'Die Sicherung enthält alle Dokumente und den Stand aller Apps. Damit kannst du an einem anderen Rechner weiterarbeiten.', [['alles', 'Alles löschen'], ['her', 'Sicherung öffnen'], ['weg', 'Sicherung speichern']]);
-  if (w === 'weg') await speichereDatei(`${NAME}-${new Date().toLocaleDateString('sv')}.json`, JSON.stringify({ art: 'labor-sicherung', doks, staende: Object.fromEntries(Object.keys(APPS).map((a) => [a, speicher.lies('stand.' + a)])) }), 'application/json');
+  if (w === 'weg') await speichereDatei(`${NAME}-${new Date().toLocaleDateString('sv')}.json`, JSON.stringify({ art: 'labor-sicherung', doks, staende: Object.fromEntries(KERN.map((a) => [a, speicher.lies('stand.' + a)])) }), 'application/json');
   if (w === 'her') {
     const f = await waehleDatei('.json');
     if (!f) return;
@@ -75,7 +82,7 @@ async function sichern() {
       if (j.art !== 'labor-sicherung') throw 0;
       doks = [...j.doks, ...doks.filter((d) => !j.doks.some((x) => x.id === d.id))]; doksSichern.jetzt();
       speicher.schreibe('doks', doks);
-      for (const [a, s] of Object.entries(j.staende)) if (s && APPS[a]) speicher.schreibe('stand.' + a, s);
+      for (const [a, s] of Object.entries(j.staende)) if (s && KERN.includes(a)) speicher.schreibe('stand.' + a, s);
       schliesseApp(true); zeichneListen(); melde('Wiederhergestellt.');
     } catch { melde('Das ist keine Sicherung aus dem Informatiklabor.', 'schlecht'); }
   }
@@ -101,7 +108,7 @@ griff.addEventListener('pointerdown', (e) => {
 griff.addEventListener('keydown', (e) => { const d = { ArrowLeft: -3, ArrowRight: 3 }[e.key]; if (d) { setzeTeil(ui.teil + d); uiSichern(); e.preventDefault(); } });
 griff.addEventListener('dblclick', () => { setzeTeil(42); uiSichern(); });
 const modi = schalterreihe([['notizen', 'Dokument', 'nurlinks'], ['beide', 'Geteilt', 'teilen'], ['app', 'App', 'nurrechts']], ui.modus, (m) => { ui.modus = m; uiSichern(); setzeModus(); }, { name: 'Aufteilung' });
-const kopf = h('header', { class: 'arbeit-kopf' }, h('a', { class: 'kn still', href: '#start', title: 'Zur Startseite' }), h('nav', { class: 'apps', 'aria-label': 'Apps' }, Object.entries(APPS).map(([k, a]) => h('a', { href: '#' + k, 'data-w': k }, a.titel))), modi);
+const kopf = h('header', { class: 'arbeit-kopf' }, h('a', { class: 'kn still', href: '#start', title: 'Zur Startseite' }), h('nav', { class: 'apps', 'aria-label': 'Apps' }, KERN.map((k) => h('a', { href: '#' + k, 'data-w': k }, APPS[k].titel)), h('a', { class: 'extern', hidden: true })), modi);
 kopf.firstChild.append(knopf('start', '', null).firstChild, h('span', { class: 'unsichtbar' }, 'Startseite'));
 arbeit.append(kopf, teilEl);
 
@@ -112,6 +119,7 @@ function setzeModus() {
 let zuGross = null; // App, deren Stand nicht mehr in den Browserspeicher passt
 function schreibeStand() {
   const app = laufend.app;
+  if (APPS[app].extern) return;
   if (speicher.schreibe('stand.' + app, laufend.ansicht.holen())) { if (zuGross === app) zuGross = null; return; }
   if (zuGross !== app) { zuGross = app; melde('Zu groß für den Speicher des Browsers. Beim Schließen der Seite geht das verloren, speichere es über „Datei“.', 'schlecht'); }
 }
@@ -136,8 +144,8 @@ function zeichneDoku() {
     const hier = aufgaben.filter((a) => a.app === ui.app && passt(a)), andere = doks;
     const auf = (x) => { ui.dok = x.id; ui.ansicht = x.text.trim() ? 'lesen' : 'schreiben'; uiSichern(); zeichneDoku(); };
     dokuEl.replaceChildren(h('div', { class: 'wahl-blatt' },
-      h('section', {}, h('h2', {}, 'Selbst schreiben'), h('div', { class: 'knopfreihe' }, knopf('plus', 'Neues Dokument', () => auf(neuesDok('Notizen', '')), { klasse: 'haupt' }), knopf('oeffnen', 'Markdown öffnen', async () => { const n = await oeffneDatei(); if (n) auf(n); })), h('div', { class: andere.length ? 'dokumente' : '' }, andere.slice(0, 8).map((x) => dokZeile(x, () => auf(x))))),
-      h('section', {}, h('div', { class: 'band-kopf' }, h('h2', { style: 'margin:0' }, `Aufgaben: ${APPS[ui.app].titel}`), stufenwahl(zeichneDoku)), h('div', {}, hier.map(aufgabeEl)), hier.length ? null : h('p', { class: 'hilfe' }, 'Für diese Stufe gibt es hier noch keine Aufgabe.'))));
+      h('section', {}, h('h2', {}, 'Selbst schreiben'), h('div', { class: 'knopfreihe' }, knopf('plus', 'Neues Dokument', () => { auf(neuesDok('Notizen', '')); setTimeout(() => document.querySelector('#arbeit .cm-content')?.focus(), 60); }, { klasse: 'haupt' }), knopf('oeffnen', 'Markdown öffnen', async () => { const n = await oeffneDatei(); if (n) auf(n); })), h('div', { class: andere.length ? 'dokumente' : '' }, andere.slice(0, 8).map((x) => dokZeile(x, () => auf(x))))),
+      APPS[ui.app].extern ? null : h('section', {}, h('div', { class: 'band-kopf' }, h('h2', { style: 'margin:0' }, `Aufgaben: ${APPS[ui.app].titel}`), stufenwahl(zeichneDoku)), h('div', {}, hier.map(aufgabeEl)), hier.length || APPS[ui.app].extern ? null : h('p', { class: 'hilfe' }, 'Für diese Stufe gibt es hier noch keine Aufgabe.'))));
     return;
   }
   doku = macheDoku(dokuEl, d, ui.ansicht, {
@@ -153,7 +161,8 @@ async function zeigeArbeit() {
   setzeTeil(ui.teil); setzeModus();
   document.title = `${APPS[ui.app].titel} – ${NAME}`;
   for (const e of [kopf, buehne]) e.dataset.app = ui.app;
-  for (const a of kopf.querySelectorAll('.apps a')) if (a.dataset.w === ui.app) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  const ex = kopf.querySelector('.extern'), fremd = !!APPS[ui.app].extern; ex.hidden = !fremd; ex.dataset.w = fremd ? ui.app : ''; if (fremd) { ex.href = '#' + ui.app; ex.textContent = APPS[ui.app].titel; }
+  for (const a of kopf.querySelectorAll('.apps a')) if (a.dataset.w === ui.app) { a.setAttribute('aria-current', 'page'); const l = a.parentElement; if (l.scrollWidth > l.clientWidth) l.scrollLeft = a.offsetLeft - l.offsetLeft - 40; } else a.removeAttribute('aria-current');
   zeichneDoku();
   if (laufend?.app === ui.app) return;
   schliesseApp();
@@ -162,7 +171,7 @@ async function zeigeArbeit() {
     const app = ui.app, m = await ladeApp(app);
     if (ich !== gang) return;
     buehne.replaceChildren();
-    const ansicht = m.mount(buehne, { geaendert: standSichern, sichern: sofortSichern });
+    const ansicht = m.mount(buehne, { geaendert: standSichern, sichern: sofortSichern, oeffne: standSetzen, hole: standHolen });
     laufend = { app, ansicht };
     let stand = speicher.lies('stand.' + app);
     try { ansicht.setzen({ ...m.leer(), ...(stand ?? m.anfang?.() ?? {}) }); } catch (e) { console.error(e); ansicht.setzen(m.leer()); melde('Der gespeicherte Stand ließ sich nicht öffnen.', 'schlecht'); }

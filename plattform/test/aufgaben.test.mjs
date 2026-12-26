@@ -7,11 +7,14 @@ import * as L from '../apps/logik/modell.js';
 import * as N from '../apps/netz/modell.js';
 import * as P from '../apps/python/lauf.js';
 import * as D from '../apps/daten/modell.js';
+import * as Dia from '../apps/diagramme/modell.js';
+import { neuesBlatt } from '../apps/diagramme/arten.js';
+import { erm, graph } from '../apps/diagramme/beispiele.js';
 import { baue } from '../apps/netz/beispiele.js';
 import { liesAngaben } from '../js/kern.js';
 const O = new URL('../aufgaben/', import.meta.url), wasm = readFileSync(new URL('../vendor/sqlite/sqlite.wasm', import.meta.url));
 const liste = JSON.parse(readFileSync(new URL('liste.json', O)));
-const pruefe = { automaten: A.pruefe, logik: L.pruefe, netz: (s, x) => N.pruefe(s.plan, x), python: P.pruefe, daten: (s, x) => D.pruefe(s, x, wasm) };
+const pruefe = { automaten: A.pruefe, logik: L.pruefe, netz: (s, x) => N.pruefe(s.plan, x), python: P.pruefe, daten: (s, x) => D.pruefe(s, x, wasm), diagramme: Dia.pruefe };
 const lies = (slug) => { const t = readFileSync(new URL(slug + '.md', O), 'utf8'); return { t, start: [...t.matchAll(/^```app (\w+) ([^\n]+)\n(\{.*\})\n```$/gm)].map((m) => ({ app: m[1], stand: JSON.parse(m[3]) })), pr: [...t.matchAll(/^```pruefen (\w+)\n([\s\S]*?)\n```$/gm)].map((m) => ({ app: m[1], spec: liesAngaben(m[2]) })) }; };
 
 const au = (typ, z, k, m = {}) => ({ bereich: 'automat', automat: { typ, boden: '#', akz: 'end', ...m, zustaende: z.map((n) => ({ id: n.replace(/[>*]/g, ''), name: n.replace(/[>*]/g, ''), x: 0, y: 0, start: n.includes('>'), end: n.includes('*'), aus: '' })), kanten: k.map(([von, nach, text]) => ({ von, nach, text })) } });
@@ -19,6 +22,10 @@ const py = (code) => ({ dateien: { 'main.py': code }, offen: 'main.py' });
 const abwandeln = (slug, f) => { const s = structuredClone(lies(slug).start[0].stand); f(s, (n) => s.plan.knoten.find((k) => k.name === n || k.nics?.some((c) => c.ip === n))); return s; };
 const letzte3 = () => { const a = A.neaZuDea(nea.automat), m = A.minimiere(a.automat ?? a); return { bereich: 'automat', automat: { ...(m.automat ?? m), typ: 'DEA' } }; };
 const nea = au('NEA', ['>a', 'b', 'c', 'd*'], [['a', 'a', '0, 1'], ['a', 'b', '1'], ['b', 'c', '0, 1'], ['c', 'd', '0, 1']]);
+const an = (t) => ({ a: 'anw', t }), wenn = (t, ja, nein) => ({ a: 'wenn', t, ja: [].concat(ja), nein: [].concat(nein) }), blatt = (b) => ({ offen: 0, blaetter: [b] }), strukto = (titel, ...block) => blatt({ ...neuesBlatt('struktogramm'), titel, block });
+const plan = (p3) => blatt(graph('netzplan', 'P', [1, 2, p3, 3, 2, 1].map((dauer, i) => ['paket', 'P' + (i + 1), i * 200, 0, { dauer }]), [[0, 1], [1, 3], [2, 3], [0, 4], [3, 5], [4, 5]]));
+const suchbaum = (werte) => { const b = neuesBlatt('baum'); Dia.fuegeInSuchbaum(b, werte); return blatt(b); };
+const tablets = () => { const b = graph('klassen', 'T', [['klasse', 'Koffer', 0, 0, { attribute: '- bezeichnung: str', methoden: '' }], ['klasse', 'Tablet', 300, 0, { attribute: '- inventarnummer: str', methoden: '+ ausleihen(s: Schueler): bool\n+ zurueckgeben(): bool' }], ['klasse', 'Schueler', 600, 0, { attribute: '- name: str', methoden: '' }]], [[0, 1, '', { art: 'aggregation', va: '1', vb: '0..16' }], [1, 2, '', { art: 'assoziation', va: '0..1', vb: '0..1' }]]); return blatt(b); };
 const R = { netz: '192.168.', m: '255.255.255.0', t: '255.255.255.252' };
 /** Musterlösungen: ein Stand für alle Prüfblöcke oder eine Liste, ein Stand je Block */
 const loesung = {
@@ -49,6 +56,12 @@ const loesung = {
   'fenster-bmi': abwandeln('fenster-bmi', (s) => { s.dateien['main.py'] = s.dateien['main.py'].replace('return 0', 'return celsius * 1.8 + 32').replace(/ {4}wert = float[^\n]*\n[^\n]*\n/, '    try:\n        ausgabe.config(text=str(umrechnen(float(eingabe.get()))))\n    except ValueError:\n        ausgabe.config(text="Bitte eine Zahl")\n'); }),
   freizeitpark: abwandeln('freizeitpark', (s) => { s.skript += "\nINSERT INTO attractions (attraction_name, suitable_for_children, annual_visitors) VALUES ('Kettenkarussell', 1, 10);"; s.sql = 'SELECT attraction_name FROM attractions WHERE annual_visitors > 1000; SELECT difficulty_level, COUNT(attraction_id) FROM attractions GROUP BY difficulty_level; SELECT MIN(year_of_birth), MAX(year_of_birth) FROM visitors; SELECT name, attraction_name FROM bookings JOIN visitors USING (visitor_id) JOIN attractions USING (attraction_id);'; }),
   sportverein: { skript: "CREATE TABLE Trainingsgruppen (TrainingsgruppeID INTEGER PRIMARY KEY, Bezeichnung TEXT, Trainer TEXT); CREATE TABLE Mitglieder (MitgliedID INTEGER PRIMARY KEY, Nachname TEXT, Vorname TEXT, Geburtsdatum TEXT, TrainingsgruppeID INTEGER, FOREIGN KEY (TrainingsgruppeID) REFERENCES Trainingsgruppen (TrainingsgruppeID)); INSERT INTO Trainingsgruppen VALUES (1,'a','b'),(2,'c','d'); INSERT INTO Mitglieder VALUES (1,'a','b','',1),(2,'a','b','',1),(3,'a','b','',2);", sql: '' },
+  schwimmbad: [strukto('Eintritt', an('Eingabe: alter'), wenn('alter < 6', an('preis ← 0'), an('preis ← 4')), an('Ausgabe: preis')), strukto('Eintritt', an('Eingabe: alter'), wenn('alter < 6', an('preis ← 0'), wenn('alter < 18', an('preis ← 2'), an('preis ← 4'))), an('Ausgabe: preis'))],
+  tanzschule: blatt(erm('T', { Kurs: [0, 0, 'KursNr*, Tanzstil, Wochentag, Uhrzeit'], Lehrkraft: [500, 0, 'PersonalNr*, Name, Telefon'], Saal: [0, 500, 'SaalNr*, Fläche'], Kunde: [-500, 0, 'KundenNr*, Name, Geburtsdatum'], Chip: [500, 500, 'ChipNr*, Ausgabedatum'] }, [['Lehrkraft', '1', 'leitet', 'n', 'Kurs', 250, 0], ['Kurs', 'n', 'findet statt in', '1', 'Saal', 0, 250], ['Kunde', 'n', 'belegt', 'm', 'Kurs', -250, 0, 'Anmeldedatum, bezahlt'], ['Lehrkraft', '1', 'erhält', '1', 'Chip', 500, 250]])),
+  'tablet-ausleihe': tablets(),
+  fahrkartenautomat: { offen: 0, blaetter: [strukto('ticketpreis(alter, ausweis)', wenn('alter < 6', an('preis ← 0'), wenn('alter < 18 oder (alter <= 20 und ausweis)', an('preis ← 200'), wenn('alter >= 65', an('preis ← 300'), an('preis ← 450')))), an('Rückgabe: preis')).blaetter[0], graph('pap', 'B', [['grenze', 'Start'], ['einaus', 'Eingabe: preis'], ['anweisung', 'summe ← 0'], ['verzweigung', 'summe < preis?'], ['einaus', 'Eingabe: muenze'], ['anweisung', 'summe ← summe + muenze'], ['einaus', 'Ausgabe: summe - preis'], ['grenze', 'Ende']], [[0, 1], [1, 2], [2, 3], [3, 4, 'ja'], [4, 5], [5, 3], [3, 6, 'nein'], [6, 7]])] },
+  'mensa-netzplan': [plan(1), plan(5)],
+  suchbaum: [suchbaum(['15', '8', '20', '3', '11', '17', '25', '9']), suchbaum(['15', '9', '20', '8', '11', '17', '25', '3'])],
 };
 
 test('Liste und Dateien passen zusammen', () => { assert.deepEqual(readdirSync(O).filter((f) => f.endsWith('.md')).sort(), liste.map((a) => a.slug + '.md').sort()); for (const a of liste) assert.ok(loesung[a.slug], a.slug); });

@@ -1,0 +1,145 @@
+// Struktogramme (Nassi-Shneiderman): Maße, Zeichnung, Übersetzung nach Python und zurück. Ohne DOM.
+import { umbruch, textBreite, zeilen, r1 } from './formen.js';
+
+// Block = Liste von { a: 'anw'|'wenn'|'fall'|'solange'|'zaehl'|'bis', t, … }; Pfade: Liste '' (oben), '/0/ja', '/2/f1', …
+export const TEILE = { anw: 'Anweisung', wenn: 'Verzweigung', fall: 'Fallunterscheidung', solange: 'Schleife (kopfgesteuert)', zaehl: 'Zählschleife', bis: 'Schleife (fußgesteuert)' };
+export const neuesTeil = (a) => ({ anw: { a, t: 'Anweisung' }, wenn: { a, t: 'Bedingung?', ja: [], nein: [] }, fall: { a, t: 'x', faelle: [{ t: '1', block: [] }, { t: '2', block: [] }, { t: 'sonst', block: [] }] }, solange: { a, t: 'solange Bedingung', block: [] }, zaehl: { a, t: 'zähle i von 1 bis 10', block: [] }, bis: { a, t: 'bis Bedingung', block: [] } }[a]);
+export const listeZu = (block, pfad) => { let l = block; const p = pfad.split('/').filter(Boolean); for (let i = 0; i < p.length; i += 2) { const e = l?.[+p[i]], k = p[i + 1]; l = /^f\d+$/.test(k) ? e?.faelle?.[+k.slice(1)]?.block : e?.[k]; } return l; };
+export const unterlisten = (e, p) => (e.a === 'wenn' ? [[e.ja, p + '/ja'], [e.nein, p + '/nein']] : e.a === 'fall' ? e.faelle.map((f, i) => [f.block, `${p}/f${i}`]) : e.block ? [[e.block, p + '/block']] : []);
+export const ausFlach = (l) => l.flatMap((e) => [e, ...unterlisten(e, '').flatMap(([u]) => ausFlach(u))]);
+
+// ---------------------------------------------------------------- Zeichnen
+const ZH = 19, RAND = 24, LEER = 34;
+const listeB = (l) => (l.length ? Math.max(...l.map(minB)) : 70);
+function minB(e) {
+  const t = Math.min(230, Math.max(...e.t.split('\n').map((z) => textBreite(z))));
+  if (e.a === 'wenn') return Math.max(t * 1.45 + 70, listeB(e.ja) + listeB(e.nein));
+  if (e.a === 'fall') return Math.max(t * 1.6 + 60, e.faelle.reduce((s, f) => s + spalteB(f), 0));
+  if (e.block) return Math.max(t + 26, listeB(e.block) + RAND);
+  return Math.max(110, t + 26);
+}
+const spalteB = (f) => Math.max(listeB(f.block), textBreite(f.t) + 46, 70);
+const teileBreite = (l, w) => { const s = l.reduce((a, x) => a + x, 0); return l.map((x) => (x / s) * w); };
+const txt = (e, w) => umbruch(e.t, w);
+function hoehe(e, w) {
+  if (e.a === 'wenn') { const [a, b] = teileBreite([listeB(e.ja), listeB(e.nein)], w); return kopfWenn(e, w) + Math.max(listeH(e.ja, a), listeH(e.nein, b)); }
+  if (e.a === 'fall') { const B = teileBreite(e.faelle.map(spalteB), w); return kopfFall(e, w) + Math.max(...e.faelle.map((f, i) => listeH(f.block, B[i]))); }
+  if (e.block) return txt(e, w - 20).length * ZH + 14 + listeH(e.block, w - RAND);
+  return txt(e, w - 20).length * ZH + 15;
+}
+const kopfWenn = (e, w) => txt(e, w * 0.66).length * ZH + 34;
+const kopfFall = (e, w) => txt(e, w * 0.6).length * ZH + 46;
+const listeH = (l, w) => (l.length ? l.reduce((s, e) => s + hoehe(e, w), 0) : LEER);
+
+/** → { svg, b, h, stellen: [{ liste, i, x, y, w }] } (Einfügestellen) */
+export function struktogrammSvg(b, F, { wahl = null, x = 0, y = 0, griffe = false } = {}) {
+  const farbe = F.druck ? { anw: '#fff4e5', schleife: '#e6f4ea', zweig: '#fdeceb' } : { anw: 'light-dark(#fff4e5, #37301f)', schleife: 'light-dark(#e6f4ea, #1c3325)', zweig: 'light-dark(#fdeceb, #40262a)' };
+  const stellen = [], kopfT = b.titel ?? '', w = Math.max(280, listeB(b.block), textBreite(kopfT, 16, true) + 10), kopf = kopfT ? 30 : 0; let o = '', oben = '';
+  const rect = (rx, ry, rw, rh, f) => `<rect x="${r1(rx)}" y="${r1(ry)}" width="${r1(rw)}" height="${r1(rh)}" fill="${f}" stroke="${F.ink}" stroke-width="1.5"/>`;
+  const liste = (l, lx, ly, lw, lh, p) => {
+    if (!l.length) { stellen.push({ liste: p, i: 0, x: lx, y: ly, w: lw, h: lh, leer: true }); o += `<g data-leer="${p}">${rect(lx, ly, lw, lh, F.bg)}${zeilen(['∅'], lx + lw / 2, ly + lh / 2, { F, farbe: F.ink2, px: 16 })}</g>`; if (wahl?.liste === p && wahl.leer) oben += `<rect x="${r1(lx + 2)}" y="${r1(ly + 2)}" width="${r1(lw - 4)}" height="${r1(lh - 4)}" fill="none" stroke="${F.wahl}" stroke-width="3" pointer-events="none"/>`; return; }
+    let cy = ly; l.forEach((e, i) => { const letzt = i === l.length - 1, eh = letzt ? ly + lh - cy : hoehe(e, lw); stellen.push({ liste: p, i, x: lx, y: cy, w: lw }); teil(e, lx, cy, lw, eh, `${p}/${i}`); if (wahl && !wahl.leer && wahl.liste === p && wahl.i === i) oben += `<rect x="${r1(lx + 1.5)}" y="${r1(cy + 1.5)}" width="${r1(lw - 3)}" height="${r1(eh - 3)}" fill="none" stroke="${F.wahl}" stroke-width="3" pointer-events="none"/>`; cy += eh; });
+    stellen.push({ liste: p, i: l.length, x: lx, y: ly + lh, w: lw });
+  };
+  const teil = (e, ex, ey, ew, eh, p) => {
+    o += `<g data-p="${p}">`;
+    if (e.a === 'wenn') {
+      const k = kopfWenn(e, ew), [a, c] = teileBreite([listeB(e.ja), listeB(e.nein)], ew), T = txt(e, ew * 0.66);
+      o += rect(ex, ey, ew, k, farbe.zweig) + `<path d="M${r1(ex)} ${r1(ey)}L${r1(ex + a)} ${r1(ey + k)}L${r1(ex + ew)} ${r1(ey)}" fill="none" stroke="${F.ink}" stroke-width="1.5"/>` + zeilen(T, ex + ew / 2 + (a - ew / 2) * 0.35, ey + 7 + (T.length * ZH) / 2, { F }) + zeilen(['ja'], ex + 8, ey + k - 11, { F, anker: 'start', px: 13 }) + zeilen(['nein'], ex + ew - 8, ey + k - 11, { F, anker: 'end', px: 13 }) + '</g>';
+      liste(e.ja, ex, ey + k, a, eh - k, p + '/ja'); liste(e.nein, ex + a, ey + k, c, eh - k, p + '/nein'); return;
+    }
+    if (e.a === 'fall') {
+      const k = kopfFall(e, ew), B = teileBreite(e.faelle.map(spalteB), ew), n = B.length, T = txt(e, ew * 0.6), vor = ew - B[n - 1], kh = k - 24; let sx = ex;
+      o += rect(ex, ey, ew, k, farbe.zweig) + `<path d="M${r1(ex)} ${r1(ey)}L${r1(ex + vor)} ${r1(ey + k)}L${r1(ex + ew)} ${r1(ey)}" fill="none" stroke="${F.ink}" stroke-width="1.5"/>` + zeilen(T, ex + ew / 2 + (vor - ew / 2) * 0.3, ey + 6 + (T.length * ZH) / 2, { F }); void kh;
+      e.faelle.forEach((f, i) => { if (i && i < n - 1) { const yy = ey + k * ((sx - ex) / vor); o += `<path d="M${r1(sx)} ${r1(yy)}V${r1(ey + k)}" stroke="${F.ink}" stroke-width="1.5"/>`; } o += i === n - 1 ? zeilen([f.t], ex + ew - 8, ey + k - 11, { F, px: 13, anker: 'end' }) : zeilen([f.t], sx + 7, ey + k - 11, { F, px: 13, anker: 'start' }); sx += B[i]; });
+      o += '</g>'; sx = ex; e.faelle.forEach((f, i) => { liste(f.block, sx, ey + k, B[i], eh - k, `${p}/f${i}`); sx += B[i]; }); return;
+    }
+    if (e.block) {
+      const T = txt(e, ew - 20), k = T.length * ZH + 14, unten = e.a === 'bis';
+      o += rect(ex, ey, ew, eh, farbe.schleife) + zeilen(T, ex + 11, unten ? ey + eh - k / 2 : ey + k / 2, { F, anker: 'start' }) + '</g>';
+      liste(e.block, ex + RAND, unten ? ey : ey + k, ew - RAND, eh - k, p + '/block'); return;
+    }
+    const T = txt(e, ew - 20); o += rect(ex, ey, ew, eh, farbe.anw) + zeilen(T, ex + 11, ey + eh / 2, { F, anker: 'start' }) + '</g>';
+  };
+  const h = listeH(b.block, w); if (kopf) o += `<g data-titel="1">${zeilen([kopfT], x, y + 12, { F, anker: 'start', px: 16, fett: true })}</g>`;
+  liste(b.block, x, y + kopf, w, h, ''); void griffe;
+  return { svg: o + oben, b: w, h: h + kopf, stellen };
+}
+
+// ---------------------------------------------------------------- Nach Python
+const ohneTexte = (s, f) => { const T = []; const r = f(String(s).replace(/„([^“”"]*)[“”"]/g, '"$1"').replace(/“([^”]*)”/g, '"$1"').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (t) => `\u0002${T.push(t) - 1}\u0002`)); return r.replace(/\u0002(\d+)\u0002/g, (_, i) => T[+i]); };
+export const ausdruck = (s) => ohneTexte(s.trim().replace(/\?\s*$/, ''), (t) => t
+  .replace(/(\S+)\s+(?:ist\s+)?ungerade\b/gi, '$1 % 2 == 1').replace(/(\S+)\s+(?:ist\s+)?gerade\b/gi, '$1 % 2 == 0').replace(/(\S+)\s+(?:ist\s+)?(?:durch\s+)(\S+)\s+teilbar\b/gi, '$1 % $2 == 0')
+  .replace(/≠|<>/g, '!=').replace(/≤|=</g, '<=').replace(/≥|=>/g, '>=').replace(/[·×]/g, '*').replace(/\^/g, '**').replace(/−/g, '-').replace(/(\d),(\d)/g, '$1.$2')
+  .replace(/\bund\b/gi, 'and').replace(/\boder\b/gi, 'or').replace(/\bnicht\b/gi, 'not').replace(/\bmod\b/gi, '%').replace(/\bdiv\b/gi, '//').replace(/\bwahr\b/gi, 'True').replace(/\bfalsch\b/gi, 'False').replace(/\bist\b/g, '==')
+  .replace(/(^|[^=!<>:])=(?!=)/g, '$1==').replace(/\s+/g, ' ').trim());
+const NAME = '[A-Za-zÄÖÜäöüß_][\\wÄÖÜäöüß]*', ZIEL = `${NAME}(?:\\.${NAME}|\\[[^\\]]+\\])*`;
+const komma = (t) => { const r = []; let tief = 0, q = '', a = ''; for (const c of t) { if (q) { if (c === q) q = ''; } else if ('"\''.includes(c)) q = c; else if ('([{'.includes(c)) tief++; else if (')]}'.includes(c)) tief--; if (c === ',' && !tief && !q) { r.push(a.trim()); a = ''; } else a += c; } if (a.trim()) r.push(a.trim()); return r; };
+function eingabeArt(x, umfeld, zusatz = '') {
+  if (/text|wort|zeichen/i.test(zusatz)) return 'str'; if (/komma|float|dezimal/i.test(zusatz)) return 'float'; if (/ganz|int/i.test(zusatz)) return 'int'; if (/zahl/i.test(zusatz)) return 'float';
+  if (new RegExp(`(^|[^\\wÄÖÜäöüß])${x}\\s*(==?|!=|≠|<>)\\s*["„']`).test(umfeld) || /(name|text|wort|antwort|farbe|passwort)$/i.test(x)) return 'str';
+  return /(preis|gewicht|betrag|groesse|größe|geld|kosten)$/i.test(x) ? 'float' : 'int';
+}
+/** Eine Anweisung in Umgangssprache → Pythonzeilen; null, wenn sie nicht zu deuten ist. */
+export function anweisung(t, umfeld = '') {
+  const s = t.trim().replace(/[.;]$/, ''); let m;
+  if (!s || /^(–|-|∅|nichts|tue nichts)$/i.test(s)) return ['pass'];
+  if ((m = s.match(/^(?:eingabe|lies|einlesen|input)\s*:?\s+(.+)$/i))) { const z = m[1].match(/\(([^)]*)\)\s*$/)?.[1], l = m[1].replace(/\([^)]*\)\s*$/, '').replace(/^(?:(?:von|den|die|das)\s+)+/i, '').replace(/\s+ein$/, '').split(/\s*,\s*|\s+und\s+/).map((x) => x.trim()); if (l.every((x) => new RegExp(`^${ZIEL}$`).test(x))) return l.map((x) => { const a = eingabeArt(x, umfeld, z); return a === 'str' ? `${x} = input("${x}: ")` : `${x} = ${a}(input("${x}: "))`; }); return null; }
+  if ((m = s.match(/^(?:ausgabe|schreibe|drucke|zeige|gib)\s*:?\s+(.+?)(\s+aus)?$/i)) && !(/^gib/i.test(s) && !m[2])) return [`print(${komma(m[1].replace(/„([^“”"]*)[“”"]/g, '"$1"')).map((x) => ausdruck(x)).join(', ')})`];
+  if (/^ausgabe:?\s*(leerzeile)?$/i.test(s)) return ['print()'];
+  if ((m = s.match(/^(?:rückgabe|return|ergebnis zurückgeben)\s*:?\s+(.+)$/i)) || (m = s.match(/^gib\s+(.+?)\s+zurück$/i))) return [`return ${ausdruck(m[1])}`];
+  if (/^(ende der funktion|return)$/i.test(s)) return ['return']; if (/^(schleife verlassen|abbrechen|abbruch|break)$/i.test(s)) return ['break']; if (/^(nächster durchlauf|continue)$/i.test(s)) return ['continue'];
+  if ((m = s.match(new RegExp(`^setze\\s+(${ZIEL})\\s+(?:auf|=)\\s*(.+)$`, 'i')))) return [`${m[1]} = ${ausdruck(m[2])}`];
+  if ((m = s.match(new RegExp(`^(erhöhe|vermehre|verringere|vermindere)\\s+(${ZIEL})\\s+um\\s+(.+)$`, 'i')))) return [`${m[2]} ${/^(er|verm(?!in))/i.test(m[1]) ? '+' : '-'}= ${ausdruck(m[3])}`];
+  if ((m = s.match(new RegExp(`^(${ZIEL}(?:\\s*,\\s*${ZIEL})*)\\s*(?:←|:=|<-|=(?!=))\\s*(.+)$`)))) { const e = m[2].match(/^(?:eingabe|input)\s*(?:\(\s*\))?$/i); if (e) return anweisung(`Eingabe: ${m[1]}`, umfeld); return [`${m[1]} = ${komma(m[2]).length > 1 && !/^\d+,\d+$/.test(m[2]) ? komma(m[2]).map(ausdruck).join(', ') : ausdruck(m[2])}`]; }
+  if ((m = s.match(new RegExp(`^(${ZIEL})\\s*([+\\-*/%]|//|\\*\\*)=\\s*(.+)$`)))) return [`${m[1]} ${m[2]}= ${ausdruck(m[3])}`];
+  if (new RegExp(`^${ZIEL}\\(.*\\)$`).test(s)) return [s.replace(/„([^“”"]*)[“”"]/g, '"$1"')];
+  return null;
+}
+const um = (x, d) => (/^-?\d+$/.test(x) ? String(+x + d) : (() => { const m = x.match(/^(.*\S)\s*([+-])\s*1$/); return m && (m[2] === '-') === (d > 0) && /^[\w.()[\] ]+$/.test(m[1]) ? m[1] : `${x} ${d > 0 ? '+' : '-'} 1`; })());
+export function schleife(t) {
+  const s = t.trim().replace(/[:;]$/, ''); let m;
+  if ((m = s.match(new RegExp(`^(?:zähle|für|for|wiederhole für|von)?\\s*(${NAME})\\s*(?:von|=|←|:=)\\s*(.+?)\\s+(abwärts bis|bis)\\s+(.+?)(?:\\s*[,(]?\\s*(?:mit\\s+)?(?:schrittweite|schritt|step)\\s*:?\\s*(.+?)\\)?)?$`, 'i')))) { let [, i, a, wie, b, c] = m; a = ausdruck(a); b = ausdruck(b); c = c && ausdruck(c); const ab = /abwärts/i.test(wie) || /^-/.test(c ?? '') || (/^\d+$/.test(a) && /^-?\d+$/.test(b) && +a > +b); if (ab) c = c ? (/^-/.test(c) ? c : '-' + c) : '-1'; return `for ${i} in range(${a === '0' && !c ? '' : a + ', '}${um(b, ab ? -1 : 1)}${c && c !== '1' ? ', ' + c : ''}):`; }
+  if ((m = s.match(new RegExp(`^(?:wiederhole\\s+)?(?:für|for)\\s+(?:jedes|jede|jeden|alle)?\\s*(${NAME})\\s+(?:in|aus|von)\\s+(.+)$`, 'i')))) return `for ${m[1]} in ${ausdruck(m[2])}:`;
+  if ((m = s.match(/^(?:wiederhole\s+)?(.+?)[\s-]*mal$/i))) return `for _ in range(${ausdruck(m[1])}):`;
+  return null;
+}
+const bedingung = (t) => ausdruck(t.trim().replace(/^(wiederhole,?\s*)?(solange|bis|while|wenn|falls)\s+/i, ''));
+function fallTest(x, t) {
+  const v = ausdruck(x), einer = (s) => { let m; if (/^[<>≤≥≠!=]/.test(s)) return `${v} ${ausdruck('§ ' + s).slice(2)}`; if ((m = s.match(/^(\S+)\s*(?:–|bis|\.\.)\s*(\S+)$/))) return `${ausdruck(m[1])} <= ${v} <= ${ausdruck(m[2])}`; return null; };
+  const l = komma(t), e = l.map(einer); if (e.every((z) => z === null)) return l.length > 1 ? `${v} in (${l.map(ausdruck).join(', ')})` : `${v} == ${ausdruck(t)}`;
+  return l.map((s, i) => e[i] ?? `${v} == ${ausdruck(s)}`).join(' or ');
+}
+/** { block, titel?, umfeld? } → Python. Nicht deutbare Anweisungen werden zu Kommentaren. */
+export function alsPython({ block, titel = '', umfeld }) {
+  const alles = umfeld ?? ausFlach(block).map((e) => e.t + (e.faelle ? '\n' + e.faelle.map((f) => `${e.t} = ${f.t}`).join('\n') : '')).join('\n'), I = (l) => l.map((z) => '    ' + z);
+  const koerper = (l) => { const z = l.flatMap(teil); return z.some((x) => !/^\s*#/.test(x)) ? z.length > 1 ? z.filter((x) => x !== 'pass') : z : [...z, 'pass']; };
+  const teil = (e) => {
+    if (e.a === 'wenn') { const c = ausdruck(e.t.replace(/^(wenn|falls)\s+/i, '')); if (!e.ja.length && e.nein.length) return [`if not (${c}):`, ...I(koerper(e.nein))]; const n = e.nein.length === 1 && e.nein[0].a === 'wenn' && e.nein[0].ja.length ? teil(e.nein[0]) : null; return [`if ${c}:`, ...I(koerper(e.ja)), ...(n ? ['el' + n[0], ...n.slice(1)] : e.nein.length ? ['else:', ...I(koerper(e.nein))] : [])]; }
+    if (e.a === 'fall') { const z = []; e.faelle.forEach((f, i) => { const sonst = i && i === e.faelle.length - 1 && /^(sonst|default|andernfalls|)$/i.test(f.t.trim()); if (sonst && !f.block.length) return; z.push(sonst ? 'else:' : `${i ? 'elif' : 'if'} ${fallTest(e.t, f.t)}:`, ...I(koerper(f.block))); }); return z; }
+    if (e.a === 'zaehl' || e.a === 'solange') { const s = schleife(e.t); if (s && (e.a === 'zaehl' || !/^\s*(wiederhole,?\s*)?solange\b/i.test(e.t))) return [s, ...I(koerper(e.block))]; if (/endlos|immer/i.test(e.t)) return ['while True:', ...I(koerper(e.block))]; return [`while ${bedingung(e.t)}:`, ...I(koerper(e.block))]; }
+    if (e.a === 'bis') { const c = bedingung(e.t); return ['while True:', ...I(e.block.length ? koerper(e.block) : []), `    if ${/^\s*(wiederhole,?\s*)?bis\b/i.test(e.t) ? c : `not (${c})`}:`, '        break']; }
+    return e.t.split('\n').flatMap((t) => anweisung(t, alles) ?? ['# ' + t]);
+  };
+  const z = koerper(block), m = titel.trim().match(new RegExp(`^(${NAME})\\s*\\((.*)\\)`));
+  return (m ? [`def ${m[1]}(${m[2]}):`, ...I(z)] : z).join('\n') + '\n';
+}
+export const unklar = (b) => { const alles = ausFlach(b.block); return alles.filter((e) => e.a === 'anw' && e.t.split('\n').some((t) => !anweisung(t))).map((e) => e.t.split('\n')[0]); };
+
+// ---------------------------------------------------------------- Aus Python
+export async function vonPython(code) {
+  const { parse } = await import('../../vendor/pyparser.js'), { einfach, schleifenkopf, logisch, kopfText } = await import('../python/diagramme.js'), Z = code.split('\n'), out = [];
+  const egal = new Set(['FunctionDef', 'ClassDef', 'Import', 'ImportFrom', 'Global', 'Nonlocal', 'Pass']), doc = (x) => x.type === 'Expr' && x.value.type === 'Const' && typeof x.value.value === 'string', cond = (st) => logisch(Z, st.line, true).replace(/^(el)?(if|while)\s*/, '');
+  const block = (l) => (l ?? []).filter((x) => !egal.has(x.type) && !doc(x)).flatMap(bau);
+  const bau = (st) => {
+    if (st.type === 'If') return [{ a: 'wenn', t: cond(st), ja: block(st.body), nein: block(st.orelse) }];
+    if (st.type === 'While' && cond(st) === 'True') { const e = st.body.at(-1); if (e?.type === 'If' && e.body.length === 1 && e.body[0].type === 'Break' && !e.orelse?.length) return [{ a: 'bis', t: 'bis ' + cond(e), block: block(st.body.slice(0, -1)) }]; }
+    if (st.type === 'While') return [{ a: 'solange', t: schleifenkopf(st, Z).replace(/^wiederhole, /, ''), block: block(st.body) }, ...block(st.orelse)];
+    if (st.type === 'For') return [{ a: 'zaehl', t: schleifenkopf(st, Z).replace(/^wiederhole /, ''), block: block(st.body) }, ...block(st.orelse)];
+    if (st.type === 'With') return [{ a: 'anw', t: logisch(Z, st.line, true) }, ...block(st.body)];
+    if (st.type === 'Try') return [...block(st.body), ...block(st.finalbody)];
+    return [{ a: 'anw', t: einfach(st, Z) }];
+  };
+  const nimm = (l, vor = '') => { for (const x of l) if (x.type === 'FunctionDef') { let z = x.line; while (z <= Z.length && !/^\s*(async\s+)?def\b/.test(Z[z - 1])) z++; out.push({ titel: vor + kopfText({ line: z }, Z), block: block(x.body) }); } else if (x.type === 'ClassDef') nimm(x.body, x.name + '.'); };
+  const b = parse(code), haupt = block(b.body); if (haupt.length) out.push({ titel: 'Hauptprogramm', block: haupt }); nimm(b.body); return out;
+}

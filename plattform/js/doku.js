@@ -82,6 +82,7 @@ export function macheDoku(el, dok, modus, ctx) {
   const praefix = (p, re) => zeilen((l) => (l.every((z) => re.test(z)) ? l.map((z) => z.replace(re, '')) : l.map((z, i) => (typeof p === 'function' ? p(i) : p) + z.replace(/^(#+ |[-*] (\[.\] )?|\d+\. )/, ''))));
   const block = (t, wahlVon = 0, laenge = 0) => { const { to } = sicht.state.selection.main, z = sicht.state.doc.lineAt(to), vor = z.text.trim() ? '\n\n' : '', a = z.to + vor.length; sicht.dispatch({ changes: { from: z.to, insert: vor + t + '\n' }, selection: { anchor: a + wahlVon, head: a + wahlVon + laenge }, scrollIntoView: true }); sicht.focus(); };
   const standEinfuegen = async () => {
+    if (APPS[ctx.app()].extern) { melde('Eine Simulation hat keinen Stand zum Einfügen.'); return; }
     const app = ctx.app(), name = await eingabe('Stand der App einfügen', 'Titel', APPS[app].titel, { ok: 'Einfügen', hilfe: `Der jetzige Stand von „${APPS[app].titel}“ kommt als Karte in dein Dokument. Von dort kannst du ihn später wieder öffnen.` });
     if (name === null) return;
     const t = '```app ' + app + ' ' + name.replace(/[`\n]/g, '').trim() + '\n' + JSON.stringify(await ctx.standHolen(app)).replaceAll('`', '\\u0060') + '\n```';

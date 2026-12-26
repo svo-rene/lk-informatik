@@ -3,7 +3,7 @@ import { parse } from '../../vendor/pyparser.js';
 import { esc } from '../../js/kern.js';
 
 /** Eine Anweisung als Text ohne Kommentar; bei Kopfzeilen (if, while, def …) nur bis zum Doppelpunkt. */
-function logisch(zeilen, ab, kopf) {
+export function logisch(zeilen, ab, kopf) {
   let t = '', tief = 0, q = null;
   for (let z = ab - 1; z < zeilen.length; z++) {
     const s = zeilen[z];
@@ -26,7 +26,7 @@ function logisch(zeilen, ab, kopf) {
 const minus1 = (t) => (/^-?\d+$/.test(t) ? String(+t - 1) : /^[\w.()[\]]+$/.test(t) ? `${t} - 1` : `(${t}) - 1`);
 const teile = (t) => { const r = []; let tief = 0, q = '', a = ''; for (const c of t) { if (q) { if (c === q) q = ''; } else if ('"\''.includes(c)) q = c; else if ('([{'.includes(c)) tief++; else if (')]}'.includes(c)) tief--; if (c === ',' && !tief && !q) { r.push(a.trim()); a = ''; } else a += c; } if (a.trim()) r.push(a.trim()); return r; };
 
-function einfach(st, Z) {
+export function einfach(st, Z) {
   const t = logisch(Z, st.line, false);
   if (st.type === 'Return') return t === 'return' ? 'Ende der Funktion' : 'Rückgabe: ' + t.slice(6).trim();
   if (st.type === 'Break') return 'Schleife verlassen';
@@ -38,7 +38,7 @@ function einfach(st, Z) {
   if (st.type === 'Assign') return t.replace(/\s*=\s*/, ' ← ');
   return t;
 }
-function schleifenkopf(st, Z) {
+export function schleifenkopf(st, Z) {
   const t = logisch(Z, st.line, true);
   if (st.type === 'While') { const b = t.replace(/^while\s*/, ''); return b === 'True' ? 'wiederhole endlos' : 'wiederhole, solange ' + b; }
   const m = t.match(/^for\s+(.*?)\s+in\s+(.*)$/s); if (!m) return t;
@@ -64,7 +64,7 @@ function bau(st, Z) {
     default: return s(einfach(st, Z));
   }
 }
-const kopfText = (f, Z) => logisch(Z, f.line, true).replace(/^(async\s+)?def\s+/, '');
+export const kopfText = (f, Z) => logisch(Z, f.line, true).replace(/^(async\s+)?def\s+/, '');
 export function struktogramm(code) {
   const b = parse(code), Z = code.split('\n'), out = [];
   const nimm = (l, vor = '') => { for (const x of l) if (x.type === 'FunctionDef') { let z = x.line; while (z <= Z.length && !/^\s*(async\s+)?def\b/.test(Z[z - 1])) z++; out.push(`<figure><h3>${esc(vor + kopfText({ line: z }, Z))}</h3><div class="nsd">${block(x.body, Z)}</div></figure>`); nimm(x.body, vor); } else if (x.type === 'ClassDef') nimm(x.body, x.name + '.'); };

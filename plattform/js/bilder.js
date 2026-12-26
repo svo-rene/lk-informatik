@@ -45,12 +45,21 @@ function daten() {
   const tab = (x, y, b, titel, l, marke) => `<g><rect x="${x}" y="${y}" width="${b}" height="${46 + l.length * 36}" rx="6" fill="#fff"/><path d="M${x} ${y + 6}a6 6 0 0 1 6-6h${b - 12}a6 6 0 0 1 6 6v34h${-b}z" fill="#ffc629"/><text x="${x + 14}" y="${y + 27}" font-size="20" font-weight="700" ${T} fill="#2b1026">${titel}</text>${l.map((t, i) => `${i === marke ? `<rect x="${x}" y="${y + 44 + i * 36}" width="${b}" height="34" fill="#f6dcef"/>` : ''}${zeile(x, y + 68 + i * 36, b, t, i === marke)}`).join('')}</g>`;
   return svg('0 0 640 400', `<circle cx="470" cy="300" r="250" fill="#722a61"/><path d="M262 144C330 144 300 248 372 248M262 180C340 180 300 284 372 284" fill="none" stroke="#ff9ad6" stroke-width="6"/>${tab(52, 60, 210, 'Kursnote', ['note', '↑s_id', '↑k_id'], 1)}${tab(372, 168, 220, 'Schüler', ['name', 's_id', 'vorname'], 1)}<g transform="translate(70 276)"><rect width="270" height="66" rx="8" fill="#2b1026"/><text x="16" y="28" font-size="18" ${T} fill="#fff"><tspan fill="#ffc629">SELECT</tspan> AVG(note)</text><text x="16" y="52" font-size="18" ${T} fill="#fff"><tspan fill="#ffc629">FROM</tspan> Kursnote;</text></g>`);
 }
-export const szene = { automaten, netz, python, logik, daten };
+function diagramme() {
+  const i = '#0c3521', w = '#fff', li = (d) => `<path d="${d}" fill="none" stroke="${w}" stroke-width="6" stroke-linejoin="round"/>`, t = (x, y, s, g = 26, f = i, u = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${g}" ${T} fill="${f}"${u}>${s}</text>`;
+  return svg('0 0 640 400', `<circle cx="560" cy="330" r="240" fill="#2b8f5d"/><g transform="translate(46 22) scale(.92)">${li('M196 110H424M118 110V44M500 136V262')}
+  <rect x="40" y="74" width="156" height="72" fill="${w}"/>${t(118, 119, 'Gericht')}<path d="M310 58L392 110L310 162L228 110z" fill="#ffc629"/>${t(310, 118, 'enthält', 22)}<rect x="424" y="74" width="156" height="72" fill="${w}"/>${t(502, 119, 'Zutat')}${t(212, 98, 'n', 26, w)}${t(408, 98, 'm', 26, w)}
+  <ellipse cx="118" cy="30" rx="66" ry="24" fill="#bfe8d0"/>${t(118, 37, 'Nr', 22, i, ' text-decoration="underline"')}
+  <rect x="404" y="262" width="192" height="112" fill="${w}"/><path d="M404 262h192v36h-192z" fill="#bfe8d0"/><path d="M404 298h192M404 336h192" stroke="${i}" stroke-width="4"/><rect x="404" y="262" width="192" height="112" fill="none" stroke="${i}" stroke-width="5"/>${t(500, 288, 'Zutat', 22)}${t(500, 324, 'name', 20)}${t(500, 362, 'kochen()', 20)}
+  <g stroke="${i}" stroke-width="5"><rect x="70" y="214" width="258" height="160" fill="${w}"/><path d="M70 214h258L200 280z" fill="#ffc629"/><path d="M70 214V280H328V214M200 280v94M70 326h258" fill="none"/></g>${t(200, 240, 'x &gt; 0', 20)}${t(135, 311, 'x ← 1', 20)}${t(264, 311, 'x ← 2', 20)}</g>`);
+}
+export const szene = { automaten, netz, python, logik, daten, diagramme };
 const Z = {
   automaten: '<circle cx="9" cy="16" r="5.5"/><circle cx="23" cy="16" r="5.5"/><circle cx="23" cy="16" r="2.5"/><path d="M11 10.5C14 6 18 6 21 10"/>',
   netz: '<rect x="4" y="5" width="9" height="7"/><rect x="19" y="5" width="9" height="7"/><rect x="11.5" y="20" width="9" height="7"/><path d="M8.5 12v4h15v-4M16 16v4"/>',
   python: '<path d="M11 9l-7 7 7 7M21 9l7 7-7 7M18 6l-4 20"/>',
   logik: '<path d="M4 11h7M4 21h7M22 16h6"/><rect x="11" y="6" width="11" height="20"/><path d="M14.5 13h4"/>',
+  diagramme: '<rect x="3" y="5" width="10" height="7"/><path d="M16 21l6-5 6 5-6 5zM13 8.5h9V16M8 12v9h8"/>',
   daten: '<ellipse cx="16" cy="8" rx="10" ry="4"/><path d="M6 8v16c0 2.2 4.5 4 10 4s10-1.8 10-4V8M6 16c0 2.2 4.5 4 10 4s10-1.8 10-4"/>',
 };
 export const zeichen = (app) => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${Z[app]}</svg>`;
