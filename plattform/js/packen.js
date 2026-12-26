@@ -5,7 +5,7 @@
 import { ALLGEMEIN, FUNKTIONEN, DIAGRAMMARTEN, BRAUCHT } from './funktionen.js';
 
 const START = 'js/start.js', SCHRIFT = 'vendor/schrift/', KARA = 'vendor/natter/bilder/kara/';
-const LIZENZEN = ['vendor/editor-LICENSE.txt', 'vendor/natter/LICENSE', 'vendor/natter/bilder/LICENSE-ASSETS.md', 'vendor/sqlite/LICENSE', 'vendor/schrift/OFL.txt'];
+const LIZENZEN = ['vendor/editor-LICENSE.txt', 'vendor/natter/LICENSE.txt', 'vendor/natter/bilder/LICENSE-ASSETS.md', 'vendor/sqlite/LICENSE.txt', 'vendor/schrift/OFL.txt'];
 const eigen = (pfad) => !pfad.startsWith('vendor/');
 
 /** Marken auswerten: an = Menge der gewählten Namen */
