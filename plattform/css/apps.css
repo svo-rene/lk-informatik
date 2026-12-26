@@ -74,7 +74,7 @@ svg.zeichnung:focus-visible { outline: 2px solid var(--linie2); outline-offset: 
 .py-links { display: flex; flex-direction: column; min-height: 0; } .py-editor { flex: 1; min-height: 0; } .py-editor .cm-editor { height: 100%; }
 .dateireiter { display: flex; overflow-x: auto; background: var(--bg2); border-bottom: 1px solid var(--linie); flex: none; scrollbar-width: none; } .dateireiter button { min-height: 38px; padding: 4px 12px; border: 0; border-right: 1px solid var(--linie); background: none; font: 600 13px var(--code); white-space: nowrap; color: var(--ink2); } .dateireiter button[aria-selected=true] { background: var(--bg); color: var(--ink); box-shadow: inset 0 3px var(--a); }
 .py-rechts { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--linie); }
-.py-buehne { flex: 1 1 58%; min-height: 0; overflow: auto; padding: 10px; display: grid; align-content: start; justify-items: center; background: var(--bg2); } .py-buehne canvas { max-width: 100%; }
+.py-buehne { flex: 1 1 58%; min-height: 0; overflow: auto; padding: 10px; display: grid; grid-auto-rows: max-content; align-content: start; justify-items: safe center; background: var(--bg2); } .py-buehne canvas { max-width: 100%; }
 .py-aus { flex: 1 1 40%; min-height: 90px; display: flex; flex-direction: column; } .py-aus .konsolenplatz { flex: 1; min-height: 0; overflow: auto; }
 .shell { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--linie); padding: 0 10px; font: 14px var(--code); } .shell input { border: 0; font: inherit; font-size: 15px; outline: none; background: none; padding: 0; }
 .py-vars { max-height: 40%; overflow: auto; border-top: 1px solid var(--linie); flex: none; } .py-vars table { width: 100%; border-collapse: collapse; font-size: 13px; } .py-vars th { text-align: left; background: var(--bg2); padding: 4px 10px; position: sticky; top: 0; } .py-vars td { padding: 3px 10px; border-top: 1px solid var(--linie); font-family: var(--code); vertical-align: top; overflow-wrap: anywhere; } .py-vars .neu td { background: var(--a-weich); }
@@ -112,7 +112,7 @@ svg.zeichnung:focus-visible { outline: 2px solid var(--linie2); outline-offset: 
 .dbild { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 8px 0; } .dbild span { font: 600 14px var(--code); padding: 7px 12px; border: 1px solid var(--linie2); border-top: 6px solid var(--a); border-radius: 4px; background: var(--bg); }
 @container buehne (max-width: 560px) { .dbsql { grid-template-columns: minmax(0, 1fr); } .dbliste { display: none; } }
 .zeichnung.maus { outline: none !important; }
-.gitter td { overflow-wrap: normal; word-break: normal; }
+.gitter td, .felder th { overflow-wrap: normal; word-break: normal; }
 
 /* ---------------------------------------------------------------- Diagramme */
 .blattreiter button { font-family: var(--schrift); font-size: 14px; flex: none; } .blattreiter button.neu { display: flex; align-items: center; gap: 6px; color: var(--a-text); border-right: 0; } .blattreiter button.neu svg { width: 16px; height: 16px; }
@@ -135,7 +135,7 @@ svg.zeichnung:focus-visible { outline: 2px solid var(--linie2); outline-offset: 
 /* Speichern: Format, Dokument, Name */
 .speichern fieldset { border: 0; padding: 0; margin: 0 0 14px; } .speichern legend { font-size: 14px; font-weight: 600; margin-bottom: 4px; padding: 0; }
 .speichern .format { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 9px 2px; border-top: 1px solid var(--linie); cursor: pointer; } .speichern .format:last-child { border-bottom: 1px solid var(--linie); }
-.speichern .format input { margin: 3px 0 0; width: 18px; height: 18px; min-height: 0; } .speichern .format b { font-weight: 600; } .speichern .format code { margin-left: 8px; color: var(--ink2); font-size: 14px; } .speichern .format small { display: block; color: var(--ink2); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.speichern .format input { margin: 3px 0 0; min-height: 0; } .speichern .format b { font-weight: 600; } .speichern .format code { margin-left: 8px; color: var(--ink2); font-size: 14px; } .speichern .format small { display: block; color: var(--ink2); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
 .speichern .hakenzeile { margin-bottom: 8px; } .speichern .aus { opacity: .55; } .speichern .mit-endung { display: flex; align-items: center; gap: 6px; font-weight: 400; } .speichern .mit-endung input { flex: 1; min-width: 0; } .speichern .endung { color: var(--ink2); }
 body.ablegen::after { content: 'Datei hier loslassen'; position: fixed; inset: 10px; z-index: 50; display: grid; place-items: center; border: 3px dashed var(--ink); border-radius: 10px; background: color-mix(in srgb, var(--bg) 82%, transparent); font-size: 22px; font-weight: 600; pointer-events: none; }
 .auswahlleiste input[type=date] { min-height: 34px; padding: 3px 8px; font-size: 14px; width: auto; }
@@ -159,3 +159,4 @@ body.ablegen::after { content: 'Datei hier loslassen'; position: fixed; inset: 1
 .marke span { font-weight: 400; margin-left: 12px; font-size: 15px; }
 @media (max-width: 560px) { .packfuss .kn { width: 100%; } .kopf nav a.breit { display: none; } }
 .unten:not(:has(:not(:empty))) { display: none; } .gelesen:empty { display: none; }
+@media (pointer: coarse) { .py-aus summary { padding: 8px 0; } .py-aus .konsolenplatz button[type=button] { padding-block: 6px; } }
