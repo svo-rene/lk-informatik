@@ -28,7 +28,7 @@ function mount(el, ctx) {
   const info = h('div', { class: 'leerhinweis' }, h('p', {}, 'Zieh Bauteile aus der Leiste hierher und verbinde ihre Anschlüsse. Ein Tipp auf einen Schalter legt ihn um.'));
   platz.append(info, auswahl); // über der Zeichnung, damit sie beim Auswählen nicht springt
   const mitte = h('div', { class: 'mitte mit-feld' }, h('div', { class: 'mitte', style: 'flex:1' }, palette, platz), seite);
-  el.append(h('div', { class: 'app' }, h('div', { class: 'leiste' }, undo, redo, knopf('einpassen', 'Alles zeigen', () => f.passe(kasten(s)), { nurSymbol: true }), taktTeil, h('hr'), /*[l-tab*/ tabKn, /*]*/ /*[l-formel|l-bauen*/ forKn, /*]*/ /*[l-baustein*/ knopf('anlegen', 'Baustein', baustein, { klasse: 'still', titel: 'Aus dieser Schaltung einen eigenen Baustein machen' }), /*]*/ datei), mitte));
+  el.append(h('div', { class: 'app' }, h('div', { class: 'leiste' }, undo, redo, knopf('einpassen', 'Alles zeigen', () => f.passe(kasten(s)), { nurSymbol: true }), taktTeil, h('hr'), /*[l-tab*/ tabKn, /*]*/ /*[l-formel|l-bauen*/ forKn, /*]*/ /*[l-baustein*/ knopf('anlegen', 'Baustein', baustein, { klasse: 'still bauknopf', titel: 'Aus dieser Schaltung einen eigenen Baustein machen' }), /*]*/ datei), mitte));
 
   // ---------------------------------------------------------------- Grundlagen
   function fertig() { lauf.setze(s); hist.merke(); ctx.geaendert(); alles(); }
