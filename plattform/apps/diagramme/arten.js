@@ -1,6 +1,6 @@
 // Die Diagrammarten: welche Formen und Verbindungen es gibt und wie ein Blatt neu beginnt.
 const verb = (titel, o = {}) => ({ titel, ...o });
-export const GRUPPEN = ['Daten', 'Klassen und Objekte', 'Abläufe', 'Weitere'];
+export const GRUPPEN = ['Daten', 'Klassen und Objekte', 'Abläufe', 'Projekte', 'Weitere'];
 export const ARTEN = {
   erm: { titel: 'ER-Modell', gruppe: 'Daten', formen: ['entitaet', 'beziehung', 'attribut', 'isa', 'notiz'], linie: 'gerade', kanten: { linie: verb('Linie', { fett: true }) }, info: 'Setze eine Entität und zieh vom blauen Pfeil zu einer zweiten: Die Raute dazwischen kommt von selbst.' },
   relationen: { titel: 'Relationenmodell', gruppe: 'Daten', formen: ['tabelle', 'notiz'], linie: 'eckig', kanten: { fk: verb('Fremdschlüssel', { von: 'kraehe', nach: 'eins' }), einseins: verb('1:1', { von: 'eins', nach: 'eins' }), linie: verb('Linie') }, info: 'Setze eine Relation. Zieh vom blauen Pfeil zu einer anderen, dann entsteht dort der Fremdschlüssel.' },
@@ -13,7 +13,9 @@ export const ARTEN = {
   pap: { titel: 'Programmablaufplan', gruppe: 'Abläufe', formen: ['grenze', 'anweisung', 'verzweigung', 'einaus', 'unterprogramm', 'verbinder', 'notiz'], linie: 'eckig', kanten: { fluss: verb('Ablauf', { nach: 'pfeil' }) }, info: 'Beginne mit „Start/Ende“ und zieh vom blauen Pfeil nach unten auf die freie Fläche.' },
   struktogramm: { titel: 'Struktogramm', gruppe: 'Abläufe', eigen: true },
   baum: { titel: 'Baum', gruppe: 'Weitere', formen: ['kreis', 'blatt', 'notiz'], linie: 'gerade', kanten: { ast: verb('Kante'), pfeil: verb('Pfeil', { nach: 'pfeil' }) }, info: 'Setze die Wurzel. Tab fügt ein Kind an, Enter ein Geschwister.' },
-  netzplan: { titel: 'Netzplan', gruppe: 'Weitere', formen: ['paket', 'notiz'], linie: 'eckig', kanten: { folgt: verb('Nachfolger', { nach: 'pfeil' }) }, info: 'Setze Arbeitspakete mit Dauer und verbinde sie in der Reihenfolge. Zeiten, Puffer und kritischer Pfad werden gerechnet.' },
+  netzplan: { titel: 'Netzplan', gruppe: 'Projekte', formen: ['paket', 'notiz'], linie: 'eckig', kanten: { folgt: verb('Nachfolger', { nach: 'pfeil' }) }, info: 'Setze Arbeitspakete mit Dauer und verbinde sie in der Reihenfolge. Zeiten, Puffer und kritischer Pfad werden gerechnet.' },
+  gantt: { titel: 'Gantt-Diagramm', gruppe: 'Projekte', eigen: true, info: 'Setze einen Vorgang. Den Balken verschiebst du mit der Maus oder dem Finger, am rechten Rand änderst du die Dauer.' },
+  kanban: { titel: 'Kanban-Board', gruppe: 'Projekte', eigen: true },
   mindmap: { titel: 'Mindmap', gruppe: 'Weitere', formen: ['thema'], linie: 'mind', kanten: { ast: verb('Ast') }, info: 'Setze das Thema. Tab fügt einen Ast an, Enter ein Geschwister.' },
   syntax: { titel: 'Syntaxdiagramm', gruppe: 'Weitere', eigen: true },
   frei: { titel: 'Freies Diagramm', gruppe: 'Weitere', formen: ['rechteck', 'rund', 'ellipse', 'raute', 'speicher', 'akteur', 'bereich', 'text', 'notiz'], linie: 'eckig', kanten: { pfeil: verb('Pfeil', { nach: 'pfeil' }), linie: verb('Linie'), doppelt: verb('Doppelpfeil', { von: 'pfeil', nach: 'pfeil' }), gestrichelt: verb('Gestrichelt', { nach: 'offen', dash: true }) }, info: 'Setze Formen aus der Leiste und verbinde sie am blauen Pfeil.' },
@@ -25,6 +27,8 @@ export function neuesBlatt(art, name) {
   if (art === 'sequenz') return { ...b, teilnehmer: [], schritte: [] };
   if (art === 'struktogramm') return { ...b, titel: 'Hauptprogramm', block: [] };
   if (art === 'syntax') return { ...b, text: 'Zahl = [ "-" ] Ziffer { Ziffer } ;\nZiffer = "0" | "1" | "2" | "3" ;' };
+  if (art === 'gantt') return { ...b, einheit: 'Tag', vorgaenge: [] };
+  if (art === 'kanban') return { ...b, spalten: [{ id: 's1', titel: 'To Do' }, { id: 's2', titel: 'In Bearbeitung', limit: 3 }, { id: 's3', titel: 'Erledigt' }], karten: [] };
   return { ...b, knoten: [], kanten: [] };
 }
 export const leer = () => ({ offen: 0, blaetter: [neuesBlatt('erm')] });

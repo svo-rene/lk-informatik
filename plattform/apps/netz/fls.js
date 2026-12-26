@@ -35,6 +35,9 @@ export function liesXmlEncoder(text) {
     else if (m[2]) { const e = { t: m[2], a: Object.fromEntries([...m[3].matchAll(/([\w.:-]+)="([^"]*)"/g)].map((x) => [x[1], klar(x[2])])), k: [], s: '' }; o.k.push(e); if (!m[4]) stapel.push(e); }
   }
   const ids = new Map();
+  // Filius schreibt häufige Zahlen und Wahrheitswerte nur einmal hin und verweist danach darauf, auch auf unveränderte Vorgabewerte wie den Port eines Webservers.
+  const VORGABE = { isEnabled: true, iconTextGap: 4, debugGraphicsOptions: 0, displayedMnemonicIndex: -1, verticalTextPosition: 3, maxPriority: 10, maxLayerOfOperation: 4 }, PORT = { WebServer: 80, DNSServer: 53, DHCPServer: 67, SMTPServer: 25, POP3Server: 110 };
+  const vorgabe = (k, o) => { const n = k.a.property ?? k.a.method; return n === 'port' ? PORT[String(o.$).split('.').pop()] : VORGABE[n]; };
   const merke = (e, o) => { if (e.a.id) ids.set(e.a.id, o); return o; };
   const wert = (e) => {
     switch (e.t) {
@@ -46,7 +49,7 @@ export function liesXmlEncoder(text) {
       case 'class': return e.s;
       case 'array': { const o = merke(e, []); for (const k of e.k) { if (k.t === 'void' && k.a.index !== undefined) o[+k.a.index] = letzte(k); else o.push(wert(k)); } return o; }
       case 'object': case 'void': {
-        if (e.a.idref) { const o = ids.get(e.a.idref) ?? {}; innen(e, o); return o; }
+        if (e.a.idref) { const o = ids.has(e.a.idref) ? ids.get(e.a.idref) : {}; if (o && typeof o === 'object') innen(e, o); return o; }
         const o = merke(e, { $: e.a.class ?? '' });
         innen(e, o);
         return o;
@@ -59,10 +62,11 @@ export function liesXmlEncoder(text) {
   const innen = (e, o) => {
     for (const k of e.k) {
       if (!istAktion(k)) { (o.$arg ??= []).push(wert(k)); continue; }
+      if (/^(Integer|Boolean|Short|Long)\d+$/.test(k.a.id ?? '') && !k.k.length) { ids.set(k.a.id, vorgabe(k, o)); continue; }
       const { property: p, method: m, index: i } = k.a, args = k.k.filter((x) => !istAktion(x)), taten = k.k.filter(istAktion);
       if (p) {
         if (args.length) o[p] = merke(k, wert(args.at(-1)));
-        else { o[p] ??= { $: '' }; merke(k, o[p]); innen(k, o[p]); }
+        else { o[p] ??= { $: p === 'DHCPServer' || /Server$/.test(p) ? p : '' }; merke(k, o[p]); innen(k, o[p]); }
       } else if (i !== undefined) {
         const l = (o.$liste ??= []);
         if (args.length) l[+i] = wert(args[0]); else { l[+i] ??= { $: '' }; merke(k, l[+i]); innen(k, l[+i]); }
@@ -77,6 +81,12 @@ export function liesXmlEncoder(text) {
 }
 
 const APP = { 'lokal.Terminal': 'terminal', 'www.WebBrowser': 'browser', 'www.WebServer': 'webserver', 'dns.DNSServer': 'dns', 'email.EmailServer': 'mailserver', 'email.EmailAnwendung': 'mailprogramm', 'lokal.FileExplorer': 'dateien', 'firewall.Firewall': 'firewall', 'clientserver.ClientBaustein': 'client', 'clientserver.ServerBaustein': 'echo' };
+const PROT = { 6: 'TCP', 17: 'UDP', 1: 'ICMP' };
+/** Firewall-Objekt aus Filius → { aktiv, standard, regeln } */
+function firewall(f, nic, vorgabe) {
+  const eigen = (ip) => (ip === '999.999.999.999' ? [nic?.ip ?? '', nic?.maske ?? ''] : null);
+  return { aktiv: f.activated ?? vorgabe, standard: f.defaultPolicy === 1 ? 'zulassen' : 'verwerfen', regeln: liste(f.ruleset).map((r) => { const q = eigen(r.srcIP) ?? [r.srcIP ?? '', r.srcMask ?? '']; return { quelle: q[0], qmaske: q[1], ziel: r.destIP ?? '', zmaske: r.destMask ?? '', protokoll: r.protocol === -1 ? '*' : PROT[r.protocol ?? 6] ?? '*', port: r.port > 0 ? String(r.port) : '', aktion: r.action === 1 ? 'zulassen' : 'verwerfen' }; }) };
+}
 const liste = (x) => (Array.isArray(x) ? x : x?.$liste ?? []).filter((y) => y !== undefined);
 
 /** Dateibaum von Filius flach machen: { 'pfad/name': Inhalt } */
@@ -120,13 +130,14 @@ export function ausFilius(xml) {
       if (art === 'router') {
         k.auto = !!(sys.ripEnabled ?? sys.rip ?? kn.ripEnabled);
         const t = sys.weiterleitungstabelle?.manuelleTabelle ?? sys.weiterleitungstabelle?.manuelleEintraege;
+        const fw = sys.installierteAnwendungen?.$map?.['filius.software.www.WebServer']?.plugins?.$map?.konfig?.firewall; if (fw && (fw.activated || fw.ruleset)) k.firewall = firewall(fw, k.nics[0], false);
         k.routen = liste(t).map((r) => (Array.isArray(r) ? r : liste(r))).filter((r) => r.length >= 3).map((r) => ({ ziel: r[0], maske: r[1], gateway: r[2] }));
       } else {
         k.dns = nics[0]?.dns ?? '';
         k.dhcp = !!sys.DHCPKonfiguration;
         k.apps = {}; k.dateien = {};
         const s = sys.DHCPServer;
-        if (s?.aktiv) k.dhcpServer = { aktiv: true, von: s.untergrenze ?? '192.168.0.100', bis: s.obergrenze ?? '192.168.0.200', gateway: s.ownSettings ? s.gatewayip ?? '' : k.gateway, dns: s.ownSettings ? s.dnsserverip ?? '' : k.dns, fest: [] };
+        if (s?.aktiv) k.dhcpServer = { aktiv: true, von: s.untergrenze ?? '192.168.0.100', bis: s.obergrenze ?? '192.168.0.200', gateway: s.ownSettings ? s.gatewayip ?? '' : k.gateway, dns: s.ownSettings ? s.dnsserverip ?? '' : k.dns, fest: liste(s.staticAssignedAddresses).map((z) => { const [mac, ip] = String(z).split(' '); return { mac: mac.toUpperCase(), ip }; }) };
         const d = dateien(sys.dateisystem);
         const apps = sys.installierteAnwendungen?.$map ?? {};
         for (const [voll, a] of Object.entries(apps)) {
@@ -134,10 +145,14 @@ export function ausFilius(xml) {
           if (!name) { warn.add(`Die Anwendung „${voll.split('.').pop()}“ gibt es hier noch nicht.`); continue; }
           installiere(k, name);
           if (k.apps[name].aktiv !== undefined) k.apps[name].aktiv = !!a?.aktiv;
+          if (name === 'firewall' && a) k.firewall = firewall(a, k.nics[0], true);
           if (name === 'mailserver') { k.mail.domain = a?.mailDomain ?? 'filius.de'; k.mail.konten = liste(a?.listeBenutzerkonten).map((x) => ({ name: x.benutzername ?? '', passwort: x.passwort ?? '' })); }
         }
         const konto = [...liste(sys.installierteAnwendungen?.$map?.['filius.software.email.EmailAnwendung']?.kontoListe), ...Object.values(sys.installierteAnwendungen?.$map?.['filius.software.email.EmailAnwendung']?.kontoListe?.$map ?? {})][0];
         if (konto && k.konto) Object.assign(k.konto, { adresse: konto.emailAdresse ?? '', smtp: konto.smtpserver ?? '', pop3: konto.pop3server ?? '', benutzer: konto.benutzername ?? '', passwort: konto.passwort ?? '' });
+        // Neuere Versionen legen das E-Mail-Konto in konten.txt ab: POP3;SMTP;Port;Port;Benutzer;Passwort;Nachname;Vorname;Adresse
+        const kt = Object.entries(d).find(([p]) => /(^|\/)konten\.txt$/.test(p))?.[1].dateiInhalt?.split('\n')[0].split(';');
+        if (!konto && kt?.length > 8 && k.konto) Object.assign(k.konto, { adresse: kt[8].trim(), smtp: kt[1], pop3: kt[0], benutzer: kt[4], passwort: kt[5] });
         const web = {};
         for (const [p, f] of Object.entries(d)) {
           if (f.dateiInhalt === undefined || f.dateiInhalt === null || /konten\.txt$/.test(p) || (p.startsWith('dns/') && !p.endsWith('hosts'))) continue;
@@ -151,7 +166,6 @@ export function ausFilius(xml) {
     }
     plan.knoten.push(k);
   });
-  if (/property="activated">\s*<boolean>true/.test(xml)) warn.add('Firewall-Regeln werden nicht übernommen, bitte neu anlegen.');
   for (const item of liste(kabel)) {
     const p = liste(item.dasKabel?.anschluesse).map((x) => port.get(x));
     if (p.length === 2 && p[0] && p[1]) plan.kabel.push({ a: p[0], b: p[1] }); else warn.add('Ein Kabel konnte nicht zugeordnet werden.');

@@ -3,6 +3,7 @@ import { h, knopf, schalterreihe, speicher, melde, verzoegert, waehleDatei, spei
 import { APPS, KERN, SIMULATIONEN, NAME, ladeApp } from './apps.js';
 import { szene, zeichen } from './bilder.js';
 import { macheDoku, kopfUndText } from './doku.js';
+import { speichern, liesDatei } from './dateien.js';
 
 const start = document.querySelector('#start'), arbeit = document.querySelector('#arbeit');
 const ui = { modus: 'beide', teil: 42, dok: null, app: 'automaten', ansicht: 'schreiben', stufe: 'alle', ...speicher.lies('ui', {}) };
@@ -24,12 +25,26 @@ function loescheDok(d) {
   zeichneListen(); if (!arbeit.hidden) zeichneDoku();
   melde(`„${d.titel}“ gelöscht.`, '', ['Rückgängig', () => { doks.splice(i, 0, d); doksSichern(); zeichneListen(); if (!arbeit.hidden) zeichneDoku(); }]);
 }
-async function oeffneDatei() {
-  const f = await waehleDatei('.md,.markdown,.txt');
-  if (!f) return null;
-  const { kopf, text } = kopfUndText(await f.text());
-  return neuesDok(kopf.titel ?? text.match(/^#\s+(.+)$/m)?.[1] ?? f.name.replace(/\.\w+$/, ''), text);
+/** Eine beliebige Datei öffnen: eigene Datei, Sicherung, Markdown oder das Format einer App */
+async function oeffneDatei(f) {
+  f ??= await waehleDatei(''); if (!f) return;
+  try {
+    if (laufend?.ansicht.nimmDatei?.(f)) return;
+    const r = await liesDatei(f, { app: arbeit.hidden ? null : ui.app, stand: standHolen });
+    if (r.art === 'sicherung') { if (await frage('Sicherung wiederherstellen?', 'Der Stand der Apps wird durch den aus der Sicherung ersetzt. Deine Dokumente bleiben erhalten.', 'Wiederherstellen')) wiederherstellen(r.daten); return; }
+    if (r.art === 'dokument') { const { kopf, text } = kopfUndText(r.text); oeffneDok(neuesDok(kopf.titel ?? text.match(/^#\s+(.+)$/m)?.[1] ?? r.name, text)); return; }
+    if (r.dokument) { const { titel, text, aufgabe } = r.dokument, d = doks.find((x) => x.titel === titel && x.text === text) ?? neuesDok(titel || r.name, String(text ?? ''), aufgabe ? { aufgabe } : {}); Object.assign(ui, { dok: d.id, ansicht: text?.trim() ? 'lesen' : 'schreiben', modus: ui.modus === 'app' && !schmal() ? 'beide' : ui.modus }); uiSichern(); if (!arbeit.hidden) { setzeModus(); zeichneDoku(); } }
+    else if (arbeit.hidden) { Object.assign(ui, { dok: null, modus: schmal() ? 'app' : ui.modus === 'notizen' ? 'beide' : ui.modus }); uiSichern(); }
+    await standSetzen(r.app, r.stand, r.name);
+    if (r.hinweise?.length) dialog(`Aus ${f.name} übernommen`, h('div', {}, h('p', {}, 'Nicht alles gibt es hier auch:'), h('ul', {}, r.hinweise.map((x) => h('li', {}, x)))));
+  } catch (e) { console.error(e); melde(`„${f.name}“ ließ sich nicht öffnen. ${e.message}`, 'schlecht'); }
 }
+const dateiSpeichern = async () => { const app = ui.app; if (APPS[app].extern) { melde('Eine Simulation hat keinen Stand zum Speichern.'); return; } await speichern(app, structuredClone(laufend?.app === app ? laufend.ansicht.alles?.() ?? laufend.ansicht.holen() : await standHolen(app)), doks.find((d) => d.id === ui.dok) ?? null); };
+// Dateien lassen sich auch ins Fenster ziehen
+const mitDateien = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files');
+addEventListener('dragover', (e) => { if (mitDateien(e)) { e.preventDefault(); e.stopPropagation(); document.body.classList.add('ablegen'); } }, true);
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('ablegen'); });
+addEventListener('drop', (e) => { document.body.classList.remove('ablegen'); if (mitDateien(e)) { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer.files[0]) oeffneDatei(e.dataTransfer.files[0]); } }, true);
 const aufgabeText = async (slug) => { const r = await fetch(`aufgaben/${slug}.md`); if (!r.ok) throw new Error('Die Aufgabe wurde nicht gefunden.'); return kopfUndText(await r.text()).text; };
 async function oeffneAufgabe(slug) {
   const a = aufgaben.find((x) => x.slug === slug);
@@ -65,9 +80,14 @@ const oeffneDok = (d) => { Object.assign(ui, { dok: d.id, modus: ui.modus === 'a
 function zeichneListen() {
   document.querySelector('#aufgaben').replaceChildren(h('div', { class: 'band-kopf' }, h('h2', {}, 'Übungsaufgaben'), stufenwahl(zeichneListen)), h('div', { class: 'aufgaben' }, aufgaben.filter(passt).map(aufgabeEl)));
   document.querySelector('#dokumente').replaceChildren(
-    h('div', { class: 'band-kopf' }, h('h2', {}, 'Meine Dokumente'), h('div', {}, knopf('plus', 'Neues Dokument', () => oeffneDok(neuesDok('Notizen', '')), { klasse: 'haupt' }), knopf('oeffnen', 'Markdown öffnen', async () => { const d = await oeffneDatei(); if (d) oeffneDok(d); }), knopf('laden', 'Sichern', sichern))),
+    h('div', { class: 'band-kopf' }, h('h2', {}, 'Meine Dokumente'), h('div', {}, knopf('plus', 'Neues Dokument', () => oeffneDok(neuesDok('Notizen', '')), { klasse: 'haupt' }), knopf('oeffnen', 'Datei öffnen', () => oeffneDatei()), knopf('laden', 'Alles sichern', sichern))),
     h('div', { class: 'dokumente' }, doks.map((d) => dokZeile(d, () => oeffneDok(d)))),
     doks.length ? null : h('p', { class: 'hilfe' }, 'Noch nichts da. Wenn du eine Aufgabe öffnest oder etwas aufschreibst, findest du es hier wieder.'));
+}
+function wiederherstellen(j) {
+  doks = [...j.doks, ...doks.filter((d) => !j.doks.some((x) => x.id === d.id))]; doksSichern.jetzt(); speicher.schreibe('doks', doks);
+  for (const [a, s] of Object.entries(j.staende)) if (s && KERN.includes(a)) speicher.schreibe('stand.' + a, s);
+  schliesseApp(true); if (arbeit.hidden) zeichneListen(); else zeigeArbeit(); melde('Wiederhergestellt.');
 }
 /** Alles in eine Datei packen oder daraus wiederherstellen */
 async function sichern() {
@@ -77,14 +97,7 @@ async function sichern() {
   if (w === 'her') {
     const f = await waehleDatei('.json');
     if (!f) return;
-    try {
-      const j = JSON.parse(await f.text());
-      if (j.art !== 'labor-sicherung') throw 0;
-      doks = [...j.doks, ...doks.filter((d) => !j.doks.some((x) => x.id === d.id))]; doksSichern.jetzt();
-      speicher.schreibe('doks', doks);
-      for (const [a, s] of Object.entries(j.staende)) if (s && KERN.includes(a)) speicher.schreibe('stand.' + a, s);
-      schliesseApp(true); zeichneListen(); melde('Wiederhergestellt.');
-    } catch { melde('Das ist keine Sicherung aus dem Informatiklabor.', 'schlecht'); }
+    try { const j = JSON.parse(await f.text()); if (j.art !== 'labor-sicherung') throw 0; wiederherstellen(j); } catch { melde('Das ist keine Sicherung aus dem Informatiklabor.', 'schlecht'); }
   }
   if (w === 'alles' && await frage('Wirklich alles löschen?', 'Alle Dokumente und Arbeitsstände in diesem Browser werden gelöscht. Das lässt sich nicht rückgängig machen.', 'Alles löschen')) {
     doks = []; speicher.weg('doks'); for (const a of Object.keys(APPS)) { speicher.weg('stand.' + a); speicher.weg('vorher.' + a); }
@@ -144,13 +157,13 @@ function zeichneDoku() {
     const hier = aufgaben.filter((a) => a.app === ui.app && passt(a)), andere = doks;
     const auf = (x) => { ui.dok = x.id; ui.ansicht = x.text.trim() ? 'lesen' : 'schreiben'; uiSichern(); zeichneDoku(); };
     dokuEl.replaceChildren(h('div', { class: 'wahl-blatt' },
-      h('section', {}, h('h2', {}, 'Selbst schreiben'), h('div', { class: 'knopfreihe' }, knopf('plus', 'Neues Dokument', () => { auf(neuesDok('Notizen', '')); setTimeout(() => document.querySelector('#arbeit .cm-content')?.focus(), 60); }, { klasse: 'haupt' }), knopf('oeffnen', 'Markdown öffnen', async () => { const n = await oeffneDatei(); if (n) auf(n); })), h('div', { class: andere.length ? 'dokumente' : '' }, andere.slice(0, 8).map((x) => dokZeile(x, () => auf(x))))),
+      h('section', {}, h('h2', {}, 'Selbst schreiben'), h('div', { class: 'knopfreihe' }, knopf('plus', 'Neues Dokument', () => { auf(neuesDok('Notizen', '')); setTimeout(() => document.querySelector('#arbeit .cm-content')?.focus(), 60); }, { klasse: 'haupt' }), knopf('oeffnen', 'Datei öffnen', () => oeffneDatei())), h('div', { class: andere.length ? 'dokumente' : '' }, andere.slice(0, 8).map((x) => dokZeile(x, () => auf(x))))),
       APPS[ui.app].extern ? null : h('section', {}, h('div', { class: 'band-kopf' }, h('h2', { style: 'margin:0' }, `Aufgaben: ${APPS[ui.app].titel}`), stufenwahl(zeichneDoku)), h('div', {}, hier.map(aufgabeEl)), hier.length || APPS[ui.app].extern ? null : h('p', { class: 'hilfe' }, 'Für diese Stufe gibt es hier noch keine Aufgabe.'))));
     return;
   }
   doku = macheDoku(dokuEl, d, ui.ansicht, {
     aendern: (t) => { d.text = t; d.zeit = Date.now(); doksSichern(); }, titelAendern: (t) => { d.titel = t; doksSichern(); },
-    schliessen: () => { ui.dok = null; uiSichern(); zeichneDoku(); }, app: () => ui.app, standHolen, standSetzen, ansicht: (m) => { ui.ansicht = m; uiSichern(); }, loeschen: () => loescheDok(d),
+    schliessen: () => { ui.dok = null; uiSichern(); zeichneDoku(); }, app: () => ui.app, standHolen, standSetzen, dateiSpeichern, ansicht: (m) => { ui.ansicht = m; uiSichern(); }, loeschen: () => loescheDok(d),
     zuruecksetzen: d.aufgabe && (async () => { try { d.text = await aufgabeText(d.aufgabe); doksSichern(); zeichneDoku(); } catch (e) { melde(e.message, 'schlecht'); } }),
   });
 }
@@ -171,7 +184,7 @@ async function zeigeArbeit() {
     const app = ui.app, m = await ladeApp(app);
     if (ich !== gang) return;
     buehne.replaceChildren();
-    const ansicht = m.mount(buehne, { geaendert: standSichern, sichern: sofortSichern, oeffne: standSetzen, hole: standHolen });
+    const ansicht = m.mount(buehne, { geaendert: standSichern, sichern: sofortSichern, oeffne: standSetzen, hole: standHolen, dateiOeffnen: () => oeffneDatei(), dateiSpeichern });
     laufend = { app, ansicht };
     let stand = speicher.lies('stand.' + app);
     try { ansicht.setzen({ ...m.leer(), ...(stand ?? m.anfang?.() ?? {}) }); } catch (e) { console.error(e); ansicht.setzen(m.leer()); melde('Der gespeicherte Stand ließ sich nicht öffnen.', 'schlecht'); }

@@ -36,9 +36,9 @@ function logik() {
   const an = '#ffe27a', aus = '#7a1c06', w = (d, a) => `<path d="${d}" fill="none" stroke="${a ? an : aus}" stroke-width="7" stroke-linejoin="round"/>`;
   const g = (x, y, s, n) => `<rect x="${x}" y="${y}" width="84" height="104" rx="4" fill="#fff"/><text x="${x + 42}" y="${y + 40}" text-anchor="middle" font-size="31" ${T} fill="#3a0d02">${s}</text>${n ? `<circle cx="${x + 95}" cy="${y + 52}" r="9" fill="#fff"/>` : ''}`;
   const s = (y, a) => `<rect x="30" y="${y}" width="76" height="42" rx="21" fill="${a ? an : aus}"/><circle cx="${a ? 85 : 51}" cy="${y + 21}" r="15" fill="#fff"/>`;
-  return svg('0 0 640 400', `<path d="M400-20H660V420H470z" fill="#ec5a34"/>${w('M106 91H230', 1)}${w('M106 171H170V150H230', 1)}${w('M106 301H230', 0)}${w('M170 171V262H230', 1)}${w('M314 120H360V176H410', 1)}${w('M330 280H360V226H410', 1)}${w('M494 200H560', 1)}
+  return svg('0 0 640 400', `<path d="M400-20H660V420H470z" fill="#ec5a34"/><g transform="translate(-6 10) scale(.95)">${w('M106 91H230', 1)}${w('M106 171H170V150H230', 1)}${w('M106 301H230', 0)}${w('M170 171V262H230', 1)}${w('M314 120H360V176H410', 1)}${w('M330 280H360V226H410', 1)}${w('M494 200H560', 1)}
   <circle cx="170" cy="171" r="9" fill="${an}"/>${s(70, 1)}${s(150, 1)}${s(280, 0)}${g(230, 68, '&amp;')}${g(230, 228, '&amp;', 1)}${g(410, 148, '≥1')}
-  <g transform="translate(574 200)">${Array.from({ length: 12 }, (_, k) => `<path d="M0-58V-78" stroke="${an}" stroke-width="7" stroke-linecap="round" transform="rotate(${k * 30})"/>`).join('')}<circle r="44" fill="${an}"/><circle r="44" fill="none" stroke="#fff" stroke-width="6"/></g>`);
+  <g transform="translate(574 200)">${Array.from({ length: 12 }, (_, k) => `<path d="M0-58V-78" stroke="${an}" stroke-width="7" stroke-linecap="round" transform="rotate(${k * 30})"/>`).join('')}<circle r="44" fill="${an}"/><circle r="44" fill="none" stroke="#fff" stroke-width="6"/></g></g>`);
 }
 function daten() {
   const zeile = (x, y, b, l, hell) => `<text x="${x + 14}" y="${y}" font-size="20" ${T} fill="${hell ? '#5b1f4d' : '#2b1026'}"${hell ? ' font-weight="600"' : ''}>${l}</text>`;

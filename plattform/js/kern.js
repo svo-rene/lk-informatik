@@ -21,7 +21,7 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 export const klemme = (x, a, b) => Math.min(b, Math.max(a, x));
 
 const I = {
-  start: 'M4 11l8-7 8 7M6 10v10h12V10', play: 'M7 4l13 8-13 8z!', stopp: 'M6 6h12v12H6z!', pause: 'M7 5h4v14H7zM13 5h4v14h-4z!', vor: 'M6 5l9 7-9 7zM17 5v14', zurueck2: 'M15 5l-7 7 7 7', fett: 'M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z', zurueck: 'M18 5l-9 7 9 7zM7 5v14', anfang: 'M12 5l-7 7 7 7M20 5l-7 7 7 7',
+  start: 'M4 11l8-7 8 7M6 10v10h12V10', play: 'M7 4l13 8-13 8z!', stopp: 'M6 6h12v12H6z!', pause: 'M7 5h4v14H7zM13 5h4v14h-4z!', weiter: 'M9 5l7 7-7 7', vor: 'M6 5l9 7-9 7zM17 5v14', zurueck2: 'M15 5l-7 7 7 7', fett: 'M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z', zurueck: 'M18 5l-9 7 9 7zM7 5v14', anfang: 'M12 5l-7 7 7 7M20 5l-7 7 7 7',
   hinein: 'M12 3v11M8 10l4 4 4-4M5 20h14', hinaus: 'M12 14V3M8 7l4-4 4 4M5 20h14', drueber: 'M4 14a8 8 0 0 1 15-2M20 6v6h-6M12 20h.01', kaefer: 'M8 9a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0zM4 8l4 2M20 8l-4 2M3 14h5M16 14h5M5 20l3-3M19 20l-3-3M9 5l1 1M15 5l-1 1',
   weg: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', zu: 'M6 6l12 12M18 6L6 18', haken: 'M5 13l5 5L20 7',
   undo: 'M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6', redo: 'M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6', oeffnen: 'M3 19V6h6l2 2h8v3M3 19l3-8h16l-3 8z', laden: 'M12 4v11M8 11l4 4 4-4M5 20h14', stift: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', auge: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
@@ -118,8 +118,9 @@ export async function speichereDatei(name, inhalt, typ = 'text/plain') {
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
+/** Ohne Endungen lässt sich alles wählen. Das iPad sperrt sonst Dateien, deren Endung es nicht kennt (.fls, .lsim). */
 export function waehleDatei(endungen) {
-  return new Promise((r) => { const i = h('input', { type: 'file', accept: endungen, hidden: true, onchange: () => { r(i.files[0] ?? null); i.remove(); }, oncancel: () => { r(null); i.remove(); } }); document.body.append(i); i.click(); });
+  return new Promise((r) => { const i = h('input', { type: 'file', accept: endungen || null, hidden: true, onchange: () => { r(i.files[0] ?? null); i.remove(); }, oncancel: () => { r(null); i.remove(); } }); document.body.append(i); i.click(); });
 }
 export const dateiname = (s) => (s || 'Datei').normalize('NFC').replace(/[^\p{L}\p{N}_ .-]+/gu, '').trim().replace(/\s+/g, '_').slice(0, 60) || 'Datei';
 

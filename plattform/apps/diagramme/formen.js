@@ -4,7 +4,7 @@ export const SCHIRM = { ink: 'var(--ink)', ink2: 'var(--ink2)', bg: 'var(--bg)',
 export const DRUCK = { ink: '#15181d', ink2: '#4a505a', bg: '#ffffff', weich: '#e3f1e8', rot: '#b3261e', wahl: '#2f5bea' };
 export const FARBEN = { '': 'Standard', weiss: 'Weiß', blau: 'Blau', gelb: 'Gelb', gruen: 'Grün', rot: 'Rot', lila: 'Lila' };
 const TON = { blau: ['#dfe8ff', '#22315e'], gelb: ['#fff0c2', '#46370f'], gruen: ['#d8f0de', '#1c3f29'], rot: ['#fde0da', '#4b221c'], lila: ['#eee0fa', '#3a2850'] };
-const fuell = (n, F, sonst) => (n.farbe === 'weiss' ? F.bg : TON[n.farbe] ? (F === DRUCK ? TON[n.farbe][0] : `light-dark(${TON[n.farbe].join(', ')})`) : sonst);
+export const fuell = (n, F, sonst) => (n.farbe === 'weiss' ? F.bg : TON[n.farbe] ? (F === DRUCK ? TON[n.farbe][0] : `light-dark(${TON[n.farbe].join(', ')})`) : sonst);
 
 // ---------------------------------------------------------------- Textmaße (IBM Plex Sans, je 1000 Einheiten)
 const W = { ' ': 236, i: 262, l: 285, j: 262, I: 300, f: 330, t: 350, r: 370, '.': 280, ',': 280, ':': 290, ';': 290, '!': 300, "'": 240, '|': 330, '(': 340, ')': 340, '[': 340, ']': 340, '-': 400, m: 890, w: 800, M: 850, W: 940, '@': 950, '%': 900, '↑': 640, '←': 900, '→': 900 };

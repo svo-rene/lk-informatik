@@ -9,7 +9,7 @@ import * as P from '../apps/python/lauf.js';
 import * as D from '../apps/daten/modell.js';
 import * as Dia from '../apps/diagramme/modell.js';
 import { neuesBlatt } from '../apps/diagramme/arten.js';
-import { erm, graph } from '../apps/diagramme/beispiele.js';
+import { erm, graph, gantt, kanban } from '../apps/diagramme/beispiele.js';
 import { baue } from '../apps/netz/beispiele.js';
 import { liesAngaben } from '../js/kern.js';
 const O = new URL('../aufgaben/', import.meta.url), wasm = readFileSync(new URL('../vendor/sqlite/sqlite.wasm', import.meta.url));
@@ -61,6 +61,8 @@ const loesung = {
   'tablet-ausleihe': tablets(),
   fahrkartenautomat: { offen: 0, blaetter: [strukto('ticketpreis(alter, ausweis)', wenn('alter < 6', an('preis ← 0'), wenn('alter < 18 oder (alter <= 20 und ausweis)', an('preis ← 200'), wenn('alter >= 65', an('preis ← 300'), an('preis ← 450')))), an('Rückgabe: preis')).blaetter[0], graph('pap', 'B', [['grenze', 'Start'], ['einaus', 'Eingabe: preis'], ['anweisung', 'summe ← 0'], ['verzweigung', 'summe < preis?'], ['einaus', 'Eingabe: muenze'], ['anweisung', 'summe ← summe + muenze'], ['einaus', 'Ausgabe: summe - preis'], ['grenze', 'Ende']], [[0, 1], [1, 2], [2, 3], [3, 4, 'ja'], [4, 5], [5, 3], [3, 6, 'nein'], [6, 7]])] },
   'mensa-netzplan': [plan(1), plan(5)],
+  'schulfest-gantt': [1, 2].map(() => blatt(gantt('S', [['Planung', 1, 3], ['Technik', 4, 5, [1]], ['Plakate', 4, 2, [1]], ['Werbung', 6, 4, [3]], ['Aufbau', 10, 1, [2, 4]]]))).map((s, i) => { if (i) s.blaetter[0].vorgaenge.push({ id: 'v9', text: 'Fest', start: 11, dauer: 1, nach: ['v5'] }); return s; }),
+  'mensa-kanban': blatt(kanban('M', [['To Do', 0, ['Stornieren', 'Allergene anzeigen', 'Wochenansicht Speiseplan', 'Dunkles Design']], ['In Bearbeitung', 3, [['Statistik für die Küche', 'Jonas', '', { tags: ['Auswertung'], bis: '2099-05-03' }], ['Bestellbestätigung', 'Emir', '', { tags: ['Oberfläche'], bis: '2099-05-04' }], ['Passwort zurücksetzen', 'Mia', '', { bis: '2099-05-05' }]]], ['Test', 2, ['Login']], ['Erledigt', 0, ['Datenbank anlegen', 'Speiseplan anzeigen', 'Vorbestellen']]])),
   suchbaum: [suchbaum(['15', '8', '20', '3', '11', '17', '25', '9']), suchbaum(['15', '9', '20', '8', '11', '17', '25', '3'])],
 };
 

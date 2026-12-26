@@ -1,7 +1,6 @@
 // Oberfläche des Logiksimulators.
-import { h, knopf, menue, dialog, melde, verlauf, flaeche, waehleDatei, speichereDatei, eingabe, frage, ziehbar } from '../../js/kern.js';
+import { h, knopf, menue, dialog, melde, verlauf, flaeche, eingabe, frage, ziehbar } from '../../js/kern.js';
 import * as M from './modell.js';
-import { liesJava } from './lsim.js';
 import { form, pin, draht, teil, schaltung, kasten, schaltungBild, LED } from './zeichnen.js';
 import { BEISPIELE } from './beispiele.js';
 
@@ -16,7 +15,7 @@ function mount(el, ctx) {
   const hist = verlauf(() => s, (n) => { s = n; wahl.clear(); lauf = new M.Lauf(s); ctx.geaendert(); zeichnePalette(); alles(); }, (v) => { undo.disabled = !v.kannUndo; redo.disabled = !v.kannRedo; });
   const datei = knopf('oeffnen', 'Datei', () => menue(datei, [
     { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b.titel, () => uebernimm({ ...b.stand(), module: { ...s.module, ...(b.stand().module ?? {}) } })]), '-',
-    ['oeffnen', 'Datei öffnen (auch LogicSim .lsim)', oeffnen], ['laden', 'Speichern', () => speichereDatei('Schaltung.json', JSON.stringify(s), 'application/json')], ['bild', 'Als Bild (SVG)', () => speichereDatei('Schaltung.svg', schaltungBild(s), 'image/svg+xml')], '-',
+    ['oeffnen', 'Öffnen, auch aus LogicSim', ctx.dateiOeffnen], ['laden', 'Speichern', ctx.dateiSpeichern], '-',
     [null, s.norm === 'ansi' ? 'Eckige Symbole (IEC)' : 'Runde Symbole (ANSI)', () => { s.norm = s.norm === 'ansi' ? 'iec' : 'ansi'; fertig(); zeichnePalette(); }],
     ['weg', 'Alles löschen', () => { uebernimm({ ...leer(), module: s.module, norm: s.norm }); melde('Gelöscht.', '', ['Rückgängig', () => hist.undo()]); }],
   ]), { klasse: 'still weit' });
@@ -186,13 +185,6 @@ function mount(el, ctx) {
     seite.querySelector('.gelesen').replaceChildren(...[aus].flat());
   }
 
-  async function oeffnen() {
-    const d = await waehleDatei('.json,.lsim');
-    if (!d) return;
-    try {
-      if (/\.lsim$/i.test(d.name)) { const r = M.ausLogicSim(liesJava(await d.arrayBuffer())); uebernimm({ ...r.schaltung, norm: s.norm }); if (r.unbekannt.length) melde(`Nicht übernommen: ${r.unbekannt.join(', ')}.`, 'schlecht'); } else { const j = JSON.parse(await d.text()); if (!Array.isArray(j.teile)) throw new Error('Darin steckt keine Schaltung.'); uebernimm(j); }
-    } catch (e) { melde('Diese Datei ließ sich nicht öffnen: ' + e.message, 'schlecht'); }
-  }
   return {
     holen: () => structuredClone(s),
     setzen(n) { s = { ...leer(), ...structuredClone(n) }; lauf = new M.Lauf(s); wahl.clear(); zeichnePalette(); hist.neu(); alles(); requestAnimationFrame(() => f.passe(kasten(s))); },

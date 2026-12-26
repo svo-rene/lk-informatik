@@ -306,7 +306,7 @@ LABOR_APPS = (
     ("python", "Python", "Programmieren mit Debugger, Turtle, Kara, Fenstern und GUI-Designer.", "ähnlich wie Thonny"),
     ("logik", "Logik", "Schaltungen aus Gattern und Flipflops bauen, Wahrheitstabellen und Formeln ablesen.", "ähnlich wie LogicSim"),
     ("daten", "Datenbank", "SQLite-Datenbanken öffnen oder anlegen und mit SQL abfragen.", "ähnlich wie DB Browser for SQLite"),
-    ("diagramme", "Diagramme", "ER-Modelle, Klassendiagramme, Struktogramme, Ablaufpläne, Netzpläne und mehr zeichnen und umwandeln.", "15 Diagrammarten"),
+    ("diagramme", "Diagramme", "ER-Modelle, Klassendiagramme, Struktogramme, Ablaufpläne, Gantt, Kanban und mehr zeichnen und umwandeln.", "17 Diagrammarten"),
 )
 
 

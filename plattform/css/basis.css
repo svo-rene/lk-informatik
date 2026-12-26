@@ -89,8 +89,10 @@ dialog h2 { font-size: 20px; }
 .dialog-inhalt { padding: 8px 20px 12px; }
 .dialog-inhalt > p:first-child { margin-top: 0; }
 dialog footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 8px 20px 18px; }
-.meldung { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 99; display: flex; gap: 14px; align-items: center; max-width: calc(100vw - 32px); padding: 11px 18px; border-radius: 9px; background: light-dark(#15181d, #eceef1); color: light-dark(#fff, #14171c); font-size: 15px; box-shadow: 0 6px 30px #0005; }
-.meldung button { border: 0; background: transparent; color: inherit; font-weight: 700; text-decoration: underline; min-height: 30px; white-space: nowrap; }
+.meldung { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 99; display: flex; gap: 14px; align-items: center; width: max-content; max-width: calc(100vw - 32px); padding: 11px 18px; border-radius: 9px; background: light-dark(#15181d, #eceef1); color: light-dark(#fff, #14171c); font-size: 15px; box-shadow: 0 6px 30px #0005; }
+.meldung button { border: 0; flex: none; background: transparent; color: inherit; font-weight: 700; text-decoration: underline; min-height: 30px; white-space: nowrap; }
+body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 128px; }
+@media (max-width: 560px) { body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 250px; } }
 
 /* ---------- Startseite ---------- */
 .kopf { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 clamp(16px, 3vw, 40px); min-height: 60px; }
@@ -103,7 +105,7 @@ dialog footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 
 .kachel div { display: flex; flex-direction: column; justify-content: center; padding: 24px 0 24px clamp(18px, 3vw, 40px); z-index: 1; }
 .kachel h2 { font-size: clamp(30px, 3vw, 46px); font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
 .kachel p { margin: 10px 0 0; font-size: 16px; line-height: 1.42; max-width: 30ch; }
-.kachel svg.szene { position: absolute; right: 0; top: 0; width: 66%; height: 100%; overflow: visible; transform-origin: 80% 50%; }
+.kachel svg.szene { position: absolute; right: 0; top: 0; width: 62%; height: 100%; overflow: visible; transform-origin: 80% 50%; }
 .kachel:focus-visible { outline-offset: -8px; outline-color: currentColor; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .kachel svg.szene { transition: transform .35s ease; } .kachel:hover svg.szene { transform: scale(1.035); } }
 .band { padding: clamp(36px, 5vw, 64px) clamp(16px, 3vw, 40px); max-width: 1440px; margin: 0 auto; }
@@ -151,11 +153,11 @@ dialog footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 
 .buehne { position: relative; container: buehne / inline-size; background: var(--bg); }
 .laedt { margin: auto; color: var(--ink2); }
 @media (max-width: 820px) {
-  .arbeit-kopf { flex-wrap: wrap; }
+  .arbeit-kopf .apps { min-width: 0; } .arbeit-kopf .apps a { padding: 8px 9px; }
   .arbeit-kopf .reihe-wahl button[data-w=beide] { display: none; }
   .arbeit-kopf .reihe-wahl span { display: inline; } .arbeit-kopf .reihe-wahl .sym { display: none; }
 }
-@media (max-width: 560px) { .arbeit-kopf .apps { order: 3; width: 100%; } .arbeit-kopf .reihe-wahl { margin-left: auto; } .arbeit-kopf .apps { gap: 0; justify-content: space-between; } .arbeit-kopf .apps a { flex: none; padding: 8px 7px; font-size: 14px; } }
+@media (max-width: 560px) { .arbeit-kopf { flex-wrap: wrap; } .arbeit-kopf .apps { order: 3; width: 100%; } .arbeit-kopf .reihe-wahl { margin-left: auto; } .arbeit-kopf .apps { gap: 0; justify-content: space-between; } .arbeit-kopf .apps a { flex: none; padding: 8px 7px; font-size: 14px; } }
 
 /* ---------- Dokument ---------- */
 .doku { container: doku / inline-size; }
@@ -198,7 +200,7 @@ dialog footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 
 .karte .bild pre { width: 100%; margin: 0; max-height: 220px; background: none; padding: 4px; }
 .karte footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 14px; background: var(--a-weich); font-weight: 600; font-size: 15px; }
 .pruefung { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: var(--a-weich); }
-.pruefung .liste-meldung { margin-top: 10px; } .pruefung .liste-meldung li { background: var(--bg); }
+.pruefung .liste-meldung { margin-top: 10px; } .pruefung .liste-meldung li { background: var(--bg); } .pruefung .liste-meldung:empty { display: none; }
 .pruefung > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; }
 .antwort { width: 100%; margin: 0 0 16px; min-height: 84px; background: var(--bg); field-sizing: content; }
 .wahl-blatt { padding: 22px clamp(16px, 5cqi, 40px) 60px; overflow: auto; }

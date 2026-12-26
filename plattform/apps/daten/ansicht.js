@@ -1,6 +1,6 @@
 // Oberfläche der Datenbank-App: Struktur, Daten, SQL und Beziehungen einer SQLite-Datenbank.
 import * as E from '../../vendor/editor.js';
-import { h, knopf, menue, melde, dialog, eingabe, frage, esc, klemme, schalterreihe, speichereDatei, waehleDatei, dateiname, sym } from '../../js/kern.js';
+import { h, knopf, menue, melde, dialog, eingabe, frage, esc, klemme, schalterreihe, speichereDatei, waehleDatei, sym } from '../../js/kern.js';
 import * as M from './modell.js';
 import { BEISPIELE } from './beispiele.js';
 
@@ -16,7 +16,7 @@ function mount(el, ctx) {
   let s = leer(), db = null, st = [], modus = 'sql', tabelle = null, sicht = { sort: null, filter: {}, ab: 0 }, stapel = [], ergebnis = [], ladung = 0, schmal = false;
   const reihe = schalterreihe([['struktur', 'Struktur'], ['daten', 'Daten'], ['sql', 'SQL'], ['bild', 'Beziehungen']], 'sql', (m) => zeige(m), { name: 'Bereich' });
   const undo = knopf('undo', 'Letzte Änderung an der Datenbank zurücknehmen', zurueck, { nurSymbol: true });
-  const datei = knopf('oeffnen', 'Datei', () => menue(datei, [['plus', 'Neue Datenbank', async () => { const n = await eingabe('Neue Datenbank', 'Name', 'verein'); if (n) await uebernimm({ ...leer(), name: n, bereich: 'struktur' }); }], ['oeffnen', 'Datenbank oder SQL-Skript öffnen', oeffnen], ['tabelle', 'Tabelle aus CSV importieren', csv], '-', ['laden', 'Als SQLite-Datei speichern', () => speichereDatei(dateiname(s.name) + '.sqlite', new Blob([sichere()], { type: 'application/vnd.sqlite3' }))], ['code', 'Als SQL-Skript speichern', () => speichereDatei(dateiname(s.name) + '.sql', M.alsSql(db))], ['stift', 'Umbenennen', async () => { const n = await eingabe('Datenbank umbenennen', 'Name', s.name); if (n) { s.name = n; ctx.geaendert(); titel.textContent = n; } }], { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b.name, () => uebernimm(structuredClone(b))])]), { klasse: 'still weit' });
+  const datei = knopf('oeffnen', 'Datei', () => menue(datei, [['plus', 'Neue Datenbank', async () => { const n = await eingabe('Neue Datenbank', 'Name', 'verein'); if (n) await uebernimm({ ...leer(), name: n, bereich: 'struktur' }); }], ['oeffnen', 'Öffnen, auch SQLite und SQL', ctx.dateiOeffnen], ['laden', 'Speichern', ctx.dateiSpeichern], '-', ['tabelle', 'Tabelle aus CSV importieren', () => csv()], ['stift', 'Umbenennen', async () => { const n = await eingabe('Datenbank umbenennen', 'Name', s.name); if (n) { s.name = n; ctx.geaendert(); titel.textContent = n; } }], { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b.name, () => uebernimm(structuredClone(b))])]), { klasse: 'still weit' });
   const titel = h('strong', { class: 'dbname' }), platz = h('div', { class: 'dbplatz' }), edPlatz = h('div', { class: 'dbeditor' }), ausgabe = h('div', { class: 'dbausgabe' }), liste = h('div', { class: 'dbliste' });
   const start = knopf('play', 'Ausführen', laufe, { titel: 'Ausführen (Strg+Enter). Ist Text markiert, nur diesen.' });
   const sqlTeil = h('div', { class: 'dbsql' }, liste, h('div', { class: 'dbrechts' }, h('div', { class: 'dbkopf' }, start, h('span', { class: 'hilfe' }, 'Strg+Enter, markierter Text läuft allein')), edPlatz, ausgabe));
@@ -35,12 +35,8 @@ function mount(el, ctx) {
   function aendere(sql, p) { const alt = sichere(); try { db.run(sql, p); } catch (e) { melde(M.erklaere(e.message, db), 'schlecht'); return false; } vermerke(alt); return true; }
   async function zurueck() { const alt = stapel.pop(); if (!alt) return; const S = await M.lade(); db.close(); db = new S.Database(alt); db.run('PRAGMA foreign_keys = ON'); ergebnis = []; vermerke(null); zeige(modus); melde('Die letzte Änderung an der Datenbank ist zurückgenommen.'); }
   async function uebernimm(n) { const alt = structuredClone(api.holen()); await api.setzen(n); ctx.geaendert(); melde(`„${s.name}“ geöffnet.`, '', ['Rückgängig', async () => { await api.setzen(alt); ctx.geaendert(); }]); }
-  async function oeffnen() {
-    const f = await waehleDatei('.sqlite,.sqlite3,.db,.db3,.sql,.txt'); if (!f) return; const n = f.name.replace(/\.\w+$/, '');
-    try { if (/\.(sql|txt)$/i.test(f.name)) { const skript = await f.text(), S = await M.lade(), t = new S.Database(), r = M.fuehreAus(t, skript).at(-1); if (r?.fehler) { const zeile = skript.slice(0, r.stelle).split('\n').length; await dialog('Das Skript enthält einen Fehler', h('p', {}, `Zeile ${zeile}: ${M.erklaere(r.fehler, t)}`)); t.close(); return; } const u = t.export(); t.close(); await uebernimm({ ...leer(), name: n, db: M.zuBase64(u) }); } else await uebernimm({ ...leer(), name: n, db: M.zuBase64(new Uint8Array(await f.arrayBuffer())), sql: '' }); } catch (e) { melde(`Die Datei ließ sich nicht öffnen: ${M.erklaere(e.message, db)}`, 'schlecht'); }
-  }
-  async function csv() {
-    const f = await waehleDatei('.csv,.txt,.tsv'); if (!f) return; let bytes = new Uint8Array(await f.arrayBuffer()), text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { text = new TextDecoder('windows-1252').decode(bytes); }
+  async function csv(f) {
+    f ??= await waehleDatei('.csv,.txt,.tsv'); if (!f) return; let bytes = new Uint8Array(await f.arrayBuffer()), text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { text = new TextDecoder('windows-1252').decode(bytes); }
     const name = h('input', { type: 'text', value: f.name.replace(/\.\w+$/, '').replace(/[^\wÄÖÜäöüß]+/g, '_') }), tr = h('select', {}, [[';', 'Semikolon'], [',', 'Komma'], ['\t', 'Tabulator'], ['|', 'Senkrechter Strich']].map(([w, t]) => h('option', { value: w }, t))), kopf = h('input', { type: 'checkbox', checked: true }), vor = h('div', { class: 'rollt' }), hin = h('p', { class: 'hilfe' });
     tr.value = M.csvTrenner(text); const zeig = () => { const z = M.liesCsv(text, tr.value).slice(0, 6); vor.replaceChildren(gitter(kopf.checked ? z[0] ?? [] : (z[0] ?? []).map((_, i) => `feld${i + 1}`), kopf.checked ? z.slice(1) : z)); hin.textContent = st.some((t) => t.name.toLowerCase() === name.value.trim().toLowerCase()) ? 'Diese Tabelle gibt es schon. Die Zeilen werden angehängt.' : 'Es entsteht eine neue Tabelle.'; }; for (const e of [name, tr, kopf]) e.addEventListener('input', zeig); zeig();
     if (await dialog('CSV importieren', h('div', {}, h('label', { class: 'feld' }, 'Name der Tabelle', name), h('label', { class: 'feld' }, 'Trennzeichen', tr), h('label', { class: 'hakenzeile' }, kopf, 'Spaltennamen in erster Zeile'), vor, hin), [['nein', 'Abbrechen'], ['ja', 'Importieren']], { breit: true }) !== 'ja') return;
@@ -144,6 +140,9 @@ function mount(el, ctx) {
   }
   const api = {
     holen: () => s,
+    /** Auch Datenbanken, die für den Browserspeicher zu groß sind */
+    alles: () => (schmal && db ? { ...s, db: M.zuBase64(sichere()) } : s),
+    nimmDatei: (f) => /\.(csv|tsv)$/i.test(f.name) && !!csv(f),
     async setzen(n) {
       const nr = ++ladung; s = { ...leer(), ...structuredClone(n) }; stapel = []; ergebnis = []; schmal = false; sicht = { sort: null, filter: {}, ab: 0 }; tabelle = null; const vorher = db; db = null; titel.textContent = s.name;
       let neu; try { neu = await M.oeffne(s); } catch (e) { if (nr === ladung) platz.replaceChildren(h('div', { class: 'dbstruktur' }, h('p', {}, `Die Datenbank ließ sich nicht laden: ${e.message}`))); return; }

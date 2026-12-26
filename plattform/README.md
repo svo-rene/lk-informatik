@@ -3,14 +3,16 @@
 Sechs Werkzeuge für den Informatikunterricht in Sek I und Sek II, die ohne Installation und ohne Konto im Browser laufen.
 Rechts steht die App, links ein Markdown-Dokument: eigene Notizen oder eine Übungsaufgabe, die sich selbst prüft.
 
-| App | Adresse | Vorbild | Öffnet Dateien von dort |
-| --- | --- | --- | --- |
-| Automaten, Grammatiken, reguläre Ausdrücke | `#automaten` | FLACI | JSON |
-| Netzwerke | `#netz` | Filius | `.fls` |
-| Python mit Debugger, Turtle, Kara, GUI-Designer, Struktogramm | `#python` | Thonny, GuiPy | `.py` |
-| Logik | `#logik` | LogicSim | `.lsim` |
-| Datenbank | `#daten` | DB Browser for SQLite | `.sqlite`, `.sql`, `.csv` |
-| Diagramme: ER-Modell, Relationen, UML, Struktogramm, Ablaufplan, Netzplan, Baum, Mindmap, Syntaxdiagramm | `#diagramme` | keins | eigenes JSON |
+| App | Adresse | Vorbild | Öffnet | Speichert |
+| --- | --- | --- | --- | --- |
+| Automaten, Grammatiken, reguläre Ausdrücke | `#automaten` | FLACI | FLACI-JSON (Automat, Grammatik) | FLACI-JSON, SVG |
+| Netzwerke | `#netz` | Filius | `.fls` | `.fls`, SVG |
+| Python mit Debugger, Turtle, Kara, GUI-Designer, Struktogramm | `#python` | Thonny, GuiPy | `.py`, `.zip`, dazu Daten und Bilder | `.py`, `.zip` |
+| Logik | `#logik` | LogicSim | `.lsim` | SVG |
+| Datenbank | `#daten` | DB Browser for SQLite | `.sqlite`, `.sql`, `.csv` | `.sqlite`, `.sql` |
+| Diagramme: ER-Modell, Relationen, UML, Struktogramm, Ablaufplan, Netzplan, Gantt-Diagramm, Kanban-Board, Baum, Mindmap, Syntaxdiagramm | `#diagramme` | keins | nur das eigene Format | PNG, SVG |
+
+Dazu kommt bei jeder App das eigene Format `.json`. Es enthält den Stand der App und auf Wunsch das Dokument daneben, siehe „Dateien“.
 
 Die Apps sind eigenständig geschrieben und enthalten keinen Code, keine Grafiken und keine Texte der Vorbilder. Mit deren Projekten besteht keine Verbindung.
 
@@ -34,6 +36,7 @@ Der Startstand besteht die Prüfung noch nicht, die Musterlösung im Test besteh
 ```
 index.html, css/, js/start.js    Startseite, geteilter Bildschirm, Dokumente, Sicherung
 js/doku.js                       Markdown schreiben und lesen, besondere Blöcke
+js/dateien.js, js/zip.js         Dateien speichern, erkennen und öffnen
 js/apps.js, js/bilder.js         Liste der Apps, Kachelbilder
 apps/<name>/ansicht.js           Oberfläche einer App
 apps/<name>/modell.js u. a.      Rechenteil ohne Oberfläche, wird von den Tests benutzt
@@ -41,8 +44,18 @@ aufgaben/liste.json, *.md        Übungsaufgaben
 vendor/                          Natter (Python), sql.js, CodeMirror mit markdown-it, Schriften
 ```
 
-Eine weitere App braucht einen Eintrag in `js/apps.js`, ein Kachelbild in `js/bilder.js` und `apps/<name>/ansicht.js` mit
+Eine weitere App braucht einen Eintrag in `js/apps.js`, ein Kachelbild in `js/bilder.js`, `apps/<name>/dateien.js` und `apps/<name>/ansicht.js` mit
 `export default { leer(), bild(stand), pruefe(stand, angaben), mount(el, ctx) }`. `mount` gibt `{ holen(), setzen(stand), weg() }` zurück.
+
+## Dateien
+
+„Datei öffnen“ nimmt alles an: eigene Dateien, Sicherungen, Markdown und die Formate der Vorbilder. Ziehen ins Fenster geht auch.
+Die passende App öffnet sich von selbst. Eine `.csv` gehört zu Python oder zur Datenbank, je nachdem, was gerade offen ist.
+
+Eigenes Format: `{ "art": "labor-datei", "version": 1, "app": "netz", "stand": {…}, "dokument": { "titel", "text", "aufgabe" } }`, `dokument` kann fehlen.
+
+Fremde Formate beschreibt jede App in `apps/<name>/dateien.js`: `formate(stand)` zum Speichern, `endungen` und `lies(datei, stand)` zum
+Öffnen, `kennt(json)` für fremdes JSON. `test/dateien.test.mjs` schreibt und liest jedes Format.
 
 ## Eigene Aufgabe
 
@@ -67,7 +80,7 @@ Angaben in `pruefen`, je Zeile `schlüssel: wert`:
 | netz | `geraete`, `ping`, `dns`, `http`, `dhcp` |
 | python | `aufruf: f(2) = 4`, `eingabe`, `ausgabe`, `enthaelt`, `ohne`, `fehlerfrei`, `beeren`, `datei` |
 | daten | `ergebnis` (Muster-Abfrage), `reihenfolge: ja`, `enthaelt`, `ohne`, `tabelle`, `schluessel`, `fremdschluessel`, `stimmt` |
-| diagramme | immer `art`; dann `entitaet: Kurs(Nr*, Name)`, `beziehung: A 1 - n B (Attribute)`, `relation: Name(Nr*, ↑FremdNr)`, `klasse: Name(attribute; methoden)`, `verbindung: A 1 aggregation 0..16 B`, `nachricht: A -> B: text`, `paket: P2 2 nach P1`, `dauer`, `kritisch`, `praeordnung`, `inordnung`, `postordnung`, `ebenen`, `suchbaum: ja`, `hoehe`, `knoten`, `kante: A -> B: text`, `sauber: ja`; Struktogramm und Ablaufplan werden mit `eingabe`, `ausgabe`, `aufruf` ausgeführt; mehrere erlaubte Namen mit <code>&#124;</code>, zusätzliche Teile erlaubt `weitere: ja` |
+| diagramme | immer `art`; dann `entitaet: Kurs(Nr*, Name)`, `beziehung: A 1 - n B (Attribute)`, `relation: Name(Nr*, ↑FremdNr)`, `klasse: Name(attribute; methoden)`, `verbindung: A 1 aggregation 0..16 B`, `nachricht: A -> B: text`, `paket: P2 2 nach P1`, `dauer`, `kritisch`, `vorgang: Aufbau 2 ab 5 nach Planung, Technik` (Dauer 0 = Meilenstein), `mindestens`, `parallel`, `abhaengig`, `konfliktfrei: ja`, `spalte`, `limit: In Bearbeitung 3`, `karten` (mindestens), `karte: Text -> Spalte`, `zugewiesen: In Bearbeitung`, `termine` und `tags` (mindestens), `verteilt: ja`, `eingehalten: ja`, `praeordnung`, `inordnung`, `postordnung`, `ebenen`, `suchbaum: ja`, `hoehe`, `knoten`, `kante: A -> B: text`, `sauber: ja`; Struktogramm und Ablaufplan werden mit `eingabe`, `ausgabe`, `aufruf` ausgeführt; mehrere erlaubte Namen mit <code>&#124;</code>, zusätzliche Teile erlaubt `weitere: ja` |
 
 Die mitgelieferten Aufgaben zeigen alle Schreibweisen. Die Angaben sind im Browser lesbar, wer sucht, findet also die Lösung.
 Für Leistungskontrollen ist das Labor nicht gedacht.
@@ -75,5 +88,6 @@ Für Leistungskontrollen ist das Labor nicht gedacht.
 ## Grenzen
 
 - Python: kein pandas, kein sklearn, kein Zuweisungsausdruck (`:=`). Vorhanden sind unter anderem turtle, tkinter, guizero, matplotlib, numpy und pygame zero in Auszügen.
+- Logik: LogicSim-Dateien lassen sich öffnen, aber nicht schreiben.
 - Netzwerke: kein Heimrouter (NAT) und kein VLAN. Beim Öffnen einer Filius-Datei nennt die App, was fehlt.
 - Browserspeicher: rund 5 MB für alles zusammen. Bei größeren Datenbanken warnt das Labor, dann als Datei speichern.

@@ -28,7 +28,11 @@ function hoehe(e, w) {
   return txt(e, w - 20).length * ZH + 15;
 }
 const kopfWenn = (e, w) => txt(e, w * 0.66).length * ZH + 34;
-const kopfFall = (e, w) => txt(e, w * 0.6).length * ZH + 46;
+/** Höhe des Kopfs einer Fallunterscheidung: Die schräge Linie muss über jeder Beschriftung bleiben. */
+function kopfFall(e, w) {
+  let k = txt(e, w * 0.6).length * ZH + 46, x = 0; const B = teileBreite(e.faelle.map(spalteB), w), vor = w - B.at(-1);
+  e.faelle.slice(0, -1).forEach((f, i) => { const r = 1 - (x + 7 + textBreite(f.t, 13)) / vor; if (f.t && r > 0) k = Math.max(k, Math.min(130, 23 / r)); x += B[i]; }); return Math.round(k);
+}
 const listeH = (l, w) => (l.length ? l.reduce((s, e) => s + hoehe(e, w), 0) : LEER);
 
 /** → { svg, b, h, stellen: [{ liste, i, x, y, w }] } (Einfügestellen) */

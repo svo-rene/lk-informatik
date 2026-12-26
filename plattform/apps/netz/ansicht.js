@@ -1,7 +1,6 @@
 // Oberfläche des Netzwerksimulators: Entwurf (Geräte, Kabel, Adressen) und Aktion (Programme, Pakete, Datenaustausch).
-import { h, knopf, sym, menue, dialog, melde, verlauf, flaeche, waehleDatei, speichereDatei, schalterreihe, ziehbar, klemme } from '../../js/kern.js';
+import { h, knopf, sym, menue, dialog, melde, verlauf, flaeche, schalterreihe, ziehbar, klemme } from '../../js/kern.js';
 import * as M from './modell.js';
-import { ausZip, ausFilius } from './fls.js';
 import { plan as zeichnePlan, planBild, kasten, symbol, paket, ort } from './zeichnen.js';
 import { PROGRAMME, SYMBOL, firewallFelder } from './programme.js';
 import { BEISPIELE } from './beispiele.js';
@@ -23,7 +22,7 @@ function mount(el, ctx) {
   const mitschnitt = knopf('tabelle', 'Datenaustausch', () => { if (austausch) zuAustausch(); else { const g = [...netz.geraete.values()].filter((x) => x.nics.length); if (!g.length) return melde('Es gibt noch keinen Rechner.'); menue(mitschnitt, [{ titel: 'Mitschnitt zeigen von' }, ...g.map((x) => [null, x.k.name, () => zeigeAustausch(x)])]); } }, { klasse: 'still' });
   const datei = knopf('oeffnen', 'Datei', () => menue(datei, [
     { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b.titel, () => uebernimm(b.plan())]), '-',
-    ['oeffnen', 'Datei öffnen (auch Filius .fls)', oeffnen], ['laden', 'Speichern', () => speichereDatei('Netz.json', JSON.stringify({ plan: P() }), 'application/json')], ['bild', 'Als Bild (SVG)', () => speichereDatei('Netz.svg', planBild(P()), 'image/svg+xml')], '-',
+    ['oeffnen', 'Öffnen, auch aus Filius', ctx.dateiOeffnen], ['laden', 'Speichern', ctx.dateiSpeichern], '-',
     ['weg', 'Alles löschen', () => { uebernimm(leer().plan); melde('Gelöscht.', '', ['Rückgängig', () => hist.undo()]); }],
   ]), { klasse: 'still weit' });
   const nurEntwurf = [undo, redo], nurAktion = [h('label', { class: 'tempo' }, 'Tempo', tempo), mitschnitt];
@@ -231,13 +230,6 @@ function mount(el, ctx) {
     austausch = { g, frisch }; frisch(); links.scrollTop = links.scrollHeight;
   }
 
-  async function oeffnen() {
-    const d = await waehleDatei('.json,.fls');
-    if (!d) return;
-    try {
-      if (/\.fls$/i.test(d.name)) { const r = ausFilius(await ausZip(await d.arrayBuffer(), /konfiguration\.xml$/)); uebernimm(r.plan); if (r.hinweise?.length) dialog('Aus Filius übernommen', h('div', {}, h('p', {}, 'Nicht alles gibt es hier auch:'), h('ul', {}, r.hinweise.map((x) => h('li', {}, x))))); } else { const j = JSON.parse(await d.text()); if (!j.plan?.knoten) throw new Error('Darin steckt kein Netzplan.'); uebernimm(j.plan); }
-    } catch (e) { melde('Diese Datei ließ sich nicht öffnen: ' + e.message, 'schlecht'); }
-  }
   for (const e of nurAktion) e.hidden = true;
   return {
     holen: () => tief(s),

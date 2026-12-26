@@ -63,7 +63,7 @@ export function macheDoku(el, dok, modus, ctx) {
   const titel = h('input', { type: 'text', value: dok.titel, 'aria-label': 'Titel des Dokuments', id: 'doku-titel', onchange: () => ctx.titelAendern(titel.value.trim() || 'Ohne Titel') });
   const wahl = schalterreihe([['schreiben', 'Schreiben'], ['lesen', 'Lesen']], modus, (m) => { modus = m; ctx.ansicht(m); zeige(); }, { name: 'Ansicht' });
   const mehr = knopf('menue', 'Mehr', () => menue(mehr, [
-    ['laden', 'Als Markdown-Datei speichern', () => speichereDatei(dateiname(titel.value) + '.md', text, 'text/markdown')],
+    ['laden', 'Zusammen mit der App speichern', ctx.dateiSpeichern], ['text', 'Nur als Markdown-Datei speichern', () => speichereDatei(dateiname(titel.value) + '.md', text, 'text/markdown')],
     window.claude ? null : ['drucken', 'Drucken oder als PDF', () => { modus = 'lesen'; wahl.setze(modus); zeige(); setTimeout(() => window.print(), 300); }],
     ['kopie', 'Text kopieren', () => navigator.clipboard.writeText(text).then(() => melde('Kopiert.'), () => melde('Kopieren ist hier nicht erlaubt.', 'schlecht'))],
     '-',

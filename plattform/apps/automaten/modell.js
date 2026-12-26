@@ -684,21 +684,41 @@ export function ausFlaci(j) {
   const f = j.automaton ?? j, typ = (j.type ?? j.Type ?? 'NEA').toUpperCase();
   if (!TYPEN[typ]) throw new Error(`Den Automatentyp „${typ}“ kenne ich nicht.`);
   const wahr = (x) => x === true || x === 'true';
-  const e = (s) => (s === undefined || s === null || s === '' ? EPS : s);
-  const a = { typ, zustaende: [], kanten: [], boden: !f.StackAlphabet?.length || f.StackAlphabet.includes('$') ? '$' : f.StackAlphabet[0], akz: 'end', wort: (f.simulationInput ?? []).join('') };
+  const e = (s) => (s === undefined || s === null || s === '' ? EPS : s), band = (c) => (!c || c === (f.StackAlphabet?.[0] ?? '$') ? LEER : bandZeichen(c)); // leeres Feld: erstes Zeichen des Bandalphabets
+  const a = { typ, zustaende: [], kanten: [], boden: f.StackAlphabet?.[0] ?? '$', akz: 'end', wort: (f.simulationInput ?? []).join('') };
   for (const z of f.States ?? []) {
     a.zustaende.push({ id: 'f' + z.ID, name: z.Name, x: +z.x || 100, y: +z.y || 100, start: wahr(z.Start), end: wahr(z.Final), aus: Array.isArray(z.Output) ? z.Output.join('') : z.Output ?? '' });
     for (const t of z.Transitions ?? []) {
       const text = (t.Labels ?? []).map((l) => {
         if (!Array.isArray(l)) return e(l);
         if (typ === 'DKA' || typ === 'NKA') return `${e(l[1])},${e(l[0])}:${e(Array.isArray(l[2]) ? l[2].join('') : l[2])}`;
-        if (typ === 'TM') return `${bandZeichen(l[0] || LEER)}:${bandZeichen(l[1] || LEER)},${l[2] ?? 'N'}`;
+        if (typ === 'TM') return `${band(l[0])}:${band(l[1])},${l[2] ?? 'N'}`;
         return `${e(l[0])}:${e(l[1])}`;
       }).join(['DEA', 'NEA', 'MOORE'].includes(typ) ? ', ' : '; ');
       a.kanten.push({ von: 'f' + t.Source, nach: 'f' + t.Target, text });
     }
   }
   return a;
+}
+
+/** Automat im Dateiformat von FLACI: dort hochladbar über „Automat importieren“ */
+export function alsFlaci(a, name = 'Automat') {
+  const nr = new Map(a.zustaende.map((z, i) => [z.id, i + 1])), eins = new Set(), zwei = new Set(), keller = ['DKA', 'NKA'].includes(a.typ), M = a.kanten.flatMap((k) => marken(a.typ, k.text)).filter((m) => !m.fehler), leer = ['$', '_', '#', '&'].find((c) => !M.some((m) => m.l === c || m.s === c)), e = (c) => (c === LEER ? leer : c); if (keller) zwei.add(a.boden || '#'); if (a.typ === 'TM') zwei.add(leer);
+  const label = (m) => { if (keller) { if (m.l) eins.add(m.l); if (m.k) zwei.add(m.k); for (const c of m.s) zwei.add(c); return [m.k, m.l, [...m.s]]; } if (a.typ === 'TM') { for (const c of [m.l, m.s]) if (c !== LEER) eins.add(c); return [e(m.l), e(m.s), m.r]; } if (m.l) eins.add(m.l); if (a.typ === 'MEALY') { if (m.aus) zwei.add(m.aus); return [m.l, m.aus]; } return m.l; };
+  const States = a.zustaende.map((z) => { if (a.typ === 'MOORE' && z.aus) zwei.add(z.aus); return { ID: nr.get(z.id), Name: z.name, x: Math.round(z.x), y: Math.round(z.y), Final: !!z.end, Radius: 30, Transitions: a.kanten.filter((k) => k.von === z.id).map((k) => ({ Source: nr.get(k.von), Target: nr.get(k.nach), x: k.von === k.nach ? 0 : a.kanten.some((q) => q.von === k.nach && q.nach === k.von) ? 25 : 0, y: k.von === k.nach ? -150 : 0, Labels: marken(a.typ, k.text).filter((m) => !m.fehler).map(label) })), Start: !!z.start, ...(a.typ === 'MOORE' ? { Output: z.aus ?? '' } : {}) }; });
+  const teilweise = ['DEA', 'MOORE', 'MEALY'].includes(a.typ) && a.zustaende.some((z) => new Set(a.kanten.filter((k) => k.von === z.id).flatMap((k) => marken(a.typ, k.text).map((m) => m.l))).size < eins.size);
+  return { name, description: '', type: a.typ, automaton: { acceptCache: [], simulationInput: [...(a.wort ?? '')], Alphabet: [...eins].sort(), StackAlphabet: [...zwei, ...(a.typ === 'TM' ? [...eins].sort() : [])], States, ...(teilweise ? { allowPartial: true } : {}) } };
+}
+/** Grammatik von FLACI: der Text steht im Feld text */
+export function grammatikAusFlaci(j) {
+  const z = j.text.replace(/\r\n/g, '\n').split('\n'), links = (t) => t.match(/^\s*(\S+)\s*->/)?.[1], nt = new Set(z.map(links).filter(Boolean)), passt = (n) => /^[A-ZÄÖÜ][0-9]*$|^[A-ZÄÖÜ][a-zäöüß][\p{L}\d_-]+$/u.test(n), N = (n) => (passt(n) ? n : `<${n.replace(/[<>]/g, '')}>`);
+  const voll = (t) => t.replace(/(\S)\s*\.\.\.?\s*(\S)(?=\s|$)/gu, (m, a, b) => { const l = []; for (let c = a.codePointAt(0); c <= b.codePointAt(0) && l.length < 200; c++) l.push(String.fromCodePoint(c)); return l.length ? l.join(' | ') : m; });
+  const T = (w) => (w === '|' ? w : w === 'EPSILON' || w === EPS ? EPS : nt.has(w) ? N(w) : /[A-ZÄÖÜ<>'#|]/.test(w) ? `"${w}"` : w);
+  return z.map((t) => { const l = links(t), r = voll(l ? t.slice(t.indexOf('->') + 2) : t).trim().split(/\s+/).filter(Boolean).map(T).join(' '); return l ? `${N(l)} -> ${r}` : r && '  ' + r; }).join('\n').trim() + '\n';
+}
+export function grammatikFlaci(text, name = 'Grammatik') {
+  const g = lieseGrammatik(text), regeln = new Map(), n = (s) => (s.nt ? s.s.replace(/[<>\s]/g, '') : s.s); for (const r of g.regeln) { const l = r.links.map(n).join(' '); regeln.set(l, [...(regeln.get(l) ?? []), r.rechts.map(n).join(' ') || 'EPSILON']); }
+  return { name, description: '', language: '', grammar: {}, text: [...regeln].map(([l, r]) => `${l} -> ${r.join(' | ')}`).join('\n') };
 }
 
 const wortliste = (s) => s.split(/[,;\s]+/).filter(Boolean).map((w) => epsAus(w));

@@ -2,6 +2,7 @@
 import { ARTEN, NEUTEXT, neuesBlatt } from './arten.js';
 import { mitMass, FORMEN, textBreite } from './formen.js';
 import { alsPython, ausFlach } from './struktogramm.js';
+import { planHinweise, pruefePlan } from './planung.js';
 
 export const neueId = (l, v = 'k') => { const da = new Set(l.map((x) => x.id)); let i = 1; while (da.has(v + i)) i++; return v + i; };
 export const knotenVon = (b, id) => b.knoten.find((n) => n.id === id);
@@ -68,6 +69,7 @@ export function bereit(b) {
 
 // ---------------------------------------------------------------- Hinweise zum Diagramm
 export function hinweise(b) {
+  if (['gantt', 'kanban'].includes(b.art)) return planHinweise(b);
   const o = [], f = (text) => o.push({ art: 'fehler', text }), h = (text) => o.push({ art: 'hinweis', text }), K = b.knoten ?? [], von = (form) => K.filter((n) => n.form === form);
   const doppelt = (l, was) => { const da = new Set(); for (const n of l) { const t = n.text.trim().toLowerCase(); if (t && da.has(t)) f(`${was} „${n.text}“ gibt es doppelt.`); da.add(t); } };
   if (b.art === 'erm') {
@@ -148,9 +150,14 @@ export function ordneAttribute(b, nur) {
   for (const e of b.knoten.filter((n) => ['entitaet', 'beziehung', 'attribut'].includes(n.form) && (!nur || nur === n.id))) {
     const l = nachbarn(b, e.id).filter((x) => x.n.form === 'attribut' && (e.form !== 'attribut' || x.k.von === e.id)).map((x) => x.n); if (!l.length || (e.form === 'attribut' && nachbarn(b, e.id).length === l.length && l.length === 1)) continue;
     const em = mitMass(e), sperre = nachbarn(b, e.id).filter((x) => !l.includes(x.n)).map((x) => Math.atan2(x.n.y - e.y, x.n.x - e.x));
-    const platz = []; for (let ring = 0; ring < 3 && platz.length < l.length; ring++) for (const g of [-90, -125, -55, 90, 125, 55, -155, -25, 155, 25, 180, 0]) { const w = (g * Math.PI) / 180, frei = sperre.every((s) => Math.abs(Math.atan2(Math.sin(s - w), Math.cos(s - w))) > 0.62); if (frei) platz.push([e.x + Math.cos(w) * (em.b / 2 + 62 + ring * 60), e.y + Math.sin(w) * (em.h / 2 + 52 + ring * 50)]); }
+    const winkel = [-90, -125, -55, 90, 125, 55, -155, -25, 155, 25, 180, 0].map((g) => (g * Math.PI) / 180).filter((w) => sperre.every((s) => Math.abs(Math.atan2(Math.sin(s - w), Math.cos(s - w))) > 0.62));
     const gesetzt = b.knoten.filter((n) => !l.includes(n)).map(mitMass);
-    for (const a of l) { const m = mitMass(a); let best = null; platz.forEach((p, i) => { if (!p) return; const stoss = gesetzt.reduce((s, q) => s + Math.max(0, (q.b + m.b) / 2 + 8 - Math.abs(q.x - p[0])) * Math.max(0, (q.h + m.h) / 2 + 6 - Math.abs(q.y - p[1])), 0) + i * 6; if (!best || stoss < best.stoss) best = { stoss, p, i }; }); if (!best) continue; platz[best.i] = null; a.x = Math.round(best.p[0]); a.y = Math.round(best.p[1]); gesetzt.push(mitMass(a)); }
+    // Je Attribut der nächste freie Platz: erst die Richtung, dann so weit nach außen, bis nichts mehr überdeckt ist.
+    const belegt = new Set(); for (const a of l) {
+      const m = mitMass(a); let best = null;
+      winkel.forEach((w, i) => { for (let d = 0; d <= 160; d += 10) { const x = e.x + Math.cos(w) * ((em.b + m.b) / 2 + 22 + d), y = e.y + Math.sin(w) * ((em.h + m.h) / 2 + 30 + d), voll = gesetzt.reduce((s, q) => s + Math.max(0, (q.b + m.b) / 2 + 8 - Math.abs(q.x - x)) * Math.max(0, (q.h + m.h) / 2 + 6 - Math.abs(q.y - y)), 0), preis = voll * 5 + (voll ? 500 : 0) + (belegt.has(i) ? 300 : 0) + i * 8 + d; if (!best || preis < best.preis) best = { preis, x, y, i }; } });
+      if (best) { belegt.add(best.i); a.x = Math.round(best.x); a.y = Math.round(best.y); gesetzt.push(mitMass(a)); }
+    }
   }
 }
 export function ordne(b) { if (b.art === 'baum') ordneBaum(b); else if (b.art === 'mindmap') ordneMindmap(b); else if (b.art === 'erm') ordneAttribute(b); else ordneSchichten(b, b.art === 'netzplan' || b.art === 'objekte' || b.art === 'zustand'); }
@@ -246,6 +253,15 @@ export function klassenAusListe(l) {
   for (const k of l) { for (const e of k.eltern) if (M.has(e)) kante(k.name, e, 'vererbung'); for (const z of k.kennt) if (z !== k.name && !k.eltern.includes(z)) kante(k.name, z, 'gerichtet'); }
   ordneSchichten(b); return b;
 }
+/** Netzplan → Gantt-Diagramm: jeder Vorgang an seiner frühesten Lage */
+export function netzZuGantt(b) {
+  const r = rechneNetz(b), g = { ...neuesBlatt('gantt', b.name + ' (Gantt)') }; if (!r) return g; const l = [...r.ordnung].sort((p, q) => r.R.get(p.id).FA - r.R.get(q.id).FA), M = new Map(l.map((n, i) => [n.id, 'v' + (i + 1)]));
+  g.vorgaenge = l.map((n) => { const z = r.R.get(n.id), dauer = z.FE - z.FA; return { id: M.get(n.id), text: n.text, start: z.FA + 1, dauer, nach: b.kanten.filter((k) => k.nach === n.id && M.has(k.von)).map((k) => M.get(k.von)), ...(dauer ? {} : { meilenstein: true }) }; }); return g;
+}
+export function ganttZuNetz(g) {
+  const b = neuesBlatt('netzplan', g.name + ' (Netzplan)'), M = new Map(g.vorgaenge.map((v) => [v.id, neuerKnoten(b, 'paket', 0, 0, { text: v.text, dauer: v.meilenstein ? 0 : v.dauer })]));
+  for (const v of g.vorgaenge) for (const a of v.nach) verbinde(b, M.get(a).id, M.get(v.id).id); ordne(b); return b;
+}
 export function durchlauf(b) {
   const w = wurzeln(b).filter((n) => ['kreis', 'blatt'].includes(n.form))[0], o = { prae: [], in: [], post: [], ebenen: [] }; if (!w) return o; const zwei = b.knoten.every((n) => kinderVon(b, n.id).length <= 2);
   const lauf = (n) => { if (!n) return; o.prae.push(n.text); if (zwei) { const [l, r] = linksRechts(b, n); lauf(l); o.in.push(n.text); lauf(r); } else kinderVon(b, n.id).forEach(lauf); o.post.push(n.text); }; lauf(w);
@@ -301,6 +317,7 @@ export async function pruefe(s, spec) {
   if (b.art === 'sequenz') { const T = (id) => b.teilnehmer.find((t) => t.id === id)?.name; const ist = b.schritte.filter((x) => x.von).map((x) => [T(x.von), T(x.nach), x.text]); let i = 0; const soll = mz(spec.nachricht).map((z) => z.match(/^(.+?)\s*->\s*(.+?)\s*(?::\s*(.*))?$/)).filter(Boolean); let n = 0; for (const m of soll) { const j = ist.findIndex((x, k) => k >= i && gleich(x[0], m[1]) && gleich(x[1], m[2]) && (!m[3] || gleich(x[2], m[3]))); if (j < 0) { sag(false, '', `Nach ${n} richtigen Nachrichten fehlt eine von ${erster(m[1])} an ${erster(m[2])}.`); break; } i = j + 1; n++; } if (soll.length && n === soll.length) sag(true, `Alle ${n} Nachrichten stehen in der richtigen Reihenfolge.`); }
   if (b.art === 'baum') { const d = durchlauf(b); for (const [k, t, l] of [['praeordnung', 'Präordnung', d.prae], ['inordnung', 'Inordnung', d.in], ['postordnung', 'Postordnung', d.post], ['ebenen', 'Ebenenreihenfolge', d.ebenen]]) if (spec[k] !== undefined) { const ok = !!l && l.map(norm).join() === liste(spec[k]).map(norm).join(); sag(ok, `Die ${t} stimmt: ${l?.join(', ')}.`, `Die ${t} ist ${l?.length ? l.join(', ') : 'noch leer'}, das passt noch nicht.`); } if (spec.suchbaum) sag(istSuchbaum(b) && K.length > 0, 'Das ist ein Suchbaum.', 'Das ist noch kein Suchbaum: Links müssen kleinere, rechts größere Werte stehen.'); if (spec.hoehe) sag(d.hoehe === +spec.hoehe, `Der Baum hat ${d.hoehe} Ebenen.`, `Der Baum hat ${d.hoehe ?? 0} Ebenen, verlangt sind ${spec.hoehe}.`); }
   if (b.art === 'netzplan') { const r = rechneNetz(b), P = r?.ordnung ?? []; for (const z of mz(spec.paket)) { const m = z.match(/^(.+?)\s+([\d,.]+)(?:\s+nach\s+(.+))?$/); const n = P.find((x) => gleich(x.text, m[1])); if (!n) { sag(false, '', `Das Paket ${erster(m[1])} fehlt.`); continue; } const vor = b.kanten.filter((k) => k.nach === n.id).map((k) => knotenVon(b, k.von)).filter((x) => x.form === 'paket'), soll = liste(m[3]); if (Number(n.dauer) !== Number(m[2].replace(',', '.'))) sag(false, '', `${n.text}: Die Dauer stimmt nicht.`); else if (vor.length !== soll.length || !soll.every((x) => vor.some((v) => gleich(v.text, x)))) sag(false, '', `${n.text}: Prüfe die Vorgänger.`); else sag(true, `${n.text} stimmt.`); } if (spec.dauer) sag(r?.dauer === +spec.dauer, `Die Projektdauer beträgt ${r?.dauer}.`, `Die Projektdauer ist ${r?.dauer ?? 0}, erwartet wird etwas anderes.`); if (spec.kritisch) { const l = liste(spec.kritisch), ist = r?.kritisch ?? []; sag(ist.length === l.length && l.every((x) => ist.some((n) => gleich(n.text, x))), `Kritischer Pfad: ${ist.map((n) => n.text).join(' → ')}.`, 'Der kritische Pfad stimmt noch nicht.'); } }
+  if (['gantt', 'kanban'].includes(b.art)) pruefePlan(b, spec, { sag, gleich, liste, mz, erster });
   if (['struktogramm', 'pap'].includes(b.art) && (spec.eingabe !== undefined || spec.ausgabe !== undefined || spec.aufruf !== undefined)) {
     let code; try { code = b.art === 'pap' ? papZuPython(b) : alsPython(b); } catch (e) { return [...out, { ok: false, text: e.message }]; }
     const { pruefe: py } = await import('../python/lauf.js'); const { eingabe, ausgabe, aufruf } = spec, erg = await py({ dateien: { 'main.py': code }, offen: 'main.py' }, { ...(eingabe !== undefined ? { eingabe } : {}), ...(ausgabe !== undefined ? { ausgabe } : {}), ...(aufruf !== undefined ? { aufruf } : {}) }); out.push(...erg);

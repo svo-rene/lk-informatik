@@ -1,5 +1,5 @@
 // Oberfläche der Automaten-App: Zeichnen, Simulieren, Umwandeln, Grammatiken, reguläre Ausdrücke.
-import { h, knopf, menue, dialog, melde, verlauf as schritteVerlauf, flaeche, waehleDatei, speichereDatei, verzoegert, eingabe } from '../../js/kern.js';
+import { h, knopf, menue, dialog, melde, verlauf as schritteVerlauf, flaeche, verzoegert, eingabe } from '../../js/kern.js';
 import * as M from './modell.js';
 import { inhalt, kasten, automatBild, baumBild } from './zeichnen.js';
 import { BEISPIELE } from './beispiele.js';
@@ -25,19 +25,11 @@ function mount(el, ctx) {
   const tabs = Object.entries({ automat: 'Automat', grammatik: 'Grammatik', regex: 'Regulärer Ausdruck' }).map(([k, t]) => h('button', { type: 'button', role: 'tab', 'data-b': k, onclick: () => { s.bereich = k; geaendert(); zeigeBereich(); } }, t));
   const datei = knopf('oeffnen', 'Datei', () => menue(datei, [
     { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b.titel, () => { uebernimm(structuredClone({ ...s, ...b.stand })); }]), '-',
-    ['oeffnen', 'Datei öffnen (auch von FLACI)', oeffnen], ['laden', 'Speichern', () => speichereDatei('Automat.json', JSON.stringify(s, null, 1), 'application/json')], ['bild', 'Automat als Bild (SVG)', () => (s.automat.zustaende.length ? speichereDatei('Automat.svg', automatBild(s.automat), 'image/svg+xml') : melde('Es gibt noch keinen Automaten.'))],
+    ['oeffnen', 'Öffnen, auch von FLACI', ctx.dateiOeffnen], ['laden', 'Speichern', ctx.dateiSpeichern],
   ]), { klasse: 'still weit' });
   app.append(h('div', { class: 'reiter', role: 'tablist' }, tabs, datei));
   const bereich = h('div', { class: 'app', style: 'flex:1;height:auto' });
   app.append(bereich);
-  async function oeffnen() {
-    const f = await waehleDatei('.json');
-    if (!f) return;
-    try {
-      const j = JSON.parse(await f.text());
-      if (j.automat) uebernimm({ ...leer(), ...j }); else if (j.automaton || j.States) uebernimm({ ...s, bereich: 'automat', automat: M.ausFlaci(j) }); else throw new Error('Darin steckt kein Automat.');
-    } catch (e) { melde('Diese Datei ließ sich nicht öffnen: ' + e.message, 'schlecht'); }
-  }
   function uebernimm(neu) { s = neu; wahl = {}; geaendert(); zeigeBereich(); hist.merke(); passe(); }
   function zeigeBereich() {
     for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.b === s.bereich));
@@ -211,42 +203,42 @@ function mount(el, ctx) {
   function grammatikTeile() {
     const t = h('textarea', { class: 'mono', rows: 9, id: 'g-text', value: s.grammatik, placeholder: 'S -> aSb | ε', spellcheck: 'false', autocapitalize: 'off', 'aria-label': 'Regeln', oninput: () => { s.grammatik = t.value; geaendert(); spaeter(); } });
     const w = h('input', { type: 'text', class: 'mono', id: 'g-wort', value: s.gwort, placeholder: 'leeres Wort', spellcheck: 'false', autocapitalize: 'off', oninput: () => { s.gwort = w.value; geaendert(); spaeter(); } });
-    const art = h('div'), meld = h('ul', { class: 'liste-meldung', style: 'margin:10px 0' }), beisp = h('div', { class: 'worte' }), abl = h('div'), mehr = h('div');
+    const art = h('div'), meld = h('ul', { class: 'liste-meldung', style: 'margin:10px 0' }), beisp = h('div', { class: 'worte' }), beispKopf = h('h3', {}, 'Die kürzesten Wörter der Sprache'), abl = h('div'), mehr = h('div');
     const mach = (f) => () => { try { f(M.lieseGrammatik(s.grammatik)); } catch (e) { melde(e.message, 'schlecht'); } };
     const zumAutomaten = (a) => { s.bereich = 'automat'; zeigeBereich(); ersetze(a, 'Automat erzeugt.'); };
     function rechne() {
       const g = M.lieseGrammatik(s.grammatik), c = g.fehler.some((x) => !x.hinweis) ? null : M.chomsky(g);
       meld.replaceChildren(...g.fehler.map((x) => h('li', { class: x.hinweis ? '' : 'achtung' }, x.text)));
-      if (!c) { art.replaceChildren(h('p', { class: 'hilfe' }, 'Schreibe Regeln auf, zum Beispiel S -> aSb | ab. Großbuchstaben und <Namen> sind Nichtterminale, das erste ist das Startsymbol.')); beisp.replaceChildren(); abl.replaceChildren(); return; }
+      if (!c) { art.replaceChildren(h('p', { class: 'hilfe' }, 'Schreibe Regeln auf, zum Beispiel S -> aSb | ab. Großbuchstaben und <Namen> sind Nichtterminale, das erste ist das Startsymbol.')); beisp.replaceChildren(); beispKopf.hidden = true; abl.replaceChildren(); return; }
       art.replaceChildren(h('div', { class: 'typ' }, h('b', {}, c.typ), h('div', {}, h('strong', {}, `Typ ${c.typ}, ${c.name}`), c.grund)));
-      const l = M.beispielwoerter(g);
+      const l = M.beispielwoerter(g); beispKopf.hidden = false;
       beisp.replaceChildren(...(l.length ? l.map((x) => h('span', {}, x || 'ε')) : [h('span', {}, 'keine kurzen Wörter gefunden')]));
       const typ2 = c.typ >= 2, b = typ2 ? M.ableitungsbaum(g, s.gwort) : null, folge = typ2 ? b && M.linksableitung(b) : M.suche(g, s.gwort);
       abl.replaceChildren(h('p', {}, h('span', { class: 'urteil ' + (folge ? 'gut' : 'schlecht') }, folge ? `${M.zeigeWort(s.gwort)} gehört zur Sprache` : folge === undefined ? 'Zu viele Möglichkeiten, Suche abgebrochen' : `${M.zeigeWort(s.gwort)} gehört nicht zur Sprache`)),
-        folge ? h('div', { class: 'ableitung' }, folge.map((form, i) => [i ? ' ⇒ ' : '', form.map((x) => (x.nt ? h('b', {}, x.s) : x.s))])) : '', b ? h('div', { class: 'baum rollt', html: baumBild(b) }) : '');
+        folge ? h('div', { class: 'ableitung' }, folge.map((form, i) => [i ? ' ' : '', h('span', {}, i ? '⇒ ' : '', form.map((x) => (x.nt ? h('b', {}, x.s) : x.s)))])) : '', b ? h('div', { class: 'baum rollt', html: baumBild(b) }) : '');
     }
     const spaeter = verzoegert(rechne, 180);
     setTimeout(rechne);
     return [h('div', { class: 'blatt' }, h('div', { class: 'spalten' },
       h('div', {}, h('h3', {}, 'Regeln'), t, meld, art, h('h3', {}, 'Umwandeln'), h('div', { class: 'knopfreihe' }, knopf(null, 'In NEA (Typ 3)', mach((g) => zumAutomaten(M.grammatikZuNea(g)))), knopf(null, 'In Kellerautomat', mach((g) => zumAutomaten(M.grammatikZuKeller(g)))), knopf(null, 'Chomsky-Normalform', mach((g) => { const r = M.cnf(g); mehr.replaceChildren(...(r.schritte.length ? r.schritte : [{ titel: 'Die Grammatik ist schon in Normalform', text: r.text }]).map((x, i) => h('div', {}, h('h3', {}, r.schritte.length ? `${i + 1}. ${x.titel}` : x.titel), h('pre', { class: 'formel' }, x.text)))); mehr.scrollIntoView({ block: 'nearest' }); }))), mehr),
-      h('div', {}, h('h3', {}, 'Wort ableiten'), w, abl, h('h3', {}, 'Die kürzesten Wörter der Sprache'), beisp)))];
+      h('div', {}, h('h3', {}, 'Wort ableiten'), w, abl, beispKopf, beisp)))];
   }
 
   // ================================================================ Regulärer Ausdruck
   function regexTeile() {
     const r = h('input', { type: 'text', class: 'mono', id: 'r-text', value: s.regex, placeholder: '(a|b)*abb', spellcheck: 'false', autocapitalize: 'off', 'aria-label': 'Regulärer Ausdruck', oninput: () => { s.regex = r.value; geaendert(); rechne(); } });
     const w = h('textarea', { class: 'mono', rows: 6, id: 'r-worte', value: s.rworte, placeholder: 'abb\naabb\nab', spellcheck: 'false', autocapitalize: 'off', oninput: () => { s.rworte = w.value; geaendert(); rechne(); } });
-    const meld = h('div', { style: 'margin:10px 0' }), aus = h('div', { class: 'worte' }), bsp = h('div', { class: 'worte' });
+    const meld = h('div', { style: 'margin:10px 0' }), aus = h('div', { class: 'worte' }), bsp = h('div', { class: 'worte' }), bspTeil = h('div', { style: 'margin-bottom:26px', hidden: true }, h('h3', {}, 'Die kürzesten passenden Wörter'), bsp);
     const zumAutomaten = (o) => () => { try { const a = M.regexZuNea(s.regex, o); s.bereich = 'automat'; zeigeBereich(); ersetze(a, 'Automat erzeugt.'); } catch (e) { melde(e.message, 'schlecht'); } };
     function rechne() {
-      let n;
+      let n; bspTeil.hidden = true;
       try { n = M.regexZuNea(s.regex); meld.replaceChildren(); } catch (e) { meld.replaceChildren(h('span', { class: 'urteil schlecht' }, e.message)); aus.replaceChildren(); bsp.replaceChildren(); return; }
       aus.replaceChildren(...s.rworte.split('\n').map((x) => x.trim()).filter(Boolean).map((x) => { const ok = M.akzeptiert(n, x === 'ε' ? '' : x); return h('span', { class: ok ? 'gut' : 'schlecht' }, `${x} ${ok ? 'passt' : 'passt nicht'}`); }));
-      bsp.replaceChildren(...M.beispielwoerter(M.lieseGrammatik(M.automatZuGrammatik(M.minimiere(n).automat).text)).map((x) => h('span', {}, x || 'ε')));
+      bsp.replaceChildren(...M.beispielwoerter(M.lieseGrammatik(M.automatZuGrammatik(M.minimiere(n).automat).text)).map((x) => h('span', {}, x || 'ε'))); bspTeil.hidden = !s.regex.trim() || !bsp.childElementCount;
     }
     setTimeout(rechne);
     return [h('div', { class: 'blatt' }, h('h3', {}, 'Ausdruck'), r, meld, h('div', { class: 'knopfreihe' }, knopf(null, 'In NEA nach Thompson', zumAutomaten({})), knopf(null, 'In kompakten NEA', zumAutomaten({ kompakt: true })), knopf(null, 'Mit dem Automaten vergleichen', () => (M.startVon(A()) && ['DEA', 'NEA'].includes(A().typ) ? vergleiche(s.regex) : melde('Dafür brauchst du im Bereich „Automat“ einen DEA oder NEA.')))),
-      h('div', { class: 'spalten' }, h('div', {}, h('h3', {}, 'Wörter testen'), w, h('div', { style: 'height:10px' }), aus), h('div', {}, h('h3', {}, 'Die kürzesten passenden Wörter'), bsp, h('h3', {}, 'Schreibweise'), h('table', { class: 'tab' }, h('tbody', {}, [['a|b', 'a oder b'], ['a*', 'beliebig oft, auch gar nicht'], ['a+', 'mindestens einmal'], ['a?', 'einmal oder gar nicht'], ['[a-c]', 'eines der Zeichen a bis c'], ['(ab)*', 'Klammern fassen zusammen'], ['\\*', 'das Zeichen * selbst']].map(([a, b]) => h('tr', {}, h('td', { class: 'mono' }, a), h('td', { class: 'links' }, b))))))))];
+      h('div', { class: 'spalten' }, h('div', {}, h('h3', {}, 'Wörter testen'), w, h('div', { style: 'height:10px' }), aus), h('div', {}, bspTeil, h('h3', { style: 'margin-top:0' }, 'Schreibweise'), h('table', { class: 'tab' }, h('tbody', {}, [['a|b', 'a oder b'], ['a*', 'beliebig oft, auch gar nicht'], ['a+', 'mindestens einmal'], ['a?', 'einmal oder gar nicht'], ['[a-c]', 'eines der Zeichen a bis c'], ['(ab)*', 'Klammern fassen zusammen'], ['\\*', 'das Zeichen * selbst']].map(([a, b]) => h('tr', {}, h('td', { class: 'mono' }, a), h('td', { class: 'links' }, b))))))))];
   }
 
   setzeWerkzeug('zeiger');

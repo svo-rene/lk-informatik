@@ -5,6 +5,7 @@ import { bereit, rechneNetz } from './modell.js';
 import { struktogrammSvg } from './struktogramm.js';
 import { sequenzSvg } from './sequenz.js';
 import { syntaxSvg } from './syntax.js';
+import { ganttPlanSvg, kanbanSvg } from './planung.js';
 DRUCK.druck = true;
 
 /** Balkenplan zum Netzplan: jedes Paket an seiner frühesten Lage, Puffer gestrichelt. */
@@ -20,6 +21,8 @@ export function blattSvg(b, F, o = {}) {
   if (b.art === 'struktogramm') return { x: 0, y: 0, ...struktogrammSvg(b, F, o) };
   if (b.art === 'sequenz') return sequenzSvg(b, F, o);
   if (b.art === 'syntax') return { x: 0, y: 0, ...syntaxSvg(b, F) };
+  if (b.art === 'gantt') return ganttPlanSvg(b, F, o);
+  if (b.art === 'kanban') return kanbanSvg(b, F, o);
   if (b.art === 'netzplan' && b.gantt) return { x: 0, y: 0, ...ganttSvg(b, F) };
   const A = ARTEN[b.art], { knoten, kanten } = bereit(b), W = wege(knoten, kanten, A.linie), wahl = o.wahl ?? new Set(); let s = '';
   const hinten = knoten.filter((n) => FORMEN[n.form].behaelter), vorn = knoten.filter((n) => !FORMEN[n.form].behaelter), g = (n) => `<g data-n="${n.id}">${FORMEN[n.form].svg(n, F)}</g>`;
@@ -33,7 +36,7 @@ export function blattSvg(b, F, o = {}) {
   return { svg: s, x: x1, y: y1, b: x2 - x1, h: y2 - y1, knoten, kanten, wege: W };
 }
 export function bildSvg(b, F = SCHIRM, { rand = 14, mass = true } = {}) {
-  const z = blattSvg(b, F), w = Math.ceil(z.b + 2 * rand), h = Math.ceil(z.h + 2 * rand), leer = !(b.knoten?.length || b.block?.length || b.teilnehmer?.length || b.text);
+  const z = blattSvg(b, F), w = Math.ceil(z.b + 2 * rand), h = Math.ceil(z.h + 2 * rand), leer = !(b.knoten?.length || b.block?.length || b.teilnehmer?.length || b.vorgaenge?.length || b.spalten?.length || b.text);
   if (leer) return '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${Math.floor(z.x - rand)} ${Math.floor(z.y - rand)} ${w} ${h}"${mass ? ` width="${w}" height="${h}"` : ''} font-family="${F === DRUCK ? "'IBM Plex Sans', 'Segoe UI', Arial, sans-serif" : 'inherit'}" role="img" aria-label="${ARTEN[b.art].titel}">${F === DRUCK ? `<rect x="${Math.floor(z.x - rand)}" y="${Math.floor(z.y - rand)}" width="${w}" height="${h}" fill="#fff"/>` : ''}${z.svg}</svg>`;
 }

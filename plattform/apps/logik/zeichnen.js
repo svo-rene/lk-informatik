@@ -66,7 +66,7 @@ export function teil(t, s, lauf, { gewaehlt = false, ansi = false } = {}) {
     ausNamen(t, s).forEach((n, i) => txt(f.b - 6, f.aus[i][1] + 5, n, 13, 'end'));
   }
   (t.inv ?? []).forEach((v, i) => { if (v && f.ein[i]) o.push(`<circle cx="-4" cy="${f.ein[i][1]}" r="4.5" fill="${BG}" stroke="${rand}" stroke-width="1.8"/>`); });
-  if (t.name && t.art !== 'text') { const li = !f.ein.length && f.aus.length; txt(li ? -8 : t.art === 'led' ? 36 : f.b / 2, li || t.art === 'led' ? 20 : -6, t.name, 16, li ? 'end' : t.art === 'led' ? 'start' : 'middle'); }
+  if (t.name && t.art !== 'text') { const li = !f.ein.length && f.aus.length; txt(li ? -8 : t.art === 'led' ? 42 : f.b / 2, li || t.art === 'led' ? 20 : -6, t.name, 16, li ? 'end' : t.art === 'led' ? 'start' : 'middle'); }
   return o.join('');
 }
 export const pfad = (p) => 'M' + p.map((q) => q.join(' ')).join('L');

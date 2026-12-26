@@ -1,6 +1,6 @@
 // Oberfläche der Python-Umgebung: Editor, Debugger, Konsole, Shell, Bühne, GUI-Designer und Diagramme.
 import * as E from '../../vendor/editor.js';
-import { h, knopf, menue, melde, eingabe, frage, esc, schalterreihe, speicher, speichereDatei, waehleDatei } from '../../js/kern.js';
+import { h, knopf, menue, melde, eingabe, frage, esc, schalterreihe, speicher } from '../../js/kern.js';
 import * as L from './lauf.js';
 import { macheTk } from './tk.js';
 import { macheDesigner, neuesGui, guiCode, benenneUm } from './designer.js';
@@ -28,7 +28,7 @@ function mount(el, ctx) {
   const schritte = h('span', { hidden: true, style: 'display:contents' }, knopf('drueber', 'Schritt darüber (F6)', () => runner.step('over'), { nurSymbol: true }), knopf('hinein', 'Schritt hinein (F7)', () => runner.step('into'), { nurSymbol: true }), knopf('hinaus', 'Schritt heraus', () => runner.step('out'), { nurSymbol: true }), knopf('vor', 'Weiter bis zum nächsten Haltepunkt (F8)', () => runner.continue(), { nurSymbol: true }));
   const varKn = knopf('tabelle', 'Variablen', () => { zeigeVars = !zeigeVars; speicher.schreibe('python.vars', zeigeVars); variablen(); }, { klasse: 'still knapp', titel: 'Variablen zeigen' });
   const sicht = schalterreihe([['code', 'Code'], ['gui', 'GUI'], ['ablauf', 'Struktogramm'], ['klassen', 'Klassen']], 'code', (m) => zeigeModus(m), { name: 'Ansicht' });
-  const datei = knopf('oeffnen', 'Datei', () => menue(datei, [['plus', 'Neue Datei', neueDatei], ['oeffnen', 'Vom Gerät öffnen', oeffnen], ['laden', 'Datei speichern', () => speichereDatei(s.offen.split('/').at(-1), s.dateien[s.offen])], '-', ['stift', 'Umbenennen', umbenennen], ['weg', 'Datei löschen', loeschen, { disabled: Object.keys(s.dateien).length < 2 }], { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b[0], () => { const alt = structuredClone(api.holen()); api.setzen(vonBeispiel(b)); ctx.geaendert(); if (b[2]) { sicht.setze('gui'); zeigeModus('gui'); } melde(`„${b[0]}“ geöffnet.`, '', ['Rückgängig', () => { api.setzen(alt); ctx.geaendert(); }]); }])]), { klasse: 'still weit' });
+  const datei = knopf('oeffnen', 'Datei', () => menue(datei, [['plus', 'Neue Datei', neueDatei], ['oeffnen', 'Öffnen', ctx.dateiOeffnen], ['laden', 'Speichern', ctx.dateiSpeichern], '-', ['stift', 'Umbenennen', umbenennen], ['weg', 'Datei löschen', loeschen, { disabled: Object.keys(s.dateien).length < 2 }], { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b[0], () => { const alt = structuredClone(api.holen()); api.setzen(vonBeispiel(b)); ctx.geaendert(); if (b[2]) { sicht.setze('gui'); zeigeModus('gui'); } melde(`„${b[0]}“ geöffnet.`, '', ['Rückgängig', () => { api.setzen(alt); ctx.geaendert(); }]); }])]), { klasse: 'still weit' });
   const reiter = h('div', { class: 'dateireiter', role: 'tablist' }), edPlatz = h('div', { class: 'py-editor' }), ersatz = h('div', { hidden: true, style: 'flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column' });
   const buehne = h('div', { class: 'py-buehne', hidden: true }), konsPlatz = h('div', { class: 'konsolenplatz' }), vars = h('div', { class: 'py-vars', hidden: true });
   const shellEin = h('input', { type: 'text', 'aria-label': 'Python-Shell', placeholder: 'Ausdruck auswerten', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' }), shell = h('form', { class: 'shell' }, h('span', { 'aria-hidden': 'true' }, '>>>'), shellEin);
@@ -63,13 +63,6 @@ function mount(el, ctx) {
   async function neueDatei() { let n = await eingabe('Neue Datei', 'Name', 'modul.py', { hilfe: 'Zum Beispiel konto.py für eine Klasse oder daten.csv für Daten.' }); if (!n) return; if (!n.includes('.')) n += '.py'; if (!frei(n)) return; s.dateien[n] = ''; sicht.setze('code'); zeigeModus('code'); oeffne(n); ctx.geaendert(); editor.focus(); }
   async function umbenennen() { const alt = s.offen, n = await eingabe('Umbenennen', 'Neuer Name', alt); if (!n || n === alt || !frei(n)) return; s.dateien = Object.fromEntries(Object.entries(s.dateien).map(([k, v]) => [k === alt ? n : k, v])); if (s.haltepunkte?.[alt]) { s.haltepunkte[n] = s.haltepunkte[alt]; delete s.haltepunkte[alt]; } if (s.gui?.datei === alt) s.gui.datei = n; staende.delete(alt); s.offen = n; oeffne(n); ctx.geaendert(); }
   async function loeschen() { const n = s.offen; if (!await frage('Datei löschen', `${n} wirklich löschen?`, 'Löschen')) return; delete s.dateien[n]; staende.delete(n); if (s.gui?.datei === n) delete s.gui; s.offen = Object.keys(s.dateien)[0]; oeffne(s.offen); ctx.geaendert(); }
-  async function oeffnen() {
-    const f = await waehleDatei('.py,.txt,.csv,.json,.md,.html,.sql,.png,.gif,.jpg,.jpeg'); if (!f) return;
-    const n = f.name.replace(/[^\wÄÖÜäöüß.-]+/g, '_'), bild = /^image\//.test(f.type);
-    if (f.size > 1.5e6) { melde('Die Datei ist größer als 1,5 MB.', 'schlecht'); return; }
-    if (n in s.dateien && !await frage('Datei ersetzen', `${n} gibt es schon. Ersetzen?`, 'Ersetzen')) return;
-    s.dateien[n] = bild ? await new Promise((r) => { const l = new FileReader(); l.onload = () => r(l.result); l.readAsDataURL(f); }) : (await f.text()).replace(/\r\n/g, '\n'); staende.delete(n); oeffne(n); ctx.geaendert();
-  }
   const masse = async (dateien) => Object.fromEntries((await Promise.all(Object.entries(dateien).filter(([, v]) => !L.istText(v)).map(([n, url]) => new Promise((r) => { const i = new Image(); i.onload = () => r([n, { url, width: i.naturalWidth, height: i.naturalHeight }]); i.onerror = () => r(null); i.src = url; })))).filter(Boolean));
 
   // ---------------------------------------------------------------- Ausführen
