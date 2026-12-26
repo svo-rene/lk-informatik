@@ -149,6 +149,8 @@ body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 128px; }
 .teiler > .griff { cursor: col-resize; background: var(--bg3); touch-action: none; border: 0; padding: 0; position: relative; }
 .teiler > .griff::after { content: ""; position: absolute; left: 3px; top: calc(50% - 20px); width: 3px; height: 40px; border-radius: 2px; background: var(--linie2); }
 .teiler > .griff:hover, .teiler > .griff:focus-visible { background: var(--a); }
+/* breitere Greiffläche für den Finger */
+@media (pointer: coarse) { .teiler > .griff { z-index: 4; } .teiler > .griff::before { content: ""; position: absolute; inset: 0 -9px; } }
 #arbeit[data-modus=app] .teiler, #arbeit[data-modus=notizen] .teiler { grid-template-columns: minmax(0, 1fr); }
 #arbeit[data-modus=app] .griff, #arbeit[data-modus=notizen] .griff, #arbeit[data-modus=app] .doku, #arbeit[data-modus=notizen] .buehne { display: none; }
 .buehne { position: relative; container: buehne / inline-size; background: var(--bg); }
@@ -218,4 +220,4 @@ iframe.simulation { display: block; width: 100%; height: 100%; border: 0; backgr
 .arbeit-kopf .apps a.extern[aria-current], .arbeit-kopf:has(.extern:not([hidden])) .reihe-wahl button[aria-pressed=true] { color: light-dark(#15181d, #eceef1); }
 @media (max-width: 560px) { .kopf { flex-wrap: wrap; gap: 0 16px; padding-block: 8px; } .kopf nav { flex-wrap: wrap; gap: 0 10px; margin-left: -6px; } .kopf nav a { white-space: nowrap; padding: 8px 6px; } }
 /* Auf dem Tablet und Handy groß genug für den Finger */
-@media (pointer: coarse) { input[type=checkbox]:not(.tk), input[type=radio]:not(.tk), #packen input[type=checkbox] { width: 24px; height: 24px; } }
+@media (pointer: coarse) { input[type=range]:not(.tk) { min-height: 28px; } input[type=checkbox]:not(.tk), input[type=radio]:not(.tk), #packen input[type=checkbox] { width: 24px; height: 24px; } }

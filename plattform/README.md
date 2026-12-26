@@ -45,6 +45,10 @@ aufgaben/liste.json, *.md        Übungsaufgaben
 vendor/                          Natter (Python), sql.js, CodeMirror mit markdown-it, Schriften
 ```
 
+Python läuft mit Natter (MIT-Lizenz, `vendor/natter/LICENSE.txt`). Eine Stelle in `natter-web.js` ist geändert: `importModule` fragt zuerst
+`host.ersatz`. Darüber kommt `apps/python/zufall-py.js` ins Spiel, sobald ein Programm `random.seed` oder `random.Random` benutzt, und liefert dieselben
+Zahlen wie Thonny. Bei einer neuen Natter-Version muss die Stelle wieder hinein. Natter kennt kein `match`/`case`, kein `:=` und kein `{**d}`.
+
 Eine weitere App braucht einen Eintrag in `js/apps.js`, ein Kachelbild in `js/bilder.js`, `apps/<name>/dateien.js` und `apps/<name>/ansicht.js` mit
 `export default { leer(), bild(stand), pruefe(stand, angaben), mount(el, ctx) }`. `mount` gibt `{ holen(), setzen(stand), weg() }` zurück.
 
