@@ -1,6 +1,7 @@
 // Python ausführen: sichtbar mit Bühne oder verborgen zum Prüfen. Der Interpreter ist Natter (vendor/natter).
 import * as N from '../../vendor/natter/natter-web.js';
 import { liesTk } from './tk-py.js';
+import { brauchtZufall, zufall } from './zufall-py.js';
 import { PAKET, adresse } from '../../js/umgebung.js';
 
 const KARA = 'vendor/natter/bilder/kara/';
@@ -9,6 +10,12 @@ export const { createConsole, detectModules } = N;
 /** Fehlermeldung auf Deutsch; ergänzt, was der Interpreter nicht weiß. */
 export function describeError(e, o) {
   const d = N.describeError(e, o); d.roh = d.text;
+  const wo = d.file === 'random.py' && d.trace?.filter((x) => x.file !== 'random.py').at(-1);
+  if (wo) { // Der Fehler gehört zur Zeile mit dem Aufruf, nicht ins Zufallsmodul.
+    const nr = d.traceback.split('\n').at(-1), typ = nr.match(/^'(\w+)' object cannot/)?.[1] ?? nr.match(/: '(\w+)' object/)?.[1], M = [[/empty sequence/, 'Aus einer leeren Liste kann nichts gewählt werden.'], [/empty range/, 'Der Bereich ist leer.'], [/zero step/, 'Die Schrittweite darf nicht 0 sein.'], [/Sample larger/, 'Es sollen mehr Elemente gezogen werden, als vorhanden sind.'], [/number of weights/, 'Es muss genauso viele Gewichte wie Elemente geben.'], [/Total of weights/, 'Die Gewichte dürfen nicht alle 0 sein.'], [/cannot be interpreted as an integer/, `Hier wird eine Ganzzahl gebraucht, nicht „${typ}“.`], [/item assignment/, `Hier wird eine Liste gebraucht, nicht „${typ}“.`]];
+    d.line = wo.line; d.file = wo.file; d.title = `${d.kind}${wo.file && wo.file !== 'main.py' ? ` in ${wo.file}, Zeile ` : ' in Zeile '}${wo.line}`; d.text = d.roh = M.find(([r]) => r.test(nr))?.[1] ?? d.text; d.trace = d.trace.filter((x) => x.file !== 'random.py');
+    d.traceback = d.traceback.split('\n').filter((z) => !/^  File "random\.py"/.test(z)).join('\n');
+  }
   if (/fileNotFound/.test(d.text)) d.text = `${d.traceback?.match(/No such file or directory: '([^'\n]+)'/)?.[1].replace(/^/, '„').replace(/$/, '“') ?? 'Diese Datei'} gibt es hier nicht. Lege die Datei mit „+“ an oder öffne sie über „Datei“.`;
   const m = d.text.match(/^Das Modul „([\w.]+)“ gibt es nicht/);
   if (m) d.text = `Das Modul „${m[1]}“ gibt es hier nicht.${/^(pandas|sklearn|scipy|tensorflow|torch|keras)/.test(m[1]) ? ' Vorhanden sind unter anderem csv, json, numpy und matplotlib.' : ' Ist es eine eigene Datei, dann lege sie mit „+“ an oder öffne sie über „Datei“.'}`;
@@ -34,7 +41,11 @@ export function beteiligt(dateien, haupt) {
 }
 /** Natter lädt das Fensterpaket nach, sobald eine Datei guizero importiert – tkinter braucht daraus nur die Brücke zur Seite. */
 export const laufDateien = (d) => ({ ...textdateien(d), ...(nutztTk(d) ? { '.fenster.py': 'import guizero\n' } : {}) });
-export const macheRunner = (o = {}) => N.createRunner({ ...o, host: { readModule: liesTk, ...o.host }, globals: { ...N.karaGlobals() } });
+/** host.ersatz ist eine kleine Ergänzung in vendor/natter: Damit geht ein eigenes Modul dem eingebauten vor. */
+export const macheRunner = (o = {}) => {
+  let fest = false; const r = N.createRunner({ ...o, host: { readModule: liesTk, ersatz: (n) => (n === 'random' && fest ? zufall() : null), ...o.host }, globals: { ...N.karaGlobals() } }), { run } = r;
+  r.run = (code, w = {}) => { fest = brauchtZufall({ ...w.files, 'main.py': code }); return run.call(r, code, w); }; return r;
+};
 export const module = { createTurtle: N.createTurtle, createKara: N.createKara, createPgzero: N.createPgzero, createForms: N.createForms, createPlot: N.createPlot };
 
 /** Einen Ausdruck oder eine Anweisung im Namensraum des Programms ausführen (Shell). */

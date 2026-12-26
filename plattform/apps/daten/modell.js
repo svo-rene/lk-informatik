@@ -82,14 +82,16 @@ export function erklaere(f, db) {
 }
 
 // ---------------------------------------------------------------- CSV
-export function csvTrenner(text) { const z = text.split(/\r?\n/).filter((x) => x.trim()).slice(0, 5); return [';', ',', '\t', '|'].map((t) => { const n = z.map((x) => x.replace(/"[^"]*"/g, '').split(t).length - 1); return [n.length && n.every((x) => x === n[0]) ? n[0] * 10 : Math.min(...n), t]; }).sort((a, b) => b[0] - a[0])[0]?.[1] ?? ';'; }
+export function csvTrenner(text) { const z = text.replace(/"(?:[^"]|"")*"/g, '""').split(/\r?\n/).filter((x) => x.trim()).slice(0, 5); return [';', ',', '\t', '|'].map((t) => { const n = z.map((x) => x.replace(/"[^"]*"/g, '').split(t).length - 1); return [n.length && n.every((x) => x === n[0]) ? n[0] * 10 : Math.min(...n), t]; }).sort((a, b) => b[0] - a[0])[0]?.[1] ?? ';'; }
 export function liesCsv(text, t = csvTrenner(text)) {
   const r = []; let z = [], f = '', q2 = false; text = text.replace(/^\uFEFF/, '');
   for (let i = 0; i < text.length; i++) { const c = text[i]; if (q2) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q2 = false; } else f += c; } else if (c === '"' && !f) q2 = true; else if (c === t) { z.push(f); f = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; z.push(f); f = ''; if (z.length > 1 || z[0] !== '') r.push(z); z = []; } else f += c; }
   z.push(f); if (z.length > 1 || z[0] !== '') r.push(z);
   return r;
 }
-export const csvTyp = (l) => { const v = l.filter((x) => x !== ''); return !v.length ? 'TEXT' : v.every((x) => /^[+-]?(0|[1-9]\d*)$/.test(x)) ? 'INTEGER' : v.every((x) => /^[+-]?\d+(\.\d+)?$/.test(x) && !/^0\d/.test(x)) ? 'REAL' : 'TEXT'; };
+const KOMMA = /^-?\d+(,\d+)?$/;
+/** Telefonnummern (+49…, 0351…) und Kennungen über 15 Stellen bleiben Text, sonst gingen Ziffern verloren. Kommazahlen gibt es nur, wenn das Komma nicht trennt. */
+export const csvTyp = (l, trenner = ',') => { const v = l.filter((x) => x !== ''), alle = (r) => v.every((x) => r.test(x) && !/^-?0\d/.test(x) && x.length < 17); return !v.length ? 'TEXT' : alle(/^-?\d+$/) && v.every((x) => x.length < 16) ? 'INTEGER' : alle(/^-?\d+(\.\d+)?$/) || (trenner !== ',' && alle(KOMMA)) ? 'REAL' : 'TEXT'; };
 /** Steht in der ersten Zeile eine Überschrift? Zahlen sprechen dagegen, Jahreszahlen nicht. */
 export const hatKopf = (z) => !(z[0] ?? []).some((x) => /^[+-]?\d+([.,]\d+)?$/.test(x.trim()) && !/^(19|20)\d\d$/.test(x.trim()));
 /** Name für eine neue Tabelle: Eine vorhandene kommt nur infrage, wenn die Spalten passen. */
@@ -98,18 +100,18 @@ export function freierName(tabellen, name, spalten) {
   let n = name; for (let i = 2; !passt(n); i++) n = `${name}_${i}`; return n;
 }
 /** CSV in eine neue oder vorhandene Tabelle schreiben. → Anzahl der Zeilen */
-export function csvImport(db, name, text, { trenner, kopf = true } = {}) {
+export function csvImport(db, name, text, { trenner = csvTrenner(text), kopf = true } = {}) {
   let z = liesCsv(text, trenner); if (!z.length) throw new Error('Die Datei ist leer.');
   const breite = Math.max(...z.map((x) => x.length)), roh = kopf ? z.shift() : [], gesehen = new Set(), sp = Array.from({ length: breite }, (_, i) => { let n = (roh[i] ?? '').trim() || `feld${i + 1}`; while (gesehen.has(n.toLowerCase())) n += '_2'; gesehen.add(n.toLowerCase()); return n; });
   const da = struktur(db).find((t) => t.name.toLowerCase() === name.toLowerCase());
   let ziel = sp;
   if (da) { if (!kopf && breite !== da.spalten.length) throw new Error(`Die Tabelle ${da.name} hat ${da.spalten.length} Spalten, die Datei ${breite}.`); ziel = kopf ? sp.map((n) => { const s = da.spalten.find((x) => x.name.toLowerCase() === n.toLowerCase()); if (!s) throw new Error(`Die Tabelle ${da.name} hat keine Spalte ${n}.`); return s.name; }) : da.spalten.map((x) => x.name); }
-  const typ = ziel.map((n, i) => (da ? da.spalten.find((x) => x.name === n).typ : csvTyp(z.map((r) => r[i] ?? ''))));
+  const typ = ziel.map((n, i) => (da ? da.spalten.find((x) => x.name === n).typ : csvTyp(z.map((r) => r[i] ?? ''), trenner)));
   db.run('BEGIN');
   try {
     if (!da) db.run(`CREATE TABLE ${q(name)} (\n${ziel.map((n, i) => `  ${q(n)} ${typ[i]}`).join(',\n')}\n)`);
     const s = db.prepare(`INSERT INTO ${q(da?.name ?? name)} (${ziel.map(q).join(', ')}) VALUES (${ziel.map(() => '?').join(', ')})`);
-    for (const r of z) s.run(ziel.map((_, i) => { const v = r[i] ?? ''; return v === '' ? (typ[i] === 'TEXT' ? '' : null) : /INT|REAL|DEC|NUM|FLOA|DOUB/i.test(typ[i]) && /^[+-]?\d+(\.\d+)?$/.test(v) ? +v : v; }));
+    for (const r of z) s.run(ziel.map((_, i) => { const v = r[i] ?? ''; return v === '' ? (typ[i] === 'TEXT' ? '' : null) : !/INT|REAL|DEC|NUM|FLOA|DOUB/i.test(typ[i]) ? v : /^-?\d+(\.\d+)?$/.test(v) && v.length < 17 ? +v : trenner !== ',' && KOMMA.test(v) ? +v.replace(',', '.') : v; }));
     s.free(); db.run('COMMIT');
   } catch (e) { try { db.run('ROLLBACK'); } catch { /* schon beendet */ } throw e; }
   return z.length;

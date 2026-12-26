@@ -95,3 +95,14 @@ test('Zeichnung: jede hat eigene Pfeilspitzen', async () => {
   const { inhalt } = await import('../apps/automaten/zeichnen.js'), a = aut('DEA', ['>*q0'], [['q0', 'q0', 'a']]), ids = (s) => [...s.matchAll(/id="(pf\w+)"/g)].map((m) => m[1]), s = [inhalt(a), inhalt(a, { kanten: [0] })];
   assert.equal(new Set(s.flatMap(ids)).size, 4); for (const x of s) for (const [, id] of x.matchAll(/url\(#(\w+)\)/g)) assert.ok(ids(x).includes(id));
 });
+
+test('Kellerautomat aus einer Grammatik nimmt genau die Wörter der Grammatik an', () => {
+  const kel = (t) => M.grammatikZuKeller(M.lieseGrammatik(t)), a = kel('E -> E+T | T\nT -> T*F | F\nF -> (E) | a');
+  for (const w of ['a', 'a+a*a', 'a*(a+a*a)+a', '((a))']) assert.ok(M.akzeptiert(a.automat ?? a, w), w);
+  for (const w of ['', 'a+*a', '(a', 'a)', 'aa']) assert.ok(!M.akzeptiert(a.automat ?? a, w), w);
+  const g = 'S -> SS | ε | SbS', b = kel(g); for (const w of ['', 'b', 'bbb', 'bbbbb']) assert.ok(M.akzeptiert(b.automat ?? b, w), w);
+  const m = kel('S -> ASS | ε | BA\nA -> ε | Sb\nB -> S'); assert.ok(M.akzeptiert(m.automat ?? m, 'bbb'));
+});
+test('Kürzeste Wörter fehlen auch bei mehrdeutigen Grammatiken nicht', () => {
+  const l = M.beispielwoerter(M.lieseGrammatik('S -> ASS | ε | BA\nA -> ε | Sb\nB -> S'), 5); assert.deepEqual([...(l.woerter ?? l)].slice(0, 5), ['', 'b', 'bb', 'bbb', 'bbbb']);
+});

@@ -58,6 +58,13 @@ export function rechneNetz(b) {
   for (const n of [...ordnung].reverse()) { const r = R.get(n.id), f = E.filter((k) => k.von === n.id); r.SE = f.length ? Math.min(...f.map((k) => R.get(k.nach).SA)) : dauer; r.SA = r.SE - d(n); r.GP = Math.round((r.SA - r.FA) * 1000) / 1000; r.kritisch = r.GP === 0 && P.length > 1; }
   return { dauer, R, ordnung, kritisch: ordnung.filter((n) => R.get(n.id).kritisch) };
 }
+/** „A → C → D“; bei mehreren kritischen Pfaden jeder für sich */
+export function kritischText(b, r) {
+  const pfade = [], geh = (n, w) => { if (pfade.length > 20) return; const z = r.R.get(n.id), l = b.kanten.filter((k) => k.von === n.id && !w.includes(k.nach)).map((k) => r.kritisch.find((x) => x.id === k.nach)).filter((x) => x && Math.abs(r.R.get(x.id).FA - z.FE) < 1e-6), neu = [...w, n.id]; if (l.length) l.forEach((x) => geh(x, neu)); else pfade.push(neu.map((i) => knotenVon(b, i).text).join(' → ')); };
+  for (const n of r.kritisch) if (r.R.get(n.id).FA === 0 && !b.kanten.some((k) => k.nach === n.id && r.kritisch.some((x) => x.id === k.von))) geh(n, []);
+  if (pfade.length < 2) return `kritischer Pfad ${pfade[0] ?? 'keiner'}`; const mehr = pfade.length - 3;
+  return `${pfade.length > 20 ? 'viele' : pfade.length} kritische Pfade: ${pfade.slice(0, 3).join(' · ')}${mehr > 0 ? ' …' : ''}`;
+}
 /** Knoten eines Blatts mit Maßen und gerechneten Werten, bereit zum Zeichnen. */
 export function bereit(b) {
   const netz = /*[g-zeiten*/ b.art === 'netzplan' && !b.verdeckt ? rechneNetz(b) : /*]*/ null;
@@ -93,7 +100,7 @@ export function hinweise(b) {
   if (b.art === 'aktivitaet' && K.length > 1) { if (!von('start').length) h('Es fehlt der Startpunkt.'); if (!von('ende').length) h('Es fehlt der Endpunkt.'); for (const n of von('entscheidung')) { const aus = b.kanten.filter((k) => k.von === n.id && !k.lose); if (aus.length > 1 && aus.some((k) => !k.text)) h('An der Entscheidung fehlt eine Bedingung, zum Beispiel [Preis bezahlt].'); } }
   if (b.art === 'zustand' && K.length > 1 && !von('start').length) h('Es fehlt der Startpunkt.');
   if (b.art === 'baum' && K.length) { const w = K.filter((n) => n.form !== 'notiz' && !b.kanten.some((k) => k.nach === n.id && !k.lose)); if (w.length > 1) h(`Es gibt ${w.length} Wurzeln, ein Baum hat genau eine.`); }
-  /*[g-zeiten*/ if (b.art === 'netzplan') { const r = rechneNetz(b); if (r && r.ordnung.length > 1 && !b.verdeckt) o.push({ art: 'info', text: `Projektdauer ${zahl(r.dauer)}, kritischer Pfad ${r.kritisch.map((n) => n.text).join(' → ')}` }); } /*]*/
+  /*[g-zeiten*/ if (b.art === 'netzplan') { const r = rechneNetz(b); if (r && r.ordnung.length > 1 && !b.verdeckt) o.push({ art: 'info', text: `Projektdauer ${zahl(r.dauer)}, ${kritischText(b, r)}` }); } /*]*/
   return o;
 }
 const zahl = (x) => String(x).replace('.', ',');
@@ -200,16 +207,39 @@ const verbindeRoh = (b, a, z, art = 'fk') => b.kanten.push({ id: neueId(b.kanten
 /** Überlappende Knoten auseinanderschieben. */
 export function trenne(b, luft = 50) { for (let r = 0; r < 120; r++) { let ruhig = true; const M = b.knoten.map(mitMass); for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) { const p = M[i], q = M[j], ux = (p.b + q.b) / 2 + luft - Math.abs(p.x - q.x), uy = (p.h + q.h) / 2 + luft - Math.abs(p.y - q.y); if (ux > 0 && uy > 0) { ruhig = false; const a = b.knoten[i], z = b.knoten[j]; if (ux < uy) { const s = p.x <= q.x ? 1 : -1; a.x -= (s * ux) / 2; z.x += (s * ux) / 2; } else { const s = p.y <= q.y ? 1 : -1; a.y -= (s * uy) / 2; z.y += (s * uy) / 2; } M[i] = mitMass(a); M[j] = mitMass(z); } } if (ruhig) break; } for (const n of b.knoten) { n.x = Math.round(n.x / 10) * 10; n.y = Math.round(n.y / 10) * 10; } }
 export const relationenText = (b) => b.knoten.filter((n) => n.form === 'tabelle').map((t) => `${t.text}(${t.felder.map((f) => (f.fk ? '↑' : '') + f.name + (f.pk ? '*' : '')).join(', ')})`).join('\n');
+const ohneNr = (s) => norm(String(s).replace(/_\d+$/, ''));
+/** Die Fremdschlüsselfelder von t, die auf den Schlüssel von z zeigen; stufe 0 = Name passt genau, 1 = auch mit Rolle davor (Chef_KundenNr), 2 = irgendwie ähnlich */
+function fkFelder(t, z, frei, stufe) {
+  const l = [], n = (s) => norm(s);
+  for (const g of z.felder.filter((f) => f.pk)) {
+    const passt = [(f) => f.name === g.name, (f) => (n(g.name) !== 'nr' && ohneNr(f.name) === n(g.name)) || ohneNr(f.name) === n(z.text + g.name), ...(stufe > 0 ? [(f) => ohneNr(f.name).endsWith(n(z.text + g.name)) || (n(g.name).length > 2 && ohneNr(f.name).endsWith(n(g.name)))] : []), ...(stufe > 1 ? [(f) => n(f.name).includes(n(g.name)) || n(f.name).includes(n(z.text))] : [])];
+    let x; for (const p of passt) if ((x = frei.find((f) => !l.includes(f) && f !== g && p(f)))) break;
+    if (!x) return null; l.push(x);
+  }
+  return l.length ? l : null;
+}
 /** „Kunde(KundenNr*, Name, ↑OrtNr)“ je Zeile; * = Primärschlüssel, ↑ = Fremdschlüssel */
-export function relationenAusText(text) {
+export function relationenAusText(text, alt) {
   const b = neuesBlatt('relationen');
   text.split('\n').forEach((z) => { const m = z.trim().match(/^([^(]+)\((.*)\)\s*;?$/); if (!m) return; const i = b.knoten.length; neuerKnoten(b, 'tabelle', (i % 3) * 280, Math.floor(i / 3) * 240, { text: m[1].trim(), felder: m[2].split(',').map((x) => x.trim()).filter(Boolean).map((x) => { const name = x.replace(/^[↑^]\s*|[*]/g, '').replace(/\*$/, '').trim(); return { name, typ: rat(name), pk: /\*/.test(x), fk: /^[↑^]/.test(x) }; }) }); });
-  for (const t of b.knoten) for (const f of t.felder) if (f.fk) { const z = b.knoten.find((x) => x !== t && x.felder.some((g) => g.pk && !g.fk && norm(g.name) === norm(f.name))) ?? b.knoten.find((x) => x !== t && norm(f.name).startsWith(norm(x.text))); if (z && !b.kanten.some((k) => k.von === t.id && k.nach === z.id)) verbindeRoh(b, t, z); }
+  for (const t of b.knoten) { // Wohin zeigt ein Fremdschlüssel? Erst die bisherigen Pfeile, dann der Name: KundenNr, Kunde_ID, Chef_Kunde_ID, BestellNr_2
+    const frei = t.felder.filter((f) => f.fk), vorher = alt?.knoten.find((x) => x.form === 'tabelle' && x.text === t.text), roh = ohneNr;
+    const nehme = (z, art) => { const l = fkFelder(t, z, frei, 1); if (!l) return false; for (const f of l) frei.splice(frei.indexOf(f), 1); verbindeRoh(b, t, z, art); return true; };
+    for (const k of vorher ? alt.kanten.filter((x) => x.von === vorher.id && ['fk', 'einseins'].includes(x.art)) : []) { const z = b.knoten.find((x) => x.text === knotenVon(alt, k.nach)?.text); if (z) nehme(z, k.art); }
+    const guete = (z) => { const g = z.felder.filter((x) => x.pk); return (z === t ? -3 : 0) + (g.every((x) => x.fk) ? -2 : 0) + g.length + (g.some((x) => /^(id|nr)$/.test(norm(x.name))) ? 0 : 0.5); };
+    const eigen = (z) => frei.some((f) => z.felder.some((g) => g.pk && roh(f.name).endsWith(norm(z.text + g.name))));
+    for (const z of [...b.knoten].sort((p, q) => eigen(q) - eigen(p) || guete(q) - guete(p))) while (nehme(z));
+    for (const f of [...frei]) { const z = b.knoten.find((x) => x !== t && norm(f.name).startsWith(norm(x.text)) && !b.kanten.some((k) => k.von === t.id && k.nach === x.id)); if (z) { verbindeRoh(b, t, z); frei.splice(frei.indexOf(f), 1); } }
+  }
   if (b.knoten.length) { ordneSchichten(b); trenne(b); } return b;
 }
 export function relationenZuSql(b) {
   const T = b.knoten.filter((n) => n.form === 'tabelle'), q = (s) => (/^[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*$/.test(s) && !/^(order|group|table|index|select|from|where|values|references|check|default|transaction)$/i.test(s) ? s : `"${s.replaceAll('"', '""')}"`);
-  const ziele = (t) => { const frei = t.felder.filter((f) => f.fk), out = []; for (const k of b.kanten.filter((x) => x.von === t.id && ['fk', 'einseins'].includes(x.art))) { const z = T.find((x) => x.id === k.nach); if (!z) continue; const pk = z.felder.filter((f) => f.pk), l = pk.map((p) => { let i = frei.findIndex((f) => norm(f.name) === norm(p.name) || norm(f.name) === norm(z.text + p.name)); if (i < 0) i = frei.findIndex((f) => norm(f.name).includes(norm(p.name)) || norm(f.name).includes(norm(z.text))); return i < 0 ? null : frei.splice(i, 1)[0]; }); if (pk.length && l.every(Boolean)) out.push({ l, z, pk, eins: k.art === 'einseins' }); } return out; };
+  const ziele = (t) => { // die eindeutigen Zuordnungen zuerst, damit keine unscharfe ein fremdes Feld wegnimmt
+    const frei = t.felder.filter((f) => f.fk), offen = b.kanten.filter((x) => x.von === t.id && ['fk', 'einseins'].includes(x.art)).map((k) => ({ k, z: T.find((x) => x.id === k.nach) })).filter((x) => x.z);
+    for (const stufe of [0, 1, 2]) for (const o of offen) if (!o.l && (o.l = fkFelder(t, o.z, frei, stufe))) for (const f of o.l) frei.splice(frei.indexOf(f), 1);
+    return offen.filter((o) => o.l).map((o) => ({ l: o.l, z: o.z, pk: o.z.felder.filter((f) => f.pk), eins: o.k.art === 'einseins' }));
+  };
   const fertig = [], rest = [...T]; while (rest.length) { let i = rest.findIndex((t) => ziele(t).every((x) => x.z === t || fertig.includes(x.z))); if (i < 0) i = 0; fertig.push(rest.splice(i, 1)[0]); }
   return fertig.map((t) => {
     const pk = t.felder.filter((f) => f.pk), zi = ziele(t), z = t.felder.map((f) => `  ${q(f.name)} ${f.typ || 'TEXT'}${pk.length === 1 && f.pk ? ' PRIMARY KEY' : ''}${zi.some((x) => x.eins && x.l.length === 1 && x.l[0] === f) ? ' UNIQUE' : ''}`);
@@ -225,14 +255,14 @@ export function klassenZuPython(b) {
   const typ = (t) => { const s = (t ?? '').trim(); return PYTYP[s.toLowerCase()] ?? (/^[\w[\], ]+$/.test(s) ? s.replace(/\b\w+\b/g, (w) => PYTYP[w.toLowerCase()] ?? w) : ''); }, sicht = (v, n) => (/^__/.test(n) ? n : v === '-' || v === '−' ? '__' + n : v === '#' ? '_' + n : n);
   const attr = (n) => (n.attribute ?? '').split('\n').map((z) => z.trim().match(/^([+\-−#~]?)\s*(static\s+)?([\wÄÖÜäöüß]+)\s*(?::\s*([^=]+?))?\s*(?:=\s*(.+))?$/)).filter(Boolean).map((m) => ({ roh: ident(m[3]), n: sicht(m[1], ident(m[3])), t: typ(m[4]), w: m[5], s: !!m[2] }));
   const vorgabe = (t) => ({ int: '0', float: '0.0', str: '""', bool: 'False', list: '[]', dict: '{}' }[t] ?? (t.startsWith('list') ? '[]' : 'None'));
-  const alleParam = (n, da = new Set()) => { if (da.has(n)) return []; da.add(n); return [...E(n, 'vererbung').flatMap((x) => alleParam(x.z, da)), ...attr(n).filter((a) => !a.s && a.w === undefined).map((a) => [a.roh, a.t])]; };
+  const alleParam = (n, da = new Set()) => { if (da.has(n)) return []; da.add(n); return [...E(n, 'vererbung').flatMap((x) => alleParam(x.z, da)), ...attr(n).filter((a) => !a.s && a.w === undefined && !a.t.startsWith('list')).map((a) => [a.roh, a.t])]; };
   const fertig = [], rest = [...K]; while (rest.length) { let i = rest.findIndex((n) => E(n, 'vererbung', 'realisierung').every((x) => fertig.includes(x.z))); if (i < 0) i = 0; fertig.push(rest.splice(i, 1)[0]); }
   const abstrakt = K.some((n) => n.stereotyp || /(^|\n)\s*[+\-−#~]?\s*abstract\s/.test(n.methoden ?? ''));
   const aus = fertig.map((n) => {
     const eltern = [...E(n, 'vererbung', 'realisierung').map((x) => name(x.z)), ...(n.stereotyp ? ['ABC'] : [])], z = [`class ${name(n)}${eltern.length ? `(${eltern.join(', ')})` : ''}:`], A = attr(n);
     for (const a of A.filter((x) => x.s)) z.push(`    ${a.n}${a.t ? ': ' + a.t : ''} = ${a.w ?? vorgabe(a.t)}`);
     const geerbt = E(n, 'vererbung').flatMap((x) => alleParam(x.z)), eigen = A.filter((a) => !a.s), mth = (n.methoden ?? '').split('\n').map((t) => t.trim().match(/^([+\-−#~]?)\s*(static\s+|abstract\s+)?([\wÄÖÜäöüß]+)\s*\((.*?)\)\s*(?::\s*(.+))?$/)).filter(Boolean);
-    const teile = [...E(n, 'komposition').map((x) => ({ ...x, a: 'neu' })), ...E(n, 'aggregation', 'gerichtet', 'assoziation').map((x) => ({ ...x, a: 'kennt' }))].map((x) => { const v = viele(x.k.vb), nm = ident((x.k.vb ?? '').match(/[A-Za-zÄÖÜäöü_]\w*$/)?.[0] ?? (name(x.z)[0].toLowerCase() + name(x.z).slice(1)) + (v ? '_liste' : '')); return { nm, v, z: name(x.z), a: x.a, da: eigen.some((e) => e.roh === nm || (v && e.t.includes(name(x.z)))), leer: !alleParam(x.z).length }; }).filter((t) => !t.da);
+    const teile = [...E(n, 'komposition').map((x) => ({ ...x, a: 'neu' })), ...E(n, 'aggregation', 'gerichtet', 'assoziation').map((x) => ({ ...x, a: 'kennt' }))].map((x) => { const v = viele(x.k.vb), nm = ident((x.k.vb ?? '').match(/[A-Za-zÄÖÜäöü_]\w*$/)?.[0] ?? (name(x.z)[0].toLowerCase() + name(x.z).slice(1)) + (v ? '_liste' : '')); return { nm, v, z: name(x.z), a: x.a, da: eigen.some((e) => e.roh === nm || new RegExp(`\\b${name(x.z)}\\b`).test(e.t)), leer: !alleParam(x.z).length }; }).filter((t) => !t.da);
     const param = eigen.filter((a) => a.w === undefined && !a.t.startsWith('list')), kopf = ['self', ...geerbt.map(([p, t]) => p + (t ? ': ' + t : '')), ...param.map((a) => a.roh + (a.t ? ': ' + a.t : ''))];
     if (eigen.length || teile.length || (geerbt.length && param.length)) {
       if (z.length > 1) z.push(''); z.push(`    def __init__(${kopf.join(', ')}):`);
@@ -248,7 +278,7 @@ export function klassenZuPython(b) {
 /** Aus der Klassenliste der Python-App (klassen(code)) ein Klassendiagramm machen. */
 export function klassenAusListe(l) {
   const b = neuesBlatt('klassen'), sicht = (n) => (/^__.*__$/.test(n) ? '+ ' + n : n.startsWith('__') ? '- ' + n.slice(2) : n.startsWith('_') ? '# ' + n.slice(1) : '+ ' + n), M = new Map();
-  l.forEach((k, i) => M.set(k.name, neuerKnoten(b, 'klasse', (i % 3) * 300, Math.floor(i / 3) * 260, { text: k.name, stereotyp: k.eltern.includes('ABC') ? 'abstrakt' : '', attribute: k.attribute.map((a) => sicht(a.name) + (a.typ ? ': ' + a.typ : '')).join('\n'), methoden: k.methoden.map((m) => { const s = sicht(m.name); return `${s.slice(0, 2)}${m.statisch ? 'static ' : ''}${s.slice(2)}(${m.params.join(', ')})${m.ergebnis && m.ergebnis !== 'null' ? ': ' + m.ergebnis : ''}`; }).join('\n') })));
+  l.forEach((k, i) => M.set(k.name, neuerKnoten(b, 'klasse', (i % 3) * 300, Math.floor(i / 3) * 260, { text: k.name, stereotyp: k.eltern.includes('ABC') ? 'abstrakt' : '', attribute: k.attribute.map((a) => sicht(a.name) + (a.typ ? ': ' + a.typ : '')).join('\n'), methoden: k.methoden.map((m) => { const s = sicht(m.name); return `${s.slice(0, 2)}${m.statisch ? 'static ' : ''}${s.slice(2)}(${m.params.join(', ')})${m.ergebnis ? ': ' + m.ergebnis.replace(/^(null|None)$/, 'void').replace(/\bnull\b/g, 'None') : ''}`; }).join('\n') })));
   const kante = (a, z, art) => b.kanten.push({ id: neueId(b.kanten, 'v'), von: M.get(a).id, nach: M.get(z).id, art, text: '' });
   for (const k of l) { for (const e of k.eltern) if (M.has(e)) kante(k.name, e, 'vererbung'); for (const z of k.kennt) if (z !== k.name && !k.eltern.includes(z)) kante(k.name, z, 'gerichtet'); }
   ordneSchichten(b); return b;

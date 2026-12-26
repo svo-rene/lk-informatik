@@ -67,3 +67,22 @@ test('Kanban: Karten umlegen und WIP-Limit', async () => {
   P.legeKarte(b, k('a'), 's1', 1); assert.equal(l('s1'), 'bac'); P.legeKarte(b, k('c'), 's2', 0); assert.equal(l('s2'), 'cd'); assert.equal(P.ueberfuellt(b)[0].titel, 'Doing'); assert.match(M.hinweise(b)[0].text, /2 Karten, das WIP-Limit ist 1/);
   assert.ok(!(await gut(b, { art: 'kanban', eingehalten: 'ja' }))); P.legeKarte(b, k('d'), 's1', 99); assert.equal(l('s1'), 'bad'); assert.ok(await gut(b, { art: 'kanban', eingehalten: 'ja', karte: 'd -> To Do', limit: 'Doing 1', karten: '4', verteilt: 'ja' }));
 });
+
+test('Python → Struktogramm → Python bleibt dasselbe Programm', async () => {
+  const hin = async (c) => S.alsPython((await S.vonPython(c))[0]).trim();
+  for (const [c, soll] of [['if x > 3: y = 1', 'if x > 3:\n    y = 1'], ['a = 1; b = 2', 'a = 1\nb = 2'], ['l = [3,5]'], ['x = max(3,5)'], ['l = sorted(l, reverse=True)'], ["print(x, end='')", 'print(x, end="")'], ["print(a, b, sep='-', end=' ')"], ['print("a, b = 3,5 ist nicht =")'], ['x *= y + 1', 'x = x * (y + 1)'], ['x -= 2', 'x = x - 2'], ['a, b = b, a'], ['a = b = 0'], ['x = a ^ 3'], ['x = float(input("Preis: "))', 'x = float(input("x: "))'], ['l[l[0]] = 2'], ['for i in (1,2,3):\n    print(i)'], ['if a != 3 and not (b <= 2):\n    a = 0']]) assert.equal((await hin(c)).replace(/, /g, ','), (soll ?? c).replace(/, /g, ','), c);
+  assert.equal(S.ausdruck('x = 3,5'), 'x == 3.5'); assert.equal(S.ausdruck('x mod 2 = 0 und y ≠ 1'), 'x % 2 == 0 and y != 1');
+});
+test('SQL: Fremdschlüssel zeigen auf die richtige Tabelle, auch aus Text', () => {
+  const sql = M.relationenZuSql(M.relationenAusText('Artikel(Artikel_id*, Preis)\nSchüler(ID*, Name, ↑Artikel_id, ↑Pate_Schüler_ID)\nHat(↑Artikel_id*, ↑Artikel_id_2*, Menge)\nTeil(↑Artikel_id*, Nr*)\nLager(LagerNr*, ↑Artikel_id, ↑Nr)'));
+  for (const z of ['FOREIGN KEY (Artikel_id) REFERENCES Artikel (Artikel_id)', 'FOREIGN KEY (Pate_Schüler_ID) REFERENCES Schüler (ID)', 'FOREIGN KEY (Artikel_id_2) REFERENCES Artikel (Artikel_id)', 'FOREIGN KEY (Artikel_id, Nr) REFERENCES Teil (Artikel_id, Nr)']) assert.ok(sql.includes(z), z + '\n' + sql);
+  const alt = erm('x', { Kunde: [0, 0, 'ID*, Name'], Ort: [300, 0, 'ID*, Name'] }, [['Kunde', 'n', 'wohnt', '1', 'Ort', 150, 0]]), r = M.ermZuRelationen(alt).blatt; assert.deepEqual(M.relationenAusText(M.relationenText(r), r).kanten.length, r.kanten.length);
+});
+test('Klassen → Python: Listen der Oberklasse und Beziehungen', () => {
+  const c = M.klassenZuPython(graph('klassen', 'x', [['klasse', 'Lager', 0, 0, { attribute: '- name: string\n- teile: list', methoden: '+ leeren(): void' }], ['klasse', 'Halle', 0, 200, { attribute: '- plan: Plan\n- nr: int' }], ['klasse', 'Plan', 300, 200, {}]], [[1, 0, '', { art: 'vererbung' }], [1, 2, '', { art: 'gerichtet' }]]));
+  assert.match(c, /super\(\)\.__init__\(name\)/); assert.ok(!/self\.plan = None/.test(c), c); assert.match(c, /def leeren\(self\) -> None/);
+});
+test('Netzplan nennt jeden kritischen Pfad für sich', () => {
+  const b = graph('netzplan', 'x', [['paket', 'A', 0, 0, { dauer: 2 }], ['paket', 'B', 0, 0, { dauer: 2 }], ['paket', 'C', 0, 0, { dauer: 3 }], ['paket', 'D', 0, 0, { dauer: 3 }]], [[0, 2], [1, 3]]);
+  assert.match(M.hinweise(b).find((h) => h.art === 'info').text, /2 kritische Pfade: A → C · B → D/);
+});

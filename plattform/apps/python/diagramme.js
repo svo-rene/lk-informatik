@@ -3,11 +3,11 @@ import { parse } from '../../vendor/pyparser.js';
 import { esc } from '../../js/kern.js';
 
 /** Eine Anweisung als Text ohne Kommentar; bei Kopfzeilen (if, while, def …) nur bis zum Doppelpunkt. */
-export function logisch(zeilen, ab, kopf) {
+export function logisch(zeilen, ab, kopf, spalte = 1) {
   let t = '', tief = 0, q = null;
   for (let z = ab - 1; z < zeilen.length; z++) {
     const s = zeilen[z];
-    for (let i = 0; i < s.length; i++) {
+    for (let i = z === ab - 1 ? spalte - 1 : 0; i < s.length; i++) { // bei „a = 1; b = 2“ beginnt der Befehl mitten in der Zeile
       const c = s[i];
       if (q) { t += c; if (c === '\\') { t += s[++i] ?? ''; } else if (s.startsWith(q, i)) { t += q.slice(1); i += q.length - 1; q = null; } continue; }
       if (c === '#') break;
@@ -26,20 +26,42 @@ export function logisch(zeilen, ab, kopf) {
 const minus1 = (t) => (/^-?\d+$/.test(t) ? String(+t - 1) : /^[\w.()[\]]+$/.test(t) ? `${t} - 1` : `(${t}) - 1`);
 const teile = (t) => { const r = []; let tief = 0, q = '', a = ''; for (const c of t) { if (q) { if (c === q) q = ''; } else if ('"\''.includes(c)) q = c; else if ('([{'.includes(c)) tief++; else if (')]}'.includes(c)) tief--; if (c === ',' && !tief && !q) { r.push(a.trim()); a = ''; } else a += c; } if (a.trim()) r.push(a.trim()); return r; };
 
+/** An „=“ teilen, das zuweist: nicht in Texten, nicht in Klammern, kein Vergleich */
+function anGleich(t) {
+  const r = ['']; let tief = 0, q = '';
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { r[r.length - 1] += c; if (c === '\\') r[r.length - 1] += t[++i] ?? ''; else if (c === q) q = ''; continue; }
+    if (c === '"' || c === "'") q = c; else if ('([{'.includes(c)) tief++; else if (')]}'.includes(c)) tief--;
+    if (c === '=' && !tief && t[i + 1] !== '=' && !/[=!<>:]/.test(t[i - 1] ?? '')) r.push(''); else r[r.length - 1] += c;
+  }
+  return r.map((x) => x.trim());
+}
+const umklammert = (t) => { if (t[0] !== '(' || !t.endsWith(')')) return false; let tief = 0; for (let i = 0; i < t.length; i++) { if (t[i] === '(') tief++; if (t[i] === ')' && !--tief) return i === t.length - 1; } return false; };
+const ruf = (v, n) => v?.type === 'Call' && v.func.type === 'Name' && v.func.id === n;
+/** Braucht der Wert Klammern, wenn „x *= Wert“ als „x ← x * Wert“ erscheint? */
+const klammer = (op, v, t) => (umklammert(t) || !(['IfExp', 'BoolOp', 'Compare', 'Lambda', 'UnaryOp'].includes(v.type) || (v.type === 'BinOp' && !(op === '+' && ['+', '-', '*', '/', '//', '%', '**'].includes(v.op)))) ? t : `(${t})`);
 export function einfach(st, Z) {
-  const t = logisch(Z, st.line, false);
+  const t = logisch(Z, st.line, false, st.col), v = st.value;
   if (st.type === 'Return') return t === 'return' ? 'Ende der Funktion' : 'Rückgabe: ' + t.slice(6).trim();
   if (st.type === 'Break') return 'Schleife verlassen';
   if (st.type === 'Continue') return 'nächster Durchlauf';
   let m;
-  if ((m = t.match(/^print\((.*)\)$/s))) return 'Ausgabe: ' + (teile(m[1]).filter((x) => !/^(sep|end|flush)\s*=/.test(x)).join(', ') || 'Leerzeile');
-  if ((m = t.match(/^(.+?)\s*=\s*(?:(int|float|str)\()?input\((.*?)\)\)?$/s))) return `Eingabe: ${m[1]}${m[2] === 'int' ? ' (ganze Zahl)' : m[2] === 'float' ? ' (Zahl)' : ''}`;
-  if ((m = t.match(/^([\w.[\]]+)\s*([+\-*/%]|\/\/|\*\*)=\s*(.*)$/s))) return `${m[1]} ← ${m[1]} ${m[2]} ${m[3]}`;
-  if (st.type === 'Assign') return t.replace(/\s*=\s*/, ' ← ');
+  if (st.type === 'Expr' && ruf(v, 'print') && (m = t.match(/^print\s*\((.*)\)$/s))) {
+    const l = teile(m[1]), wert = (n) => l.find((x) => new RegExp(`^${n}\\s*=`).test(x))?.replace(/^\w+\s*=\s*/, ''), ende = wert('end'), sep = wert('sep');
+    return 'Ausgabe: ' + (l.filter((x) => !/^(sep|end|flush)\s*=(?!=)/.test(x)).join(', ') || (ende ? '""' : 'Leerzeile')) + (sep ? ` (getrennt durch ${sep})` : '') + (!ende ? '' : /^(""|'')$/.test(ende) ? ' (ohne Zeilenwechsel)' : ` (danach ${ende})`);
+  }
+  if (st.type === 'Assign' && st.targets.length === 1) {
+    const art = ['int', 'float', 'str'].find((x) => ruf(v, x) && v.args.length === 1 && ruf(v.args[0], 'input'));
+    if (art || ruf(v, 'input')) return `Eingabe: ${anGleich(t)[0]} (${art === 'int' ? 'ganze Zahl' : art === 'float' ? 'Zahl' : 'Text'})`;
+  }
+  if (st.type === 'AugAssign' && (m = t.match(/^(.+?)\s*(\/\/|\*\*|>>|<<|[+\-*/%&|^])=\s*(.*)$/s))) return `${m[1]} ← ${m[1]} ${m[2]} ${klammer(m[2], v, m[3])}`;
+  if (st.type === 'Assign') return anGleich(t).join(' ← ');
+  if (st.type === 'AnnAssign' && v) { const [z, ...w] = anGleich(t); return `${z.replace(/\s*:.*$/s, '')} ← ${w.join('=')}`; }
   return t;
 }
 export function schleifenkopf(st, Z) {
-  const t = logisch(Z, st.line, true);
+  const t = logisch(Z, st.line, true, st.col);
   if (st.type === 'While') { const b = t.replace(/^while\s*/, ''); return b === 'True' ? 'wiederhole endlos' : 'wiederhole, solange ' + b; }
   const m = t.match(/^for\s+(.*?)\s+in\s+(.*)$/s); if (!m) return t;
   const r = m[2].match(/^range\((.*)\)$/s);
@@ -56,9 +78,9 @@ function block(l, Z) {
 }
 function bau(st, Z) {
   switch (st.type) {
-    case 'If': return `<div class="v"><div class="kopfzeile"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L50 100L100 0" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg><span>${esc(logisch(Z, st.line, true).replace(/^(el)?if\s*/, ''))}</span><small>ja</small><small>nein</small></div><div class="arme"><div>${block(st.body, Z)}</div><div>${block(st.orelse ?? [], Z)}</div></div></div>`;
+    case 'If': return `<div class="v"><div class="kopfzeile"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L50 100L100 0" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg><span>${esc(logisch(Z, st.line, true, st.col).replace(/^(el)?if\s*/, ''))}</span><small>ja</small><small>nein</small></div><div class="arme"><div>${block(st.body, Z)}</div><div>${block(st.orelse ?? [], Z)}</div></div></div>`;
     case 'While': case 'For': return `<div class="w">${s(schleifenkopf(st, Z))}<div>${block(st.body, Z)}</div></div>${st.orelse?.length ? block(st.orelse, Z) : ''}`;
-    case 'With': return `<div class="w">${s('mit ' + logisch(Z, st.line, true).replace(/^with\s*/, ''))}<div>${block(st.body, Z)}</div></div>`;
+    case 'With': return `<div class="w">${s('mit ' + logisch(Z, st.line, true, st.col).replace(/^with\s*/, ''))}<div>${block(st.body, Z)}</div></div>`;
     case 'Try': return `<div class="w">${s('versuche')}<div>${block(st.body, Z)}</div></div>` + (st.handlers ?? []).map((x) => `<div class="w">${s('bei einem Fehler' + (x.exc?.id ?? x.type?.id ? ' ' + (x.exc?.id ?? x.type.id) : ''))}<div>${block(x.body, Z)}</div></div>`).join('') + (st.finalbody?.length ? `<div class="w">${s('zum Schluss immer')}<div>${block(st.finalbody, Z)}</div></div>` : '');
     case 'Pass': return s('–', 'leer');
     default: return s(einfach(st, Z));

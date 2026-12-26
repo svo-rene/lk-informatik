@@ -79,3 +79,7 @@ test('Die fertige Datei ist in sich geschlossen', async () => {
   assert.ok(!/(src|href)="(?!data:|#)/.test(h.replace(/id="paket">[\s\S]*?<\/script>/, ''))); assert.ok(!/url\(\.\./.test(h)); assert.ok(paket.dateien['vendor/sqlite/sqlite.wasm'].startsWith('data:application/wasm'));
   for (const [p, t] of Object.entries(paket.module)) for (const [, z] of t.matchAll(/from ['"](labor\/[^'"]+)['"]/g)) assert.ok(paket.module[z.slice(6)], `${p}: ${z}`);
 });
+test('Jeder Helfer aus kern.js, der gerufen wird, ist auch importiert', async () => {
+  const helfer = [...(await lies('js/kern.js')).matchAll(/^export (?:async )?(?:function|const) (\w+)/gm)].map((m) => m[1]).filter((n) => n !== 'setze'), dateien = [...(await readdir(new URL('js/', WURZEL))).map((d) => 'js/' + d), ...(await Promise.all(APPS.map(async (a) => (await readdir(new URL(`apps/${a}/`, WURZEL))).map((d) => `apps/${a}/${d}`)))).flat()].filter((d) => d.endsWith('.js') && d !== 'js/kern.js' && !d.endsWith('-py.js'));
+  for (const d of dateien) { const t = await lies(d), frei = worte(t).frei; for (const n of helfer) if (frei.has(n) && new RegExp(`(?<![\\w.'"])${n}\\(`).test(t)) assert.ok(new RegExp(`import \\{[^}]*\\b${n}\\b[^}]*\\}|(?:const|let|function|,) ${n}\\b(?: =|\\()`).test(t), `${d}: ${n} fehlt im Import`); }
+});

@@ -71,13 +71,27 @@ export function struktogrammSvg(b, F, { wahl = null, x = 0, y = 0, griffe = fals
 }
 
 // ---------------------------------------------------------------- Nach Python
-const ohneTexte = (s, f) => { const T = []; const r = f(String(s).replace(/„([^“”"]*)[“”"]/g, '"$1"').replace(/“([^”]*)”/g, '"$1"').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (t) => `\u0002${T.push(t) - 1}\u0002`)); return r.replace(/\u0002(\d+)\u0002/g, (_, i) => T[+i]); };
-export const ausdruck = (s) => ohneTexte(s.trim().replace(/\?\s*$/, ''), (t) => t
+const TEXTE = /"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|„[^“”"]*[“”"]|“[^”]*”/g;
+const ohneTexte = (s, f) => { const T = []; const r = f(String(s).replace(TEXTE, (t) => `\u0002${T.push(/^[„“]/.test(t) ? `"${t.slice(1, -1)}"` : t) - 1}\u0002`)); return r.replace(/\u0002(\d+)\u0002/g, (_, i) => T[+i]); };
+/** „3,5“ ist eine Zahl, in [3,5] und max(3,5) trennt das Komma. „=“ vergleicht, in sorted(l, reverse=True) nicht. */
+function klammernBeachten(t) {
+  const stapel = []; let r = '';
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i], in_ = stapel.at(-1);
+    if ('([{'.includes(c)) stapel.push(c === '(' && /[\wÄÖÜäöüß\])]\s*$/.test(r) && !/\b(und|oder|nicht|and|or|not|in|if|else)\s*$/i.test(r) ? 'ruf' : c); else if (')]}'.includes(c)) stapel.pop();
+    if (c === ',' && /\d$/.test(r) && /\d/.test(t[i + 1] ?? '') && stapel.every((x) => x === '(')) r += '.';
+    else if (c === '=' && t[i + 1] !== '=' && !/[=!<>:]$/.test(r)) r += in_ === 'ruf' && /(ruf|[(,])?\s*[A-Za-z_]\w*\s*$/.test(r) && /[(,]\s*[A-Za-z_]\w*\s*$/.test(r) ? '=' : '==';
+    else r += c;
+  }
+  return r;
+}
+const L = '(?<=[\\wÄÖÜäöüß)\\]\u0002])\\s+', R = '\\s+(?=[\\wÄÖÜäöüß(\\[\u0002+-])', zwischen = (w) => new RegExp(`${L}${w}${R}`, 'gi');
+export const ausdruck = (s) => ohneTexte(s.trim().replace(/\?\s*$/, ''), (t) => klammernBeachten(t
   .replace(/(\S+)\s+(?:ist\s+)?ungerade\b/gi, '$1 % 2 == 1').replace(/(\S+)\s+(?:ist\s+)?gerade\b/gi, '$1 % 2 == 0').replace(/(\S+)\s+(?:ist\s+)?(?:durch\s+)(\S+)\s+teilbar\b/gi, '$1 % $2 == 0')
-  .replace(/≠|<>/g, '!=').replace(/≤|=</g, '<=').replace(/≥|=>/g, '>=').replace(/[·×]/g, '*').replace(/\^/g, '**').replace(/−/g, '-').replace(/(\d),(\d)/g, '$1.$2')
-  .replace(/\bund\b/gi, 'and').replace(/\boder\b/gi, 'or').replace(/\bnicht\b/gi, 'not').replace(/\bmod\b/gi, '%').replace(/\bdiv\b/gi, '//').replace(/\bwahr\b/gi, 'True').replace(/\bfalsch\b/gi, 'False').replace(/\bist\b/g, '==')
-  .replace(/(^|[^=!<>:])=(?!=)/g, '$1==').replace(/\s+/g, ' ').trim());
-const NAME = '[A-Za-zÄÖÜäöüß_][\\wÄÖÜäöüß]*', ZIEL = `${NAME}(?:\\.${NAME}|\\[[^\\]]+\\])*`;
+  .replace(/≠|<>/g, '!=').replace(/≤|=</g, '<=').replace(/≥|=>/g, '>=').replace(/[·×]/g, '*').replace(/\^/g, '**').replace(/−/g, '-')
+  .replace(/\bund\b/gi, 'and').replace(/\boder\b/gi, 'or').replace(/\bnicht\b/gi, 'not').replace(zwischen('mod'), ' % ').replace(zwischen('div'), ' // ').replace(zwischen('xor'), ' ^ ').replace(/\bwahr\b/gi, 'True').replace(/\bfalsch\b/gi, 'False').replace(zwischen('ist'), ' == '))
+  .replace(/\s+/g, ' ').trim());
+const NAME = '[A-Za-zÄÖÜäöüß_][\\wÄÖÜäöüß]*', ZIEL = `${NAME}(?:\\.${NAME}|\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])+\\])*`;
 const komma = (t) => { const r = []; let tief = 0, q = '', a = ''; for (const c of t) { if (q) { if (c === q) q = ''; } else if ('"\''.includes(c)) q = c; else if ('([{'.includes(c)) tief++; else if (')]}'.includes(c)) tief--; if (c === ',' && !tief && !q) { r.push(a.trim()); a = ''; } else a += c; } if (a.trim()) r.push(a.trim()); return r; };
 function eingabeArt(x, umfeld, zusatz = '') {
   if (/text|wort|zeichen/i.test(zusatz)) return 'str'; if (/komma|float|dezimal/i.test(zusatz)) return 'float'; if (/ganz|int/i.test(zusatz)) return 'int'; if (/zahl/i.test(zusatz)) return 'float';
@@ -89,22 +103,28 @@ export function anweisung(t, umfeld = '') {
   const s = t.trim().replace(/[.;]$/, ''); let m;
   if (!s || /^(–|-|∅|nichts|tue nichts)$/i.test(s)) return ['pass'];
   if ((m = s.match(/^(?:eingabe|lies|einlesen|input)\s*:?\s+(.+)$/i))) { const z = m[1].match(/\(([^)]*)\)\s*$/)?.[1], l = m[1].replace(/\([^)]*\)\s*$/, '').replace(/^(?:(?:von|den|die|das)\s+)+/i, '').replace(/\s+ein$/, '').split(/\s*,\s*|\s+und\s+/).map((x) => x.trim()); if (l.every((x) => new RegExp(`^${ZIEL}$`).test(x))) return l.map((x) => { const a = eingabeArt(x, umfeld, z); return a === 'str' ? `${x} = input("${x}: ")` : `${x} = ${a}(input("${x}: "))`; }); return null; }
-  if ((m = s.match(/^(?:ausgabe|schreibe|drucke|zeige|gib)\s*:?\s+(.+?)(\s+aus)?$/i)) && !(/^gib/i.test(s) && !m[2])) return [`print(${komma(m[1].replace(/„([^“”"]*)[“”"]/g, '"$1"')).map((x) => ausdruck(x)).join(', ')})`];
+  if ((m = s.match(/^(?:ausgabe|schreibe|drucke|zeige|gib)\s*:?\s+(.+?)(\s+aus)?$/i)) && !(/^gib/i.test(s) && !m[2])) {
+    let x = m[1], z = ''; const T = `("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*')`;
+    x = x.replace(/\s*\(ohne Zeilen(?:wechsel|umbruch)\)$/i, () => { z = ', end=""'; return ''; }).replace(new RegExp(`\\s*\\(danach ${T}\\)$`), (_, e) => { z = `, end=${e}`; return ''; }).replace(new RegExp(`\\s*\\(getrennt durch ${T}\\)$`), (_, e) => { z = `, sep=${e}${z}`; return ''; });
+    if (/^leerzeile$/i.test(x)) return ['print()'];
+    return [`print(${komma(x).map((y) => ausdruck(y)).join(', ')}${z})`];
+  }
   if (/^ausgabe:?\s*(leerzeile)?$/i.test(s)) return ['print()'];
   if ((m = s.match(/^(?:rückgabe|return|ergebnis zurückgeben)\s*:?\s+(.+)$/i)) || (m = s.match(/^gib\s+(.+?)\s+zurück$/i))) return [`return ${ausdruck(m[1])}`];
   if (/^(ende der funktion|return)$/i.test(s)) return ['return']; if (/^(schleife verlassen|abbrechen|abbruch|break)$/i.test(s)) return ['break']; if (/^(nächster durchlauf|continue)$/i.test(s)) return ['continue'];
   if ((m = s.match(new RegExp(`^setze\\s+(${ZIEL})\\s+(?:auf|=)\\s*(.+)$`, 'i')))) return [`${m[1]} = ${ausdruck(m[2])}`];
   if ((m = s.match(new RegExp(`^(erhöhe|vermehre|verringere|vermindere)\\s+(${ZIEL})\\s+um\\s+(.+)$`, 'i')))) return [`${m[2]} ${/^(er|verm(?!in))/i.test(m[1]) ? '+' : '-'}= ${ausdruck(m[3])}`];
-  if ((m = s.match(new RegExp(`^(${ZIEL}(?:\\s*,\\s*${ZIEL})*)\\s*(?:←|:=|<-|=(?!=))\\s*(.+)$`)))) { const e = m[2].match(/^(?:eingabe|input)\s*(?:\(\s*\))?$/i); if (e) return anweisung(`Eingabe: ${m[1]}`, umfeld); return [`${m[1]} = ${komma(m[2]).length > 1 && !/^\d+,\d+$/.test(m[2]) ? komma(m[2]).map(ausdruck).join(', ') : ausdruck(m[2])}`]; }
+  if ((m = s.match(new RegExp(`^(${ZIEL}(?:\\s*,\\s*${ZIEL})*)\\s*(?:←|:=|<-|=(?!=))\\s*(.+)$`)))) { const e = m[2].match(/^(?:eingabe|input)\s*(?:\(\s*\))?$/i); if (e) return anweisung(`Eingabe: ${m[1]}`, umfeld); const kette = m[2].split(/\s*←\s*/), w = kette.pop(); if (kette.every((x) => new RegExp(`^${ZIEL}$`).test(x))) return [`${[m[1], ...kette].join(' = ')} = ${/,/.test(m[1]) ? komma(w).map(ausdruck).join(', ') : ausdruck(w)}`]; }
   if ((m = s.match(new RegExp(`^(${ZIEL})\\s*([+\\-*/%]|//|\\*\\*)=\\s*(.+)$`)))) return [`${m[1]} ${m[2]}= ${ausdruck(m[3])}`];
-  if (new RegExp(`^${ZIEL}\\(.*\\)$`).test(s)) return [s.replace(/„([^“”"]*)[“”"]/g, '"$1"')];
+  if (new RegExp(`^${ZIEL}\\(.*\\)$`).test(s)) return [ausdruck(s)];
+  if (/^(del|raise|assert|global|nonlocal)\s+\S/.test(s)) return [s];
   return null;
 }
 const um = (x, d) => (/^-?\d+$/.test(x) ? String(+x + d) : (() => { const m = x.match(/^(.*\S)\s*([+-])\s*1$/); return m && (m[2] === '-') === (d > 0) && /^[\w.()[\] ]+$/.test(m[1]) ? m[1] : `${x} ${d > 0 ? '+' : '-'} 1`; })());
 export function leseSchleife(t) {
   const s = t.trim().replace(/[:;]$/, ''); let m;
   if ((m = s.match(new RegExp(`^(?:zähle|für|for|wiederhole für|von)?\\s*(${NAME})\\s*(?:von|=|←|:=)\\s*(.+?)\\s+(abwärts bis|bis)\\s+(.+?)(?:\\s*[,(]?\\s*(?:mit\\s+)?(?:schrittweite|schritt|step)\\s*:?\\s*(.+?)\\)?)?$`, 'i')))) { let [, i, a, wie, b, c] = m; a = ausdruck(a); b = ausdruck(b); c = c && ausdruck(c); const ab = /abwärts/i.test(wie) || /^-/.test(c ?? '') || (/^\d+$/.test(a) && /^-?\d+$/.test(b) && +a > +b); if (ab) c = c ? (/^-/.test(c) ? c : '-' + c) : '-1'; return `for ${i} in range(${a === '0' && !c ? '' : a + ', '}${um(b, ab ? -1 : 1)}${c && c !== '1' ? ', ' + c : ''}):`; }
-  if ((m = s.match(new RegExp(`^(?:wiederhole\\s+)?(?:für|for)\\s+(?:jedes|jede|jeden|alle)?\\s*(${NAME})\\s+(?:in|aus|von)\\s+(.+)$`, 'i')))) return `for ${m[1]} in ${ausdruck(m[2])}:`;
+  if ((m = s.match(new RegExp(`^(?:wiederhole\\s+)?(?:für|for)\\s+(?:jedes|jede|jeden|alle)?\\s*(${NAME}(?:\\s*,\\s*${NAME})*)\\s+(?:in|aus|von)\\s+(.+)$`, 'i')))) return `for ${m[1]} in ${ausdruck(m[2])}:`;
   if ((m = s.match(/^(?:wiederhole\s+)?(.+?)[\s-]*mal$/i))) return `for _ in range(${ausdruck(m[1])}):`;
   return null;
 }
@@ -133,16 +153,17 @@ export const unklar = (b) => { const alles = ausFlach(b.block); return alles.fil
 // ---------------------------------------------------------------- Aus Python
 export async function vonPython(code) {
   const { parse } = await import('../../vendor/pyparser.js'), { einfach, schleifenkopf, logisch, kopfText } = await import('../python/diagramme.js'), Z = code.split('\n'), out = [];
-  const egal = new Set(['FunctionDef', 'ClassDef', 'Import', 'ImportFrom', 'Global', 'Nonlocal', 'Pass']), doc = (x) => x.type === 'Expr' && x.value.type === 'Const' && typeof x.value.value === 'string', cond = (st) => logisch(Z, st.line, true).replace(/^(el)?(if|while)\s*/, '');
+  const egal = new Set(['FunctionDef', 'ClassDef', 'Import', 'ImportFrom', 'Pass']), doc = (x) => x.type === 'Expr' && x.value.type === 'Const' && typeof x.value.value === 'string', // Kommas mit Abstand, damit „1,2“ keine Kommazahl wird; ^ ist in Python XOR
+    sauber = (s) => ohneTexte(s, (x) => x.replace(/,(?=\S)/g, ', ').replace(/\s*\^\s*/g, ' xor ')), cond = (st) => sauber(logisch(Z, st.line, true, st.col).replace(/^(el)?(if|while)\s*/, ''));
   const block = (l) => (l ?? []).filter((x) => !egal.has(x.type) && !doc(x)).flatMap(bau);
   const bau = (st) => {
     if (st.type === 'If') return [{ a: 'wenn', t: cond(st), ja: block(st.body), nein: block(st.orelse) }];
     if (st.type === 'While' && cond(st) === 'True') { const e = st.body.at(-1); if (e?.type === 'If' && e.body.length === 1 && e.body[0].type === 'Break' && !e.orelse?.length) return [{ a: 'bis', t: 'bis ' + cond(e), block: block(st.body.slice(0, -1)) }]; }
-    if (st.type === 'While') return [{ a: 'solange', t: schleifenkopf(st, Z).replace(/^wiederhole, /, ''), block: block(st.body) }, ...block(st.orelse)];
-    if (st.type === 'For') return [{ a: 'zaehl', t: schleifenkopf(st, Z).replace(/^wiederhole /, ''), block: block(st.body) }, ...block(st.orelse)];
-    if (st.type === 'With') return [{ a: 'anw', t: logisch(Z, st.line, true) }, ...block(st.body)];
-    if (st.type === 'Try') return [...block(st.body), ...block(st.finalbody)];
-    return [{ a: 'anw', t: einfach(st, Z) }];
+    if (st.type === 'While') return [{ a: 'solange', t: sauber(schleifenkopf(st, Z)).replace(/^wiederhole, /, ''), block: block(st.body) }, ...block(st.orelse)];
+    if (st.type === 'For') return [{ a: 'zaehl', t: sauber(schleifenkopf(st, Z)).replace(/^wiederhole /, ''), block: block(st.body) }, ...block(st.orelse)];
+    if (st.type === 'With') return [{ a: 'anw', t: logisch(Z, st.line, true, st.col) }, ...block(st.body)];
+    if (st.type === 'Try') return [...block(st.body), ...(st.handlers ?? []).map((x) => ({ a: 'anw', t: `bei ${x.type?.id ?? x.exc?.id ?? 'einem Fehler'}: ${ausFlach(block(x.body)).map((y) => y.t).join('; ') || 'nichts'}` })), ...block(st.orelse), ...block(st.finalbody)];
+    return [{ a: 'anw', t: sauber(einfach(st, Z)) }];
   };
   const nimm = (l, vor = '') => { for (const x of l) if (x.type === 'FunctionDef') { let z = x.line; while (z <= Z.length && !/^\s*(async\s+)?def\b/.test(Z[z - 1])) z++; out.push({ titel: vor + kopfText({ line: z }, Z), block: block(x.body) }); } else if (x.type === 'ClassDef') nimm(x.body, x.name + '.'); };
   const b = parse(code), haupt = block(b.body); if (haupt.length) out.push({ titel: 'Hauptprogramm', block: haupt }); nimm(b.body); return out;

@@ -180,22 +180,26 @@ export function simuliere(a, wort, { grenze = 5000 } = {}) {
   const boden = a.boden || '#';
   const konf = [{ z: start.id, pos: 0, keller: boden, vor: null, kante: null }];
   const gesehen = new Set([`${start.id}|0|${boden}`]);
-  let weit = konf[0], treffer = null;
+  let weit = konf[0], treffer = null, gekappt = false;
   const fertig = (c) => c.pos === w.length && (a.akz === 'keller' ? c.keller === '' : end.has(c.z));
-  for (let i = 0; i < konf.length && konf.length < 40000; i++) {
+  for (let i = 0; i < konf.length; i++) {
+    if (konf.length > 12000) { gekappt = true; break; }
     const c = konf[i];
     if (c.pos > weit.pos) weit = c;
     if (fertig(c)) { treffer = c; break; }
     for (const x of u) {
       if (x.von !== c.z || (x.l !== '' && x.l !== w[c.pos]) || !c.keller.startsWith(x.k)) continue;
       const k = x.s + c.keller.slice(x.k.length);
-      if (k.length > w.length * 3 + 20) continue;
+      if (k.length > w.length * 3 + 20) { gekappt = true; continue; }
       const n = { z: x.nach, pos: c.pos + (x.l ? 1 : 0), keller: k, vor: c, kante: x.kante };
       const key = `${n.z}|${n.pos}|${n.keller}`;
       if (gesehen.has(key)) continue;
       gesehen.add(key);
       konf.push(n);
     }
+  }
+  if (!treffer && gekappt) for (const x of kellerWeg(a, u, w, boden, end) ?? []) {
+    const c = treffer ?? konf[0]; treffer = { z: x.nach, pos: c.pos + (x.l ? 1 : 0), keller: x.s + c.keller.slice(x.k.length), vor: c, kante: x.kante };
   }
   const weg = [];
   for (let c = treffer ?? weit; c; c = c.vor) weg.unshift({ aktiv: [c.z], kanten: c.kante === null ? [] : [c.kante], pos: c.pos, keller: c.keller });
@@ -204,6 +208,32 @@ export function simuliere(a, wort, { grenze = 5000 } = {}) {
   return { ok: false, grund: l.pos < w.length ? `Kein Weg liest das ganze Wort. Am weitesten: ${nameVon(a, l.aktiv[0])}, Rest „${w.slice(l.pos).join('')}“, Keller ${zeigeWort(l.keller)}.` : (a.akz === 'keller' ? 'Das Wort ist gelesen, aber der Keller ist nicht leer.' : 'Das Wort ist gelesen, aber kein Endzustand erreicht.'), schritte: weg };
 }
 
+/**
+ * Kellerautomat exakt entscheiden, auch wenn es unendlich viele Konfigurationen gibt: Für jeden Kopf (Zustand, Stelle,
+ * oberstes Zeichen) wird gesammelt, wo der Automat stehen kann, wenn genau dieses Zeichen abgebaut ist.
+ * → Folge der Übergänge eines akzeptierenden Wegs oder null
+ */
+function kellerWeg(a, u, w, boden, end) {
+  const B = '\0', regeln = new Map(), fuege = (z, x) => { if (!regeln.has(z)) regeln.set(z, []); regeln.get(z).push(x); };
+  u.forEach((x, i) => { const k = [...x.k]; if (k.length < 2) return fuege(x.von, { l: x.l, k: k[0] ?? null, s: [...x.s], nach: x.nach, x });
+    k.forEach((c, j) => fuege(j ? `${i}|${j}` : x.von, { l: j ? '' : x.l, k: c, s: j === k.length - 1 ? [...x.s] : [], nach: j === k.length - 1 ? x.nach : `${i}|${j + 1}`, x: j ? null : x })); });
+  // Punkt: Regel r am Kopf k, die ersten n neuen Zeichen sind schon abgebaut, jetzt in Zustand z an Stelle p
+  const koepfe = new Map(), offen = [], name = (z, p, c) => `${z}\n${p}\n${c}`;
+  const kopf = (z, p, c, von) => { const n = name(z, p, c); let k = koepfe.get(n); if (!k) { k = { z, p, c, von, raus: new Map(), warten: [], punkte: new Set() }; koepfe.set(n, k); offen.push({ k, neu: true }); } return k; };
+  const punkt = (k, r, s, n, z, p, vor, durch) => { const id = `${r}|${n}|${z}|${p}`; if (!k.punkte.has(id)) { k.punkte.add(id); offen.push({ k, r, s, n, z, p, vor, durch }); } };
+  const folge = (q) => { const l = []; for (; q; q = q.vor) { if (q.durch) l.unshift(...folge(q.durch)); if (!q.vor && q.x) l.unshift(q.x); } return l; };
+  const start = [...boden, B], anfang = { k: null, s: start, n: 0, z: startVon(a).id, p: 0 };
+  const ruf = (q) => { const c = kopf(q.z, q.p, q.s[q.n], q); if (a.akz === 'keller' ? c.c === B && c.p === w.length : c.p === w.length && end.has(c.z)) return c; c.warten.push(q); for (const f of c.raus.values()) weiter(q, f); return null; };
+  const weiter = (q, f) => { if (q.k) punkt(q.k, q.r, q.s, q.n + 1, f.z, f.p, q, f); else offen.push({ ...q, n: q.n + 1, z: f.z, p: f.p, vor: q, durch: f }); };
+  const bis = (c) => { const l = []; for (let q = c.von; q; q = q.k?.von) l.unshift(...folge(q)); return l; };
+  offen.push(anfang);
+  while (offen.length) {
+    const q = offen.pop();
+    if (q.neu) { (regeln.get(q.k.z) ?? []).forEach((r, i) => { if (r.l && r.l !== w[q.k.p] || r.k !== null && r.k !== q.k.c) return; const id = `${i}|0`; if (q.k.punkte.has(id)) return; q.k.punkte.add(id); offen.push({ k: q.k, r: i, s: r.k === null ? [...r.s, q.k.c] : r.s, n: 0, z: r.nach, p: q.k.p + (r.l ? 1 : 0), x: r.x }); }); continue; }
+    if (q.n < q.s.length) { const c = ruf(q); if (c) return bis(c); } else { const n = `${q.z}\n${q.p}`; if (!q.k.raus.has(n)) { q.k.raus.set(n, q); for (const x of q.k.warten) weiter(x, q); } }
+  }
+  return null;
+}
 export const akzeptiert = (a, w) => simuliere(a, w).ok;
 
 // ---------------------------------------------------------------- Umwandlungen
@@ -550,7 +580,7 @@ export function linksableitung(baum) {
 
 /** Ableitung durch Probieren (für Typ 0 und 1): kürzeste Folge von Satzformen oder null; undefined = zu groß. */
 export function suche(g, wort, grenze = 60000) {
-  const ziel = [...wort].join('\u0001'), kuerzt = g.regeln.some((r) => r.rechts.length < r.links.length), max = [...wort].length + (kuerzt ? 6 : 0);
+  const ziel = [...wort].join('\u0001'), kuerzt = g.regeln.some((r) => r.rechts.length < r.links.length), max = [...wort].length + (kuerzt ? 6 : 0); let gekappt = false;
   const q = [{ f: [g.start], v: null }], da = new Set([g.start]);
   for (let i = 0; i < q.length; i++) {
     const f = q[i].f;
@@ -560,10 +590,10 @@ export function suche(g, wort, grenze = 60000) {
       if (!r.links.every((s, k) => f[p + k] === s.s)) continue;
       const n = [...f.slice(0, p), ...r.rechts.map((s) => s.s), ...f.slice(p + r.links.length)];
       const k = n.join('\u0001');
-      if (n.length <= max && !da.has(k)) { da.add(k); q.push({ f: n, v: q[i] }); }
+      if (n.length > max) gekappt = true; else if (!da.has(k)) { da.add(k); q.push({ f: n, v: q[i] }); }
     }
   }
-  return null;
+  return gekappt && chomsky(g)?.typ === 0 ? undefined : null;
 }
 export function erzeugt(g, wort) {
   const c = chomsky(g);
@@ -571,8 +601,26 @@ export function erzeugt(g, wort) {
   return c.typ >= 2 ? !!ableitungsbaum(g, wort) : !!suche(g, wort);
 }
 
+/** Kontextfrei: für jedes Nichtterminal alle Wörter bis zur Länge n, n wächst. null, wenn es zu viele werden. */
+function kuerzeste(g, anzahl, grenze) {
+  const sort = (m) => [...m].sort((a, b) => a.length - b.length || a.localeCompare(b));
+  let W = new Map(g.nt.map((n) => [n, new Set()]));
+  for (let n = 0; n <= 14; n++) {
+    for (let neu = true; neu;) {
+      neu = false;
+      for (const r of g.regeln) {
+        let l = new Set(['']);
+        for (const s of r.rechts) { const m = new Set(); for (const x of l) for (const y of s.nt ? W.get(s.s) : [s.s]) if (x.length + y.length <= n) { m.add(x + y); if (m.size > grenze) return null; } l = m; }
+        const da = W.get(r.links[0].s); for (const x of l) if (!da.has(x)) { da.add(x); neu = true; }
+      }
+    }
+    if (W.get(g.start).size >= anzahl) break;
+  }
+  return sort(W.get(g.start)).slice(0, anzahl);
+}
 /** Die ersten Wörter der Sprache, nach Länge sortiert. */
 export function beispielwoerter(g, anzahl = 12, grenze = 20000) {
+  if (g.start && g.regeln.every((r) => r.links.length === 1)) { const l = kuerzeste(g, anzahl, grenze); if (l) return l; }
   const out = new Set(), q = [[g.start]], da = new Set([g.start]);
   const maxLen = 14;
   for (let i = 0; i < q.length && i < grenze; i++) {

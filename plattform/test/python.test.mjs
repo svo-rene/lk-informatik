@@ -33,3 +33,9 @@ test('Beteiligte Dateien: nur die gestartete und was sie importiert', () => {
   const d = { 'main.py': 'from turtle import *\n', 'a.py': 'import b, math as m\nfrom paket import teil\n', 'b.py': '  from .c import x\n', 'c.py': 'import a\n', 'paket/teil.py': '', 'fremd.py': 'import tkinter' };
   assert.deepEqual(Object.keys(P.beteiligt(d, 'a.py')).sort(), ['a.py', 'b.py', 'c.py', 'paket/teil.py']); assert.deepEqual(Object.keys(P.beteiligt(d, 'main.py')), ['main.py']);
 });
+
+test('random liefert mit Startwert dieselben Zahlen wie Python', async () => {
+  const r = await P.stumm('import random\nrandom.seed(42)\nprint(random.random(), random.randint(1, 6), random.choice("abcdef"), random.sample(range(100), 5))\nl = list(range(6)); random.shuffle(l); print(l)\nr = random.Random(42); print(r.random())\nrandom.choice([])');
+  assert.match(r.aus, /^0\.6394267984578837 1 /); assert.match(r.aus, /\n0\.6394267984578837\n$/); assert.equal(r.fehler.line, 6); assert.match(r.fehler.text, /leeren Liste/);
+  assert.equal((await P.stumm('import random\nprint(1 <= random.randint(1, 6) <= 6)')).aus, 'True\n');
+});

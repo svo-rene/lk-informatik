@@ -49,3 +49,9 @@ test('CSV: Kopfzeile erkennen, Name neben vorhandener Tabelle', () => {
   const st = [{ name: 'Schueler', spalten: [{ name: 's_id' }, { name: 'Name' }] }];
   assert.equal(M.freierName(st, 'schueler', ['name']), 'schueler'); assert.equal(M.freierName(st, 'schueler', ['Name', 'Alter']), 'schueler_2'); assert.equal(M.freierName(st, 'neu', ['x']), 'neu'); assert.equal(M.freierName(st, 'schueler', false), 'schueler_2');
 });
+
+test('CSV: Kommazahlen, Telefonnummern, lange Kennungen, Umbruch im Feld', async () => {
+  const db = await auf({}); M.csvImport(db, 't', 'Preis;Tel;Kennung;Text\n3,50;+49123;12345678901234567890;"zwei\nZeilen"\n2;0351;2;x\n');
+  assert.deepEqual(db.exec('SELECT * FROM t')[0].values, [[3.5, '+49123', '12345678901234567890', 'zwei\nZeilen'], [2, '0351', '2', 'x']]);
+  assert.equal(M.csvTyp(['1,2'], ','), 'TEXT'); assert.equal(M.csvTrenner('a,b\n"x\ny",2\n'), ',');
+});

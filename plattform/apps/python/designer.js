@@ -59,10 +59,12 @@ export function macheDesigner(el, { holen, geaendert, umbenannt, zumCode }) {
   tisch.append(rahmen); el.append(h('div', { class: 'gui' }, palette, tisch, seite));
   const g = () => holen(), r10 = (x) => Math.round(x / 10) * 10, teil = () => g().teile.find((t) => t.id === wahl);
   const fertig = () => { zeichne(); geaendert(); };
+  /** Beim Antippen kommt das neue Teil an die erste freie Stelle, nicht auf ein anderes. */
+  const freierPlatz = (s, b, h) => { for (let y = 20; y + h <= s.h; y += 10) for (let x = 20; x + b <= s.b; x += 10) if (s.teile.every((t) => x >= t.x + t.b + 10 || t.x >= x + b + 10 || y >= t.y + t.h + 10 || t.y >= y + h + 10)) return [x, y]; const y = Math.max(20, ...s.teile.map((t) => t.y + t.h + 10)); if (y + h > 700) return [20, 20]; s.h = Math.max(s.h, Math.ceil((y + h + 20) / 10) * 10); return [20, y]; }; // kein Platz mehr: das Fenster wächst nach unten
   function dazu(art, x, y) {
     const d = TEILE[art], s = g(), stamm = art.toLowerCase(); let n = 1; while (s.teile.some((t) => t.name === stamm + n)) n++;
     const { methode, ttk, variable, ...rest } = d[3], t = { id: Date.now().toString(36) + n, art, name: stamm + n, x: 0, y: 0, b: d[1], h: d[2], ...rest };
-    t.x = klemme(r10(x ?? 20), 0, Math.max(0, s.b - t.b)); t.y = klemme(r10(y ?? 20 + s.teile.length * 40 % Math.max(40, s.h - 60)), 0, Math.max(0, s.h - t.h)); s.teile.push(t); wahl = t.id; fertig();
+    const [fx, fy] = x === undefined ? freierPlatz(s, t.b, t.h) : [x, y]; t.x = klemme(r10(fx), 0, Math.max(0, s.b - t.b)); t.y = klemme(r10(fy), 0, Math.max(0, s.h - t.h)); s.teile.push(t); wahl = t.id; fertig();
   }
   for (const [art, d] of Object.entries(TEILE)) { const b = h('button', { type: 'button', title: art }, d[0]); ziehbar(b, { leiste: palette, ziel: entwurf, geist: () => `<div style="border:2px dashed #2a50d8;height:34px;background:#fff9"></div>`, ablegen: (e) => { const r = entwurf.getBoundingClientRect(); dazu(art, e.clientX - r.left - d[1] / 2, e.clientY - r.top - d[2] / 2); }, antippen: () => dazu(art) }); palette.append(b); }
 
@@ -99,8 +101,8 @@ export function macheDesigner(el, { holen, geaendert, umbenannt, zumCode }) {
   function zeichneSeite() {
     const s = g(), t = teil(), o = t ?? s;
     const feld = (l, k, mehr = {}) => { const i = h(mehr.mehrzeilig ? 'textarea' : 'input', { type: mehr.type ?? 'text', value: o[k] ?? mehr.leer ?? '', rows: 4, autocomplete: 'off', spellcheck: 'false' }); i.addEventListener(mehr.type === 'color' ? 'change' : 'input', () => { const v = mehr.type === 'number' ? +i.value || 0 : i.value; if (mehr.pruefe && !mehr.pruefe(v)) { i.setAttribute('aria-invalid', 'true'); return; } i.removeAttribute('aria-invalid'); const alt = o[k]; o[k] = v; mehr.danach?.(alt, v); clearTimeout(dampf); dampf = setTimeout(() => { malNur(); geaendert(); }, 250); }); return h('label', { class: 'feld' }, l, i); };
-    const paar = (...l) => h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:0 10px' }, l), zahl = (l, k) => feld(l, k, { type: 'number' }), haken = (l, k) => h('label', { class: 'haken', style: 'display:flex;gap:8px;align-items:center;min-height:36px' }, h('input', { type: 'checkbox', checked: !!o[k], onchange: (e) => { o[k] = e.target.checked; fertig(); } }), l);
-    const farbe = (l, k, leer) => h('div', { style: 'display:flex;align-items:end;gap:6px' }, feld(l, k, { type: 'color', leer }), o[k] && t && knopf('zu', 'Farbe entfernen', () => { delete o[k]; fertig(); }, { nurSymbol: true }));
+    const paar = (...l) => h('div', { style: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px' }, l), zahl = (l, k) => feld(l, k, { type: 'number' }), haken = (l, k) => h('label', { class: 'haken', style: 'display:flex;gap:8px;align-items:center;min-height:36px' }, h('input', { type: 'checkbox', checked: !!o[k], onchange: (e) => { o[k] = e.target.checked; fertig(); } }), l);
+    const farbe = (l, k, leer) => h('div', { class: 'farbfeld' }, feld(l, k, { type: 'color', leer }), o[k] && t && knopf('zu', 'Farbe entfernen', () => { delete o[k]; fertig(); }, { nurSymbol: true }));
     if (!t) { seite.replaceChildren(h('h3', {}, 'Fenster'), feld('Titel', 'titel'), paar(zahl('Breite', 'b'), zahl('Höhe', 'h')), feld('Hintergrund', 'bg', { type: 'color' }), feld('Name der Klasse', 'klasse', { pruefe: ident })); return; }
     const d = TEILE[t.art][3], bedient = ['Button', 'Checkbutton', 'Radiobutton', 'Scale', 'Spinbox', 'Combobox'].includes(t.art);
     seite.replaceChildren(h('h3', {}, TEILE[t.art][0], knopf('weg', 'Baustein löschen', loesche, { nurSymbol: true })),
@@ -108,7 +110,7 @@ export function macheDesigner(el, { holen, geaendert, umbenannt, zumCode }) {
       ...(t.art === 'Radiobutton' ? [paar(feld('Gruppe', 'gruppe', { pruefe: ident }), feld('Wert', 'wert'))] : []), ...(d.werte !== undefined ? [feld('Einträge (je Zeile einer)', 'werte', { mehrzeilig: true })] : []),
       ...(d.von !== undefined ? [paar(zahl('Von', 'von'), zahl('Bis', 'bis'))] : t.art === 'Progressbar' ? [zahl('Höchstwert', 'bis')] : []), ...(bedient ? [feld(t.art === 'Button' ? 'Methode beim Klick' : 'Methode bei Änderung', 'methode', { leer: methodeVon(t), pruefe: (v) => !v || ident(v) }), methodeVon(t) ? knopf('code', 'Zur Methode', () => zumCode(methodeVon(t)), { klasse: 'still' }) : ''] : []),
       paar(zahl('x', 'x'), zahl('y', 'y'), zahl('Breite', 'b'), zahl('Höhe', 'h')),
-      ...(d.ttk ? [] : [zahl('Schriftgröße', 'groesse'), haken('Fett', 'fett'), ...(['Label', 'Checkbutton', 'Radiobutton'].includes(t.art) ? [haken('Linksbündig', 'links')] : []), paar(farbe('Hintergrund', 'bg', '#f0f0f0'), farbe('Schrift', 'fg', '#000000'))]));
+      ...(d.ttk ? [] : [zahl('Schriftgröße', 'groesse'), haken('Fett', 'fett'), ...(['Label', 'Checkbutton', 'Radiobutton'].includes(t.art) ? [haken('Linksbündig', 'links')] : []), h('div', {}, farbe('Hintergrund', 'bg', '#f0f0f0'), farbe('Schrift', 'fg', '#000000'))]));
   }
   /** Entwurf neu zeichnen, ohne das Feld zu verlieren, in dem gerade getippt wird. */
   function malNur() { const f = seite.contains(document.activeElement); if (f) { const s = [...seite.childNodes]; zeichne(); seite.replaceChildren(...s); } else zeichne(); }
