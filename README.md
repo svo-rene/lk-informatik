@@ -20,6 +20,7 @@ inhalt/
       vertiefung.html               Vertiefung: anspruchsvolle Aufgaben, Lösungswege
     img/  vid/  material/  notebooks/   Dateien, in den Seiten verlinkt als ../img/… usw.
 vorlage/                            Stylesheets, Skripte, Icon der Seite
+plattform/                          Informatiklabor (Automaten, Netzwerke, Python, Logik, Datenbank), online unter /labor/
 bauen.py                            erzeugt _site/ aus inhalt/
 ```
 
@@ -51,6 +52,13 @@ ein Kästchen-Raster (eine Ziffer je Kästchen, Kommas untereinander):
 - Felder mit `|` trennen; das letzte Feld ist die Zahl, alles davor Beschriftung, nach ` # ` eine Notiz.
 - Zahl ohne Leerzeichen: ein Kästchen je Zeichen (`0,0625`); mit Leerzeichen: je Stück (`(1)` = Überlauf, `.` = leer).
 - `---` zieht den Ergebnisstrich, eine Beschriftung „Übertrag“ macht die Zeile klein.
+
+## Informatiklabor
+
+`plattform/` ist eine eigenständige Webanwendung. `bauen.py` kopiert sie nach `_site/labor/` und ergänzt den Rückweg zur Kursseite,
+Impressum und Datenschutz. Eine Themenseite kann direkt eine Aufgabe oder App öffnen, zum Beispiel mit
+`<a href="../../labor/index.html#aufgabe-zahlenschloss">` oder `<a href="../../labor/index.html#netz">`.
+Aufbau, eigene Aufgaben und Tests stehen in [plattform/README.md](plattform/README.md).
 
 ## Neues Thema anlegen
 

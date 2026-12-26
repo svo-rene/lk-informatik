@@ -22,6 +22,7 @@ import sys
 HIER = os.path.dirname(os.path.abspath(__file__))
 INHALT = os.path.join(HIER, "inhalt")
 VORLAGE = os.path.join(HIER, "vorlage")
+PLATTFORM = os.path.join(HIER, "plattform")  # Informatiklabor, eigenständige Webanwendung, liegt online unter /labor/
 SITE = os.path.join(HIER, "_site")
 # Verschlüsselte Unterrichtsmappe (OPAL\_unterrichtsmappe, mappe.py) – wird beim Bauen als versteckter Unterordner
 # mitkopiert; Zugang: „debug-modus“ ins Themensuchfeld + Enter (seite.js).
@@ -153,6 +154,7 @@ def seitenleiste(bereiche, root, aktiv_bereich=None, aktiv_thema=None):
     z = ['<nav class="leiste" id="leiste" aria-label="Lernbereiche">',
          '<div class="suche">' + SVG_LUPE + '<input type="search" id="filter" placeholder="Thema suchen …" aria-label="Thema suchen"></div>',
          f'<a class="leiste-start{" aktiv" if aktiv_bereich is None else ""}" href="{root}index.html">Überblick</a>',
+         f'<a class="leiste-start" href="{root}labor/index.html">Informatiklabor</a>',
          f'<a class="leiste-start{" aktiv" if aktiv_bereich == "werkzeuge" else ""}" href="{root}werkzeuge.html">Werkzeuge</a>',
          f'<a class="leiste-start{" aktiv" if aktiv_bereich == "projekte" else ""}" href="{root}projekte.html">Lernprojekte</a>']
     for b in bereiche:
@@ -174,13 +176,14 @@ def seitenleiste(bereiche, root, aktiv_bereich=None, aktiv_thema=None):
     return "\n".join(z)
 
 
-def schnellzugriff():
+def schnellzugriff(root):
     """Links oben rechts: nebeneinander auf breiten Bildschirmen, sonst aufklappbar unter „Links“."""
     links = "".join(f'<a href="{e(url)}" target="_blank" rel="noopener" title="{e(tip)}">{e(text)}</a>'
                     for text, url, tip in SCHNELLZUGRIFF)
-    return (f'<nav class="schnell" aria-label="Oft benötigte Links"><span class="schnell-titel">Oft benötigte Links:</span>{links}</nav>'
+    labor = f'<a href="{root}labor/index.html" title="Automaten, Netzwerke, Python, Logik und Datenbanken im Browser">Informatiklabor</a>'
+    return (f'<nav class="schnell" aria-label="Informatiklabor und oft benötigte Links">{labor}<span class="schnell-titel">Oft benötigte Links:</span>{links}</nav>'
             f'<details class="schnell-menue"><summary class="knopf-rund">Links</summary>'
-            f'<div class="schnell-liste"><span class="schnell-titel">Oft benötigte Links</span>{links}</div></details>')
+            f'<div class="schnell-liste">{labor}<span class="schnell-titel">Oft benötigte Links</span>{links}</div></details>')
 
 
 def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema=None, toc=False):
@@ -200,7 +203,7 @@ def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema
   <button class="menue-knopf" id="menue-knopf" aria-controls="leiste" aria-expanded="false">{SVG_MENUE}<span>Themen</span></button>
   <a class="marke" href="{root}index.html" aria-label="{e(kurs["titel"])} – Startseite"><span class="marke-wort">Informatik in Schule<span class="cursor" aria-hidden="true">_</span></span></a>
   <div class="kopf-rechts">
-    {schnellzugriff()}
+    {schnellzugriff(root)}
     <button class="knopf-rund" id="thema-knopf" title="Hell oder dunkel" aria-label="Hell oder dunkel umschalten">
       <span class="thema-dunkel">{SVG_MOND}</span><span class="thema-hell">{SVG_SONNE}</span>
     </button>
@@ -439,6 +442,8 @@ def startseite(kurs, bereiche):
 
 <h2>Mehr zum Ausprobieren</h2>
 <div class="karten">
+<a class="karte" href="labor/index.html"><span class="karte-nr">Sek I und Sek II</span><span class="karte-titel">Informatiklabor</span>
+<span class="karte-text">Automaten, Netzwerke, Python, Logikschaltungen und Datenbanken direkt im Browser, daneben Aufgaben oder eigene Notizen.</span></a>
 <a class="karte" href="werkzeuge.html"><span class="karte-nr">alle Themen</span><span class="karte-titel">Werkzeuge</span>
 <span class="karte-text">Selbst gebaute Simulationen und Labore: Zeiger-Werkstatt, Dijkstra-Simulator, Sortierlabor.</span></a>
 <a class="karte projekt-karte" href="projekte.html"><span class="karte-nr">Spiele</span><span class="karte-titel">Lernprojekte</span>
@@ -782,6 +787,9 @@ Einzelheiten: <a href="https://github.com/svo-rene/lk-informatik/blob/main/LIZEN
 Natter wird erst beim ersten Klick über jsDelivr geladen; dabei überträgt der Browser seine IP-Adresse an jsDelivr.</p>
 <h2>Weitere Bestandteile der Seite</h2>
 <p>Syntaxfärbung: <a href="https://prismjs.com">Prism</a> (Lea Verou, MIT-Lizenz). Schrift: IBM Plex Sans und IBM Plex Mono (IBM Corp., SIL Open Font License 1.1).</p>
+<p>Im <a href="labor/index.html">Informatiklabor</a> stecken Natter (Julian Dorn), <a href="https://sql.js.org/">sql.js</a>,
+<a href="https://codemirror.net/">CodeMirror</a> (Marijn Haverbeke u. a.) und <a href="https://github.com/markdown-it/markdown-it">markdown-it</a>, alle unter MIT-Lizenz.
+Sie liegen auf dieser Seite selbst, das Labor lädt nichts von anderen Servern. FLACI, Filius, Thonny, LogicSim und DB Browser for SQLite waren Vorbilder, ihr Code ist nicht enthalten.</p>
 <h2>Verlinkte Angebote</h2>
 <p>Links zu anderen Webseiten (z.&nbsp;B. Jupyter, FLACI, inf-schule) führen zu Angeboten Dritter. Für deren Inhalte sind die jeweiligen Anbieter verantwortlich.</p>
 """
@@ -873,6 +881,25 @@ jederzeit widersprechen (Art. 21 DSGVO).</strong></p>"""
 
 
 # ---------------------------------------------------------------------------
+def labor_kopieren():
+    """plattform/ nach _site/labor/ (ohne Tests); Rückweg zur Kursseite, Pflichtlinks und Hell/Dunkel-Wahl werden ergänzt."""
+    ziel = os.path.join(SITE, "labor")
+    shutil.copytree(PLATTFORM, ziel, ignore=shutil.ignore_patterns("test", "package.json", "README.md", "node_modules"))
+    seite = lies(os.path.join(ziel, "index.html"))
+    for alt, neu in (
+        ('<link rel="stylesheet" href="css/basis.css">',
+         '<script>try{var t=localStorage.getItem("thema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>\n'
+         '<link rel="stylesheet" href="css/basis.css">'),
+        ('<a href="#dokumente">Dokumente</a>', '<a href="#dokumente">Dokumente</a><a href="../index.html">Kursseite</a>'),
+        ('<footer class="fuss"></footer>',
+         '<footer class="fuss"><p><a href="../hinweise.html">Hinweise, Lizenzen und Bildnachweise</a> · '
+         '<a href="../impressum.html">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a></p></footer>')):
+        if seite.count(alt) != 1:
+            sys.exit(f"plattform/index.html: Stelle für die Einbindung nicht gefunden: {alt}")
+        seite = seite.replace(alt, neu)
+    schreibe(os.path.join(ziel, "index.html"), seite)
+
+
 def bauen():
     kurs, bereiche = laden()
     lehrplan_laden(bereiche)
@@ -883,6 +910,7 @@ def bauen():
         shutil.rmtree(SITE, onexc=schreibbar)
     os.makedirs(SITE)
     shutil.copytree(VORLAGE, os.path.join(SITE, "assets"))
+    labor_kopieren()
     schreibe(os.path.join(SITE, ".nojekyll"), "")
     # gh-pages wird per Force-Push ersetzt – ohne CNAME-Datei wäre die eigene Domain danach weg
     schreibe(os.path.join(SITE, "CNAME"), DOMAIN)  # nur der Name, ohne Zeilenumbruch (GitHub-Vorgabe)

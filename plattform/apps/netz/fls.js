@@ -1,0 +1,160 @@
+// Netzwerke aus Filius (.fls) übernehmen. Eine .fls-Datei ist ein ZIP-Archiv mit projekt/konfiguration.xml,
+// geschrieben von java.beans.XMLEncoder. Hier wird die XML-Beschreibung in einfache Objekte übersetzt.
+import { installiere, neueMac } from './modell.js';
+
+/** Eine Datei aus einem ZIP-Archiv lesen (ohne Zusatzbibliothek). */
+export async function ausZip(puffer, muster) {
+  const passt = muster instanceof RegExp ? (n) => muster.test(n) : muster;
+  const v = new DataView(puffer), n = puffer.byteLength;
+  let e = n - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('Das ist keine Filius-Datei (kein ZIP-Archiv).');
+  let p = v.getUint32(e + 16, true);
+  for (let i = v.getUint16(e + 10, true); i > 0; i--) {
+    const art = v.getUint16(p + 10, true), gross = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), ab = v.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(new Uint8Array(puffer, p + 46, nl));
+    if (passt(name.replaceAll('\\', '/'))) {
+      const s = ab + 30 + v.getUint16(ab + 26, true) + v.getUint16(ab + 28, true), roh = new Uint8Array(puffer, s, gross);
+      if (art === 0) return new TextDecoder().decode(roh);
+      return new Response(new Blob([roh]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    }
+    p += 46 + nl + xl + cl;
+  }
+  throw new Error('In der Datei fehlt projekt/konfiguration.xml.');
+}
+
+/** XMLEncoder-Text → Liste der obersten Objekte. Objekte: { $: Klasse, eigenschaft: wert, $liste, $map } */
+export function liesXmlEncoder(text) {
+  // kleiner XML-Leser, damit dasselbe Modul in Node getestet werden kann
+  const wurzel = { t: '', a: {}, k: [], s: '' }, stapel = [wurzel];
+  const klar = (s) => s.replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, x) => ({ lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" }[x] ?? (x[0] === '#' ? String.fromCodePoint(x[1] === 'x' ? parseInt(x.slice(2), 16) : +x.slice(1)) : m)));
+  for (const m of text.matchAll(/<\?[^>]*\?>|<!--[\s\S]*?-->|<(\/?)([\w.:-]+)((?:\s+[\w.:-]+="[^"]*")*)\s*(\/?)>|([^<]+)/g)) {
+    const o = stapel.at(-1);
+    if (m[5] !== undefined) o.s += klar(m[5]);
+    else if (m[1]) stapel.pop();
+    else if (m[2]) { const e = { t: m[2], a: Object.fromEntries([...m[3].matchAll(/([\w.:-]+)="([^"]*)"/g)].map((x) => [x[1], klar(x[2])])), k: [], s: '' }; o.k.push(e); if (!m[4]) stapel.push(e); }
+  }
+  const ids = new Map();
+  const merke = (e, o) => { if (e.a.id) ids.set(e.a.id, o); return o; };
+  const wert = (e) => {
+    switch (e.t) {
+      case 'string': return e.s;
+      case 'int': case 'long': case 'short': case 'byte': case 'double': case 'float': return +e.s;
+      case 'boolean': return e.s.trim() === 'true';
+      case 'char': return e.a.code ? String.fromCharCode(parseInt(e.a.code.slice(1), 16)) : e.s;
+      case 'null': return null;
+      case 'class': return e.s;
+      case 'array': { const o = merke(e, []); for (const k of e.k) { if (k.t === 'void' && k.a.index !== undefined) o[+k.a.index] = letzte(k); else o.push(wert(k)); } return o; }
+      case 'object': case 'void': {
+        if (e.a.idref) { const o = ids.get(e.a.idref) ?? {}; innen(e, o); return o; }
+        const o = merke(e, { $: e.a.class ?? '' });
+        innen(e, o);
+        return o;
+      }
+      default: return undefined;
+    }
+  };
+  const letzte = (e) => { let v; for (const k of e.k) v = wert(k); return v; };
+  const istAktion = (k) => k.t === 'void';
+  const innen = (e, o) => {
+    for (const k of e.k) {
+      if (!istAktion(k)) { (o.$arg ??= []).push(wert(k)); continue; }
+      const { property: p, method: m, index: i } = k.a, args = k.k.filter((x) => !istAktion(x)), taten = k.k.filter(istAktion);
+      if (p) {
+        if (args.length) o[p] = merke(k, wert(args.at(-1)));
+        else { o[p] ??= { $: '' }; merke(k, o[p]); innen(k, o[p]); }
+      } else if (i !== undefined) {
+        const l = (o.$liste ??= []);
+        if (args.length) l[+i] = wert(args[0]); else { l[+i] ??= { $: '' }; merke(k, l[+i]); innen(k, l[+i]); }
+      } else if (m === 'add') (o.$liste ??= []).push(wert(args.at(-1)));
+      else if (m === 'put') (o.$map ??= {})[wert(args[0])] = wert(args[1]);
+      else if (m === 'get') { const key = wert(args[0]), z = Array.isArray(o.$liste) && typeof key === 'number' ? (o.$liste[key] ??= { $: '' }) : ((o.$map ??= {})[key] ??= { $: String(key) }); merke(k, z); innen({ k: taten }, z); } else if (m === 'getField') { const s = taten.find((x) => x.a.method === 'set'); if (s) o[wert(args[0])] = wert(s.k.at(-1)); }
+    }
+  };
+  const java = wurzel.k.find((x) => x.t === 'java');
+  if (!java) throw new Error('Die Filius-Datei hat einen unbekannten Aufbau.');
+  return java.k.map(wert);
+}
+
+const APP = { 'lokal.Terminal': 'terminal', 'www.WebBrowser': 'browser', 'www.WebServer': 'webserver', 'dns.DNSServer': 'dns', 'email.EmailServer': 'mailserver', 'email.EmailAnwendung': 'mailprogramm', 'lokal.FileExplorer': 'dateien', 'firewall.Firewall': 'firewall', 'clientserver.ClientBaustein': 'client', 'clientserver.ServerBaustein': 'echo' };
+const liste = (x) => (Array.isArray(x) ? x : x?.$liste ?? []).filter((y) => y !== undefined);
+
+/** Dateibaum von Filius flach machen: { 'pfad/name': Inhalt } */
+function dateien(ds) {
+  const out = {}, da = new Set();
+  const geh = (knoten, pfad) => {
+    if (!knoten || typeof knoten !== 'object' || da.has(knoten)) return;
+    da.add(knoten);
+    const u = knoten.userObject ?? knoten.$arg?.[0];
+    if (u && typeof u === 'object' && u.name !== undefined) out[[...pfad, u.name].join('/')] = u;
+    const hier = typeof u === 'string' && u !== 'root' ? [...pfad, u] : pfad;
+    for (const k of [...liste(knoten), ...(Array.isArray(knoten.children) ? knoten.children : liste(knoten.children))]) geh(k, hier);
+  };
+  const w = ds?.arbeitsVerzeichnis;
+  let oben = w;
+  while (oben?.parent && !da.has(oben.parent)) oben = oben.parent;
+  geh(oben, []);
+  geh(ds?.root, []);
+  return out;
+}
+
+/** XML-Text → Plan. hinweise: was nicht übernommen werden konnte. */
+export function ausFilius(xml) {
+  const [, knoten, kabel] = (() => { const o = liesXmlEncoder(xml), l = o.filter((x) => x && typeof x === 'object'); return [o[0], l[0], l[1]]; })();
+  const plan = { knoten: [], kabel: [] }, warn = new Set(), port = new Map(), ART = { Rechner: 'rechner', Notebook: 'notebook', Switch: 'switch', Vermittlungsrechner: 'router' };
+  liste(knoten).forEach((item, nr) => {
+    const kn = item.knoten, art = ART[kn?.$.split('.').pop()];
+    if (!art) { warn.add(`„${item.imageLabel?.typ ?? kn?.$.split('.').pop()}“ gibt es hier noch nicht.`); return; }
+    const b = item.imageLabel?.bounds ?? {}, sys = kn.systemSoftware ?? {};
+    const k = { id: 'g' + nr, art, name: kn.name || item.imageLabel?.text || art, x: Math.round((b.x ?? 0) + (b.width ?? 60) / 2), y: Math.round((b.y ?? 0) + 35) };
+    if (art === 'switch') {
+      const p = liste(kn.anschluesse);
+      p.forEach((x, i) => port.set(x, [k.id, i]));
+      k.ports = Math.max(8, p.length);
+    } else {
+      const nics = liste(kn.netzwerkInterfaces);
+      k.nics = nics.map((n) => ({ ip: n.ip ?? '192.168.0.10', maske: n.subnetzMaske ?? n.subnetzmaske ?? '255.255.255.0', mac: n.mac ?? neueMac() }));
+      nics.forEach((n, i) => { if (n.port) port.set(n.port, [k.id, i]); });
+      k.gateway = sys.standardGateway ?? nics[0]?.gateway ?? '';
+      if (k.gateway === '0.0.0.0') k.gateway = '';
+      if (art === 'router') {
+        k.auto = !!(sys.ripEnabled ?? sys.rip ?? kn.ripEnabled);
+        const t = sys.weiterleitungstabelle?.manuelleTabelle ?? sys.weiterleitungstabelle?.manuelleEintraege;
+        k.routen = liste(t).map((r) => (Array.isArray(r) ? r : liste(r))).filter((r) => r.length >= 3).map((r) => ({ ziel: r[0], maske: r[1], gateway: r[2] }));
+      } else {
+        k.dns = nics[0]?.dns ?? '';
+        k.dhcp = !!sys.DHCPKonfiguration;
+        k.apps = {}; k.dateien = {};
+        const s = sys.DHCPServer;
+        if (s?.aktiv) k.dhcpServer = { aktiv: true, von: s.untergrenze ?? '192.168.0.100', bis: s.obergrenze ?? '192.168.0.200', gateway: s.ownSettings ? s.gatewayip ?? '' : k.gateway, dns: s.ownSettings ? s.dnsserverip ?? '' : k.dns, fest: [] };
+        const d = dateien(sys.dateisystem);
+        const apps = sys.installierteAnwendungen?.$map ?? {};
+        for (const [voll, a] of Object.entries(apps)) {
+          const name = APP[voll.replace('filius.software.', '')];
+          if (!name) { warn.add(`Die Anwendung „${voll.split('.').pop()}“ gibt es hier noch nicht.`); continue; }
+          installiere(k, name);
+          if (k.apps[name].aktiv !== undefined) k.apps[name].aktiv = !!a?.aktiv;
+          if (name === 'mailserver') { k.mail.domain = a?.mailDomain ?? 'filius.de'; k.mail.konten = liste(a?.listeBenutzerkonten).map((x) => ({ name: x.benutzername ?? '', passwort: x.passwort ?? '' })); }
+        }
+        const konto = [...liste(sys.installierteAnwendungen?.$map?.['filius.software.email.EmailAnwendung']?.kontoListe), ...Object.values(sys.installierteAnwendungen?.$map?.['filius.software.email.EmailAnwendung']?.kontoListe?.$map ?? {})][0];
+        if (konto && k.konto) Object.assign(k.konto, { adresse: konto.emailAdresse ?? '', smtp: konto.smtpserver ?? '', pop3: konto.pop3server ?? '', benutzer: konto.benutzername ?? '', passwort: konto.passwort ?? '' });
+        const web = {};
+        for (const [p, f] of Object.entries(d)) {
+          if (f.dateiInhalt === undefined || f.dateiInhalt === null || /konten\.txt$/.test(p) || (p.startsWith('dns/') && !p.endsWith('hosts'))) continue;
+          if (p.endsWith('hosts')) {
+            const e = f.dateiInhalt.split('\n').map((z) => z.trim().split(/\s+/)).filter((z) => z.length >= 4).map(([n, typ, , wert]) => ({ name: n.replace(/\.$/, ''), typ, wert: wert.replace(/\.$/, '') }));
+            if (k.apps.dns) k.eintraege = e.filter((x) => ['A', 'MX', 'NS'].includes(x.typ));
+          } else if (/\.(jpe?g|png|gif|bmp)$/i.test(p)) { if (!/splashscreen/.test(p)) warn.add('Bilder auf den simulierten Rechnern werden nicht übernommen.'); } else web[p.replace(/^.*(webserver|www)\//, '')] = f.dateiInhalt;
+        }
+        Object.assign(k.dateien, web);
+      }
+    }
+    plan.knoten.push(k);
+  });
+  if (/property="activated">\s*<boolean>true/.test(xml)) warn.add('Firewall-Regeln werden nicht übernommen, bitte neu anlegen.');
+  for (const item of liste(kabel)) {
+    const p = liste(item.dasKabel?.anschluesse).map((x) => port.get(x));
+    if (p.length === 2 && p[0] && p[1]) plan.kabel.push({ a: p[0], b: p[1] }); else warn.add('Ein Kabel konnte nicht zugeordnet werden.');
+  }
+  return { plan, hinweise: [...warn] };
+}
