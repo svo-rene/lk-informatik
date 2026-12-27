@@ -159,7 +159,7 @@ export function macheDoku(el, dok, modus, ctx) {
         } catch (e) { aus.replaceChildren(h('li', { class: 'schlecht' }, 'Prüfen ging nicht: ' + e.message)); }
         kn.disabled = false;
       }, { klasse: 'haupt' });
-      const info = h('span', {}, spec.titel ?? `prüft, was gerade in „${APPS[app].titel}“ steht`);
+      const info = h('span', {}, (app !== 'web' && spec.titel) || `prüft, was gerade in „${APPS[app].titel}“ steht`);
       return h('div', { class: 'pruefung', 'data-app': app }, h('div', {}, kn, info), aus);
     } /*]*/
     if (art === 'pruefen') return h('span', { hidden: true });

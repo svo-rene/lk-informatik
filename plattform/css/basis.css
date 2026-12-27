@@ -120,7 +120,7 @@ body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 128px; }
 .band-kopf h2 { font-size: 32px; letter-spacing: -.015em; }
 .band-kopf > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .aufgaben { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 32px; }
-.aufgabe { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 14px; align-items: center; padding: 13px 0; border-top: 1px solid var(--linie); text-decoration: none; }
+.aufgabe { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 14px; align-items: center; align-content: start; padding: 13px 0; border-top: 1px solid var(--linie); text-decoration: none; }
 .aufgabe i { width: 44px; height: 44px; border-radius: 8px; background: var(--a); color: var(--a-ink); display: grid; place-items: center; }
 .aufgabe i svg { width: 30px; height: 30px; }
 .aufgabe b { font-size: 17px; line-height: 1.25; }
@@ -137,7 +137,7 @@ body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 128px; }
 #kacheln.viele { grid-template-columns: repeat(3, minmax(0, 1fr)); } .viele .kachel.kachel { grid-column: auto; grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); min-height: 0; } .viele .kachel.kachel div { padding: clamp(20px, 2vw, 30px) clamp(18px, 2.2vw, 34px) 0; justify-content: start; } .viele .kachel p { max-width: 38ch; min-height: 4.26em; margin-top: 7px; } .viele .kachel h2 { font-size: clamp(27px, 2.5vw, 40px); } .viele .kachel.kachel svg.szene { position: relative; width: 100%; height: clamp(190px, 17.5vw, 290px); } .viele .kachel.kachel:last-child:nth-child(3n + 1) { grid-column: 1 / -1; } .viele .kachel.kachel:last-child:nth-child(3n + 2) { grid-column: span 2; }
 @media (max-width: 1100px) { .kachel:last-child:nth-child(odd) { grid-template-columns: 1fr; } .kachel:last-child:nth-child(odd) svg.szene { width: 100%; } .kachel { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); min-height: 370px; } .kachel div { padding: 24px 20px 0; } .kachel svg.szene { position: relative; width: 100%; height: 230px; } }
 @media (max-width: 900px) { #kacheln.viele { grid-template-columns: repeat(2, minmax(0, 1fr)); } .viele .kachel.kachel:last-child:nth-child(n) { grid-column: auto; } .viele .kachel.kachel:last-child:nth-child(odd) { grid-column: 1 / -1; } }
-@media (max-width: 560px) { #kacheln, #kacheln.viele { grid-template-columns: 1fr; } .viele .kachel p { min-height: 0; } .kachel { min-height: 0; } .kachel svg.szene { height: 200px; } .kopf nav a { padding: 10px 6px; } }
+@media (max-width: 560px) { #kacheln { grid-template-columns: 1fr; } .viele .kachel p { min-height: 0; } .kachel { min-height: 0; } .kachel svg.szene { height: 200px; } .kopf nav a { padding: 10px 6px; } .viele .kachel p { display: none; } .viele .kachel.kachel div { padding: 16px 14px 0; } .viele .kachel h2 { font-size: clamp(19px, 5.6vw, 27px); hyphens: auto; } .viele .kachel.kachel svg.szene { height: 34vw; } }
 
 /* ---------- Arbeitsfläche ---------- */
 #arbeit { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
