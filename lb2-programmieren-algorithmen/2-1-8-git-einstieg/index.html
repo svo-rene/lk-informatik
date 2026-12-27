@@ -242,8 +242,8 @@
 <li><a href="../../lb9-datenmanagement/1-7-db-browser/index.html"><span class="t-nr">1.7</span> DB Browser (SQLite)</a></li>
 <li><a href="../../lb9-datenmanagement/1-8-crud/index.html"><span class="t-nr">1.8</span> CRUD: Create, (Read), Update und Delete in SQL</a></li>
 <li><a href="../../lb9-datenmanagement/1-10-erm/index.html"><span class="t-nr">1.10</span> Das Entity-Relationship-Modell</a></li>
-<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
 <li><a href="../../lb9-datenmanagement/1-11-relationenmodell/index.html"><span class="t-nr">1.11</span> Vom ER-Modell zum Relationenmodell und Relationenschemata</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
 <li><a href="../../lb9-datenmanagement/1-13-normalisierung/index.html"><span class="t-nr">1.13</span> Normalisierung und Anomalien</a></li>
 <li><a href="../../lb9-datenmanagement/1-14-erste-normalform/index.html"><span class="t-nr">1.14</span> Erste Normalform</a></li>
 <li><a href="../../lb9-datenmanagement/1-15-zweite-normalform/index.html"><span class="t-nr">1.15</span> Zweite Normalform</a></li>
@@ -824,7 +824,7 @@ Alle Programme laufen in Thonny oder im JupyterLite der Schule.</code></pre>
             <tbody>
                 <tr><td>„Dateien nach … hochladen“ (Vorschlag übernommen)</td><td>„Bubblesort V1: ohne Optimierung, n=1000: 0,09 s, n=2000: 0,36 s“</td></tr>
                 <tr><td>„README.md aktualisiert“ (Vorschlag übernommen)</td><td>„README: Inhaltsverzeichnis ergänzt“</td></tr>
-                <tr><td>„neue Version“</td><td>„Bubblesort V2: vorzeitiger Abbruch + kürzere innere Schleife, n=1000: 0,06 s, n=2000: 0,24 s“</td></tr>
+                <tr><td>„neue Version“</td><td>„Bubblesort V2: vorzeitiger Abbruch, n=2000: 0,24 s statt 0,36 s“</td></tr>
             </tbody>
         </table>
 
@@ -934,7 +934,7 @@ for n in [2000, 4000]:
     ms = round((time.perf_counter() - start) * 1000)
     assert daten == sorted(daten)    # Kontrolle: wirklich sortiert?
     print("n =", n, "->", ms, "ms")</code></pre>
-                    Ausgabe (Beispielwerte): <code>n = 2000: 180 ms</code> und <code>n = 4000: 712 ms</code>. Jonas lädt die Datei über „Datei hochladen“ hoch. Commit-Nachricht: „V1 Bubblesort: 180 ms / 712 ms (n = 2000/4000)“. <em>Warum <code>random.seed(1)</code> und <code>assert</code>?</em> Mit festem Startwert erzeugt jede Version dieselben Zufallslisten, die Messungen sind also vergleichbar. Das <code>assert</code> bricht mit <code>AssertionError</code> ab, falls eine „Optimierung“ falsch sortiert. Eine schnelle, aber falsche Version darf nicht als Erfolg in der Historie landen.</li>
+                    Ausgabe (Beispielwerte): <code>n = 2000 -&gt; 180 ms</code> und <code>n = 4000 -&gt; 712 ms</code>. Jonas lädt die Datei über „Datei hochladen“ hoch. Commit-Nachricht: „V1 Bubblesort: 180 ms / 712 ms (n = 2000/4000)“. <em>Warum <code>random.seed(1)</code> und <code>assert</code>?</em> Mit festem Startwert erzeugt jede Version dieselben Zufallslisten, die Messungen sind also vergleichbar. Das <code>assert</code> bricht mit <code>AssertionError</code> ab, falls eine „Optimierung“ falsch sortiert. Eine schnelle, aber falsche Version darf nicht als Erfolg in der Historie landen.</li>
                 <li><strong>Version 2: vorzeitiger Abbruch (siehe 2.2.2).</strong> Jonas ändert den Code in Thonny, misst und lädt die Datei mit <em>demselben Namen</em> neu hoch. In der Commit-Ansicht zeigt der Diff genau die Änderung (in Forgejo farbig mit zwei Spalten Zeilennummern wie in Bild 19; hier in Textform):
                     <pre class="darstellung"><code>@@ -2,14 +2,18 @@
  import time
@@ -992,12 +992,12 @@ for n in [2000, 4000]:
 def sortiere(liste):
     """Version 4: Mergesort."""
     liste[:] = mergesort(liste)</code></pre>
-                    Messung: 6,0 ms / 13,1 ms. Commit: „V4 Mergesort: 6,0 ms / 13,1 ms (n = 2000/4000)“. Mergesort lernst du erst in 2.2.9 kennen; diesen Commit kannst du später ergänzen.</li>
+                    Messung: 6 ms / 13 ms. Commit: „V4 Mergesort: 6 ms / 13 ms (n = 2000/4000)“. Mergesort lernst du erst in 2.2.9 kennen; diesen Commit kannst du später ergänzen.</li>
                 <li><strong>Historie auswerten.</strong> Jonas öffnet die Commit-Liste (Klick auf „… Commits“), überträgt sie (neuester oben) in eine Tabelle und berechnet den Faktor t(2n) / t(n):
                     <table>
                         <thead><tr><th>Commit (Beispiel)</th><th>Algorithmus</th><th>n = 2000</th><th>n = 4000</th><th>Faktor</th><th>passt zu</th></tr></thead>
                         <tbody>
-                            <tr><td><code>e8d31b4</code> V4</td><td>Mergesort</td><td>6,0 ms</td><td>13,1 ms</td><td>≈ 2,2</td><td>O(n log n)</td></tr>
+                            <tr><td><code>e8d31b4</code> V4</td><td>Mergesort</td><td>6 ms</td><td>13 ms</td><td>≈ 2,2</td><td>O(n log n)</td></tr>
                             <tr><td><code>71ac0f9</code> V3</td><td>Insertionsort</td><td>81 ms</td><td>330 ms</td><td>≈ 4,1</td><td>O(n²)</td></tr>
                             <tr><td><code>5b90e2a</code> V2</td><td>Bubblesort mit Abbruch</td><td>172 ms</td><td>688 ms</td><td>≈ 4,0</td><td>O(n²)</td></tr>
                             <tr><td><code>a07c6d3</code> V1</td><td>Bubblesort</td><td>180 ms</td><td>712 ms</td><td>≈ 4,0</td><td>O(n²)</td></tr>
@@ -1006,8 +1006,8 @@ def sortiere(liste):
                     <em>Warum ist der Faktor bei Mergesort etwas größer als 2?</em> Bei n log n gilt t(2n) / t(n) = 2 · log₂(4000) / log₂(2000) ≈ 2 · 11,97 / 10,97 ≈ 2,18.</li>
                 <li><strong>Falle erkennen.</strong> Version 2 bringt bei Zufallsdaten fast nichts (172 statt 180 ms): Der Abbruch greift erst, wenn ein Durchlauf ohne Tausch bleibt, und das passiert bei zufälligen Listen erst ganz am Ende. Auf fast sortierten Listen wäre Version 2 dagegen viel schneller (bester Fall O(n), siehe 2.2.2). Die Historie zeigt das ehrlich: Nicht jede „Optimierung“ lohnt sich für jede Art von Daten. Darum gehört in die Commit-Nachricht bzw. README, mit welchen Daten gemessen wurde – etwa in das Feld „Eine ausführlichere (optionale) Beschreibung hinzufügen …“.</li>
             </ol>
-            <p><strong>Ergebnis:</strong> Die Historie dokumentiert das Experiment vollständig: Jeder Commit enthält den lauffähigen Code einer Version, die Nachricht ihr Messergebnis. Insertionsort ist etwa doppelt so schnell wie Bubblesort, bleibt aber in O(n²). Erst Mergesort wechselt die Komplexitätsklasse und ist bei n = 4000 rund 50-mal schneller als Bubblesort (712 / 13,1 ≈ 54).</p>
-            <p><strong>Kontrolle:</strong> Bei O(n²) erwartet man bei Verdopplung von n den Faktor 2² = 4, gemessen 4,0 bis 4,1. Bei O(n log n) erwartet man etwa 2,18, gemessen 13,1 / 6,0 ≈ 2,18.</p>
+            <p><strong>Ergebnis:</strong> Die Historie dokumentiert das Experiment vollständig: Jeder Commit enthält den lauffähigen Code einer Version, die Nachricht ihr Messergebnis. Insertionsort ist etwa doppelt so schnell wie Bubblesort, bleibt aber in O(n²). Erst Mergesort wechselt die Komplexitätsklasse und ist bei n = 4000 rund 50-mal schneller als Bubblesort (712 / 13 ≈ 55).</p>
+            <p><strong>Kontrolle:</strong> Bei O(n²) erwartet man bei Verdopplung von n den Faktor 2² = 4, gemessen 4,0 bis 4,1. Bei O(n log n) erwartet man etwa 2,18, gemessen 13 / 6 ≈ 2,2.</p>
             <table>
                 <thead><tr><th>Eingabe <code>daten</code></th><th>erwartetes Ergebnis nach <code>sortiere(daten)</code> (alle Versionen)</th><th>Bemerkung</th></tr></thead>
                 <tbody>

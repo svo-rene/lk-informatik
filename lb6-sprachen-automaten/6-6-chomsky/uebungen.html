@@ -242,8 +242,8 @@
 <li><a href="../../lb9-datenmanagement/1-7-db-browser/index.html"><span class="t-nr">1.7</span> DB Browser (SQLite)</a></li>
 <li><a href="../../lb9-datenmanagement/1-8-crud/index.html"><span class="t-nr">1.8</span> CRUD: Create, (Read), Update und Delete in SQL</a></li>
 <li><a href="../../lb9-datenmanagement/1-10-erm/index.html"><span class="t-nr">1.10</span> Das Entity-Relationship-Modell</a></li>
-<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
 <li><a href="../../lb9-datenmanagement/1-11-relationenmodell/index.html"><span class="t-nr">1.11</span> Vom ER-Modell zum Relationenmodell und Relationenschemata</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
 <li><a href="../../lb9-datenmanagement/1-13-normalisierung/index.html"><span class="t-nr">1.13</span> Normalisierung und Anomalien</a></li>
 <li><a href="../../lb9-datenmanagement/1-14-erste-normalform/index.html"><span class="t-nr">1.14</span> Erste Normalform</a></li>
 <li><a href="../../lb9-datenmanagement/1-15-zweite-normalform/index.html"><span class="t-nr">1.15</span> Zweite Normalform</a></li>
@@ -382,10 +382,10 @@
   // Aufgaben in drei Niveaus (leicht → schwer)
   const QUESTIONS = [
     { id:"A", lvl:"leicht",
-      grammar:["S → aS | bS | ε"],
+      grammar:["S → aS | bS | a | b"],
       correct:"3",
-      why:{ ok:"Rechtslineare Regeln (A → aB bzw. A → ε) ⇒ regulär (Typ 3). Hinweis: Hier wird die in 6.6 beschriebene ε-Variante verwendet.",
-            hint:"Regeln der Form A → aB, A → a (bzw. A → ε) sind das Kennzeichen von Typ 3." }
+      why:{ ok:"Rechtslineare Regeln (A → aB bzw. A → a) ⇒ regulär (Typ 3).",
+            hint:"Regeln der Form A → aB und A → a sind das Kennzeichen von Typ 3." }
     },
     { id:"B", lvl:"leicht",
       grammar:["S → aSb | ab"],
@@ -436,9 +436,9 @@
             hint:"Ein Nichtterminal links, S rechts in der Mitte ⇒ Typ 2." }
     },
     { id:"J", lvl:"leicht",
-      grammar:["S → Sa | Sb | ε"],
+      grammar:["S → Sa | Sb | a | b"],
       correct:"3",
-      why:{ ok:"Linkslineare Regeln (A → Ba bzw. A → ε) ⇒ regulär (Typ 3).",
+      why:{ ok:"Linkslineare Regeln (A → Ba bzw. A → a) ⇒ regulär (Typ 3).",
             hint:"Auch linkslineare Grammatiken sind regulär." }
     }
   ];

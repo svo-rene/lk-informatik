@@ -242,8 +242,8 @@
 <li><a href="../../lb9-datenmanagement/1-7-db-browser/index.html"><span class="t-nr">1.7</span> DB Browser (SQLite)</a></li>
 <li><a href="../../lb9-datenmanagement/1-8-crud/index.html"><span class="t-nr">1.8</span> CRUD: Create, (Read), Update und Delete in SQL</a></li>
 <li><a href="../../lb9-datenmanagement/1-10-erm/index.html"><span class="t-nr">1.10</span> Das Entity-Relationship-Modell</a></li>
-<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
 <li><a href="../../lb9-datenmanagement/1-11-relationenmodell/index.html"><span class="t-nr">1.11</span> Vom ER-Modell zum Relationenmodell und Relationenschemata</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
 <li><a href="../../lb9-datenmanagement/1-13-normalisierung/index.html"><span class="t-nr">1.13</span> Normalisierung und Anomalien</a></li>
 <li><a href="../../lb9-datenmanagement/1-14-erste-normalform/index.html"><span class="t-nr">1.14</span> Erste Normalform</a></li>
 <li><a href="../../lb9-datenmanagement/1-15-zweite-normalform/index.html"><span class="t-nr">1.15</span> Zweite Normalform</a></li>
@@ -414,7 +414,7 @@ print(a.inhaber.name)            # Lea</code></pre>
 <div class="hinweis">
     <details>
         <summary>Hinweis: Wozu <code>from __future__ import annotations</code>?</summary>
-        <p>In <code>Person</code> steht als Typ schon <code>Personalausweis</code>, obwohl diese Klasse erst weiter unten definiert wird. Viele Typangaben wertet Python sofort aus; ein noch unbekannter Name führt dann zu einem <code>NameError</code> (in der Kommandozeile z.&nbsp;B. bei <code>x: Spaeter = 5</code>). Die Zeile <code>from __future__ import annotations</code> ganz oben in der Datei sorgt dafür, dass Typangaben erst später ausgewertet werden. So können sich zwei Klassen in ihren Typangaben gegenseitig nennen.</p>
+        <p>In <code>Person</code> steht als Typ schon <code>Personalausweis</code>, obwohl diese Klasse erst weiter unten definiert wird. Bis Python 3.13 werden viele Typangaben sofort ausgewertet; ein noch unbekannter Name führt dann zu einem <code>NameError</code> (in der Kommandozeile z.&nbsp;B. bei <code>x: Spaeter = 5</code>). Die Zeile <code>from __future__ import annotations</code> ganz oben in der Datei sorgt dafür, dass Typangaben erst später ausgewertet werden. (Ab Python 3.14 ist das auch ohne diese Zeile so; sie schadet dort nicht.) So können sich zwei Klassen in ihren Typangaben gegenseitig nennen.</p>
     </details>
 </div>
 

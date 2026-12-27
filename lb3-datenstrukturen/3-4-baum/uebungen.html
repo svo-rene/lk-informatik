@@ -242,8 +242,8 @@
 <li><a href="../../lb9-datenmanagement/1-7-db-browser/index.html"><span class="t-nr">1.7</span> DB Browser (SQLite)</a></li>
 <li><a href="../../lb9-datenmanagement/1-8-crud/index.html"><span class="t-nr">1.8</span> CRUD: Create, (Read), Update und Delete in SQL</a></li>
 <li><a href="../../lb9-datenmanagement/1-10-erm/index.html"><span class="t-nr">1.10</span> Das Entity-Relationship-Modell</a></li>
-<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
 <li><a href="../../lb9-datenmanagement/1-11-relationenmodell/index.html"><span class="t-nr">1.11</span> Vom ER-Modell zum Relationenmodell und Relationenschemata</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
 <li><a href="../../lb9-datenmanagement/1-13-normalisierung/index.html"><span class="t-nr">1.13</span> Normalisierung und Anomalien</a></li>
 <li><a href="../../lb9-datenmanagement/1-14-erste-normalform/index.html"><span class="t-nr">1.14</span> Erste Normalform</a></li>
 <li><a href="../../lb9-datenmanagement/1-15-zweite-normalform/index.html"><span class="t-nr">1.15</span> Zweite Normalform</a></li>
@@ -393,7 +393,7 @@ print(raetsel(a))</code></pre>
                 <ol><li>Wie viele Aufrufe von <code>raetsel</code> gibt es insgesamt?</li><li>Wie viele Aufrufe sind höchstens gleichzeitig offen? Bei welchen Knoten ist das der Fall?</li><li>Welchen Wert hat <code>ergebnis</code> im Aufruf für B, kurz bevor er zurückkehrt?</li></ol>
                 <details class="loesung-details"><summary>Lösung zeigen</summary><p>1. Sechs Aufrufe – einer je Knoten. 2. Höchstens drei, z. B. <code>raetsel(A)</code> → <code>raetsel(B)</code> → <code>raetsel(D)</code>; in Thonny siehst du dann drei Aufruf-Fenster übereinander. 3. <code>"DE"</code>.</p></details>
                 <p><strong>4 Abwandeln:</strong></p>
-                <ol type="a"><li>Ändere die Funktion so, dass sie alle Knoten in Pre-Order-Reihenfolge aneinanderhängt, also <code>"ABDECF"</code> liefert.</li><li>Ändere sie so, dass die Blätter mit Komma getrennt erscheinen: <code>"D, E, F"</code>. Tipp: Lass die Funktion eine Liste zurückgeben und verbinde erst am Ende.</li></ol>
+                <ol type="a"><li>Ändere die Funktion so, dass sie alle Knoten aneinanderhängt, jeden Knoten vor seinen Kindern, also <code>"ABDECF"</code> liefert (diese Reihenfolge heißt Pre-Order, siehe Seite 3.6).</li><li>Ändere sie so, dass die Blätter mit Komma getrennt erscheinen: <code>"D, E, F"</code>. Tipp: Lass die Funktion eine Liste zurückgeben und verbinde erst am Ende.</li></ol>
                 <p><strong>5 Fehler finden:</strong> Die Funktion soll die Blätter zählen, liefert aber 1. Setze einen Haltepunkt in die Zeile <code>anzahl = anzahl_blaetter(kind)</code> und beobachte <code>anzahl</code> im Aufruf für A. Finde und korrigiere den Fehler.</p>
                 <pre><code class="language-python">def anzahl_blaetter(knoten):
     anzahl = 0

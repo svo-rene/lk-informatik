@@ -20,7 +20,7 @@ class Tree():
 
     def add_child(self, data):
         if self.root == None:
-            print("Es kann kann Kind-Knoten eingefügt werden, weil es keinen Wurzel-Knoten gibt.")
+            print("Es kann kein Kind-Knoten eingefügt werden, weil es keinen Wurzel-Knoten gibt.")
             return
         else:
             self.root.children.append(TreeNode(data))

@@ -242,8 +242,8 @@
 <li><a href="../../lb9-datenmanagement/1-7-db-browser/index.html"><span class="t-nr">1.7</span> DB Browser (SQLite)</a></li>
 <li><a href="../../lb9-datenmanagement/1-8-crud/index.html"><span class="t-nr">1.8</span> CRUD: Create, (Read), Update und Delete in SQL</a></li>
 <li><a href="../../lb9-datenmanagement/1-10-erm/index.html"><span class="t-nr">1.10</span> Das Entity-Relationship-Modell</a></li>
-<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
 <li><a href="../../lb9-datenmanagement/1-11-relationenmodell/index.html"><span class="t-nr">1.11</span> Vom ER-Modell zum Relationenmodell und Relationenschemata</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
 <li><a href="../../lb9-datenmanagement/1-13-normalisierung/index.html"><span class="t-nr">1.13</span> Normalisierung und Anomalien</a></li>
 <li><a href="../../lb9-datenmanagement/1-14-erste-normalform/index.html"><span class="t-nr">1.14</span> Erste Normalform</a></li>
 <li><a href="../../lb9-datenmanagement/1-15-zweite-normalform/index.html"><span class="t-nr">1.15</span> Zweite Normalform</a></li>
@@ -374,7 +374,9 @@
 
 <div class="beispiel klappbar">
             <details>
-                <summary>Beispiel: S → aS | a<br>Diese Grammatik erzeugt die Sprache {a<sup>n</sup> | n ≥ 1}.<br>Anwendung: einfache Formatprüfungen, z.&nbsp;B. Postleitzahlen oder E-Mail-Format</summary>
+                <summary>Beispiel: S → aS | a</summary>
+<p>Diese Grammatik erzeugt die Sprache {a<sup>n</sup> | n ≥ 1}.</p>
+<p>Anwendung: einfache Formatprüfungen, z.&nbsp;B. Postleitzahlen oder E-Mail-Format</p>
             </details>
         </div>
 
@@ -384,7 +386,9 @@
 
 <div class="beispiel klappbar">
             <details>
-                <summary>Beispiel: S → aSb | ab<br>Diese Grammatik erzeugt die Sprache {a<sup>n</sup>b<sup>n</sup> | n ≥ 1}.<br>Anwendung: Compiler, verschachtelte Ausdrücke (Klammern, <code>if</code> in <code>if</code>)</summary>
+                <summary>Beispiel: S → aSb | ab</summary>
+<p>Diese Grammatik erzeugt die Sprache {a<sup>n</sup>b<sup>n</sup> | n ≥ 1}.</p>
+<p>Anwendung: Compiler, verschachtelte Ausdrücke (Klammern, <code>if</code> in <code>if</code>)</p>
             </details>
         </div>
 
@@ -405,7 +409,7 @@ cC → cc</pre>
 <p><code>S ⇒ aSBC ⇒ aaBCBC ⇒ aaBBCC ⇒ aabBCC ⇒ aabbCC ⇒ aabbcC ⇒ aabbcc</code><br>
 (Regeln der Reihe nach: S → aSBC, S → aBC, CB → BC, aB → ab, bB → bb, bC → bc, cC → cc)</p>
 <p>Idee: Zuerst werden gleich viele a, B und C erzeugt, dann sortiert CB → BC alle B vor die C, anschließend werden B und C von links nach rechts in Terminale umgewandelt.<br>
-Die Regel CB → BC ist monoton, hat aber nicht die Form αAβ → αγβ. Man kann sie durch CB → XB, XB → XC, XC → BC mit einem neuen Nichtterminal X ersetzen.<br>
+Die Regel CB → BC ist monoton, hat aber nicht die Form αAβ → αγβ. Man kann sie durch CB → XB, XB → XY, XY → BY, BY → BC mit zwei neuen Nichtterminalen X und Y ersetzen.<br>
 Anwendung: v.&nbsp;a. theoretisch, z.&nbsp;B. wenn drei Teile eines Wortes gleich lang sein müssen.</p>
             </details>
         </div>
@@ -460,6 +464,8 @@ Anwendung: v.&nbsp;a. theoretisch, z.&nbsp;B. wenn drei Teile eines Wortes gleic
 <p><strong>Kontrolle:</strong> <code>aab</code> in G: S ⇒ aA ⇒ aBb ⇒ aab; in der neuen Grammatik: S ⇒ aA ⇒ aaA ⇒ aab. <code>b</code> ist in keiner der beiden Grammatiken ableitbar, denn jedes nichtleere Wort beginnt mit S → aA.</p>
             </details>
         </div>
+
+<p>Bei dieser Übung sind alle Typen gesucht, deren Bedingungen die Grammatik erfüllt, nicht nur der speziellste.</p>
 
 <p><iframe width="960" height="380" style="display: block; margin: 0 auto 0.5em auto;" src="../material/h5p/grammatik_klassen.html" frameborder="0" allowfullscreen="allowfullscreen"> </iframe></p>
 

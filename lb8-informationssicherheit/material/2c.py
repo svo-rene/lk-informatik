@@ -19,8 +19,8 @@ def verschluesseln(satz, abstand):
     
     # Iteriere über jeden Buchstaben im Satz
     for buchstabe in satz:
-        # Verschiebe nur Buchstaben und lasse andere Zeichen unverändert
-        if buchstabe.isalpha():
+        # Verschiebe nur die Buchstaben a bis z, alle anderen Zeichen (auch ä, ö, ü, ß) bleiben unverändert
+        if 'a' <= buchstabe.lower() <= 'z':
             verschluesselter_satz += verschiebe(buchstabe, abstand)
         else:
             verschluesselter_satz += buchstabe

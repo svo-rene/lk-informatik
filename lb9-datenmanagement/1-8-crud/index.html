@@ -242,8 +242,8 @@
 <li><a href="../../lb9-datenmanagement/1-7-db-browser/index.html"><span class="t-nr">1.7</span> DB Browser (SQLite)</a></li>
 <li><a class="aktiv" aria-current="page" href="../../lb9-datenmanagement/1-8-crud/index.html"><span class="t-nr">1.8</span> CRUD: Create, (Read), Update und Delete in SQL</a></li>
 <li><a href="../../lb9-datenmanagement/1-10-erm/index.html"><span class="t-nr">1.10</span> Das Entity-Relationship-Modell</a></li>
-<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
 <li><a href="../../lb9-datenmanagement/1-11-relationenmodell/index.html"><span class="t-nr">1.11</span> Vom ER-Modell zum Relationenmodell und Relationenschemata</a></li>
+<li><a href="../../lb9-datenmanagement/1-11-1-11-1-db-browser-eigene-tabellen/index.html"><span class="t-nr">1.11.1</span> Eigene Datenbank in DB Browser anlegen</a></li>
 <li><a href="../../lb9-datenmanagement/1-13-normalisierung/index.html"><span class="t-nr">1.13</span> Normalisierung und Anomalien</a></li>
 <li><a href="../../lb9-datenmanagement/1-14-erste-normalform/index.html"><span class="t-nr">1.14</span> Erste Normalform</a></li>
 <li><a href="../../lb9-datenmanagement/1-15-zweite-normalform/index.html"><span class="t-nr">1.15</span> Zweite Normalform</a></li>
@@ -483,15 +483,13 @@ WHERE Schueler.s_id IS NULL;</code></pre>
             </ol>
             <p><strong>Ergebnis:</strong> Tim Weber und seine beiden Noten sind entfernt; alle übrigen Noten haben weiterhin
                einen gültigen Schüler.</p>
-            <p><strong>Falle:</strong> Vertauscht man die Schritte 2 und 3, meldet SQLite trotzdem „Ausführung erfolgreich“.
-               SQLite prüft Fremdschlüssel nämlich nur, wenn sie vorher mit <code>PRAGMA foreign_keys = ON;</code>
-               eingeschaltet wurden. Ohne diese Einstellung entstehen stillschweigend zwei verwaiste Noten, die die
-               Probe aus Schritt 4 sofort anzeigen würde. Mit eingeschalteter Prüfung bricht der DELETE auf
-               <code>Schueler</code> dagegen mit <code>FOREIGN KEY constraint failed</code> ab.</p>
+            <p><strong>Falle:</strong> Vertauscht man die Schritte 2 und 3, bricht der DELETE auf <code>Schueler</code> im DB Browser
+               mit <code>FOREIGN KEY constraint failed</code> ab, denn dort ist die Fremdschlüsselprüfung standardmäßig
+               eingeschaltet. SQLite selbst prüft Fremdschlüssel aber nur, wenn sie mit <code>PRAGMA foreign_keys = ON;</code>
+               eingeschaltet wurden. Ohne diese Einstellung (zum Beispiel beim Zugriff aus Python) entstehen stillschweigend
+               zwei verwaiste Noten, die die Probe aus Schritt 4 sofort anzeigen würde.</p>
             </details>
         </div>
-
-<h2>Aufgaben mit JOIN und Aggregatfunktionen</h2>
 
 <div class="hinweis">
             <details>
