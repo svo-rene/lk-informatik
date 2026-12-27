@@ -39,6 +39,7 @@ export const FUNKTIONEN = {
   web: [['w-hinweise', 'Fehler in HTML und CSS anzeigen', true], ['w-vervoll', 'Wörter beim Tippen vorschlagen', true]],
   zahlen: [['z-weg', 'Rechenwege anzeigen', true], ['z-rechnen', 'Rechnen mit Bits', true], ['z-gleit', 'Gleitkommazahlen'], ['z-bild', 'Pixelbilder malen'], ['z-ueben', 'Übungsaufgaben']],
   rechner: [['r-protokoll', 'Ablauf als Tabelle', true], ['r-lesart', 'Zellen als Zahl und als Befehl erklären', true]],
+  ki: [['i-rechnung', 'Rechenwege anzeigen', true], ['i-beste', 'Beste Gerade und bestes k finden', true], ['i-bilder', 'Eigene Bilder malen und erkennen']],
   krypto: [
     ['k-zahlen', 'RSA, Diffie-Hellman und digitale Signatur'], ['k-schritte', 'Rechenweg Schritt für Schritt zeigen', true],
     ['k-knacken', 'Geheimtexte ohne Schlüssel knacken', true], ['k-auto', 'Beim Knacken den Schlüssel vorschlagen', true],

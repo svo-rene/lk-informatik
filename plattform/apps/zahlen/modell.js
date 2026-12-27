@@ -71,7 +71,8 @@ export function bildAus(t, s) { const zeilen = String(t).split('\n').map((z) => 
 export const hexFarbe = ({ r, g, b }) => '#' + [r, g, b].map((x) => (+x).toString(16).toUpperCase().padStart(2, '0')).join('');
 
 // ---------------------------------------------------------------- Einheiten: Faktor in Bit
-const V = ['k', 'M', 'G', 'T']; export const EINHEITEN = { Bit: [1n, 'Bit'], Byte: [8n, 'Byte'], ...Object.fromEntries(V.map((v, i) => [v === 'k' ? 'KB' : v + 'B', [8n * 1000n ** BigInt(i + 1), `${['Kilo', 'Mega', 'Giga', 'Tera'][i]}byte`]])), ...Object.fromEntries(['Ki', 'Mi', 'Gi', 'Ti'].map((v, i) => [v + 'B', [8n * 1024n ** BigInt(i + 1), `${['Kibi', 'Mebi', 'Gibi', 'Tebi'][i]}byte`]])), ...Object.fromEntries(V.map((v, i) => [v + 'bit', [1000n ** BigInt(i + 1), `${['Kilo', 'Mega', 'Giga', 'Tera'][i]}bit`]])) };
+const V = ['k', 'M', 'G', 'T'];
+export const EINHEITEN = { Bit: [1n, 'Bit'], Byte: [8n, 'Byte'], ...Object.fromEntries(V.map((v, i) => [v === 'k' ? 'KB' : v + 'B', [8n * 1000n ** BigInt(i + 1), `${['Kilo', 'Mega', 'Giga', 'Tera'][i]}byte`]])), ...Object.fromEntries(['Ki', 'Mi', 'Gi', 'Ti'].map((v, i) => [v + 'B', [8n * 1024n ** BigInt(i + 1), `${['Kibi', 'Mebi', 'Gibi', 'Tebi'][i]}byte`]])), ...Object.fromEntries(V.map((v, i) => [v + 'bit', [1000n ** BigInt(i + 1), `${['Kilo', 'Mega', 'Giga', 'Tera'][i]}bit`]])) };
 export const anzeige = (e) => (e === 'KB' ? 'kB' : e);
 export function wandle(wert, von, nach) { const w = typeof wert === 'object' ? wert : liesKomma(wert); if (!w || w.z < 0n) return null; return bruch(w.z * EINHEITEN[von][0], w.n * EINHEITEN[nach][0]); }
 export const passend = (bits, binaer = false) => { const l = binaer ? ['TiB', 'GiB', 'MiB', 'KiB', 'Byte'] : ['TB', 'GB', 'MB', 'KB', 'Byte']; return l.find((e) => bits >= EINHEITEN[e][0]) ?? 'Bit'; };
