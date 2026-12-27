@@ -1,6 +1,6 @@
 <p>Wenn drei Leute gleichzeitig an einem Referat in einem Online-Dokument schreiben, sieht jeder sofort die Änderungen der anderen. Bei Programmen ist das gefährlich: Ein halb fertiger Code eines Teammitglieds legt das Programm für alle lahm, und niemand hat geprüft, ob die Änderung überhaupt stimmt. Softwareteams arbeiten deshalb anders: Jede Änderung entsteht zuerst <strong>abseits</strong> der gemeinsamen Fassung, eine zweite Person <strong>prüft</strong> sie, und erst dann wird sie <strong>übernommen</strong>. Genau so arbeitet ihr im Projekt – vollständig im Browser auf <strong>git.inf7.eu</strong>, ohne Installation.</p>
 
-<p><strong>Das kennst du schon aus 10.3</strong> (Kurs „KI und Projektmanagement“): anmelden auf git.inf7.eu, Gruppenrepository anlegen und Mitarbeiter eintragen, Dateien hochladen und im Web-Editor ändern, gute Commit-Nachrichten, Historie und Diff lesen, Issues mit Aufgabenliste und das Board unter „Projekte“. Dort habt ihr alle direkt in <code>main</code> gespeichert und durch eigene Dateien verhindert, dass ein Upload die Arbeit eines anderen überschreibt. Neu sind hier <strong>Branches</strong>, <strong>Pull Requests</strong>, <strong>Reviews</strong>, das <strong>Mergen</strong>, der <strong>Commit-Graph</strong> und <strong>Merge-Konflikte</strong>.</p>
+<p><strong>Das kennst du schon aus 11.3</strong> (Kurs „KI und Projektmanagement“): anmelden auf git.inf7.eu, Gruppenrepository anlegen und Mitarbeiter eintragen, Dateien hochladen und im Web-Editor ändern, gute Commit-Nachrichten, Historie und Diff lesen, Issues mit Aufgabenliste und das Board unter „Projekte“. Dort habt ihr alle direkt in <code>main</code> gespeichert und durch eigene Dateien verhindert, dass ein Upload die Arbeit eines anderen überschreibt. Neu sind hier <strong>Branches</strong>, <strong>Pull Requests</strong>, <strong>Reviews</strong>, das <strong>Mergen</strong>, der <strong>Commit-Graph</strong> und <strong>Merge-Konflikte</strong>.</p>
 
 <div class="hinweis">
             <details>
@@ -35,7 +35,7 @@
 
 <h4>Browser-Schritt 1: Issue übernehmen</h4>
 
-<p>Issue <code>#3</code> öffnen, in der Seitenleiste bei „Zuständige“ „Mir selbst zuweisen“ wählen und die Karte im Board unter „Projekte“ nach „In Progress“ ziehen – wie in 10.3.</p>
+<p>Issue <code>#3</code> öffnen, in der Seitenleiste bei „Zuständige“ „Mir selbst zuweisen“ wählen und die Karte im Board unter „Projekte“ nach „In Progress“ ziehen – wie in 11.3.</p>
 
 <figure>
             <img src="../img/git_27_issue_vorschau.jpg" width="600" alt="Formular Neues Issue in der Vorschau mit Aufgabenliste und Seitenleiste mit Labels, Meilenstein, Projekte und Zuständige">
@@ -55,7 +55,7 @@
 
 <figure>
             <img src="../img/git_14_commit_optionen.jpg" width="600" alt="Kasten Änderungen committen mit den Optionen Direkt in den Branch main einchecken und Einen neuen Branch für diesen Commit erstellen und einen Pull-Request starten">
-            <figcaption>Bild 2: Im Team richtig ist die untere Option „Einen neuen Branch … erstellen und einen Pull-Request starten.“ (Im Bild ist noch die obere ausgewählt, wie in 10.3.)</figcaption>
+            <figcaption>Bild 2: Im Team richtig ist die untere Option „Einen neuen Branch … erstellen und einen Pull-Request starten.“ (Im Bild ist noch die obere ausgewählt, wie in 11.3.)</figcaption>
         </figure>
 
 <h4>Browser-Schritt 3: Den Pull Request anlegen</h4>
@@ -63,7 +63,7 @@
 <ol>
             <li>Oben steht der Vergleich: Ziel <code>main</code> ← Quelle <code>3-auswertung</code>. Darunter siehst du den Diff.</li>
             <li><strong>Titel:</strong> <code>#3 Runde mit Prozentwert auswerten</code>.</li>
-            <li><strong>Beschreibung:</strong> was geändert wurde, wie es getestet ist, und die Zeile <code>Schließt #3</code> (oder englisch <code>closes #3</code>). Dann wird das Issue beim Merge in der Regel automatisch geschlossen – kontrolliert, ob es geklappt hat.</li>
+            <li><strong>Beschreibung:</strong> was geändert wurde, wie es getestet ist, und die Zeile <code>closes #3</code>. Dann wird das Issue beim Merge automatisch geschlossen – kontrolliert, ob es geklappt hat. (Forgejo erkennt in der Standardeinstellung nur englische Schlüsselwörter. Das deutsche „Schließt #3“ aus dem Video wirkt nur, wenn es auf dem Server eingerichtet ist.)</li>
             <li>In der Seitenleiste bei <strong>„Reviewer“</strong> Mia eintragen (sonst im Kommentar mit <code>@mia…</code> erwähnen).</li>
             <li>„Pull-Request erstellen“.</li>
         </ol>
@@ -105,10 +105,10 @@
             <p><strong>Ausgangssituation:</strong> Repository <code>kopfrechentrainer</code>, Gruppe Ben und Mia. In <code>main</code> liegt nur der Commit <code>1a2b3c4</code> „Grundgerüst Kopfrechentrainer“ mit <code>aufgabe.py</code> und einem leeren <code>runde.py</code>. Issue <code>#3</code>: „Als Schüler möchte ich nach einer Runde sehen, wie viel Prozent ich richtig hatte, um meinen Fortschritt zu verfolgen.“ Ben übernimmt.</p>
             <ol>
                 <li><strong>Branch beim Speichern anlegen:</strong> Ben öffnet <code>runde.py</code>, schreibt die Klasse <code>Runde</code> mit <code>antworten()</code>, Nachricht <code>#3 Runde: richtige Antworten zählen</code>, Option „neuen Branch … Pull-Request“, Name <code>3-auswertung</code>. Warum: <code>main</code> bleibt unberührt, solange niemand geprüft hat.</li>
-                <li><strong>PR anlegen:</strong> Titel <code>#3 Runde mit Prozentwert auswerten</code>, Beschreibung „Neue Klasse Runde; Tests folgen. Schließt #3“, Reviewer Mia. Forgejo vergibt die Nummer <code>#4</code>, weil <code>#3</code> schon das Issue ist. Warum gleich anlegen: Mia sieht früh, woran Ben arbeitet, und kann Fragen stellen.</li>
+                <li><strong>PR anlegen:</strong> Titel <code>#3 Runde mit Prozentwert auswerten</code>, Beschreibung „Neue Klasse Runde; Tests folgen. closes #3“, Reviewer Mia. Forgejo vergibt die Nummer <code>#4</code>, weil <code>#3</code> schon das Issue ist. Warum gleich anlegen: Mia sieht früh, woran Ben arbeitet, und kann Fragen stellen.</li>
                 <li><strong>Zweiter Commit auf demselben Branch:</strong> Ben wechselt in der Branch-Auswahl auf <code>3-auswertung</code>, lädt <code>runde.py</code> mit der Methode <code>prozent()</code> und <code>test_runde.py</code> hoch, Nachricht <code>#3 Runde: Prozent auf ganze Zahl gerundet</code>, „Direkt in den Branch ‚3-auswertung‘ einchecken“. Warum: Der Commit erscheint automatisch im selben PR.</li>
                 <li><strong>Review:</strong> Mia lädt beide Dateien herunter, startet <code>test_runde.py</code> in Thonny (alle grün), kommentiert eine Zeile („Z. 12: Name <code>r</code> ist unklar, Vorschlag <code>richtige</code>“) und wählt danach <em>Zustimmen</em>, weil der Name kein Fehler ist. Warum Tests selbst starten: Der Reviewer verlässt sich nicht auf die Aussage „läuft bei mir“.</li>
-                <li><strong>Mergen:</strong> Mia hat zugestimmt, der Hinweis betrifft nur einen Namen. Ben antwortet im PR „Lege ich als neues Issue an“ (damit es nicht vergessen wird), klickt auf den Merge-Knopf und dann auf „Branch löschen“. Wäre der Hinweis ein Fehler gewesen, hätte er ihn vorher mit einem weiteren Commit auf demselben Branch behoben. Issue <code>#3</code> wird durch „Schließt #3“ geschlossen, die Karte wandert nach „Done“.</li>
+                <li><strong>Mergen:</strong> Mia hat zugestimmt, der Hinweis betrifft nur einen Namen. Ben antwortet im PR „Lege ich als neues Issue an“ (damit es nicht vergessen wird), klickt auf den Merge-Knopf und dann auf „Branch löschen“. Wäre der Hinweis ein Fehler gewesen, hätte er ihn vorher mit einem weiteren Commit auf demselben Branch behoben. Issue <code>#3</code> wird durch <code>closes #3</code> geschlossen, die Karte wandert nach „Done“.</li>
             </ol>
             <p><strong>Ergebnis:</strong> Der Commit-Graph sieht aus wie in Schritt 2: zwei Commits auf dem Branch, ein Merge-Commit <code>e5f0c21</code> auf <code>main</code> mit den Eltern <code>1a2b3c4</code> und <code>9b1d7a2</code>.</p>
             <p><strong>Kontrolle:</strong> In der Commit-Liste steht kein Commit von Ben direkt auf <code>main</code> außer dem Merge-Commit; im PR <code>#4</code> sind Mias Kommentar und ihre Freigabe dokumentiert. Das ist später der Nachweis für Bens Anteil <em>und</em> für Mias Review.</p>
@@ -118,9 +118,9 @@
 <div class="aufgabe">
             <details>
                 <summary>Kurz geprüft 1: Reihenfolge und Nummer <span class="niveau">AFB I</span></summary>
-                <p>Bringe in die richtige Reihenfolge: Merge-Knopf klicken – Issue sich selbst zuweisen – Review mit „Zustimmen“ – Branch löschen – Speichern mit neuem Branch und Pull Request – Pull Request mit „Schließt #…“ anlegen. Im Repository gibt es schon die Issues <code>#1</code> bis <code>#6</code> und noch keinen PR. Welche Nummer bekommt der erste PR?</p>
+                <p>Bringe in die richtige Reihenfolge: Merge-Knopf klicken – Issue sich selbst zuweisen – Review mit „Zustimmen“ – Branch löschen – Speichern mit neuem Branch und Pull Request – Pull Request mit <code>closes #…</code> anlegen. Im Repository gibt es schon die Issues <code>#1</code> bis <code>#6</code> und noch keinen PR. Welche Nummer bekommt der erste PR?</p>
                 <details class="loesung-details"><summary>Lösung zeigen</summary>
-                <p>Issue sich selbst zuweisen → Speichern mit neuem Branch und Pull Request → Pull Request mit „Schließt #…“ anlegen → Review mit „Zustimmen“ → Merge-Knopf klicken → Branch löschen. Der PR bekommt die Nummer <code>#7</code>, weil sich Issues und Pull Requests die Nummern teilen.</p>
+                <p>Issue sich selbst zuweisen → Speichern mit neuem Branch und Pull Request → Pull Request mit <code>closes #…</code> anlegen → Review mit „Zustimmen“ → Merge-Knopf klicken → Branch löschen. Der PR bekommt die Nummer <code>#7</code>, weil sich Issues und Pull Requests die Nummern teilen.</p>
                 </details>
             </details>
         </div>
@@ -321,14 +321,14 @@ punkte_pro_aufgabe = 5
 <div class="aufgabe" id="a-5-4-2">
             <details>
                 <summary>Aufgabe 5.4.2: Pull Request und Review üben – zu zweit <span class="niveau">AFB I–II</span></summary>
-                <p>Arbeitet zu zweit an zwei Rechnern. Person A legt das private Repository <code>uebung-pr-&lt;name&gt;</code> mit README an und trägt B unter Einstellungen → „Mitarbeiter“ mit Schreibrechten ein (wie in 10.3).</p>
+                <p>Arbeitet zu zweit an zwei Rechnern. Person A legt das private Repository <code>uebung-pr-&lt;name&gt;</code> mit README an und trägt B unter Einstellungen → „Mitarbeiter“ mit Schreibrechten ein (wie in 11.3).</p>
                 <figure>
                     <img src="../img/git_33_mitarbeiter.jpg" width="500" alt="Einstellungen eines Repositorys, Bereich Mitarbeiter mit Suchfeld und Schaltfläche Mitarbeiter hinzufügen">
                     <figcaption>Bild 4: Einstellungen → „Mitarbeiter“</figcaption>
                 </figure>
                 <ol>
                     <li>Jede Person legt ein Issue an: „Steckbrief von &lt;Vorname&gt; anlegen“ mit zwei Akzeptanzkriterien als Aufgabenliste und weist es sich selbst zu.</li>
-                    <li>Jede Person legt die Datei <code>steckbrief_&lt;vorname&gt;.md</code> mit drei Zeilen an (Lieblingsfach, Hobby, ein Satz zum Projekt) – <strong>mit neuem Branch</strong> <code>&lt;issue-nr&gt;-steckbrief-&lt;vorname&gt;</code> und Pull Request, Commit-Nachricht mit Issue-Nummer, im PR „Schließt #…“.</li>
+                    <li>Jede Person legt die Datei <code>steckbrief_&lt;vorname&gt;.md</code> mit drei Zeilen an (Lieblingsfach, Hobby, ein Satz zum Projekt) – <strong>mit neuem Branch</strong> <code>&lt;issue-nr&gt;-steckbrief-&lt;vorname&gt;</code> und Pull Request, Commit-Nachricht mit Issue-Nummer, im PR <code>closes #…</code>.</li>
                     <li>Jede Person reviewt den PR der anderen: einen Zeilenkommentar schreiben, dann zustimmen. Der Autor ergänzt auf seinem Branch eine vierte Zeile und mergt danach.</li>
                     <li><strong>Konflikt erzeugen:</strong> Beide ändern jetzt – jeweils auf einem neuen Branch – die <em>erste Zeile</em> der <code>README.md</code> unterschiedlich und stellen einen PR. A mergt zuerst. Beschreibt, was B in seinem PR sieht, und löst den Konflikt wie in Beispiel 2.</li>
                     <li>Öffnet die Graph-Ansicht der Commits und skizziert den Verlauf. Prüft: Ist jedes Issue geschlossen? Liegt außer der README-Initialisierung und den Merge-Commits kein Commit direkt auf <code>main</code>?</li>

@@ -38,7 +38,21 @@
 
 <h2>2. Das Pumping-Lemma für reguläre Sprachen</h2>
 
-<p>Wie beweist man, dass eine Sprache <em>nicht</em> regulär ist? Die Beweisidee aus Aufgabe 6.13.1 lässt sich verallgemeinern: Liest ein DEA mit n Zuständen ein Wort mit mindestens n Zeichen, muss er einen Zustand zweimal besuchen – er durchläuft eine Schleife. Diese Schleife kann man beliebig oft wiederholen („aufpumpen“) oder weglassen, und der Automat akzeptiert trotzdem.</p>
+<p>Wie beweist man, dass eine Sprache <em>nicht</em> regulär ist? Die Beweisidee: Liest ein DEA mit n Zuständen ein Wort mit mindestens n Zeichen, muss er einen Zustand zweimal besuchen – er durchläuft eine Schleife. Diese Schleife kann man beliebig oft wiederholen („aufpumpen“) oder weglassen, und der Automat akzeptiert trotzdem.</p>
+
+<div class="hinweis">
+<details>
+<summary>Pumping-Lemma formal: Pumping-Länge und die drei Bedingungen</summary>
+<p>Ist L eine reguläre Sprache, dann gibt es eine Zahl n ≥ 1 (die Pumping-Länge, z.&nbsp;B. die Zustandszahl eines DEA für L), sodass sich <strong>jedes</strong> Wort z ∈ L mit |z| ≥ n so in drei Teile z = u v w zerlegen lässt, dass gilt:</p>
+<ol>
+<li>|uv| ≤ n (die Schleife liegt in den ersten n Zeichen),</li>
+<li>|v| ≥ 1 (die Schleife ist nicht leer),</li>
+<li>u v<sup>i</sup> w ∈ L für <strong>alle</strong> i ≥ 0 (v darf beliebig oft wiederholt oder weggelassen werden).</li>
+</ol>
+<p><strong>Anwendung (Widerspruchsbeweis):</strong> Um zu zeigen, dass L <em>nicht</em> regulär ist, nimmt man an, L sei regulär mit Pumping-Länge n. Dann wählt man geschickt ein Wort z ∈ L mit |z| ≥ n und zeigt, dass für <em>jede</em> erlaubte Zerlegung z = uvw ein i existiert mit uv<sup>i</sup>w ∉ L.<br>
+Achtung: Das Lemma ist nur eine notwendige Bedingung. Man kann damit nie beweisen, dass eine Sprache regulär ist.</p>
+</details>
+</div>
 
 <div class="beispiel klappbar">
             <details>
@@ -142,7 +156,7 @@ Der Eintrag δ(q1, □) = (q2, 1, L) schreibt die neue führende 1 links vor die
 
 <h2>4. Das Halteproblem – eine absolute Grenze</h2>
 
-<p>Selbst Turingmaschinen haben Grenzen. Das bekannteste Beispiel ist das <strong>Halteproblem</strong>:</p>
+<p>Selbst Turingmaschinen haben Grenzen. Das bekannteste Beispiel ist das <strong>Halteproblem</strong>: Gibt es ein Programm, das für jede Turingmaschine und jede Eingabe entscheidet, ob sie irgendwann anhält?</p>
 
 <p>Alan Turing bewies 1936, dass das Halteproblem unentscheidbar ist. Das zeigt: Es gibt prinzipiell unlösbare Probleme.</p>
 
@@ -160,20 +174,6 @@ Der Eintrag δ(q1, □) = (q2, 1, L) schreibt die neue führende 1 links vor die
 <p><strong>Grenze endlicher Automaten:</strong> Endliche Automaten erkennen genau die regulären Sprachen. Sprachen mit beliebig tief geschachtelten Strukturen, etwa korrekt geklammerte Ausdrücke, sind nicht regulär.</p>
 <p><strong>Pumping-Lemma:</strong> Liest ein DEA mit n Zuständen ein Wort mit mindestens n Zeichen, durchläuft er eine Schleife, die man beliebig oft wiederholen oder weglassen kann. Damit zeigt man, dass eine Sprache <em>nicht</em> regulär ist – beweisen, dass sie regulär ist, kann man damit nie.</p>
 <p><strong>Halteproblem:</strong> Es ist unmöglich, einen Algorithmus zu schreiben, der für jede Turingmaschine und jede Eingabe entscheidet, ob sie anhält oder endlos läuft. Es gibt also prinzipiell unlösbare Probleme.</p>
-</div>
-
-<div class="hinweis">
-<details>
-<summary>Zum Nachlesen: Pumping-Lemma formal</summary>
-<p>Ist L eine reguläre Sprache, dann gibt es eine Zahl n ≥ 1 (die Pumping-Länge, z.&nbsp;B. die Zustandszahl eines DEA für L), sodass sich <strong>jedes</strong> Wort z ∈ L mit |z| ≥ n so in drei Teile z = u v w zerlegen lässt, dass gilt:</p>
-<ol>
-<li>|uv| ≤ n (die Schleife liegt in den ersten n Zeichen),</li>
-<li>|v| ≥ 1 (die Schleife ist nicht leer),</li>
-<li>u v<sup>i</sup> w ∈ L für <strong>alle</strong> i ≥ 0 (v darf beliebig oft wiederholt oder weggelassen werden).</li>
-</ol>
-<p><strong>Anwendung (Widerspruchsbeweis):</strong> Um zu zeigen, dass L <em>nicht</em> regulär ist, nimmt man an, L sei regulär mit Pumping-Länge n. Dann wählt man geschickt ein Wort z ∈ L mit |z| ≥ n und zeigt, dass für <em>jede</em> erlaubte Zerlegung z = uvw ein i existiert mit uv<sup>i</sup>w ∉ L.<br>
-Achtung: Das Lemma ist nur eine notwendige Bedingung. Man kann damit nie beweisen, dass eine Sprache regulär ist.</p>
-</details>
 </div>
 
 <div class="hinweis">

@@ -163,15 +163,13 @@ WHERE Schueler.s_id IS NULL;</code></pre>
             </ol>
             <p><strong>Ergebnis:</strong> Tim Weber und seine beiden Noten sind entfernt; alle übrigen Noten haben weiterhin
                einen gültigen Schüler.</p>
-            <p><strong>Falle:</strong> Vertauscht man die Schritte 2 und 3, meldet SQLite trotzdem „Ausführung erfolgreich“.
-               SQLite prüft Fremdschlüssel nämlich nur, wenn sie vorher mit <code>PRAGMA foreign_keys = ON;</code>
-               eingeschaltet wurden. Ohne diese Einstellung entstehen stillschweigend zwei verwaiste Noten, die die
-               Probe aus Schritt 4 sofort anzeigen würde. Mit eingeschalteter Prüfung bricht der DELETE auf
-               <code>Schueler</code> dagegen mit <code>FOREIGN KEY constraint failed</code> ab.</p>
+            <p><strong>Falle:</strong> Vertauscht man die Schritte 2 und 3, bricht der DELETE auf <code>Schueler</code> im DB Browser
+               mit <code>FOREIGN KEY constraint failed</code> ab, denn dort ist die Fremdschlüsselprüfung standardmäßig
+               eingeschaltet. SQLite selbst prüft Fremdschlüssel aber nur, wenn sie mit <code>PRAGMA foreign_keys = ON;</code>
+               eingeschaltet wurden. Ohne diese Einstellung (zum Beispiel beim Zugriff aus Python) entstehen stillschweigend
+               zwei verwaiste Noten, die die Probe aus Schritt 4 sofort anzeigen würde.</p>
             </details>
         </div>
-
-<h2>Aufgaben mit JOIN und Aggregatfunktionen</h2>
 
 <div class="hinweis">
             <details>

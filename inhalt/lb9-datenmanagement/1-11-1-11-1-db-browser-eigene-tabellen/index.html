@@ -275,7 +275,7 @@ ORDER BY t.Platz;</code></pre>
 
 <div class="merke">
 <p><strong>Primärschlüssel:</strong> muss eindeutig sein und darf nicht leer (NULL) sein. In DB Browser setzt das Häkchen „PK“ den <code>PRIMARY KEY</code>.</p>
-<p><strong>AUTOINCREMENT:</strong> Erst das zusätzliche Häkchen „AI“ zählt den Schlüssel automatisch hoch. Das geht nur bei <code>INTEGER</code>-Spalten.</p>
+<p><strong>AUTOINCREMENT:</strong> Eine Spalte <code>INTEGER PRIMARY KEY</code> vergibt fehlende Nummern schon von selbst. Das zusätzliche Häkchen „AI“ sorgt dafür, dass die Nummern gelöschter Datensätze nicht wieder verwendet werden. Es geht nur bei <code>INTEGER</code>-Spalten.</p>
 <p><strong>NOT NULL:</strong> Ist der Primärschlüssel nicht vom Typ <code>INTEGER</code>, lässt SQLite dort NULL-Werte zu. Setze deshalb zusätzlich „NN“.</p>
 <p><strong>Fremdschlüssel:</strong> wird beim Anlegen der Tabelle mit <code>FOREIGN KEY (Spalte) REFERENCES Zieltabelle (Zielspalte)</code> festgelegt.</p>
 </div>

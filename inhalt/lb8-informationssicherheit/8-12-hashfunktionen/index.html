@@ -9,7 +9,7 @@
             <li><strong>Digitale Signaturen:</strong> Man signiert nicht das ganze Dokument, sondern nur seinen Hashwert – mit dem privaten Schlüssel des Absenders (siehe 8.13).</li>
             <li><strong>Passwortspeicherung:</strong> Statt Passwörter im Klartext zu speichern, speichert man nur Hashwerte. Bei der Anmeldung wird das eingegebene Passwort gehasht und mit dem gespeicherten Wert verglichen. Dafür verwendet man aber <em>keine</em> schnelle Hashfunktion wie SHA-256 allein, sondern:
                 <ul>
-                    <li>ein <strong>Salt</strong>: eine zufällige Zeichenfolge pro Benutzer, die vor dem Hashen an das Passwort angehängt und mitgespeichert wird. Gleiche Passwörter ergeben so verschiedene Hashwerte, vorberechnete Tabellen (Rainbow Tables) werden nutzlos.</li>
+                    <li>ein <strong>Salt</strong>: eine zufällige Zeichenfolge pro Benutzer, die vor dem Hashen mit dem Passwort verbunden (hier: vorangestellt) und mitgespeichert wird. Gleiche Passwörter ergeben so verschiedene Hashwerte, vorberechnete Tabellen (Rainbow Tables) werden nutzlos.</li>
                     <li>eine absichtlich <strong>langsame Passwort-Hashfunktion</strong> wie <strong>bcrypt</strong>, scrypt oder <strong>Argon2</strong>. Sie braucht pro Versuch viel Rechenzeit und Speicher und bremst Brute-Force-Angriffe um viele Größenordnungen.</li>
                 </ul>
             </li>
@@ -47,7 +47,7 @@
                     <pre class="darstellung">SHA-256("Hallo")  = 753692ec36adb4c794c973945eb2a99c1649703ea6f76bf259abb4fb838e013e
 SHA-256("hallo")  = d3751d33f9cd5049c4af2b462735457e4d3baf130bcbb87f389e349fbaeb20b9
 SHA-256("Hallo!") = 357a57fe73d6c63bb1923e970f79a924db3a3609eb9797547784a94ee38fc3df</pre>
-                    Ein einziges geändertes Zeichen ergibt einen völlig anderen Hashwert. Ähnliche Passwörter verraten also nichts über ähnliche Hashwerte.</li>
+                    Ein einziges geändertes Zeichen ergibt einen völlig anderen Hashwert. Am Hashwert erkennt man also nicht, ob sich zwei Passwörter ähneln.</li>
                 <li><strong>Problem ohne Salt erkennen:</strong> Haben zwei Nutzer das Passwort „geheim“, stünde ohne Salt zweimal <code>addb0f5e…c940</code> in der Datenbank – ein Angreifer sähe sofort, dass die Passwörter gleich sind, und fände „geheim“ in jeder Wortliste. <em>Warum?</em> Die Hashfunktion ist deterministisch.</li>
                 <li><strong>Salt hinzufügen:</strong> Mit dem zufälligen Salt „7Kx!“ wird daraus SHA-256("7Kx!geheim") = <code>03cd46c9…44e8</code>, beim zweiten Nutzer mit anderem Salt ein ganz anderer Wert. Das Salt wird offen neben dem Hashwert gespeichert.</li>
                 <li><strong>Anmeldung prüfen:</strong> Das Portal liest das Salt des Nutzers, hängt das eingegebene Passwort an, berechnet den Hashwert und vergleicht.</li>
@@ -135,7 +135,7 @@ SHA-256("Hallo!") = 357a57fe73d6c63bb1923e970f79a924db3a3609eb9797547784a94ee38f
 <li><strong>Lawineneffekt:</strong> Eine winzige Änderung der Eingabe ändert etwa die Hälfte der Bits des Hashwerts.</li>
 </ul>
 <p>Ein Hashwert ist <strong>nicht eindeutig</strong>: Es gibt unendlich viele Eingaben, aber nur 2<sup>256</sup> Hashwerte, also müssen Kollisionen existieren (Schubfachprinzip). Sie lassen sich bei einer guten Hashfunktion nur nicht gezielt finden.</p>
-<p>Für MD5 lassen sich seit 2004 Kollisionen in Sekunden erzeugen, für SHA-1 wurde 2017 eine praktische Kollision vorgeführt („SHAttered“).</p>
+<p>Für MD5 sind seit 2004 Kollisionen bekannt, heute lassen sie sich in Sekunden erzeugen, für SHA-1 wurde 2017 eine praktische Kollision vorgeführt („SHAttered“).</p>
 </details>
 </div>
 

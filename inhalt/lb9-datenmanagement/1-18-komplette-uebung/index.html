@@ -153,7 +153,7 @@ Bestellung(<u>BestellNr</u>, Datum, &uarr;KundenNr)</pre>
                 <summary>Hinweis: CSV-Daten Schritt für Schritt in eine bestehende Datenbank übernehmen</summary>
                 <p>
                     Gibst du im Importdialog einen <em>neuen</em> Tabellennamen an, legt der CSV-Import des DB
-                    Browsers eine neue Tabelle mit lauter Textspalten an – ohne Schlüssel und ohne Datentypen.
+                    Browsers eine neue Tabelle an und rät die Datentypen anhand der Inhalte – ohne Primär- und Fremdschlüssel.
                     Trägst du dagegen den Namen einer bestehenden Tabelle ein, fragt DB Browser, ob die Daten dort
                     angehängt werden sollen; dann gelten deren Datentypen und Schlüssel. Sicherer und besser
                     nachvollziehbar ist trotzdem der Weg in zwei Schritten: erst in eine Hilfstabelle importieren,
@@ -184,8 +184,8 @@ Bestellung(<u>BestellNr</u>, Datum, &uarr;KundenNr)</pre>
                         </ul>
                         In der Vorschau müssen drei getrennte Spalten zu sehen sein. Steht alles in
                         <em>einer</em> Spalte, ist das Trennzeichen falsch eingestellt.</li>
-                    <li><strong>Daten umfüllen</strong> – <code>CAST</code> macht aus dem importierten Text
-                        echte Zahlen:
+                    <li><strong>Daten umfüllen</strong> – <code>CAST</code> stellt sicher, dass echte Zahlen
+                        ankommen, auch wenn der Import eine Spalte als Text angelegt hat:
 <pre><code class="language-sql">INSERT INTO Bestellposition (BestellNr, ProduktNr, Menge)
 SELECT CAST(BestellNr AS INTEGER),
        CAST(ProduktNr AS INTEGER),
@@ -195,12 +195,12 @@ FROM import_positionen;</code></pre></li>
                     <li><strong>Kontrollieren</strong> und <em>Änderungen schreiben</em> nicht vergessen.</li>
                 </ol>
                 <p>
-                    Warum der Umweg? Würde man die CSV unter einem neuen Namen direkt als Tabelle importieren,
-                    stünden dort Zeichenketten statt Zahlen. <code>SUM(Menge)</code> rechnet zwar trotzdem richtig,
-                    weil SQLite Text beim Rechnen in Zahlen umwandelt. Aber Vergleiche und Sortierung laufen
+                    Warum der Umweg? Eine direkt importierte Tabelle hat keine Schlüssel, sodass doppelte oder falsche
+                    Nummern unbemerkt blieben. Außerdem sind die Datentypen nur geraten: Enthält eine Zahlenspalte
+                    einen einzigen Texteintrag, wird sie als Text angelegt. <code>SUM(Menge)</code> rechnet dann zwar
+                    trotzdem, weil SQLite Text beim Rechnen in Zahlen umwandelt. Aber Vergleiche und Sortierung laufen
                     alphabetisch: „10“ käme vor „9“, und <code>WHERE Menge &gt; 5</code> würde „10“ nicht finden,
-                    weil Text mit Text verglichen wird. Außerdem prüft die Hilfstabelle keine Schlüssel, sodass
-                    doppelte oder falsche Nummern unbemerkt blieben.
+                    weil Text mit Text verglichen wird.
                 </p>
             </details>
         </div>

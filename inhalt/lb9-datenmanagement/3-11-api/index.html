@@ -120,7 +120,8 @@ print("Aktuelle Temperatur in Berlin:", daten["current_weather"]["temperature"],
 <p>
             <code>params</code> hängt die Parameter automatisch an die Adresse an – die tatsächlich abgerufene URL lautet
             <code>https://api.open-meteo.com/v1/forecast?latitude=52.52&amp;longitude=13.41&amp;current_weather=True</code>.
-            Die Antwort hat genau den Aufbau der Datei <code>wetter_dresden.json</code> von Seite 3.10.
+            Der Teil <code>current_weather</code> der Antwort ist aufgebaut wie in der Datei <code>wetter_dresden.json</code> von Seite 3.10.
+            Die Stundenwerte (<code>hourly</code>) aus dieser Datei kommen nur, wenn du sie mit <code>hourly=temperature_2m</code> anforderst.
         </p>
 
 <h3>Komplexeres Beispiel: Statuscode prüfen</h3>
@@ -144,9 +145,10 @@ else:
 <div class="beispiel klappbar">
             <details>
                 <summary>Beispiel 1 <span class="beispiel-kopf">einfach</span> Eine API-Anfrage lesen und die Antwort ansprechen</summary>
-            <p><strong>Ausgangssituation:</strong> In der Dokumentation von Open-Meteo steht die Beispieladresse
+            <p><strong>Ausgangssituation:</strong> Eine Anfrage an Open-Meteo lautet
                <code>https://api.open-meteo.com/v1/forecast?latitude=51.05&amp;longitude=13.74&amp;current_weather=true</code>.
-               Die Antwort hat den Aufbau von <a href="../notebooks/wetter_dresden.json" download>wetter_dresden.json</a> (Seite 3.10).
+               (Der Parameter <code>current_weather</code> ist älter und funktioniert weiterhin; die Dokumentation beschreibt heute stattdessen <code>current=temperature_2m,wind_speed_10m</code>.)
+               Der Teil <code>current_weather</code> der Antwort hat den Aufbau von <a href="../notebooks/wetter_dresden.json" download>wetter_dresden.json</a> (Seite 3.10).
                Gesucht sind die Bestandteile der Anfrage und der Python-Zugriff auf die Windrichtung.</p>
             <ol>
                 <li><strong>Adresse zerlegen</strong> – <code>https://</code> (verschlüsseltes Protokoll), <code>api.open-meteo.com</code> (Server),
@@ -183,7 +185,9 @@ def abrufen(lat, lon):
     try:
         antwort = requests.get("https://api.open-meteo.com/v1/forecast",
                                params={"latitude": lat, "longitude": lon,
-                                       "hourly": "temperature_2m"},
+                                       "hourly": "temperature_2m",
+                                       "timezone": "Europe/Berlin",
+                                       "forecast_days": 1},
                                timeout=10)
         return antwort.status_code, antwort.text
     except requests.RequestException as fehler:
@@ -217,18 +221,21 @@ def auswerten(status, text):
                 <li><strong>Fehlende Einzelwerte</strong> – JSON <code>null</code> wird <code>None</code>. <code>max</code> mit <code>None</code> in der Liste
                     bricht mit <code>TypeError</code> ab, deshalb werden solche Paare vorher aussortiert.</li>
                 <li><strong>Maximum mit Uhrzeit</strong> – Die Paare stehen als (Temperatur, Zeit) in der Liste, damit <code>max</code> nach der Temperatur
-                    vergleicht; <code>zeit[11:]</code> schneidet das Datum ab.</li>
+                    vergleicht; <code>zeit[11:]</code> schneidet das Datum ab. Das geht, weil <code>forecast_days=1</code> nur den heutigen
+                    Tag abfragt (sonst liefert Open-Meteo sieben Tage). Ohne <code>timezone</code> kämen die Uhrzeiten in GMT, also
+                    ein bis zwei Stunden verschoben.</li>
             </ol>
             <p><strong>Ergebnis</strong> – Testfälle mit festen Antworten:</p>
             <table class="gitter">
                 <tr><th>Aufruf</th><th>erwartete Ausgabe</th></tr>
                 <tr><td><code>auswerten(200, text)</code> mit dem Inhalt von <code>wetter_dresden.json</code></td><td><code>(16.1, '11:00')</code></td></tr>
                 <tr><td><code>auswerten(200, '{"hourly": {"time": ["2026-09-27T08:00", "2026-09-27T09:00"], "temperature_2m": [null, 12.5]}}')</code></td><td><code>(12.5, '09:00')</code></td></tr>
+                <tr><td><code>auswerten(200, '{"hourly": {"time": ["2026-09-27T08:00"], "temperature_2m": [null]}}')</code></td><td><code>'Keine gültigen Messwerte'</code></td></tr>
                 <tr><td><code>auswerten(400, '{"error": true, "reason": "Latitude must be in range of -90 to 90°."}')</code></td><td><code>'Fehler 400'</code></td></tr>
                 <tr><td><code>auswerten(200, '{"latitude": 51.06}')</code></td><td><code>'Antwort ohne Stundenwerte'</code></td></tr>
                 <tr><td><code>auswerten(None, 'Connection refused')</code></td><td><code>'Keine Verbindung'</code></td></tr>
             </table>
-            <p><strong>Kontrolle:</strong> Jeder Zweig der Funktion wird von mindestens einem Testfall durchlaufen (vier Fehlerfälle, ein Normalfall). Für
+            <p><strong>Kontrolle:</strong> Jeder Zweig der Funktion wird von mindestens einem Testfall durchlaufen (vier Fehlerfälle, zwei Normalfälle). Für
                <code>wetter_dresden.json</code> von Hand: Die Werte 11.9, 13.2, 14.8, 16.1 haben ihr Maximum 16.1 um 11:00 Uhr.</p>
             </details>
         </div>

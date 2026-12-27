@@ -14,9 +14,10 @@
 <div class="beispiel klappbar">
             <details>
                 <summary>Beispiel 1 <span class="beispiel-kopf">einfach</span></summary>
-<p><strong>Ausgangssituation:</strong> Zusammen mit der Regel für <code>&lt;zahl&gt;</code> aus dem Merkkasten beschreibt</p>
-<pre class="darstellung">&lt;ziffer&gt; ::= 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9</pre>
-<p>alle natürlichen Zahlen in Ziffernschreibweise. Wir leiten <code>407</code> ab.</p>
+<p><strong>Ausgangssituation:</strong> Die Regeln</p>
+<pre class="darstellung">&lt;zahl&gt; ::= &lt;ziffer&gt; | &lt;zahl&gt;&lt;ziffer&gt;
+&lt;ziffer&gt; ::= 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9</pre>
+<p>beschreiben alle natürlichen Zahlen in Ziffernschreibweise. Wir leiten <code>407</code> ab.</p>
 <ol>
 <li><strong>Anzahl der Ziffern bestimmen:</strong> <code>407</code> hat drei Ziffern, also wird <code>&lt;zahl&gt; ::= &lt;zahl&gt;&lt;ziffer&gt;</code> zweimal angewendet: <code>&lt;zahl&gt; ⇒ &lt;zahl&gt;&lt;ziffer&gt; ⇒ &lt;zahl&gt;&lt;ziffer&gt;&lt;ziffer&gt;</code>. <em>Warum?</em> Jede Anwendung der rekursiven Regel hängt rechts eine Ziffer an.</li>
 <li><strong>Rekursion beenden:</strong> <code>&lt;zahl&gt; ::= &lt;ziffer&gt;</code> liefert die erste Ziffer: <code>⇒ &lt;ziffer&gt;&lt;ziffer&gt;&lt;ziffer&gt;</code>. <em>Warum?</em> Ohne diese Abbruchregel würde immer ein <code>&lt;zahl&gt;</code> übrig bleiben.</li>
