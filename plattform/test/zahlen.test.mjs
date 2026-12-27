@@ -35,3 +35,8 @@ test('Üben: jede Lösung wird als richtig erkannt', () => { let n = 0; for (con
 test('Prüfen', () => {
   assert.ok(M.pruefe({ umrechnen: { text: '90', von: 10, nach: 16 } }, { bereich: 'umrechnen', zahl: '90', nach: '16', ergebnis: '5a' }).every((x) => x.ok)); assert.ok(!M.pruefe({}, { bereich: 'umrechnen', zahl: '90' })[0].ok); assert.ok(M.pruefe({ bild: { b: 2, h: 2, tiefe: 1, pixel: '0110' } }, { bereich: 'bild', pixel: '01/10', breite: '2' }).every((x) => x.ok)); assert.ok(M.pruefe({ zeichen: { richtung: 'codes', codes: '48 69', als: 16 } }, { bereich: 'zeichen', text: 'Hi' })[0].ok);
 });
+test('Beispiele, Berichte und Dateien', async () => {
+  const { BEISPIELE } = await import('../apps/zahlen/beispiele.js'), { bericht } = await import('../apps/zahlen/bericht.js'), { antwort, inhalt } = await import('../apps/zahlen/zeichnen.js'), D = await import('../apps/zahlen/dateien.js');
+  for (const b of BEISPIELE) { const s = M.voll(b.stand); if (s.offen === 'bild') assert.equal(s.bild.pixel.length, s.bild.b * s.bild.h, b.titel); else { const r = antwort(s); assert.ok(r && !r.fehler, b.titel); assert.ok(inhalt[s.offen](s[s.offen], true).length > 100); } const t = bericht(s); assert.ok(b.stand.offen === 'groesse' || t.length > 100, b.titel); assert.ok(!/undefined|NaN|\[object/.test(t), b.titel); for (const f of D.formate(s)) assert.ok(f.mach().length); }
+  assert.equal(bericht(M.leer()), ''); const s = M.voll(BEISPIELE.find((x) => x.stand.bild?.tiefe === 1).stand), p = D.formate(s).find((x) => x.endung === 'pbm').mach(); assert.deepEqual((await D.lies(new File([p], 'x.pbm'))).stand.bild, s.bild);
+});

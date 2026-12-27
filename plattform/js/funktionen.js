@@ -37,6 +37,8 @@ export const FUNKTIONEN = {
     ['g-baum', 'Baum durchlaufen und einsortieren', true], ['g-hinweise', 'Hinweise auf Fehler im Diagramm', true],
   ],
   web: [['w-hinweise', 'Fehler in HTML und CSS anzeigen', true], ['w-vervoll', 'Wörter beim Tippen vorschlagen', true]],
+  zahlen: [['z-weg', 'Rechenwege anzeigen', true], ['z-rechnen', 'Rechnen mit Bits', true], ['z-gleit', 'Gleitkommazahlen'], ['z-bild', 'Pixelbilder malen'], ['z-ueben', 'Übungsaufgaben']],
+  rechner: [['r-protokoll', 'Ablauf als Tabelle', true], ['r-lesart', 'Zellen als Zahl und als Befehl erklären', true]],
   krypto: [
     ['k-zahlen', 'RSA, Diffie-Hellman und digitale Signatur'], ['k-schritte', 'Rechenweg Schritt für Schritt zeigen', true],
     ['k-knacken', 'Geheimtexte ohne Schlüssel knacken', true], ['k-auto', 'Beim Knacken den Schlüssel vorschlagen', true],
