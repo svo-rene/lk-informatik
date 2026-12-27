@@ -68,7 +68,7 @@ Fremde Formate beschreibt jede App in `apps/<name>/dateien.js`: `formate(stand)`
 „PDF“ im Dialog „Speichern“ und im Menü des Dokuments baut in `js/bericht.js` eine Druckfassung aus Dokument und Arbeitsstand, das PDF macht der
 Browser im Druckfenster. Was eine App hineinschreibt, steht in `apps/<name>/bericht.js`: `bericht(stand, aktuell)` gibt HTML-Text zurück, Bausteine dafür
 liefert `js/blatt.js`. `aktuell` kommt aus `ansicht.aktuell()`, etwa die Ausgabe des letzten Programmlaufs. Hinein gehört alles, was man auf dem Bild
-nicht sieht, bei Netzwerken also Adressen, Kabel, Routing, Dienste und Dateien. Funktionen, die in der Offline-Fassung abschaltbar sind, brauchen auch hier Marken.
+nicht sieht, bei Netzwerken also Adressen, Routing, Dienste und Dateien. Funktionen, die in der Offline-Fassung abschaltbar sind, brauchen auch hier Marken.
 
 ## Offline-Fassung
 

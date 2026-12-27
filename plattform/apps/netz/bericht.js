@@ -1,4 +1,4 @@
-// PDF: Netzplan und alles, was man auf dem Bild nicht sieht: Adressen, Kabel, Weiterleitung, Dienste, Dateien
+// PDF: Netzplan und alles, was man auf dem Bild nicht sieht: Adressen, Weiterleitung, Dienste, Dateien
 import * as M from './modell.js';
 import { planBild } from './zeichnen.js';
 import { esc } from '../../js/kern.js';
@@ -29,6 +29,5 @@ export function bericht({ plan }) {
       angaben([['Routing', k.auto ? 'automatisch' : 'von Hand'], ['Gateway', k.gateway]]),
       tab(['Zielnetz', 'Netzmaske', 'nächstes Gateway', 'Herkunft'], netz.tabelle(netz.geraet(k.id)).map((r) => [r.ziel, r.maske, r.gateway, r.art]), 'klein'),
       k.firewall && (k.firewall.aktiv || k.firewall.regeln.length > 0) && regeln(k.firewall))))
-    + teil('Kabel', tab(['von', 'nach'], plan.kabel.map((c) => [name(c.a), name(c.b)]), 'klein'))
     + teil('Programme und Dienste', ...rechner.map((k) => rechnerTeil(k, plan)));
 }

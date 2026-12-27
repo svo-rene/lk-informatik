@@ -26,7 +26,7 @@ test('Netzwerke: Adressen, Dienste, Firewall, Weiterleitung und Dateien', async 
   r.apps.firewall = { aktiv: true }; r.firewall = { aktiv: true, standard: 'verwerfen', regeln: [{ quelle: '10.0.0.0', qmaske: '255.0.0.0', ziel: '', zmaske: '', protokoll: 'TCP', port: '80', aktion: 'annehmen' }] };
   r.dateien = { ...r.dateien, 'geheim.html': '<script>alert(1)</script>' };
   const t = sauber(bericht({ plan }).replace(/<span>[^<]*<\/span>/g, (x) => x), 'Dienste');
-  zeigt(t, 'DHCP-Server eingeschaltet', 'DNS-Typ', '10.0.0.0 / 255.0.0.0', 'verwerfen', 'geheim.html', '&lt;script&gt;', 'über DHCP', n.nics[0].mac, 'Kabel');
+  zeigt(t, 'DHCP-Server eingeschaltet', 'DNS-Typ', '10.0.0.0 / 255.0.0.0', 'verwerfen', 'geheim.html', '&lt;script&gt;', 'über DHCP', n.nics[0].mac, 'verbunden mit'); assert.ok(!t.includes('<h2>Kabel'));
   zeigt(bericht({ plan: BEISPIELE[1].plan() }), 'Schnittstelle', 'Zielnetz', 'direkt'); zeigt(bericht({ plan: BEISPIELE[3].plan() }), 'Mail-Domain', 'Posteingang (POP3)');
   sauber(bericht({ plan: { knoten: [], kabel: [] } }), 'leer');
 });
