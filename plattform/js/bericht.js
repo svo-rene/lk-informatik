@@ -13,6 +13,11 @@ const LADER = {
   /*[app-daten*/ daten: () => import('../apps/daten/bericht.js'), /*]*/
   /*[app-diagramme*/ diagramme: () => import('../apps/diagramme/bericht.js'), /*]*/
   /*[app-bloecke*/ bloecke: () => import('../apps/bloecke/bericht.js'), /*]*/
+  /*[app-krypto*/ krypto: () => import('../apps/krypto/bericht.js'), /*]*/
+  /*[app-web*/ web: () => import('../apps/web/bericht.js'), /*]*/
+  /*[app-zahlen*/ zahlen: () => import('../apps/zahlen/bericht.js'), /*]*/
+  /*[app-rechner*/ rechner: () => import('../apps/rechner/bericht.js'), /*]*/
+  /*[app-ki*/ ki: () => import('../apps/ki/bericht.js'), /*]*/
 };
 
 /** Druckfassung bauen. app darf null sein (nur das Dokument), dok auch (nur die App). */
@@ -28,7 +33,7 @@ export async function macheBericht({ app, stand, dok, aktuell }) {
 export async function drucke(auftrag, name) {
   const b = await macheBericht(auftrag), titel = document.title;
   document.body.append(b); document.body.classList.add('druckt'); document.title = dateiname(name);
-  await Promise.all([document.fonts?.ready, ...[...b.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))]);
+  await Promise.all([document.fonts?.ready, ...[...b.querySelectorAll('img')].map((i) => i.decode().catch(() => {})), ...[...b.querySelectorAll('iframe')].map((f) => new Promise((r) => { f.addEventListener('load', () => setTimeout(r, 150), { once: true }); setTimeout(r, 3000); }))]);
   // Auf dem iPad kehrt print() sofort zurück, das Blatt wird erst danach gelesen. Deshalb erst aufräumen, wenn wieder jemand etwas tut.
   const auf = () => { b.remove(); document.body.classList.remove('druckt'); document.title = titel; removeEventListener('pointerdown', auf, true); removeEventListener('keydown', auf, true); };
   window.print();

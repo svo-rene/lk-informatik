@@ -22,7 +22,7 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 export const klemme = (x, a, b) => Math.min(b, Math.max(a, x));
 
 const I = {
-  start: 'M4 11l8-7 8 7M6 10v10h12V10', play: 'M7 4l13 8-13 8z!', stopp: 'M6 6h12v12H6z!', pause: 'M7 5h4v14H7zM13 5h4v14h-4z!', weiter: 'M9 5l7 7-7 7', vor: 'M6 5l9 7-9 7zM17 5v14', zurueck2: 'M15 5l-7 7 7 7', fett: 'M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z', zurueck: 'M18 5l-9 7 9 7zM7 5v14', anfang: 'M12 5l-7 7 7 7M20 5l-7 7 7 7',
+  start: 'M4 11l8-7 8 7M6 10v10h12V10', play: 'M7 4l13 8-13 8z!', stopp: 'M6 6h12v12H6z!', pause: 'M7 5h4v14H7zM13 5h4v14h-4z!', weiter: 'M9 5l7 7-7 7', vor: 'M6 5l9 7-9 7zM17 5v14', zurueck2: 'M15 5l-7 7 7 7', fett: 'M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z', zurueck: 'M18 5l-9 7 9 7zM7 5v14', wuerfel: 'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01', zauber: 'M5 19L15 9M13 7l4 4M18 3v4M16 5h4M7 4v3M5.500 5.500h3M19 14v3M17.500 15.500h3',
   hinein: 'M12 3v11M8 10l4 4 4-4M5 20h14', hinaus: 'M12 14V3M8 7l4-4 4 4M5 20h14', drueber: 'M4 14a8 8 0 0 1 15-2M20 6v6h-6M12 20h.01', kaefer: 'M8 9a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0zM4 8l4 2M20 8l-4 2M3 14h5M16 14h5M5 20l3-3M19 20l-3-3M9 5l1 1M15 5l-1 1',
   weg: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', zu: 'M6 6l12 12M18 6L6 18', haken: 'M5 13l5 5L20 7',
   undo: 'M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6', redo: 'M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6', oeffnen: 'M3 19V6h6l2 2h8v3M3 19l3-8h16l-3 8z', laden: 'M12 4v11M8 11l4 4 4-4M5 20h14', stift: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', auge: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
@@ -198,3 +198,14 @@ export function ziehbar(b, { leiste, ziel, geist, ablegen, antippen, ueber }) {
 
 /** Für alle Editoren: Diktat und Bildschirmtastatur setzen mehrere Zeilen auf einmal ein. CodeMirror verliert dabei in langen Texten einen Umbruch, deshalb hier von Hand. */
 export const mehrzeilig = (E) => E.EditorView.domEventHandlers({ beforeinput(e, v) { if (!/^insert/.test(e.inputType) || !e.data?.includes('\n') || v.state.readOnly) return false; e.preventDefault(); v.dispatch(v.state.replaceSelection(e.data), { scrollIntoView: true, userEvent: 'input' }); return true; } });
+
+// ---------------------------------------------------------------- Werkbank: links die Auswahl, rechts ein Blatt
+/** gruppen: [[Überschrift, [[wert, Titel], …]], …]. Auf schmalen Flächen wird aus der Liste ein Auswahlfeld. */
+export function werkbank(gruppen, wert, beiWahl, name) {
+  const wahl = h('select', { 'aria-label': name, onchange: () => zeige(wahl.value) }, gruppen.map(([g, l]) => h('optgroup', { label: g }, l.map(([w, t]) => h('option', { value: w }, t))))), blatt = h('div', { class: 'wb-blatt' });
+  const liste = h('nav', { class: 'wb-liste', 'aria-label': name }, gruppen.map(([g, l]) => [h('h3', {}, g), ...l.map(([w, t]) => h('button', { type: 'button', 'data-w': w, onclick: () => zeige(w) }, t))]));
+  const setze = (w) => { wahl.value = w; for (const b of liste.querySelectorAll('button')) b.setAttribute('aria-current', String(b.dataset.w === w)); }, zeige = (w) => { setze(w); blatt.scrollTop = 0; beiWahl(w); };
+  setze(wert); return { wahl, blatt, setze, haus: h('div', { class: 'wb' }, liste, blatt) };
+}
+/** Kopieren mit Rückmeldung */
+export async function kopiere(t) { try { await navigator.clipboard.writeText(t); melde('Kopiert.'); } catch { const f = h('textarea', { value: t }); document.body.append(f); f.select(); document.execCommand('copy'); f.remove(); melde('Kopiert.'); } }

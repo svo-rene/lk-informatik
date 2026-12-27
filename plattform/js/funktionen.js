@@ -36,6 +36,11 @@ export const FUNKTIONEN = {
     ['g-zeiten', 'Zeiten und kritischen Pfad im Netzplan berechnen', true], ['g-plan', 'Netzplan und Gantt-Diagramm ineinander umwandeln', true],
     ['g-baum', 'Baum durchlaufen und einsortieren', true], ['g-hinweise', 'Hinweise auf Fehler im Diagramm', true],
   ],
+  web: [['w-hinweise', 'Fehler in HTML und CSS anzeigen', true], ['w-vervoll', 'Wörter beim Tippen vorschlagen', true]],
+  krypto: [
+    ['k-zahlen', 'RSA, Diffie-Hellman und digitale Signatur'], ['k-schritte', 'Rechenweg Schritt für Schritt zeigen', true],
+    ['k-knacken', 'Geheimtexte ohne Schlüssel knacken', true], ['k-auto', 'Beim Knacken den Schlüssel vorschlagen', true],
+  ],
   bloecke: [['b-python', 'Python-Text zu den Blöcken anzeigen', true], ['b-strukto', 'Struktogramm zu den Blöcken anzeigen', true]],
 };
 export const DIAGRAMMARTEN = ['erm', 'relationen', 'klassen', 'objekte', 'sequenz', 'anwendungsfall', 'aktivitaet', 'zustand', 'pap', 'struktogramm', 'netzplan', 'gantt', 'kanban', 'baum', 'mindmap', 'syntax', 'frei'];

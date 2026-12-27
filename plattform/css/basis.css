@@ -134,15 +134,17 @@ body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 128px; }
 .fuss { padding: 24px clamp(16px, 3vw, 40px); background: var(--bg2); font-size: 14px; color: var(--ink2); }
 .fuss p { max-width: 80ch; margin: 0; }
 .kachel:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: 34% 1fr; min-height: 300px; } .kachel:last-child:nth-child(odd) svg.szene { width: 60%; }
+#kacheln.viele { grid-template-columns: repeat(3, minmax(0, 1fr)); } .viele .kachel.kachel { grid-column: auto; grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); min-height: 0; } .viele .kachel.kachel div { padding: clamp(20px, 2vw, 30px) clamp(18px, 2.2vw, 34px) 0; justify-content: start; } .viele .kachel p { max-width: 38ch; min-height: 4.26em; margin-top: 7px; } .viele .kachel h2 { font-size: clamp(27px, 2.5vw, 40px); } .viele .kachel.kachel svg.szene { position: relative; width: 100%; height: clamp(190px, 17.5vw, 290px); } .viele .kachel.kachel:last-child:nth-child(3n + 1) { grid-column: 1 / -1; } .viele .kachel.kachel:last-child:nth-child(3n + 2) { grid-column: span 2; }
 @media (max-width: 1100px) { .kachel:last-child:nth-child(odd) { grid-template-columns: 1fr; } .kachel:last-child:nth-child(odd) svg.szene { width: 100%; } .kachel { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); min-height: 370px; } .kachel div { padding: 24px 20px 0; } .kachel svg.szene { position: relative; width: 100%; height: 230px; } }
-@media (max-width: 560px) { #kacheln { grid-template-columns: 1fr; } .kachel { min-height: 0; } .kachel svg.szene { height: 200px; } .kopf nav a { padding: 10px 6px; } }
+@media (max-width: 900px) { #kacheln.viele { grid-template-columns: repeat(2, minmax(0, 1fr)); } .viele .kachel.kachel:last-child:nth-child(n) { grid-column: auto; } .viele .kachel.kachel:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (max-width: 560px) { #kacheln, #kacheln.viele { grid-template-columns: 1fr; } .viele .kachel p { min-height: 0; } .kachel { min-height: 0; } .kachel svg.szene { height: 200px; } .kopf nav a { padding: 10px 6px; } }
 
 /* ---------- Arbeitsfläche ---------- */
 #arbeit { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
 .arbeit-kopf { display: flex; align-items: center; gap: 4px 10px; min-height: 52px; padding: 5px 10px; background: var(--a); color: var(--a-ink); }
 .arbeit-kopf .kn { color: inherit; } .arbeit-kopf .kn:hover { background: #0002; }
 .arbeit-kopf .apps { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-right: auto; }
-.arbeit-kopf .apps a { padding: 8px 12px; border-radius: 7px; font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap; }
+.arbeit-kopf .apps a { flex: none; padding: 8px 12px; border-radius: 7px; font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap; }
 .arbeit-kopf .apps a:hover { background: #0002; }
 .arbeit-kopf .apps a[aria-current] { background: var(--a-ink); color: light-dark(#15181d, #14171c); }
 .arbeit-kopf .appwahl { display: none; margin-right: auto; font-size: 16px; } .arbeit-kopf.eng .appwahl { display: inline-flex; } .arbeit-kopf.eng .apps { position: absolute; visibility: hidden; pointer-events: none; } .appwahl::after { content: ""; border: 5px solid transparent; border-top-color: currentColor; margin: 5px 0 0 3px; }
@@ -257,3 +259,4 @@ iframe.simulation { display: block; width: 100%; height: 100%; border: 0; backgr
 @media (max-width: 560px) { .mit-seite { padding-block: 0 6px; } .mit-seite .marke { display: none; } .mit-seite .hauptnav { margin-left: -12px; } .mit-seite .hauptnav a { padding: 0 12px; } }
 .appzeichen { width: 28px; height: 28px; margin: -3px 2px -3px -4px; border-radius: 6px; background: var(--a); color: var(--a-ink); display: inline-grid; place-items: center; flex: none; } .appzeichen svg { width: 20px; height: 20px; } .menue [aria-current] { font-weight: 700; background: var(--bg3); }
 @media print { .b-welt svg { max-height: 90mm; } .b-nsd figure { max-width: 150mm; } .b-app .skripte { margin-bottom: 8pt; } .b-app .skript { break-inside: auto; } .b-app .blk { font-size: 9.5pt; break-inside: avoid; } .b-app .blk.mund { break-inside: auto; } .b-app .blk-z { min-height: 24px; } }
+@media print { .b-webseite { width: 100%; border: .75pt solid var(--linie2); background: #fff; break-inside: avoid; } .b-webbilder { display: flex; flex-wrap: wrap; gap: 8pt; } .b-webbilder figure { margin: 0; width: 45mm; } .b-webbilder figcaption { font-size: 8.5pt; } }

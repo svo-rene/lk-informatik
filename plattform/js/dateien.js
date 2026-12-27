@@ -16,6 +16,11 @@ const geladen = {}, LADER = {
   /*[app-daten*/ daten: () => import('../apps/daten/dateien.js'), /*]*/
   /*[app-diagramme*/ diagramme: () => import('../apps/diagramme/dateien.js'), /*]*/
   /*[app-bloecke*/ bloecke: () => import('../apps/bloecke/dateien.js'), /*]*/
+  /*[app-krypto*/ krypto: () => import('../apps/krypto/dateien.js'), /*]*/
+  /*[app-web*/ web: () => import('../apps/web/dateien.js'), /*]*/
+  /*[app-zahlen*/ zahlen: () => import('../apps/zahlen/dateien.js'), /*]*/
+  /*[app-rechner*/ rechner: () => import('../apps/rechner/dateien.js'), /*]*/
+  /*[app-ki*/ ki: () => import('../apps/ki/dateien.js'), /*]*/
 };
 export const formateVon = (app) => (geladen[app] ??= LADER[app]());
 const endung = (n) => (n.match(/\.(\w+)$/)?.[1] ?? '').toLowerCase();

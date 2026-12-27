@@ -73,6 +73,7 @@ const schmal = () => matchMedia('(max-width: 820px)').matches;
 
 // ---------------------------------------------------------------- Startseite
 document.querySelector('#kacheln').append(...KERN.map((k) => { const a = APPS[k]; const e = h('a', { class: 'kachel', href: '#' + k, style: `--k:${a.k};--ki:${a.ki}` }, h('div', {}, h('h2', {}, a.titel), h('p', {}, PAKET ? a.kurz : a.text))); e.insertAdjacentHTML('beforeend', szene[k]()); return e; }));
+document.querySelector('#kacheln').classList.toggle('viele', KERN.length > 4);
 if (SIMULATIONEN.length) {
   const karte = (s) => h('a', { class: 'sim', href: '#' + s.slug }, h('img', { src: s.bild, alt: '', loading: 'lazy', width: 800, height: 500 }), h('b', {}, s.titel), h('span', {}, s.text)), teil = (t, l) => [h('div', { class: 'band-kopf' }, h('h2', {}, t)), h('div', { class: 'sims' }, l.map(karte))];
   document.querySelector('#aufgaben').before(h('section', { class: 'band', id: 'labore' }, teil('Simulationen', SIMULATIONEN)));
