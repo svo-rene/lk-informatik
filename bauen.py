@@ -311,23 +311,30 @@ def slug_klein_bindestrich(s):
 # Apps im Informatiklabor: Name, Beschreibung, Farbe, Schriftfarbe (wie in plattform/js/apps.js).
 # Bilder: vorlage/labor/<app>.svg und zeichen-<app>.svg, erzeugt aus plattform/js/bilder.js.
 LABOR_APPS = {
-    "automaten": ("Automaten", "Automaten, Grammatiken und reguläre Ausdrücke", "#ffc629", "#1d1600"),
-    "netz": ("Netzwerke", "Rechner verkabeln und Pakete beobachten", "#0b5a5e", "#fff"),
+    "bloecke": ("Blöcke", "Programme aus Blöcken und eigene Spiele", "#ff92bb", "#380b20"),
     "python": ("Python", "Programmieren mit Debugger, Turtle und Fenstern", "#2a50d8", "#fff"),
-    "logik": ("Logik", "Schaltungen, Wahrheitstabellen und Formeln", "#d63f1a", "#fff"),
+    "web": ("Webseiten", "Seiten mit HTML, CSS und JavaScript", "#86d6f2", "#06283a"),
+    "zahlen": ("Zahlen", "Zahlen, Zeichen und Bilder als Bits", "#bfdc4f", "#1b2400"),
+    "logik": ("Logik", "Schaltungen, Wahrheitstabellen und KV-Diagramme", "#d63f1a", "#fff"),
+    "rechner": ("Modellrechner", "Assembler und Prozessor Takt für Takt", "#6a4fd0", "#fff"),
+    "netz": ("Netzwerke", "Rechner verkabeln und Pakete beobachten", "#0b5a5e", "#fff"),
+    "krypto": ("Verschlüsseln", "Von Cäsar bis RSA, mit Knacken", "#232836", "#fff"),
     "daten": ("Datenbank", "SQLite-Datenbanken und SQL-Abfragen", "#5b1f4d", "#fff"),
     "diagramme": ("Diagramme", "ER-Modell, Klassen, Struktogramm, Gantt", "#1f7a4d", "#fff"),
+    "automaten": ("Automaten", "Automaten, Grammatiken und reguläre Ausdrücke", "#ffc629", "#1d1600"),
+    "ki": ("KI", "Modelle mit eigenen Daten trainieren", "#ff9c40", "#2b1300"),
 }
 # Themen, zu denen eine App passt (Anfang des Themenordners). Aufgaben aus plattform/aufgaben/liste.json kommen von selbst dazu.
 LABOR_THEMEN = {
-    "lb1-technische-informatik": {"logik": "2-2 2-4 2-6 3-1 3-2 3-3 3-4 3-5 3-6 3-7 3-8"},
+    "lb1-technische-informatik": {"zahlen": "1-1 1-2 1-3 1-4", "rechner": "4-1 4-2", "logik": "2-2 2-4 2-6 3-1 3-2 3-3 3-4 3-5 3-6 3-7 3-8"},
     "lb2-programmieren-algorithmen": {"python": "2-1-3 2-1-4 2-1-5 2-1-6 2-1-7 2-2-7", "diagramme": "2-2-6"},
     "lb3-datenstrukturen": {"diagramme": "3-4 3-5"},
     "lb4-oop-softwareentwicklung": {"python": "4-3 4-4 4-5 4-6 4-10 4-11", "diagramme": "4-3 4-8 4-9 4-10"},
     "lb6-sprachen-automaten": {"automaten": "6-3 6-4 6-6 6-7 6-8 6-9 6-10 6-11 6-12 6-13", "diagramme": "6-5"},
-    "lb7-rechnernetze": {"netz": "7-2 7-5 7-7 7-8 7-10 7-13 7-14 7-15 7-16 7-17"},
+    "lb7-rechnernetze": {"netz": "7-2 7-5 7-6 7-7 7-8 7-10 7-13 7-14 7-15 7-16 7-17"},
+    "lb8-informationssicherheit": {"krypto": "8-3 8-4 8-5 8-6 8-7 8-8 8-9 8-10 8-12 8-13"},
     "lb9-datenmanagement": {"daten": "1-3 1-4 1-5 1-6 1-7 1-8 1-11-1-11-1 1-19 1-20 3-7", "diagramme": "1-10 1-11-relationenmodell"},
-    "lb10-ki-projektmanagement": {"diagramme": "10-2"},
+    "lb10-ki-projektmanagement": {"diagramme": "10-2", "ki": "11-3 11-4 11-5 11-6 11-7 11-8"},
 }
 
 

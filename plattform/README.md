@@ -1,10 +1,16 @@
 # Informatiklabor
 
-Sechs Werkzeuge für den Informatikunterricht in Sek I und Sek II, die ohne Installation und ohne Konto im Browser laufen.
+Zwölf Werkzeuge für den Informatikunterricht in Sek I und Sek II, die ohne Installation und ohne Konto im Browser laufen.
 Rechts steht die App, links ein Markdown-Dokument: eigene Notizen oder eine Übungsaufgabe, die sich selbst prüft.
 
 | App | Adresse | Vorbild | Öffnet | Speichert |
 | --- | --- | --- | --- | --- |
+| Blöcke: Käfer, Schildkröte, eigene Spiele | `#bloecke` | Blocksprachen allgemein | nur das eigene Format | `.py`, SVG |
+| Webseiten mit HTML, CSS, JavaScript | `#web` | keins | `.html`, `.css`, `.js`, `.zip` | `.html`, `.zip` |
+| Zahlen, Zeichen, Pixelbilder, Speichergrößen | `#zahlen` | keins | nur das eigene Format | siehe „Speichern“ |
+| Modellrechner: Von-Neumann-Rechner mit Assembler | `#rechner` | der Mini-Rechner des Kurses | `.txt`, `.asm` | `.asm`, Maschinensprache |
+| Verschlüsseln, Unterschreiben, Knacken | `#krypto` | keins | `.txt` | `.txt` |
+| KI: Nachbarn, Baum, neuronales Netz, Regression, k-Means, Bilder | `#ki` | keins | `.csv`, `.txt`, `.tsv` | `.csv`, `.txt` |
 | Automaten, Grammatiken, reguläre Ausdrücke | `#automaten` | FLACI | FLACI-JSON (Automat, Grammatik) | FLACI-JSON, SVG |
 | Netzwerke | `#netz` | Filius | `.fls` | `.fls`, SVG |
 | Python mit Debugger, Turtle, Kara, GUI-Designer, Struktogramm | `#python` | Thonny, GuiPy | `.py`, `.zip`, dazu Daten und Bilder | `.py`, `.zip` |
@@ -48,7 +54,7 @@ vendor/                          Natter (Python), sql.js, CodeMirror mit markdow
 
 Python läuft mit Natter (MIT-Lizenz, `vendor/natter/LICENSE.txt`). Eine Stelle in `natter-web.js` ist geändert: `importModule` fragt zuerst
 `host.ersatz`. Darüber kommt `apps/python/zufall-py.js` ins Spiel, sobald ein Programm `random.seed` oder `random.Random` benutzt, und liefert dieselben
-Zahlen wie Thonny. Bei einer neuen Natter-Version muss die Stelle wieder hinein. Natter kennt kein `match`/`case`, kein `:=` und kein `{**d}`.
+Zahlen wie Thonny. Bei einer neuen Natter-Version muss die Stelle wieder hinein. `apps/python/module-py.js` liefert `heapq`, `bisect`, `queue`, `abc`, `hashlib`, `sqlite3` und `bytes`, die Natter fehlen. Natter kennt kein `match`/`case`, kein `:=` und kein `{**d}`.
 
 Eine weitere App braucht einen Eintrag in `js/apps.js` und `js/bericht.js`, ein Kachelbild in `js/bilder.js`, `apps/<name>/dateien.js`, `apps/<name>/bericht.js` und `apps/<name>/ansicht.js` mit
 `export default { leer(), bild(stand), pruefe(stand, angaben), mount(el, ctx) }`. `mount` gibt `{ holen(), setzen(stand), weg() }` zurück.
@@ -86,7 +92,7 @@ Simulationen der Kursseite sind nicht enthalten. Die Datei sperrt keine anderen 
 ## Eigene Aufgabe
 
 1. `aufgaben/<name>.md` schreiben.
-2. In `aufgaben/liste.json` eintragen: `slug` (Dateiname), `titel`, `app`, `stufe` („Klasse 8“ oder „Leistungskurs“), `thema`.
+2. In `aufgaben/liste.json` eintragen: `slug` (Dateiname), `titel`, `app`, `stufe` („Klasse 8“, „Grundkurs“ oder „Leistungskurs“, auch mehrere mit Komma), `thema`.
 
 Neben normalem Markdown gibt es besondere Blöcke mit drei Akzentzeichen:
 
@@ -102,8 +108,14 @@ Angaben in `pruefen`, je Zeile `schlüssel: wert`:
 | App | Angaben |
 | --- | --- |
 | automaten | `typ`, `zustaende` (höchstens), `vollstaendig: ja`, `akzeptiert`, `abgelehnt` (Wörter mit Komma), `aequivalent` (regulärer Ausdruck), `ausgabe` (Wort=Ausgabe), `bereich: grammatik` oder `regex` |
-| logik | `formel: f = a & !b`, `gatter` (erlaubte Arten), `hoechstens` (Anzahl Gatter) |
-| netz | `geraete`, `ping`, `dns`, `http`, `dhcp` |
+| logik | `formel: f = a & !b`, `gatter` (erlaubte Arten), `hoechstens` (Anzahl Gatter), `kv: <Formel>` (Werte, Gruppen und Formel im KV-Diagramm) |
+| netz | `geraete`, `ping`, `keinping`, `dns`, `http`, `dhcp`, `vlan: PC 1 = 10; Router = trunk` |
+| bloecke | `welt`, `enthaelt`, `ohne`, `hoechstens`, `beeren`, `steht: x,y`, `welten` (weitere Karten zum Testen), `figur: wdh 4 [vor 100 rechts 90]`, `farben`, `figuren`, `eingabe` und `ausgabe` (zeilenweise als Paare) |
+| web | `seite`, `datei`, `titel`, `elemente: 2 h2, ul`, `text`, `verweis`, `stil: h1 color = red`, `skript`, `fehlerfrei` |
+| zahlen | `bereich`, dann je nach Bereich `von`, `nach`, `zahl`, `bits`, `a`, `b`, `op`, `text`, `pixel`, `breite`, `hoehe`, `ergebnis`, `richtig` (Üben) |
+| rechner | `rechner: klein` oder `gross`, `test: 3 5 -> 8`, `ausgabe`, `zelle`, `befehle`, `ohne`, `hoechstens` |
+| krypto | `verfahren`, `richtung`, `eingabe`, `schluessel`, `p`, `q`, `e`, `g`, `a`, `b`, `ergebnis`, `mindestlaenge` |
+| ki | `verfahren`, `ziel`, `k`, `testdaten`, `training`, `genauigkeit`, `fall: 5;5 -> Blau`, `neu`, `tiefe`, `klassen`, `jeklasse` |
 | python | `aufruf: f(2) = 4`, `eingabe`, `ausgabe`, `enthaelt`, `ohne`, `fehlerfrei`, `beeren`, `datei` |
 | daten | `ergebnis` (Muster-Abfrage), `reihenfolge: ja`, `enthaelt`, `ohne`, `tabelle`, `schluessel`, `fremdschluessel`, `stimmt` |
 | diagramme | immer `art`; dann `entitaet: Kurs(Nr*, Name)`, `beziehung: A 1 - n B (Attribute)`, `relation: Name(Nr*, ↑FremdNr)`, `klasse: Name(attribute; methoden)`, `verbindung: A 1 aggregation 0..16 B`, `nachricht: A -> B: text`, `paket: P2 2 nach P1`, `dauer`, `kritisch`, `vorgang: Aufbau 2 ab 5 nach Planung, Technik` (Dauer 0 = Meilenstein), `mindestens`, `parallel`, `abhaengig`, `konfliktfrei: ja`, `spalte`, `limit: In Bearbeitung 3`, `karten` (mindestens), `karte: Text -> Spalte`, `zugewiesen: In Bearbeitung`, `termine` und `tags` (mindestens), `verteilt: ja`, `eingehalten: ja`, `praeordnung`, `inordnung`, `postordnung`, `ebenen`, `suchbaum: ja`, `hoehe`, `knoten`, `kante: A -> B: text`, `sauber: ja`; Struktogramm und Ablaufplan werden mit `eingabe`, `ausgabe`, `aufruf` ausgeführt; mehrere erlaubte Namen mit <code>&#124;</code>, zusätzliche Teile erlaubt `weitere: ja` |
