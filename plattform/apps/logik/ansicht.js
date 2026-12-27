@@ -1,11 +1,12 @@
 // Oberfläche des Logiksimulators.
-import { h, knopf, menue, dialog, melde, verlauf, flaeche, eingabe, frage, ziehbar } from '../../js/kern.js';
+import { h, knopf, menue, dialog, melde, verlauf, flaeche, eingabe, frage, ziehbar, schalterreihe } from '../../js/kern.js';
 import * as M from './modell.js';
 import { form, pin, draht, teil, schaltung, kasten, schaltungBild, LED } from './zeichnen.js';
+/*[l-kv*/ import * as K from './kv.js'; /*]*/
 /*[beispiele*/ import { BEISPIELE } from './beispiele.js'; /*]*/
 
 const leer = () => ({ teile: [], draehte: [], module: {}, norm: 'iec' });
-export default { leer, /*[beispiele*/ anfang: () => structuredClone(BEISPIELE[0].stand()), /*]*/ bild: (s) => schaltungBild({ ...leer(), ...s }), /*[pruefen*/ pruefe: (s, spec) => M.pruefe(s, spec), /*]*/ mount };
+export default { leer, /*[beispiele*/ anfang: () => structuredClone(BEISPIELE[0].stand()), /*]*/ bild: (s) => schaltungBild({ ...leer(), ...s }), /*[pruefen*/ pruefe: (s, spec) => /*[l-kv*/ (spec.kv ? K.pruefeAufgabe(s, spec) : null) ?? /*]*/ M.pruefe(s, spec), /*]*/ mount };
 
 function mount(el, ctx) {
   let s = leer(), lauf = new M.Lauf(s), wahl = new Set(), feld = null, takt = null, tempo = 1, ablage = null;
@@ -24,11 +25,12 @@ function mount(el, ctx) {
   const tempoWahl = h('select', { 'aria-label': 'Taktfrequenz', onchange: () => { tempo = +tempoWahl.value; if (takt) { taktUm(); taktUm(); } } }, [[0.5, '0,5 Hz'], [1, '1 Hz'], [2, '2 Hz'], [5, '5 Hz'], [10, '10 Hz']].map(([w, t]) => h('option', { value: w, selected: w === 1 }, t)));
   const taktTeil = [h('hr'), taktKn, schritt, tempoWahl];
   const tabKn = knopf('tabelle', 'Tabelle', () => zeigeFeld('tabelle'), { klasse: 'still' }), forKn = knopf('code', 'Formel', () => zeigeFeld('formel'), { klasse: 'still' });
+  const kvKn = knopf('tabelle', 'KV', () => zeigeFeld('kv'), { klasse: 'still', titel: 'KV-Diagramm ausfüllen' });
   const palette = h('div', { class: 'palette' }), auswahl = h('div', { class: 'auswahlleiste', hidden: true }), platz = h('div', { class: 'platz' }, svg), seite = h('div', { class: 'seitenfeld logik-seite', hidden: true });
   const info = h('div', { class: 'leerhinweis' }, h('p', {}, 'Zieh Bauteile aus der Leiste hierher und verbinde ihre Anschlüsse. Ein Tipp auf einen Schalter legt ihn um.'));
   platz.append(info, auswahl); // über der Zeichnung, damit sie beim Auswählen nicht springt
   const mitte = h('div', { class: 'mitte mit-feld' }, h('div', { class: 'mitte', style: 'flex:1' }, palette, platz), seite);
-  el.append(h('div', { class: 'app' }, h('div', { class: 'leiste' }, undo, redo, knopf('einpassen', 'Alles zeigen', () => f.passe(kasten(s)), { nurSymbol: true }), taktTeil, h('hr'), /*[l-tab*/ tabKn, /*]*/ /*[l-formel|l-bauen*/ forKn, /*]*/ /*[l-baustein*/ knopf('anlegen', 'Baustein', baustein, { klasse: 'still bauknopf', titel: 'Aus dieser Schaltung einen eigenen Baustein machen' }), /*]*/ datei), mitte));
+  el.append(h('div', { class: 'app' }, h('div', { class: 'leiste' }, undo, redo, knopf('einpassen', 'Alles zeigen', () => f.passe(kasten(s)), { nurSymbol: true }), taktTeil, h('hr'), /*[l-tab*/ tabKn, /*]*/ /*[l-formel|l-bauen*/ forKn, /*]*/ /*[l-kv*/ kvKn, /*]*/ /*[l-baustein*/ knopf('anlegen', 'Baustein', baustein, { klasse: 'still bauknopf', titel: 'Aus dieser Schaltung einen eigenen Baustein machen' }), /*]*/ datei), mitte));
 
   // ---------------------------------------------------------------- Grundlagen
   function fertig() { lauf.setze(s); hist.merke(); ctx.geaendert(); alles(); }
@@ -158,7 +160,7 @@ function mount(el, ctx) {
   }
 
   // ---------------------------------------------------------------- Tabelle und Formel
-  function zeigeFeld(was) { feld = feld === was ? null : was; seite.hidden = !feld; tabKn.setAttribute('aria-pressed', String(feld === 'tabelle')); forKn.setAttribute('aria-pressed', String(feld === 'formel')); seite.replaceChildren(); zeichneFeld(); requestAnimationFrame(() => f.passe(kasten(s))); }
+  function zeigeFeld(was) { feld = feld === was ? null : was; seite.hidden = !feld; seite.classList.toggle('kv-seite', feld === 'kv'); tabKn.setAttribute('aria-pressed', String(feld === 'tabelle')); forKn.setAttribute('aria-pressed', String(feld === 'formel')); kvKn.setAttribute('aria-pressed', String(feld === 'kv')); if (s.kv && s.kv.auf !== (feld === 'kv')) { s.kv.auf = feld === 'kv'; ctx.geaendert(); } seite.replaceChildren(); zeichneFeld(); requestAnimationFrame(() => f.passe(kasten(s))); }
   function zeichneFeld() {
     if (!feld) return;
     const zu = knopf('zu', 'Schließen', () => zeigeFeld(feld), { nurSymbol: true });
@@ -169,6 +171,7 @@ function mount(el, ctx) {
       seite.replaceChildren(h('h3', {}, 'Wahrheitstabelle', zu), t.speicher ? h('p', { class: 'hilfe' }, 'Die Schaltung hat ein Gedächtnis. Die Ausgänge hängen deshalb auch davon ab, was vorher war.') : '', h('div', { class: 'rollt' }, h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, t.einNamen.map((n) => h('th', {}, n)), t.ausNamen.map((n, i) => h('th', { class: i ? '' : 'aus' }, n)))), h('tbody', {}, t.zeilen.map((z) => { const k = z.ein.map(Number).join(''); return h('tr', { class: k === jetzt ? 'jetzt' : '', style: 'cursor:pointer', title: 'Schalter so stellen', onclick: () => { t.ein.forEach((x, i) => { x.an = z.ein[i]; }); lauf.rechne(t.ein.map((x) => x.id)); ctx.geaendert(); zeichne(); zeichneFeld(); } }, z.ein.map((x) => h('td', {}, x ? '1' : '0')), z.aus.map((x, i) => h('td', { class: (x ? 'an ' : '') + (i ? '' : 'aus') }, x ? '1' : '0'))); })))), h('p', { class: 'hilfe', style: 'margin-top:10px' }, 'Ein Tipp auf eine Zeile stellt die Schalter.'));
       return;
     } /*]*/
+    /*[l-kv*/ if (feld === 'kv') { zeichneKv(zu); return; } /*]*/
     let aus = [];
     /*[l-formel*/ try {
       const t = M.tabelle(s, 8);
@@ -185,9 +188,26 @@ function mount(el, ctx) {
     seite.querySelector('.gelesen').replaceChildren(...[aus].flat());
   }
 
+  /*[l-kv*/
+  // ---------------------------------------------------------------- KV-Diagramm
+  let kvWahl = [], kvArt = 'werte', kvMeldung = null;
+  function kvSoll(kv) { if (!kv.ziel) return null; const t = M.tabelle(s, 4), i = t.fehler ? -1 : t.ausNamen.indexOf(kv.ziel); return i < 0 || t.speicher || t.einNamen.join() !== kv.namen.join() ? null : t.zeilen.map((z) => (z.aus[i] ? '1' : '0')).join(''); }
+  function zeichneKv(zu) {
+    const t = s.teile.length ? M.tabelle(s, 4) : { fehler: 'x' }, passt = !t.fehler && !t.speicher && t.ein.length > 1 && t.ein.length < 5; if (!s.kv) { s.kv = { ...K.leerKv(passt ? t.einNamen : undefined, passt ? t.ausNamen[0] : ''), auf: true }; } const kv = s.kv; if (kv.ziel && !(passt && t.ausNamen.includes(kv.ziel))) kv.ziel = ''; else if (kv.ziel && t.einNamen.join() !== kv.namen.join()) { kv.namen = t.einNamen; kv.werte = ''; kv.gruppen = []; }
+    const N = 2 ** kv.namen.length, setz = () => { hist.merke(); ctx.geaendert(); zeichneFeld(); }, anders = (f) => { f(); kvMeldung = null; setz(); }, jetzt = kv.ziel ? t.ein.reduce((a, x) => a * 2 + (x.an ? 1 : 0), 0) : -1, bild = h('div', { class: 'kv-platz', html: K.kvBild(kv, { wahl: kvWahl, jetzt }) });
+    const quelle = h('label', { class: 'feld' }, 'Funktion', h('select', { onchange: (e) => anders(() => { const [a, b] = [e.target.value[0], e.target.value.slice(1)]; kvWahl = []; Object.assign(kv, a === 'z' ? { ziel: b, namen: t.einNamen } : { ziel: '', namen: ['A', 'B', 'C', 'D'].slice(0, +b) }, { werte: '', gruppen: [], formel: '' }); }) }, passt ? t.ausNamen.map((n) => h('option', { value: 'z' + n, selected: kv.ziel === n }, `Ausgang ${n} der Schaltung`)) : '', [2, 3, 4].map((n) => h('option', { value: 'e' + n, selected: !kv.ziel && kv.namen.length === n }, `eigene mit ${n} Variablen`))));
+    bild.addEventListener('click', (e) => { const g = e.target.closest('[data-feld]'); if (!g) return; const i = +g.dataset.feld; if (kvArt === 'werte') anders(() => { const l = [...kv.werte.padEnd(N, ' ')]; l[i] = { ' ': '1', 1: '0', 0: '-', '-': ' ' }[l[i]]; kv.werte = l.join(''); }); else { kvWahl = kvWahl.includes(i) ? kvWahl.filter((x) => x !== i) : [...kvWahl, i]; zeichneFeld(); } });
+    const art = schalterreihe([['werte', 'Werte eintragen'], ['gruppen', 'Gruppen bilden']], kvArt, (w) => { kvArt = w; kvWahl = []; zeichneFeld(); }, { name: 'KV' }), dazu = () => { if (!K.alsGruppe(kvWahl)) { melde(kvWahl.length && Math.log2(kvWahl.length) % 1 === 0 ? 'Diese Felder liegen nicht als Rechteck nebeneinander.' : 'Eine Gruppe hat 1, 2, 4, 8 oder 16 Felder.', 'schlecht'); return; } anders(() => { kv.gruppen.push(kvWahl); kvWahl = []; }); };
+    const unten = kvArt === 'werte' ? h('div', { class: 'zeile' }, h('p', { class: 'hilfe' }, 'Antippen: 1, 0, – (egal), leer.'), knopf(null, 'Rest mit 0 füllen', () => anders(() => { kv.werte = kv.werte.padEnd(N, ' ').replaceAll(' ', '0'); }), { klasse: 'still' })) : h('div', { class: 'zeile' }, knopf('plus', kvWahl.length ? `Gruppe aus ${kvWahl.length} bilden` : 'Gruppe bilden', dazu, { klasse: 'haupt', disabled: !kvWahl.length }), h('p', { class: 'hilfe' }, 'Tippe die Felder der Gruppe an. Der linke und der rechte Rand liegen nebeneinander, der obere und der untere auch.'));
+    let loesung = '', terme = () => ''; /*[l-kvpruef*/ terme = (l) => (kvMeldung ? K.term(kv.namen, K.alsGruppe(l)) : ''); loesung = h('div', { class: 'zeile' }, knopf('haken', 'Prüfen', () => { kvMeldung = K.pruefeKv(kv, kvSoll(kv)); zeichneFeld(); }, { klasse: 'haupt' }), knopf('auge', 'Lösung zeigen', () => { const alt = structuredClone(kv); anders(() => { const w = kvSoll(kv) ?? kv.werte.padEnd(N, ' ').replaceAll(' ', '0'); kv.werte = w; kv.gruppen = K.loese(kv.namen.length, w); kv.formel = K.formelAus(kv.namen, kv.gruppen); }); melde('Lösung eingetragen.', '', ['Rückgängig', () => { s.kv = alt; setz(); }]); }, { klasse: 'still' })); /*]*/
+    const formel = h('input', { type: 'text', class: 'mono', value: kv.formel, spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', oninput: () => { kv.formel = formel.value; kvMeldung = null; ctx.geaendert(); }, onchange: () => hist.merke() }), ein = (z) => knopf(null, z, () => { formel.setRangeText(z, formel.selectionStart, formel.selectionEnd, 'end'); kv.formel = formel.value; formel.focus(); ctx.geaendert(); }, { klasse: 'still' });
+    seite.replaceChildren(h('h3', {}, 'KV-Diagramm', zu), h('div', { class: 'kv-teile' }, h('div', {}, quelle, art, bild, unten), h('div', {}, h('ul', { class: 'kv-liste' }, kv.gruppen.map((l, i) => h('li', {}, h('i', { class: `g${i % 6}` }), h('span', {}, `Gruppe ${i + 1}: ${l.length} ${l.length === 1 ? 'Feld' : 'Felder'} `, h('b', {}, terme(l))), knopf('weg', `Gruppe ${i + 1} löschen`, () => anders(() => { kv.gruppen.splice(i, 1); }), { nurSymbol: true, klasse: 'still' })))), h('div', { class: 'bau' }, h('label', { class: 'feld' }, 'Vereinfachte Formel', formel), h('div', { class: 'zeile' }, ['¬', '∧', '∨'].map(ein))), loesung, kvMeldung ? h('ul', { class: 'kv-meldung' }, kvMeldung.map((x) => h('li', { class: x.ok ? 'gut' : 'schlecht' }, x.text))) : '')));
+  }
+  /*]*/
+
   return {
     holen: () => structuredClone(s),
-    setzen(n) { s = { ...leer(), ...structuredClone(n) }; lauf = new M.Lauf(s); wahl.clear(); zeichnePalette(); hist.neu(); alles(); requestAnimationFrame(() => f.passe(kasten(s))); },
+    setzen(n) { s = { ...leer(), ...structuredClone(n) }; lauf = new M.Lauf(s); wahl.clear(); /*[l-kv*/ kvWahl = []; kvMeldung = null; if (!!s.kv?.auf !== (feld === 'kv')) zeigeFeld(s.kv?.auf ? 'kv' : feld); /*]*/ zeichnePalette(); hist.neu(); alles(); requestAnimationFrame(() => f.passe(kasten(s))); },
     weg() { clearInterval(takt); },
   };
 }

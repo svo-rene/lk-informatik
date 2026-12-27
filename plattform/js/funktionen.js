@@ -18,12 +18,12 @@ export const FUNKTIONEN = {
   ],
   netz: [['n-austausch', 'Datenaustausch mitlesen']],
   python: [
-    ['p-debug', 'Debugger und Variablen'], ['p-gui', 'GUI-Designer'], ['p-vervoll', 'Wörter beim Tippen vorschlagen'],
+    ['p-debug', 'Debugger und Variablen'], ['p-gui', 'GUI-Designer'], ['p-vervoll', 'Wörter beim Tippen vorschlagen'], ['p-sqlite', 'Datenbanken mit sqlite3'],
     ['p-ablauf', 'Struktogramm aus dem Programm zeichnen', true], ['p-klassen', 'Klassendiagramm aus dem Programm zeichnen', true],
   ],
   logik: [
     ['l-tab', 'Wahrheitstabelle anzeigen', true], ['l-formel', 'Formeln und Normalformen ablesen', true],
-    ['l-bauen', 'Schaltung aus einer Formel bauen', true], ['l-baustein', 'Eigene Bausteine anlegen'],
+    ['l-bauen', 'Schaltung aus einer Formel bauen', true], ['l-kv', 'KV-Diagramm ausfüllen'], ['l-kvpruef', 'KV-Diagramm prüfen und lösen', true], ['l-baustein', 'Eigene Bausteine anlegen'],
   ],
   daten: [
     ['d-bauen', 'Tabellen ohne SQL anlegen und ändern', true], ['d-zeilen', 'Datensätze ohne SQL ändern', true],

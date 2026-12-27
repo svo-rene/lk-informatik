@@ -48,7 +48,7 @@ function gleit(z) {
 }
 /*]*/
 /*[z-rechnen*/
-function rechnen(z) {
+function bitRechnung(z) {
   const r = M.rechneBits(z), n = z.bits; if (r.fehler) return ''; const zeile = (name, t, k = '') => `<tr class="${k}"><th scope="row">${name}</th>${[...t].map((c) => `<td>${c}</td>`).join('')}</tr>`, u = (t) => d(M.ohneVorzeichen(t)), s = (t) => d(M.mitVorzeichen(t)); let aus = kasten('Zum Umschalten', schalter(r.a, null, { feld: 'a' }) + (r.b ? schalter(r.b, null, { feld: 'b' }) : ''));
   if (z.op === '<<' || z.op === '>>') { const f = d(1n << BigInt(r.k)); return aus + kasten('Geschoben', roll(`<table class="zl-rechnung">${zeile('vorher', r.a)}${zeile('nachher', r.e, 'e')}</table>`) + `<p>${z.op === '<<' ? `Jede Stelle nach links verdoppelt die Zahl: ${u(r.a)} · ${f} = ${d(M.ohneVorzeichen(r.a) << BigInt(r.k))}.` : `Jede Stelle nach rechts halbiert die Zahl, der Rest fällt weg: ${u(r.a)} : ${f} = ${u(r.e)}${r.verlust ? ` Rest ${u(r.weg)}` : ''}.`}${z.op === '<<' && r.verlust ? ` Das passt nicht in ${n} Bit, übrig bleibt ${u(r.e)}.` : ''}</p>`); }
   /*[z-weg*/ if (z.op === '+' || z.op === '-') { const b = z.op === '-' ? r.kom : r.b; if (z.op === '-') aus += kasten('Abziehen heißt: das Gegenteil addieren', `<ol class="kr-schritte zl-breit"><li><small>Zweite Zahl</small><span class="mono">${M.gruppiert(r.b)}</span></li><li><small>Alle Bits umkehren</small><span class="mono">${M.gruppiert(r.inv)}</span></li><li><small>Eins addieren</small><span class="mono"><b>${M.gruppiert(r.kom)}</b></span></li></ol>`); aus += kasten('Schriftlich addiert', roll(`<table class="zl-rechnung">${zeile('', ' ' + r.a)}${zeile('+', ' ' + b)}${zeile('Übertrag', r.uebertrag.map((x) => (x ? '1' : ' ')).join(''), 'u')}${zeile('=', (r.raus ? '1' : ' ') + r.e, 'e' + (r.raus ? ' raus' : ''))}</table>`)); }
@@ -84,7 +84,7 @@ function groesse(z) {
   /*[z-weg*/ aus += kasten('So geht es', `<p>${n.join(' · ')}</p><p class="kr-formel">${r.z.map(d).join(' · ')} = <b>${d(r.bits)} Bit</b></p><p class="kr-formel">${d(r.bits)} : 8 = <b>${M.alsKomma(by)} Byte</b></p>`); /*]*/
   return aus + kasten('Größe ohne Kompression', liste(['Einheit', 'Größe'], [['Bit', d(r.bits)], ['mal 1000', zahl(e)], ['mal 1024', zahl(k)]], 'zahl name')) + (r.zeit ? kasten('Übertragen', `<p>Mit ${esc(z.tempo)} ${M.anzeige(z.einheit)}/s dauert es <b>${M.dauer(r.zeit)}</b>.</p>`) : '');
 }
-export const inhalt = { umrechnen, komplement, fest, /*[z-gleit*/ gleit, /*]*/ /*[z-rechnen*/ rechnen, /*]*/ zeichen, farbe, einheiten, groesse };
+export const inhalt = { umrechnen, komplement, fest, /*[z-gleit*/ gleit, /*]*/ /*[z-rechnen*/ rechnen: bitRechnung, /*]*/ zeichen, farbe, einheiten, groesse };
 /** Kurze Antwort im hervorgehobenen Kasten: { titel, text, neben, fehler, kopie } */
 export function antwort(s, a = s.offen) {
   const z = s[a], e = M.ergebnis(s, a); switch (a) {

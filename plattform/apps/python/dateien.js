@@ -1,6 +1,6 @@
 import { machZip, liesZip } from '../../js/zip.js';
 /*[beispiele*/ import { BEISPIELE } from './beispiele.js'; /*]*/
-const BILD = { png: 'image/png', gif: 'image/gif', jpg: 'image/jpeg', jpeg: 'image/jpeg' }, end = (n) => n.split('.').pop().toLowerCase(), sauber = (n) => n.replace(/[^\wÄÖÜäöüß./-]+/g, '_'), GRENZE = 1.5e6;
+const BILD = { png: 'image/png', gif: 'image/gif', jpg: 'image/jpeg', jpeg: 'image/jpeg', /*[p-sqlite*/ db: 'application/x-sqlite3', sqlite: 'application/x-sqlite3', sqlite3: 'application/x-sqlite3' /*]*/ }, end = (n) => n.split('.').pop().toLowerCase(), sauber = (n) => n.replace(/[^\wÄÖÜäöüß./-]+/g, '_'), GRENZE = 1.5e6;
 const zuUrl = (b, typ) => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return `data:${typ};base64,${btoa(s)}`; }, vonUrl = (u) => Uint8Array.from(atob(u.slice(u.indexOf(',') + 1)), (c) => c.charCodeAt(0));
 const roh = (t) => (/^data:[\w/+.-]+;base64,/.test(t) ? vonUrl(t) : t);
 /** Text aus einer Datei: UTF-8, sonst Windows-Zeichensatz (ältere Python- und CSV-Dateien) */
@@ -13,7 +13,7 @@ function ausNotebook(b, name) {
   const text = zellen.map(([a, t]) => (a === 'code' ? '```python\n' + t.replaceAll('```', "'''") + '\n```' : t)).join('\n\n') + '\n';
   return { dokument: { titel: text.match(/^#\s+(.+)$/m)?.[1].replace(/[*_`]/g, '').trim() ?? name.replace(/\.\w+$/, ''), text }, code: code.join('\n\n') + '\n' };
 }
-export const endungen = ['py', 'ipynb', 'zip'], auch = ['txt', 'csv', 'json', 'md', 'html', 'sql', 'png', 'gif', 'jpg', 'jpeg'];
+export const endungen = ['py', 'ipynb', 'zip'], auch = ['txt', 'csv', 'json', 'md', 'html', 'sql', 'png', 'gif', 'jpg', 'jpeg', /*[p-sqlite*/ 'db', 'sqlite', 'sqlite3' /*]*/];
 export const formate = (s) => {
   const n = s.offen, alle = Object.keys(s.dateien), kurz = n.split('/').at(-1);
   return [{ titel: end(n) === 'py' ? 'Python' : 'Nur diese Datei', endung: end(n), name: kurz.replace(/\.\w+$/, ''), info: alle.length > 1 ? `Nur ${n}, die gerade offen ist.` : '', typ: end(n) === 'py' ? 'text/x-python' : 'text/plain', mach: () => roh(s.dateien[n]) }, alle.length > 1 && { titel: 'Alle Dateien', endung: 'zip', name: 'Python', info: alle.join(', '), mach: () => machZip(Object.fromEntries(alle.map((k) => [k, roh(s.dateien[k])]))) }].filter(Boolean);

@@ -92,6 +92,50 @@ b.einzahlen(200)
 b.verzinsen()
 print("Alle Konten zusammen:", bank.summe())
 ` }],
+  ['Kürzester Weg mit heapq', { 'main.py': `import heapq
+
+# Kürzeste Wege vom Bahnhof aus (Dijkstra). Der Heap liefert immer den nächsten Ort.
+karte = {
+    "Bahnhof": {"Markt": 4, "Park": 2},
+    "Park": {"Markt": 1, "Schule": 7},
+    "Markt": {"Schule": 3},
+    "Schule": {},
+}
+
+weg = {"Bahnhof": 0}
+heap = [(0, "Bahnhof")]
+while heap:
+    laenge, ort = heapq.heappop(heap)
+    print(ort, laenge)
+    for nachbar, strecke in karte[ort].items():
+        neu = laenge + strecke
+        if nachbar not in weg or neu < weg[nachbar]:
+            weg[nachbar] = neu
+            heapq.heappush(heap, (neu, nachbar))
+
+print(weg)
+` }],
+  /*[p-sqlite*/ ['Datenbank mit sqlite3', { 'main.py': `import sqlite3
+
+verbindung = sqlite3.connect("verein.db")
+zeiger = verbindung.cursor()
+zeiger.execute("""CREATE TABLE IF NOT EXISTS mitglied (
+    nr INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    sportart TEXT)""")
+
+name = input("Name (leer zum Beenden): ")
+while name != "":
+    sportart = input("Sportart: ")
+    # Die Fragezeichen schützen vor SQL-Injection.
+    zeiger.execute("INSERT INTO mitglied (name, sportart) VALUES (?, ?)", (name, sportart))
+    name = input("Name (leer zum Beenden): ")
+verbindung.commit()
+
+for nr, name, sportart in zeiger.execute("SELECT nr, name, sportart FROM mitglied ORDER BY name"):
+    print(nr, name, sportart)
+verbindung.close()
+` }], /*]*/
   ['Fenster: Springender Ball', { 'main.py': `import tkinter as tk
 
 class Spiel(tk.Tk):

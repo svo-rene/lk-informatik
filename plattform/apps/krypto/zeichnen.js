@@ -22,7 +22,7 @@ export function quadrat(klar, schl) {
 function zeilenweise(paare, stelle) { const n = Math.min(GRENZE, paare[0][1].length); return tafel(paare.map(([t, l]) => [t, [...l].slice(0, n).map((c, i) => zelle(c === ' ' ? '&nbsp;' : esc(c), i === stelle ? 'an' : '', ` data-i="${i}"`))]), 'antippen'); }
 function schluesselFolge(t, k) { let i = 0; return [...K.gross(t)].map((c) => (K.ABC.includes(c) ? k[i++ % k.length] : ' ')).join(''); }
 
-function bildCaesar(z, r, i) { const ein = K.gross(z.text), c = ein[i]; return kasten('', `<div class="kr-neben">${scheibe(r.k, c, z.ent)}<div>${ein ? zeilenweise([[z.ent ? 'Geheimtext' : 'Klartext', ein], [z.ent ? 'Klartext' : 'Geheimtext', r.ergebnis]], i) : ''}${/*[k-schritte*/ c && K.ABC.includes(c) ? rechnung(c, r.k, z.ent) : '' /*]*/ || ''}</div></div>`); }
+function bildCaesar(z, r, i) { const ein = K.gross(z.text), c = ein[i]; return kasten('', `<div class="kr-neben">${scheibe(r.k, c, z.ent)}<div>${ein ? zeilenweise([[z.ent ? 'Geheimtext' : 'Klartext', ein], [z.ent ? 'Klartext' : 'Geheimtext', r.ergebnis]], i) : ''}${/*[k-schritte*/ c && K.ABC.includes(c) ? rechnung(c, r.k, z.ent) : /*]*/ ''}</div></div>`); }
 /*[k-schritte*/ function rechnung(c, k, ent) { const a = K.ABC.indexOf(c), s = ent ? a - k : a + k, e = K.mod(s, 26); return `<p class="kr-formel"><b>${c}</b> hat die Nummer ${a}. &nbsp; ${a} ${ent ? '−' : '+'} ${k} = ${s < 0 ? '−' + -s : s}${s !== e ? `, ${s < 0 ? 'plus' : 'minus'} 26 ergibt ${e}` : ''}. &nbsp; Nummer ${e} ist <b>${K.ABC[e]}</b>. <small>(A = 0, B = 1, …, Z = 25)</small></p>`; } /*]*/
 function bildVigenere(z, r, i) {
   const ein = K.gross(z.text), k = K.nurAbc(z.schluessel), sf = schluesselFolge(z.text, k), c = ein[i], s = sf[i], klar = z.ent ? r.ergebnis[i] : c;
