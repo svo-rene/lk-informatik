@@ -13,7 +13,7 @@
 <div class="hinweis">
 <details>
 <summary>Hinweis: Mischformen mit Bytecode</summary>
-<p>Viele Sprachen verwenden eine Mischform: Java wird vom Compiler <code>javac</code> vollständig in <strong>Bytecode</strong> übersetzt, den die Java Virtual Machine (JVM) anschließend interpretiert bzw. zur Laufzeit in Maschinencode übersetzt (Just-in-time-Compiler). Auch Python übersetzt ein Programm zuerst in Bytecode (<code>.pyc</code>), der dann vom Python-Interpreter ausgeführt wird. Viele Fehler, die ein Java-Compiler vor dem Start meldet, bemerkt Python deshalb erst zur Laufzeit.</p>
+<p>Viele Sprachen verwenden eine Mischform: Java wird vom Compiler <code>javac</code> vollständig in <strong>Bytecode</strong> übersetzt, den die Java Virtual Machine (JVM) anschließend interpretiert bzw. zur Laufzeit in Maschinencode übersetzt (Just-in-time-Compiler). Auch Python übersetzt ein Programm zuerst in Bytecode (<code>.pyc</code>), der dann vom Python-Interpreter ausgeführt wird. Dabei prüft Python aber nur die Syntax. Datentypen und die Anzahl der Parameter prüft es erst beim Ausführen (dynamische Typisierung). Deshalb fallen viele Fehler, die ein Java-Compiler vor dem Start meldet, erst zur Laufzeit auf.</p>
 </details>
 </div>
 
@@ -209,7 +209,7 @@ print(scanne("x1*(y+7)"))</code></pre>
 <div class="praxisbezug">
 <details>
 <summary>Praxisbezug: Compilerbau im Berufsleben</summary>
-<p><strong>Alltag:</strong> Jede App auf deinem Smartphone wurde von einem Compiler übersetzt. Die Fehlermeldung „missing semicolon“ in deiner Entwicklungsumgebung stammt direkt aus Lexer oder Parser. Auch Webbrowser enthalten Compiler: JavaScript wird beim Laden einer Seite geparst und in Maschinencode übersetzt.</p>
+<p><strong>Alltag:</strong> Jede App auf deinem Smartphone wurde von einem Compiler übersetzt. Die Fehlermeldung „missing semicolon“ in deiner Entwicklungsumgebung stammt direkt aus dem Parser. Auch Webbrowser enthalten Compiler: JavaScript wird beim Laden einer Seite geparst und in Maschinencode übersetzt.</p>
 <p><strong>Beruf:</strong> Compilerentwicklerinnen und -entwickler arbeiten bei Chip- und Softwareherstellern an Werkzeugketten, z.&nbsp;B. für Mikrocontroller in Autos und Industrieanlagen – ein Bereich, der im „Silicon Saxony“ rund um Dresden stark vertreten ist. Mit Lexer- und Parser-Generatoren (ANTLR, flex/bison) entwickeln Softwarefirmen außerdem eigene domänenspezifische Sprachen, etwa für Konfigurationen, Datenbankabfragen oder Testskripte.</p>
 </details>
 </div>

@@ -28,6 +28,8 @@ SITE = os.path.join(HIER, "_site")
 # mitkopiert; Zugang: „debug-modus“ ins Themensuchfeld + Enter (seite.js).
 MAPPE_SITE = os.path.join(HIER, "..", "..", "..", "_unterrichtsmappe", "_site")
 MAPPE_ORDNER = "mappe-7c3e91"
+# Ordner, die nur online liegen, bleiben beim Veröffentlichen erhalten. Soll einer weg, hier den Namen eintragen.
+ONLINE_ENTFERNEN = set()
 
 # Kurzadressen für den Unterricht: informatikinschule.de/<name> leitet auf eine Datei weiter.
 # Für Stunden, in denen der Fundort noch nichts über das Thema verraten soll.
@@ -1130,7 +1132,7 @@ def bauen():
             shutil.copytree(os.path.join(MAPPE_SITE, "loesung"), os.path.join(SITE, "loesung"))
         print(f"Unterrichtsmappe nach {MAPPE_ORDNER}/ kopiert.")
     else:
-        print("Hinweis: Unterrichtsmappe nicht gebaut (py mappe.py) – fehlt online unter", MAPPE_ORDNER)
+        print("Hinweis: Unterrichtsmappe nicht gebaut (py mappe.py) – online bleibt der bisherige Stand unter", MAPPE_ORDNER)
     # Foliensätze liegen seit 25.11.2026 nicht mehr hier, sondern in der verschlüsselten Unterrichtsmappe
     # (OPAL\_unterrichtsmappe\mappe.py). folien_schutz.py bleibt, weil mappe.py bilder_einbetten daraus nutzt.
 
@@ -1158,11 +1160,25 @@ def veroeffentlichen():
         print("Hinweis: GitHub nicht erreichbar, Stand von main nicht geprüft.")
 
     def git(*args):
-        subprocess.run(["git", "-c", f"user.name={name}", "-c", f"user.email={mail}", *args], cwd=SITE, check=True)
+        return subprocess.run(["git", "-c", f"user.name={name}", "-c", f"user.email={mail}", *args], cwd=SITE,
+                              check=True, stdout=subprocess.PIPE, encoding="utf-8").stdout
     git("init", "-q", "-b", "gh-pages")
     git("add", "-A")
+    # Ordner, die nur online liegen (z. B. pythonia, labyrinth, Mappe von einem anderen Rechner), unverändert übernehmen.
+    # Schlägt das Abrufen fehl, bricht das Skript hier ab, und die Seite online bleibt, wie sie ist.
+    live = git("ls-remote", remote, "refs/heads/gh-pages")[:40]
+    if live:
+        git("fetch", "-q", "--depth", "1", remote, live)
+        online = [o for o in git("ls-tree", "-d", "-z", "--name-only", live).split("\0") if o]
+        behalten = [o for o in online if not os.path.isdir(os.path.join(SITE, o)) and o not in ONLINE_ENTFERNEN
+                    # Mappe hier gebaut: Dann gilt ihr Stand, auch wenn keine Lösung mehr freigegeben ist.
+                    and not (o == "loesung" and os.path.isdir(os.path.join(SITE, MAPPE_ORDNER)))]
+        for o in behalten:
+            git("read-tree", f"--prefix={o}/", f"{live}:{o}")
+        print("Von der Live-Seite übernommen:", ", ".join(behalten) or "nichts")
     git("commit", "-q", "-m", f"Seite gebaut aus {stand}")
-    git("push", "-q", "--force", remote, "gh-pages")
+    # Nur ersetzen, wenn online noch der eben abgerufene Stand liegt
+    git("push", "-q", f"--force-with-lease=gh-pages:{live}", remote, "gh-pages")
     bauen()  # _site ohne .git neu schreiben
     print("Veröffentlicht. GitHub Pages braucht danach etwa eine Minute.")
 

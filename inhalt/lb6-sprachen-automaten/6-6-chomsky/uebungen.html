@@ -62,10 +62,10 @@
   // Aufgaben in drei Niveaus (leicht → schwer)
   const QUESTIONS = [
     { id:"A", lvl:"leicht",
-      grammar:["S → aS | bS | ε"],
+      grammar:["S → aS | bS | a | b"],
       correct:"3",
-      why:{ ok:"Rechtslineare Regeln (A → aB bzw. A → ε) ⇒ regulär (Typ 3). Hinweis: Hier wird die in 6.6 beschriebene ε-Variante verwendet.",
-            hint:"Regeln der Form A → aB, A → a (bzw. A → ε) sind das Kennzeichen von Typ 3." }
+      why:{ ok:"Rechtslineare Regeln (A → aB bzw. A → a) ⇒ regulär (Typ 3).",
+            hint:"Regeln der Form A → aB und A → a sind das Kennzeichen von Typ 3." }
     },
     { id:"B", lvl:"leicht",
       grammar:["S → aSb | ab"],
@@ -116,9 +116,9 @@
             hint:"Ein Nichtterminal links, S rechts in der Mitte ⇒ Typ 2." }
     },
     { id:"J", lvl:"leicht",
-      grammar:["S → Sa | Sb | ε"],
+      grammar:["S → Sa | Sb | a | b"],
       correct:"3",
-      why:{ ok:"Linkslineare Regeln (A → Ba bzw. A → ε) ⇒ regulär (Typ 3).",
+      why:{ ok:"Linkslineare Regeln (A → Ba bzw. A → a) ⇒ regulär (Typ 3).",
             hint:"Auch linkslineare Grammatiken sind regulär." }
     }
   ];

@@ -187,7 +187,7 @@ EXPIRE session:9f3a7c 1800   (Sitzung verfällt nach 30 Minuten)</code></pre>
                 <summary>Zum Mitmachen: Erste Schritte im Redis Playground</summary>
                 <p>
                     Hier gibt es keine Abfragesprache, sondern eine Eingabezeile: Du tippst einen Befehl,
-                    drückst Enter und bekommst sofort die Antwort. Jeder Befehl arbeitet auf genau einem
+                    drückst Enter und bekommst sofort die Antwort. Die meisten Befehle arbeiten auf genau einem
                     Schlüssel.
                 </p>
 
@@ -225,9 +225,9 @@ TTL session:9f3a7c              &rarr;  27   (Sekunden bis zum Verfall)</code></
                 <p><strong>Schritt 4 – nachsehen, was drin ist.</strong></p>
 <pre class="darstellung"><code>KEYS *                          &rarr;  Liste aller Schlüssel</code></pre>
                 <p>
-                    <strong>Und jetzt der wichtige Punkt:</strong> Es gibt keinen Befehl „zeige alle
-                    Schlüssel, deren Wert Dresden enthält“. Suchen kann Redis nur über den Schlüssel, nie
-                    über den Wert. Deshalb baut man Schlüssel bewusst sprechend auf –
+                    <strong>Und jetzt der wichtige Punkt:</strong> Es gibt keinen Grundbefehl „zeige alle
+                    Schlüssel, deren Wert Dresden enthält“. Mit den Grundbefehlen sucht Redis nur über den Schlüssel, nie
+                    über den Wert (neuere Versionen bieten dafür eine Zusatzfunktion mit eigenem Index). Deshalb baut man Schlüssel bewusst sprechend auf –
                     <code>kurs:27INF1:raum</code> statt <code>k1</code>.
                 </p>
             </details>

@@ -1,4 +1,4 @@
-<p>In diesem Kurs arbeitest du regelmäßig mit <strong>schulKI.de</strong>. schulKI ist selbst kein Sprachmodell, sondern eine Schulplattform, die deine Eingaben an große Sprachmodelle weiterleitet (Standardmodell: Sonnet 5.5 von Anthropic, weitere Modelle wählbar). Bevor du das tust, sollst du verstehen, was dabei technisch passiert: wie aus deinem Text Zahlen werden, wie das Modell das nächste Wort auswählt, wie es trainiert wurde und warum es deshalb manchmal überzeugend klingenden Unsinn schreibt. Am Ende stehen die Regeln, nach denen wir KI in diesem Kurs einsetzen, und die Frage, welche Daten du einem Sprachmodell anvertrauen darfst.</p>
+<p>In diesem Kurs arbeitest du regelmäßig mit <strong>schulKI.de</strong>. schulKI ist selbst kein Sprachmodell, sondern eine Schulplattform, die deine Eingaben an große Sprachmodelle weiterleitet (je nach Einstellung z.&nbsp;B. Claude von Anthropic oder offene Modelle auf Servern in der EU). Bevor du das tust, sollst du verstehen, was dabei technisch passiert: wie aus deinem Text Zahlen werden, wie das Modell das nächste Wort auswählt, wie es trainiert wurde und warum es deshalb manchmal überzeugend klingenden Unsinn schreibt. Am Ende stehen die Regeln, nach denen wir KI in diesem Kurs einsetzen, und die Frage, welche Daten du einem Sprachmodell anvertrauen darfst.</p>
 
 <p><strong>Nach dieser Seite kannst du</strong></p>
 
@@ -176,7 +176,7 @@ print(round(kosinus(hund, hund), 3))    # 1.0</code></pre>
 <figure><div class="lp-video"><video controls preload="none" poster="../vid/11-0-4_attention_vorschau.png" src="../vid/11-0-4_attention.mp4"></video><a href="../vid/11-0-4_attention.mp4">Video ansehen</a></div><figcaption>Video 4: Attention – wie „Bank“ ihren Kontext kennenlernt, und das Kontextfenster (ca. 1,5 min)</figcaption></figure>
 
 <div class="hinweis">
-            <p><strong>So ist es bei schulKI:</strong> Das Modell selbst merkt sich nichts zwischen zwei Nachrichten. Bei jeder neuen Eingabe schickt schulKI deshalb deinen Prompt <em>und</em> den bisherigen Chatverlauf erneut an das Modell, laut Anleitung etwa die letzten sieben Nachrichten. Ältere Nachrichten fallen heraus und werden nicht mehr berücksichtigt. Alle mitgeschickten Tokens werden jedes Mal neu berechnet und vom Token-Konto deiner Lehrkraft abgezogen.</p>
+            <p><strong>So ist es bei schulKI:</strong> Das Modell selbst merkt sich nichts zwischen zwei Nachrichten. Bei jeder neuen Eingabe schickt schulKI deshalb deinen Prompt <em>und</em> den bisherigen Chatverlauf erneut an das Modell, laut Anleitung (Stand Oktober 2026) etwa die letzten sieben Nachrichten. Ältere Nachrichten fallen heraus und werden nicht mehr berücksichtigt. Alle mitgeschickten Tokens werden jedes Mal neu berechnet und vom Token-Konto deiner Lehrkraft abgezogen.</p>
         </div>
 
 <h2>5. Von Bewertungen zu Wahrscheinlichkeiten: Softmax und Temperatur</h2>
@@ -302,16 +302,16 @@ print(round(-math.log(p[1]), 3))                    # 1.804     Verlust, wenn "L
 
 <p>Dein Prompt wird an einen Server geschickt, dort verarbeitet und kann gespeichert werden. Die Datenschutz-Grundverordnung (DSGVO) schützt <strong>personenbezogene Daten</strong>, also alle Angaben, die sich einer Person zuordnen lassen: Namen, Noten, Adressen, Fotos, Gesundheitsangaben.</p>
 
-<p><strong>Was mit deinen Eingaben bei schulKI passiert</strong> (laut Datenschutzerklärung und Anleitung von schulKI, Stand Oktober 2026):</p>
+<p><strong>Was mit deinen Eingaben bei schulKI passiert</strong> (laut Datenschutzerklärung und Anleitung von schulKI, Stand Dezember 2026):</p>
 
 <table class="gitter">
             <thead><tr><th>Frage</th><th>Antwort</th></tr></thead>
             <tbody>
                 <tr><td>Wie meldest du dich an?</td><td>Gar nicht: Deine Lehrkraft teilt einen <strong>Freigabeschlüssel</strong> (QR-Code oder Link), der nur für eine festgelegte Zeit gilt. Du arbeitest anonym unter einem zufälligen Pseudonym wie „lebhafter Nasenbär“ und verbrauchst die Tokens deiner Lehrkraft.</td></tr>
                 <tr><td>Wer sieht deine Chats?</td><td>Die Chats werden gespeichert. Deine <strong>Lehrkraft sieht alle Chats</strong>, die über ihren Freigabeschlüssel entstanden sind, kann darin mitschreiben und sie von einer KI zusammenfassend auswerten lassen. Ob du Chats löschen darfst, legt sie beim Erstellen des Schlüssels fest.</td></tr>
-                <tr><td>Wohin geht dein Text?</td><td>schulKI selbst läuft auf Servern in Deutschland. Den <strong>Inhalt</strong> deines Chats leitet schulKI aber an den Anbieter des gewählten Modells weiter: beim Standardmodell Sonnet 5.5 an Anthropic, ein US-Unternehmen. schulKI tritt dabei selbst als Nutzer auf; dein Name und deine IP-Adresse werden nicht übertragen, der Text, den du schreibst, schon.</td></tr>
-                <tr><td>Gibt es eine sicherere Variante?</td><td>Für „sichere Chats“ bietet schulKI Modelle wie Llama und DeepSeek an, die von europäischen Firmen auf Servern in der EU betrieben und nicht mit deinen Eingaben trainiert werden. Ob du sie nutzen kannst, hängt von den Einstellungen deiner Lehrkraft ab.</td></tr>
-                <tr><td>Wie lange wird gespeichert?</td><td>Bis zum Löschen. Wird ein Chat am Tag der Erstellung gelöscht, ist er sofort weg, sonst bleibt er noch 14 Tage in Sicherungskopien. Sprachaufnahmen werden bei der Deutschen Telekom in Deutschland in Text umgewandelt und danach sofort gelöscht.</td></tr>
+                <tr><td>Wohin geht dein Text?</td><td>schulKI selbst läuft auf Servern in Deutschland. Den <strong>Inhalt</strong> deines Chats leitet schulKI aber an den Betreiber des Modells weiter. Bei einem Freigabeschlüssel ist zu Beginn nur die Stufe „Geschützt“ erlaubt: Dann antworten Modelle auf Servern in der EU. Erlaubt deine Lehrkraft auch internationale Modelle, kann der Text an Anbieter wie Anthropic, ein US-Unternehmen, gehen. schulKI tritt dabei selbst als Nutzer auf; dein Name und deine IP-Adresse werden nicht übertragen, der Text, den du schreibst, schon.</td></tr>
+                <tr><td>Gibt es eine sicherere Variante?</td><td>Ja, die Stufe <strong>„Geschützt“</strong>: Du erkennst sie am grünen Schild neben dem Eingabefeld, die Weltkugel steht für „International“. Welche Stufen du nutzen kannst, hängt von den Einstellungen deiner Lehrkraft ab.</td></tr>
+                <tr><td>Wie lange wird gespeichert?</td><td>Bis zum Löschen. Wird ein Chat am Tag der Erstellung gelöscht, ist er sofort weg, sonst bleibt er noch 14 Tage in Sicherungskopien. Sprachaufnahmen gibt schulKI zur Umwandlung in Text an den Dienstleister OVH weiter.</td></tr>
             </tbody>
         </table>
 

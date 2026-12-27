@@ -21,7 +21,7 @@ aufruf: hat_kleinbuchstabe("ABC1") = False
 
 ## 2. Zusammensetzen
 
-`ist_sicher` verwendet nur diese Funktionen und `len`. Ist `pw` kein Text, gibt sie `False` zurück.
+`ist_sicher` verwendet nur diese Funktionen, `len` und `isinstance`. Ist `pw` kein Text (`isinstance(pw, str)` ist dann `False`), gibt sie `False` zurück.
 
 ```pruefen python
 aufruf: ist_sicher("Abcdefghi1") = True
@@ -33,7 +33,7 @@ aufruf: ist_sicher("") = False
 aufruf: ist_sicher(1234567890) = False
 ```
 
-Begründe, warum jede Zeile dieser Prüfung einen anderen Teil des Programms testet.
+Gib zu jeder Zeile dieser Prüfung an, welchen Teil des Programms sie testet.
 
 ```antwort
 

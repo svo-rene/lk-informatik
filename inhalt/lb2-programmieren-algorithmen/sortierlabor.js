@@ -1626,13 +1626,14 @@
     this.rechnen();
   }
   Hochrechner.prototype.rechnen = function () {
-    function zahl(t) {
-      // „0,82“ und „0.82“ sind beide erlaubt; „100.000.000“ mit Tausenderpunkten auch
+    function zahl(t, istZeit) {
+      // „0,82“ und „0.82“ sind beide erlaubt; „100.000.000“ mit Tausenderpunkten auch.
+      // Bei Zeiten ist „1.921“ eine Dezimalzahl (so gibt Python sie aus), kein Tausenderpunkt.
       var s = String(t).replace(/\s/g, "");
-      if (s.indexOf(",") >= 0 || (s.match(/\./g) || []).length > 1 || /^\d{1,3}\.\d{3}$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+      if (s.indexOf(",") >= 0 || (s.match(/\./g) || []).length > 1 || (!istZeit && /^\d{1,3}\.\d{3}$/.test(s))) s = s.replace(/\./g, "").replace(",", ".");
       return Number(s);
     }
-    var n1 = zahl(this.n1.value), t1 = zahl(this.t1.value), n2 = zahl(this.n2.value);
+    var n1 = zahl(this.n1.value), t1 = zahl(this.t1.value, true), n2 = zahl(this.n2.value);
     if (!(n1 > 1) || !(t1 > 0) || !(n2 > 1)) { this.ausgabe.textContent = "Bitte positive Zahlen eingeben (n größer als 1)."; return; }
     var f = KLASSEN[0][2], name = "";
     for (var k = 0; k < KLASSEN.length; k++) if (KLASSEN[k][0] === this.klasse.value) { f = KLASSEN[k][2]; name = KLASSEN[k][1]; }
