@@ -3,7 +3,8 @@
 Statische Webseite für den Leistungskurs Informatik, veröffentlicht mit GitHub Pages.
 
 - Branch `main`: Quellen (`inhalt/`, `vorlage/`, `bauen.py`)
-- Branch `gh-pages`: fertig gebaute Seite, wird von `python bauen.py --veroeffentlichen` jedes Mal neu geschrieben
+- Branch `gh-pages`: fertig gebaute Seite, wird von `python bauen.py --veroeffentlichen` jedes Mal neu geschrieben;
+  Ordner, die nur online liegen (z. B. `pythonia`), bleiben erhalten, außer sie stehen in `ONLINE_ENTFERNEN` in `bauen.py`
   (bricht ab, wenn auf GitHub in `main` Änderungen liegen, die lokal fehlen: dann erst `git pull origin main`)
 
 ## Aufbau
