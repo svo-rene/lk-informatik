@@ -2,6 +2,7 @@
 import * as N from '../../vendor/natter/natter-web.js';
 import { liesTk } from './tk-py.js';
 import { brauchtZufall, zufall } from './zufall-py.js';
+import { liesModul, EIGENE, istDatenbank as istDb, /*[p-sqlite*/ vorbereiten as ladeVorher /*]*/ } from './module-py.js';
 import { PAKET, adresse } from '../../js/umgebung.js';
 
 const KARA = 'vendor/natter/bilder/kara/';
@@ -16,7 +17,11 @@ export function describeError(e, o) {
     d.line = wo.line; d.file = wo.file; d.title = `${d.kind}${wo.file && wo.file !== 'main.py' ? ` in ${wo.file}, Zeile ` : ' in Zeile '}${wo.line}`; d.text = d.roh = M.find(([r]) => r.test(nr))?.[1] ?? d.text; d.trace = d.trace.filter((x) => x.file !== 'random.py');
     d.traceback = d.traceback.split('\n').filter((z) => !/^  File "random\.py"/.test(z)).join('\n');
   }
+  const hier = EIGENE.has(d.file) && d.trace?.filter((x) => !EIGENE.has(x.file)).at(-1);
+  if (hier) { d.line = hier.line; d.file = hier.file; d.title = `${d.kind}${hier.file && hier.file !== 'main.py' ? ` in ${hier.file}, Zeile ` : ' in Zeile '}${hier.line}`; d.trace = d.trace.filter((x) => !EIGENE.has(x.file)); d.traceback = d.traceback.split('\n').filter((z) => { const m = z.match(/^  File "([^"]+)"/); return !(m && EIGENE.has(m[1])); }).join('\n'); }
   if (/fileNotFound/.test(d.text)) d.text = `${d.traceback?.match(/No such file or directory: '([^'\n]+)'/)?.[1].replace(/^/, '„').replace(/$/, '“') ?? 'Diese Datei'} gibt es hier nicht. Lege die Datei mit „+“ an oder öffne sie über „Datei“.`;
+  /*[p-sqlite*/ if (/^(Operational|Integrity|Programming)Error$/.test(d.kind)) { const l = [[/no such table: (.+)/, 'Die Tabelle „$1“ gibt es in der Datenbank nicht.'], [/table "?([^"]+?)"? already exists/, 'Die Tabelle „$1“ gibt es schon. Mit CREATE TABLE IF NOT EXISTS läuft das Programm auch beim zweiten Mal.'], [/no such column: (.+)/, 'Die Spalte „$1“ gibt es nicht. Texte stehen in SQL in einfachen Anführungszeichen.'], [/UNIQUE constraint failed: (.+)/, 'Diesen Wert gibt es schon, „$1“ muss eindeutig sein.'], [/NOT NULL constraint failed: (.+)/, '„$1“ darf nicht leer bleiben.'], [/FOREIGN KEY constraint failed/, 'Der Fremdschlüssel passt nicht: Den Datensatz, auf den er zeigt, gibt es nicht, oder er wird noch gebraucht.'], [/CHECK constraint failed: (.+)/, 'Die Bedingung „$1“ ist verletzt.'], [/near "(.+)": syntax error/, 'Im SQL-Befehl stimmt etwas bei „$1“ nicht.'], [/incomplete input/, 'Der SQL-Befehl ist nicht vollständig.'], [/uses (\d+), and there are (\d+) supplied/, 'Der SQL-Befehl hat $1 Platzhalter, übergeben wurden $2 Werte.'], [/Cannot operate on a closed database/, 'Die Verbindung zur Datenbank ist schon geschlossen.'], [/file is not a database/, 'Diese Datei ist keine SQLite-Datenbank.'], [/only execute one statement/, 'execute führt nur einen Befehl aus. Für mehrere gibt es executescript.']].map(([r, t]) => [d.text.match(r), t]).find(([m]) => m); if (l) d.text = l[1].replace(/\$(\d)/g, (_, i) => l[0][i]); } /*]*/
+  if (/^Bytes \(b/.test(d.text)) d.text = 'Bytes mit b"…" kennt dieses Python nicht. Schreib stattdessen "…".encode().';
   const m = d.text.match(/^Das Modul „([\w.]+)“ gibt es nicht/);
   if (m) d.text = `Das Modul „${m[1]}“ gibt es hier nicht.${/^(pandas|sklearn|scipy|tensorflow|torch|keras)/.test(m[1]) ? ' Vorhanden sind unter anderem csv, json, numpy und matplotlib.' : ' Ist es eine eigene Datei, dann lege sie mit „+“ an oder öffne sie über „Datei“.'}`;
   return d;
@@ -24,6 +29,9 @@ export function describeError(e, o) {
 /** Bilder für Kara: vom Server oder aus der heruntergeladenen Fassung */
 export const BILDER = PAKET ? { baseUrl: '/', catalog: { assets: Object.entries(PAKET.dateien).filter(([n]) => n.startsWith(KARA)).map(([n, file]) => ({ name: n.slice(KARA.length, -4), file })) } } : { baseUrl: adresse('vendor/natter/bilder/') };
 export const istText = (v) => typeof v === 'string' && !v.startsWith('data:image');
+export const istDatenbank = (v) => istDb(v);
+/** Vor dem Start nachladen, was die Module eines Programms brauchen */
+export const vorbereiten = async (dateien) => { /*[p-sqlite*/ await ladeVorher(dateien); /*]*/ };
 const textdateien = (d) => Object.fromEntries(Object.entries(d).filter(([, v]) => istText(v)));
 /** Benutzt das Programm (oder eine seiner Dateien) tkinter? */
 export const nutztTk = (dateien) => Object.entries(dateien).some(([n, t]) => /\.py$/.test(n) && /^\s*(import|from)\s+tkinter\b/m.test(t));
@@ -40,11 +48,13 @@ export function beteiligt(dateien, haupt) {
   return da;
 }
 /** Natter lädt das Fensterpaket nach, sobald eine Datei guizero importiert – tkinter braucht daraus nur die Brücke zur Seite. */
-export const laufDateien = (d) => ({ ...textdateien(d), ...(nutztTk(d) ? { '.fenster.py': 'import guizero\n' } : {}) });
+const nutztSql = (d) => Object.entries(d).some(([n, t]) => /\.py$/.test(n) && /\bsqlite3\b/.test(t));
+export const laufDateien = (d) => ({ ...textdateien(d), ...(nutztTk(d) || nutztSql(d) ? { '.fenster.py': (nutztTk(d) ? 'import guizero\n' : '') + 'import json\n' } : {}) });
 /** host.ersatz ist eine kleine Ergänzung in vendor/natter: Damit geht ein eigenes Modul dem eingebauten vor. */
 export const macheRunner = (o = {}) => {
-  let fest = false; const r = N.createRunner({ ...o, host: { readModule: liesTk, ersatz: (n) => (n === 'random' && fest ? zufall() : null), ...o.host }, globals: { ...N.karaGlobals() } }), { run } = r;
-  r.run = (code, w = {}) => { fest = brauchtZufall({ ...w.files, 'main.py': code }); return run.call(r, code, w); }; return r;
+  let fest = false, eigen = {}; const r = N.createRunner({ ...o, host: { readModule: (n) => liesTk(n) ?? (n.replaceAll('.', '/') + '.py' in eigen ? null : liesModul(n)), ersatz: (n) => (n === 'random' && fest ? zufall() : null), ...o.host }, globals: { ...N.karaGlobals() } }), { run } = r;
+  r.use({ start: ({ vm }) => { delete vm.opts.files?.['.fenster.py']; } });
+  r.run = (code, w = {}) => { eigen = w.files ?? {}; fest = brauchtZufall({ ...w.files, 'main.py': code }); return run.call(r, code, w); }; return r;
 };
 export const module = { createTurtle: N.createTurtle, createKara: N.createKara, createPgzero: N.createPgzero, createForms: N.createForms, createPlot: N.createPlot };
 
@@ -69,6 +79,7 @@ export async function stumm(code, { dateien = {}, eingaben = [], weiter = false,
   let aus = '', fehler = null, wartet = false, n = 0, wurzel = null;
   const r = macheRunner({ timeScale: 0, onOutput: (t, k) => { if (k !== 'input' && aus.length < 2e5) aus += t; }, onError: (e, c) => { fehler = describeError(e, { source: c.source, files: c.files }); }, onInput: () => { if (weiter && n++ < 200) r.sendInput('1'); else { wartet = true; r.stop(); } } });
   r.use({ host: { forms(op, d) { if (op === 'tk-neu' && d.art === 'fenster') wurzel ??= d.id; return op === 'image' ? { width: 100, height: 40 } : null; } }, waits: { 'forms-event': (w, c) => c.resume(w.poll || !wurzel ? '[]' : JSON.stringify([{ a: 'zu', id: wurzel }])), 'forms-dialog': (w, c) => c.resume(null), plot: (w, c) => c.resume(null) } });
+  await vorbereiten({ ...dateien, 'main.py': code });
   const uhr = setTimeout(() => { fehler ??= { title: 'Zeit abgelaufen', text: 'Das Programm wurde nach einigen Sekunden nicht fertig. Läuft eine Schleife endlos?', line: 0 }; r.stop(); }, zeit);
   const stand = await r.run(code, { files: laufDateien({ ...dateien, 'main.py': code }), inputs: eingaben });
   clearTimeout(uhr);

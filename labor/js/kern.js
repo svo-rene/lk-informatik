@@ -22,13 +22,13 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 export const klemme = (x, a, b) => Math.min(b, Math.max(a, x));
 
 const I = {
-  start: 'M4 11l8-7 8 7M6 10v10h12V10', play: 'M7 4l13 8-13 8z!', stopp: 'M6 6h12v12H6z!', pause: 'M7 5h4v14H7zM13 5h4v14h-4z!', weiter: 'M9 5l7 7-7 7', vor: 'M6 5l9 7-9 7zM17 5v14', zurueck2: 'M15 5l-7 7 7 7', fett: 'M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z', zurueck: 'M18 5l-9 7 9 7zM7 5v14', anfang: 'M12 5l-7 7 7 7M20 5l-7 7 7 7',
+  start: 'M4 11l8-7 8 7M6 10v10h12V10', play: 'M7 4l13 8-13 8z!', stopp: 'M6 6h12v12H6z!', pause: 'M7 5h4v14H7zM13 5h4v14h-4z!', weiter: 'M9 5l7 7-7 7', vor: 'M6 5l9 7-9 7zM17 5v14', zurueck2: 'M15 5l-7 7 7 7', fett: 'M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z', zurueck: 'M18 5l-9 7 9 7zM7 5v14', wuerfel: 'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01', zauber: 'M5 19L15 9M13 7l4 4M18 3v4M16 5h4M7 4v3M5.500 5.500h3M19 14v3M17.500 15.500h3',
   hinein: 'M12 3v11M8 10l4 4 4-4M5 20h14', hinaus: 'M12 14V3M8 7l4-4 4 4M5 20h14', drueber: 'M4 14a8 8 0 0 1 15-2M20 6v6h-6M12 20h.01', kaefer: 'M8 9a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0zM4 8l4 2M20 8l-4 2M3 14h5M16 14h5M5 20l3-3M19 20l-3-3M9 5l1 1M15 5l-1 1',
   weg: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', zu: 'M6 6l12 12M18 6L6 18', haken: 'M5 13l5 5L20 7',
   undo: 'M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6', redo: 'M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6', oeffnen: 'M3 19V6h6l2 2h8v3M3 19l3-8h16l-3 8z', laden: 'M12 4v11M8 11l4 4 4-4M5 20h14', stift: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', auge: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   drucken: 'M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z', teilen: 'M3 5h18v14H3zM12 5v14', nurlinks: 'M3 5h18v14H3zM15 5v14M6 9h5M6 12h5M6 15h3', nurrechts: 'M3 5h18v14H3zM9 5v14', anlegen: 'M12 3v9M8 8l4 4 4-4M4 14v6h16v-6', zahnrad: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3',
   ordnen: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4', hoch: 'M12 20V5M6 11l6-6 6 6', runter: 'M12 4v15M6 13l6 6 6-6', tausch: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4', lupe: 'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM15 15l5 5',
-  zeiger: 'M6 3l12 9-6 1 4 7-3 1-3-7-4 4z', kabel: 'M4 8h4v4H4zM16 12h4v4h-4zM8 10h3c4 0 1 4 5 4', text: 'M5 6h14M12 6v13', einpassen: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', liste: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', liste1: 'M10 6h10M10 12h10M10 18h10M4 5l1-1v4M4 11h2l-2 3h2', kasten: 'M4 5h16v14H4zM8 12l3 3 5-6', link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1', code: 'M8 7l-5 5 5 5M16 7l5 5-5 5', tabelle: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14', bild: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4', doku: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', pfeil: 'M5 12h14M13 6l6 6-6 6', kopie: 'M8 8h11v12H8zM16 8V4H5v12h3', menue: 'M4 7h16M4 12h16M4 17h16', frage: 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.01',
+  zeiger: 'M6 3l12 9-6 1 4 7-3 1-3-7-4 4z', kabel: 'M4 8h4v4H4zM16 12h4v4h-4zM8 10h3c4 0 1 4 5 4', text: 'M5 6h14M12 6v13', einpassen: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', liste: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', liste1: 'M10 6h10M10 12h10M10 18h10M4 5l1-1v4M4 11h2l-2 3h2', kasten: 'M4 5h16v14H4zM8 12l3 3 5-6', link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1', code: 'M8 7l-5 5 5 5M16 7l5 5-5 5', tabelle: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14', bild: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4', doku: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', pfeil: 'M5 12h14M13 6l6 6-6 6', kopie: 'M8 8h11v12H8zM16 8V4H5v12h3', anfang: 'M6 5v14M19 5L9 12l10 7z', menue: 'M4 7h16M4 12h16M4 17h16', frage: 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.01',
 };
 /** Symbol als SVG. Ein ! am Ende des Pfads heißt: gefüllt. */
 export function sym(name) {
@@ -76,7 +76,7 @@ export async function eingabe(titel, beschriftung, wert = '', { ok = 'OK', hilfe
 }
 /** Aufklappmenü an einem Knopf. eintraege: [symbol, text, aktion, mehr] | '-' | { titel } */
 export function menue(anker, eintraege) {
-  const m = h('div', { class: 'menue', popover: 'auto', role: 'menu' }, eintraege.filter(Boolean).map((e) => (e === '-' ? h('hr') : e.titel ? h('div', { class: 'titel' }, e.titel) : h('button', { type: 'button', role: 'menuitem', ...e[3], onclick: () => { m.hidePopover?.(); m.remove(); e[2](); } }, e[0] && sym(e[0]), e[1]))));
+  const m = h('div', { class: 'menue', popover: 'auto', role: 'menu' }, eintraege.filter(Boolean).map((e) => (e === '-' ? h('hr') : e.titel ? h('div', { class: 'titel' }, e.titel) : h('button', { type: 'button', role: 'menuitem', ...e[3], onclick: () => { m.hidePopover?.(); m.remove(); e[2](); } }, e[0] && (e[0].nodeType ? e[0] : sym(e[0])), e[1]))));
   document.body.append(m);
   if (m.showPopover) { m.showPopover(); m.addEventListener('toggle', (e) => { if (e.newState === 'closed') m.remove(); }); } else setTimeout(() => document.addEventListener('pointerdown', (e) => { if (!m.contains(e.target)) m.remove(); }, { once: true }));
   const r = anker.x === undefined || anker.getBoundingClientRect ? anker.getBoundingClientRect() : { left: anker.x, right: anker.x, top: anker.y, bottom: anker.y };
@@ -198,3 +198,14 @@ export function ziehbar(b, { leiste, ziel, geist, ablegen, antippen, ueber }) {
 
 /** Für alle Editoren: Diktat und Bildschirmtastatur setzen mehrere Zeilen auf einmal ein. CodeMirror verliert dabei in langen Texten einen Umbruch, deshalb hier von Hand. */
 export const mehrzeilig = (E) => E.EditorView.domEventHandlers({ beforeinput(e, v) { if (!/^insert/.test(e.inputType) || !e.data?.includes('\n') || v.state.readOnly) return false; e.preventDefault(); v.dispatch(v.state.replaceSelection(e.data), { scrollIntoView: true, userEvent: 'input' }); return true; } });
+
+// ---------------------------------------------------------------- Werkbank: links die Auswahl, rechts ein Blatt
+/** gruppen: [[Überschrift, [[wert, Titel], …]], …]. Auf schmalen Flächen wird aus der Liste ein Auswahlfeld. */
+export function werkbank(gruppen, wert, beiWahl, name) {
+  const wahl = h('select', { 'aria-label': name, onchange: () => zeige(wahl.value) }, gruppen.map(([g, l]) => h('optgroup', { label: g }, l.map(([w, t]) => h('option', { value: w }, t))))), blatt = h('div', { class: 'wb-blatt' });
+  const liste = h('nav', { class: 'wb-liste', 'aria-label': name }, gruppen.map(([g, l]) => [h('h3', {}, g), ...l.map(([w, t]) => h('button', { type: 'button', 'data-w': w, onclick: () => zeige(w) }, t))]));
+  const setze = (w) => { wahl.value = w; for (const b of liste.querySelectorAll('button')) b.setAttribute('aria-current', String(b.dataset.w === w)); }, zeige = (w) => { setze(w); blatt.scrollTop = 0; beiWahl(w); };
+  setze(wert); return { wahl, blatt, setze, haus: h('div', { class: 'wb' }, liste, blatt) };
+}
+/** Kopieren mit Rückmeldung */
+export async function kopiere(t) { try { await navigator.clipboard.writeText(t); melde('Kopiert.'); } catch { const f = h('textarea', { value: t }); document.body.append(f); f.select(); document.execCommand('copy'); f.remove(); melde('Kopiert.'); } }

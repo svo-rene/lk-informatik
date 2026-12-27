@@ -136,7 +136,7 @@ export async function baue(auswahl, lies, titelVon, jetzt = new Date()) {
   for (const [p, t] of module) paket.module[p] = t.replace(BEZUG, (a, vor, q, ziel) => { const z = pfadZu(p, ziel); return module.has(z) ? `${vor}${q}labor/${z}${q}` : a; });
   const datei = async (p) => `data:${TYP[p.split('.').pop()]};base64,${base64(await lies(p, true))}`;
   const bin = [`${SCHRIFT}ibm-plex-sans-latin-400-normal.woff2`, `${SCHRIFT}ibm-plex-sans-latin-700-normal.woff2`];
-  if (auswahl.apps.includes('daten')) bin.push('vendor/sqlite/sqlite.wasm');
+  if (auswahl.apps.includes('daten') || an.has('p-sqlite')) bin.push('vendor/sqlite/sqlite.wasm');
   if (auswahl.apps.includes('python')) bin.push(...JSON.parse(await lies(KARA + 'pack.json')).assets.map((a) => KARA + (a.file ?? a.name + '.png')));
   await Promise.all(bin.map(async (p) => { paket.dateien[p] = await datei(p); }));
   // Aufgaben des Labors und eigene Aufgabenblätter

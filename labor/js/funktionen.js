@@ -16,14 +16,14 @@ export const FUNKTIONEN = {
     ['a-wandel', 'Umwandeln, minimieren und vergleichen', true], ['a-ableiten', 'Wörter ableiten, kürzeste Wörter zeigen', true],
     ['a-typ', 'Chomsky-Typ einer Grammatik bestimmen', true], ['a-hinweise', 'Hinweise auf Fehler im Automaten', true],
   ],
-  netz: [['n-austausch', 'Datenaustausch mitlesen']],
+  netz: [['n-austausch', 'Datenaustausch mitlesen'], ['n-vlan', 'VLANs einrichten']],
   python: [
-    ['p-debug', 'Debugger und Variablen'], ['p-gui', 'GUI-Designer'], ['p-vervoll', 'Wörter beim Tippen vorschlagen'],
+    ['p-debug', 'Debugger und Variablen'], ['p-gui', 'GUI-Designer'], ['p-vervoll', 'Wörter beim Tippen vorschlagen'], ['p-sqlite', 'Datenbanken mit sqlite3'],
     ['p-ablauf', 'Struktogramm aus dem Programm zeichnen', true], ['p-klassen', 'Klassendiagramm aus dem Programm zeichnen', true],
   ],
   logik: [
     ['l-tab', 'Wahrheitstabelle anzeigen', true], ['l-formel', 'Formeln und Normalformen ablesen', true],
-    ['l-bauen', 'Schaltung aus einer Formel bauen', true], ['l-baustein', 'Eigene Bausteine anlegen'],
+    ['l-bauen', 'Schaltung aus einer Formel bauen', true], ['l-kv', 'KV-Diagramm ausfüllen'], ['l-kvpruef', 'KV-Diagramm prüfen und lösen', true], ['l-baustein', 'Eigene Bausteine anlegen'],
   ],
   daten: [
     ['d-bauen', 'Tabellen ohne SQL anlegen und ändern', true], ['d-zeilen', 'Datensätze ohne SQL ändern', true],
@@ -36,6 +36,15 @@ export const FUNKTIONEN = {
     ['g-zeiten', 'Zeiten und kritischen Pfad im Netzplan berechnen', true], ['g-plan', 'Netzplan und Gantt-Diagramm ineinander umwandeln', true],
     ['g-baum', 'Baum durchlaufen und einsortieren', true], ['g-hinweise', 'Hinweise auf Fehler im Diagramm', true],
   ],
+  web: [['w-hinweise', 'Fehler in HTML und CSS anzeigen', true], ['w-vervoll', 'Wörter beim Tippen vorschlagen', true]],
+  zahlen: [['z-weg', 'Rechenwege anzeigen', true], ['z-rechnen', 'Rechnen mit Bits', true], ['z-gleit', 'Gleitkommazahlen'], ['z-bild', 'Pixelbilder malen'], ['z-ueben', 'Übungsaufgaben']],
+  rechner: [['r-protokoll', 'Ablauf als Tabelle', true], ['r-lesart', 'Zellen als Zahl und als Befehl erklären', true]],
+  ki: [['i-rechnung', 'Rechenwege anzeigen', true], ['i-beste', 'Beste Gerade und bestes k finden', true], ['i-bilder', 'Eigene Bilder malen und erkennen']],
+  krypto: [
+    ['k-zahlen', 'RSA, Diffie-Hellman und digitale Signatur'], ['k-schritte', 'Rechenweg Schritt für Schritt zeigen', true],
+    ['k-knacken', 'Geheimtexte ohne Schlüssel knacken', true], ['k-auto', 'Beim Knacken den Schlüssel vorschlagen', true],
+  ],
+  bloecke: [['b-python', 'Python-Text zu den Blöcken anzeigen', true], ['b-strukto', 'Struktogramm zu den Blöcken anzeigen', true]],
 };
 export const DIAGRAMMARTEN = ['erm', 'relationen', 'klassen', 'objekte', 'sequenz', 'anwendungsfall', 'aktivitaet', 'zustand', 'pap', 'struktogramm', 'netzplan', 'gantt', 'kanban', 'baum', 'mindmap', 'syntax', 'frei'];
 /** Funktionen, die ohne eine bestimmte Diagrammart sinnlos sind */

@@ -1,10 +1,8 @@
 // Datenbank ohne Oberfläche: SQLite (sql.js) öffnen, Struktur lesen, Befehle zerlegen, CSV einlesen, Aufgaben prüfen.
-import initSqlJs from '../../vendor/sqlite/sqlite.js';
-import { adresse } from '../../js/umgebung.js';
+import { ladeSqlite } from '../../js/sqlite.js';
 
-let motor = null;
 /** SQLite laden. wasm: Inhalt der Datei (nur für Tests nötig). */
-export const lade = (wasm) => (motor ??= initSqlJs(wasm ? { wasmBinary: wasm } : { locateFile: () => adresse('vendor/sqlite/sqlite.wasm') }));
+export const lade = (wasm) => ladeSqlite(wasm);
 export const q = (n) => (/^[A-Za-z_ÄÖÜäöüß][\wÄÖÜäöüß]*$/.test(n) && !WORTE.has(n.toUpperCase()) ? n : `"${String(n).replaceAll('"', '""')}"`);
 const WORTE = new Set('ADD ALL ALTER AND AS ASC AUTOINCREMENT BETWEEN BY CASE CHECK COLLATE COMMIT CONSTRAINT CREATE CROSS DEFAULT DELETE DESC DISTINCT DROP ELSE EXCEPT EXISTS FOREIGN FROM FULL GROUP HAVING IN INDEX INNER INSERT INTERSECT INTO IS JOIN KEY LEFT LIKE LIMIT NATURAL NOT NULL OFFSET ON OR ORDER OUTER PRIMARY REFERENCES RIGHT SELECT SET TABLE THEN TO TRANSACTION TRIGGER UNION UNIQUE UPDATE USING VALUES VIEW WHEN WHERE WITH'.split(' '));
 export const wert = (v) => (v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(v) : v instanceof Uint8Array ? `X'${[...v].map((b) => b.toString(16).padStart(2, '0')).join('')}'` : `'${String(v).replaceAll("'", "''")}'`);
