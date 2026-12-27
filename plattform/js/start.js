@@ -4,6 +4,7 @@ import { APPS, KERN, SIMULATIONEN, NAME, ladeApp } from './apps.js';
 import { szene, zeichen } from './bilder.js';
 import { macheDoku, kopfUndText } from './doku.js';
 import { speichern } from './dateien.js';
+import { drucke } from './bericht.js';
 /*[oeffnen*/ import { liesDatei } from './dateien.js'; /*]*/
 import { PAKET, text } from './umgebung.js';
 
@@ -41,7 +42,11 @@ async function oeffneDatei(f) {
     if (r.hinweise?.length) dialog(`Aus ${f.name} übernommen`, h('div', {}, h('p', {}, 'Nicht alles gibt es hier auch:'), h('ul', {}, r.hinweise.map((x) => h('li', {}, x)))));
   } catch (e) { console.error(e); melde(`„${f.name}“ ließ sich nicht öffnen. ${e.message}`, 'schlecht'); }
 }
-const dateiSpeichern = async () => { const app = ui.app; if (APPS[app].extern) { melde('Eine Simulation hat keinen Stand zum Speichern.'); return; } await speichern(app, structuredClone(laufend?.app === app ? laufend.ansicht.alles?.() ?? laufend.ansicht.holen() : await standHolen(app)), doks.find((d) => d.id === ui.dok) ?? null); };
+const dateiSpeichern = async (e, start) => {
+  const app = ui.app, dok = doks.find((d) => d.id === ui.dok) ?? null, da = laufend?.app === app ? laufend.ansicht : null;
+  if (APPS[app].extern) { if (start === 'pdf' && dok) await drucke({ app: null, dok }, dok.titel); else melde('Eine Simulation hat keinen Stand zum Speichern.'); return; }
+  try { await speichern(app, structuredClone(da ? da.alles?.() ?? da.holen() : await standHolen(app)), dok, { aktuell: da?.aktuell?.(), start }); } catch (x) { console.error(x); melde(`Speichern ging nicht. ${x.message}`, 'schlecht'); }
+};
 // Dateien lassen sich auch ins Fenster ziehen
 const mitDateien = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files');
 addEventListener('dragover', (e) => { if (mitDateien(e)) { e.preventDefault(); e.stopPropagation(); /*[oeffnen*/ document.body.classList.add('ablegen'); /*]*/ } }, true);
@@ -175,7 +180,7 @@ function zeichneDoku() {
   }
   doku = macheDoku(dokuEl, d, ui.ansicht, {
     aendern: (t) => { d.text = t; d.zeit = Date.now(); doksSichern(); }, titelAendern: (t) => { d.titel = t; doksSichern(); },
-    schliessen: () => { ui.dok = null; delete ui.zuletzt?.[ui.app]; uiSichern(); zeichneDoku(); }, app: () => ui.app, standHolen, standSetzen, dateiSpeichern, ansicht: (m) => { ui.ansicht = m; uiSichern(); }, loeschen: () => loescheDok(d),
+    schliessen: () => { ui.dok = null; delete ui.zuletzt?.[ui.app]; uiSichern(); zeichneDoku(); }, app: () => ui.app, standHolen, standSetzen, dateiSpeichern, alsPdf: () => dateiSpeichern(null, 'pdf'), ansicht: (m) => { ui.ansicht = m; uiSichern(); }, loeschen: () => loescheDok(d),
     zuruecksetzen: d.aufgabe && (async () => { try { d.text = await aufgabeText(d.aufgabe); doksSichern(); zeichneDoku(); } catch (e) { melde(e.message, 'schlecht'); } }),
   });
 }

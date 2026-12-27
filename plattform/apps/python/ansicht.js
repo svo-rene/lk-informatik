@@ -128,8 +128,16 @@ function mount(el, ctx) {
   const tasten = (e) => { if (!el.isConnected || !el.offsetParent) return; if (e.key === 'F5') { e.preventDefault(); /*[p-debug*/ if (e.ctrlKey) lauf(true); else /*]*/ if (e.shiftKey || zustand !== 'paused') lauf(false); else runner.continue(); } if (zustand === 'paused' && ['F6', 'F7', 'F8'].includes(e.key)) { e.preventDefault(); if (e.key === 'F6') runner.step('over'); else if (e.key === 'F7') runner.step('into'); else runner.continue(); } };
   window.addEventListener('keydown', tasten);
 
+  /** Für das PDF: Ausgabe und Bild des letzten Laufs. Zeichenflächen werden zu Bildern, Fenster zu einer Kopie. */
+  function aktuell() {
+    const text = runner?.kons?.text ?? ''; if (buehne.hidden || !buehne.childElementCount) return { text };
+    const k = buehne.cloneNode(true), alt = buehne.querySelectorAll('canvas, input, textarea, select');
+    k.querySelectorAll('canvas, input, textarea, select').forEach((e, i) => { const o = alt[i]; if (o.tagName === 'CANVAS') { try { e.replaceWith(h('img', { src: o.toDataURL(), alt: 'Zeichnung', style: o.style.cssText, width: o.clientWidth || o.width })); } catch { e.remove(); } } else if (o.type === 'checkbox' || o.type === 'radio') e.toggleAttribute('checked', o.checked); else if (o.tagName === 'TEXTAREA') e.textContent = o.value; else if (o.tagName === 'SELECT') [...e.options].forEach((x, j) => x.toggleAttribute('selected', j === o.selectedIndex)); else e.setAttribute('value', o.value); });
+    for (const e of k.querySelectorAll('[id]')) e.removeAttribute('id');
+    return { text, bild: `<div class="b-buehne" style="${esc(buehne.style.cssText)};width:${buehne.clientWidth}px;height:${buehne.clientHeight}px">${k.innerHTML}</div>` };
+  }
   const api = {
-    holen: () => s,
+    aktuell, holen: () => s,
     setzen(n) { if (laeuft()) runner.stop(); runner = null; zustand = 'idle'; gestellt++; for (const m of module) m.destroy?.(); module = []; s = { ...leer(), ...structuredClone(n) }; if (!Object.keys(s.dateien).length) s.dateien = { 'main.py': '' }; if (s.dateien[s.offen] === undefined) s.offen = Object.keys(s.dateien)[0]; staende.clear(); buehne.replaceChildren(); buehne.hidden = true; konsPlatz.replaceChildren(); sicht.setze('code'); zeigeModus('code'); variablen(); },
     weg() { if (laeuft()) runner.stop(); window.removeEventListener('keydown', tasten); for (const m of module) m.destroy?.(); editor.destroy(); },
   };

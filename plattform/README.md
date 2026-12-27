@@ -37,6 +37,7 @@ Der Startstand besteht die Prüfung noch nicht, die Musterlösung im Test besteh
 index.html, css/, js/start.js    Startseite, geteilter Bildschirm, Dokumente, Sicherung
 js/doku.js                       Markdown schreiben und lesen, besondere Blöcke
 js/dateien.js, js/zip.js         Dateien speichern, erkennen und öffnen
+js/bericht.js, js/blatt.js       PDF aus Dokument und Arbeitsstand
 js/apps.js, js/bilder.js         Liste der Apps, Kachelbilder
 js/herunterladen.js, js/packen.js, js/funktionen.js   Offline-Fassung zusammenstellen
 apps/<name>/ansicht.js           Oberfläche einer App
@@ -49,7 +50,7 @@ Python läuft mit Natter (MIT-Lizenz, `vendor/natter/LICENSE.txt`). Eine Stelle 
 `host.ersatz`. Darüber kommt `apps/python/zufall-py.js` ins Spiel, sobald ein Programm `random.seed` oder `random.Random` benutzt, und liefert dieselben
 Zahlen wie Thonny. Bei einer neuen Natter-Version muss die Stelle wieder hinein. Natter kennt kein `match`/`case`, kein `:=` und kein `{**d}`.
 
-Eine weitere App braucht einen Eintrag in `js/apps.js`, ein Kachelbild in `js/bilder.js`, `apps/<name>/dateien.js` und `apps/<name>/ansicht.js` mit
+Eine weitere App braucht einen Eintrag in `js/apps.js` und `js/bericht.js`, ein Kachelbild in `js/bilder.js`, `apps/<name>/dateien.js`, `apps/<name>/bericht.js` und `apps/<name>/ansicht.js` mit
 `export default { leer(), bild(stand), pruefe(stand, angaben), mount(el, ctx) }`. `mount` gibt `{ holen(), setzen(stand), weg() }` zurück.
 
 ## Dateien
@@ -63,6 +64,11 @@ Ein Jupyter-Notebook (`.ipynb`) wird geteilt: Text und Code werden zum Dokument,
 
 Fremde Formate beschreibt jede App in `apps/<name>/dateien.js`: `formate(stand)` zum Speichern, `endungen` und `lies(datei, stand)` zum
 Öffnen, `kennt(json)` für fremdes JSON. `test/dateien.test.mjs` schreibt und liest jedes Format.
+
+„PDF“ im Dialog „Speichern“ und im Menü des Dokuments baut in `js/bericht.js` eine Druckfassung aus Dokument und Arbeitsstand, das PDF macht der
+Browser im Druckfenster. Was eine App hineinschreibt, steht in `apps/<name>/bericht.js`: `bericht(stand, aktuell)` gibt HTML-Text zurück, Bausteine dafür
+liefert `js/blatt.js`. `aktuell` kommt aus `ansicht.aktuell()`, etwa die Ausgabe des letzten Programmlaufs. Hinein gehört alles, was man auf dem Bild
+nicht sieht, bei Netzwerken also Adressen, Kabel, Routing, Dienste und Dateien. Funktionen, die in der Offline-Fassung abschaltbar sind, brauchen auch hier Marken.
 
 ## Offline-Fassung
 

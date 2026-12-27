@@ -29,7 +29,15 @@ export function verlauf(a, k) {
 export function kasten(a) {
   if (!a.zustaende.length) return null;
   const x = a.zustaende.map((z) => z.x), y = a.zustaende.map((z) => z.y);
-  return [Math.min(...x) - 60, Math.min(...y) - 80, Math.max(...x) + 60, Math.max(...y) + 80];
+  const k = [Math.min(...x) - 60, Math.min(...y) - 60, Math.max(...x) + 60, Math.max(...y) + 60], nimm = (l, o, r, u) => { k[0] = Math.min(k[0], l); k[1] = Math.min(k[1], o); k[2] = Math.max(k[2], r); k[3] = Math.max(k[3], u); };
+  for (const z of a.zustaende) { const r = rad(z); nimm(z.x - r - (z.start ? 44 : 10), z.y - r - 10, z.x + r + 10, z.y + r + 10); }
+  // Bögen, Schleifen und ihre Beschriftung reichen über die Zustände hinaus
+  for (const e of a.kanten) {
+    if (!a.zustaende.some((z) => z.id === e.von) || !a.zustaende.some((z) => z.id === e.nach)) continue;
+    const w = verlauf(a, e), z = huebsch(a.typ, e.text).split(/;\s*/), b = Math.max(...z.map((t) => [...t].length)) * 9.5 + 8, h = z.length * 18 + 8, li = w.anker === 'end' ? b : w.anker === 'middle' ? b / 2 : 8;
+    nimm(w.tx - li, w.ty - h, w.tx + b - li + 8, w.ty + h);
+  }
+  return k.map(Math.round);
 }
 // Jede Zeichnung hat eigene Pfeilspitzen: Mit gleicher id gilt die erste auf der Seite, und die ist auf dem Handy oft ausgeblendet.
 let nr = 0;
