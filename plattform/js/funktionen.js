@@ -16,7 +16,7 @@ export const FUNKTIONEN = {
     ['a-wandel', 'Umwandeln, minimieren und vergleichen', true], ['a-ableiten', 'Wörter ableiten, kürzeste Wörter zeigen', true],
     ['a-typ', 'Chomsky-Typ einer Grammatik bestimmen', true], ['a-hinweise', 'Hinweise auf Fehler im Automaten', true],
   ],
-  netz: [['n-austausch', 'Datenaustausch mitlesen']],
+  netz: [['n-austausch', 'Datenaustausch mitlesen'], ['n-vlan', 'VLANs einrichten']],
   python: [
     ['p-debug', 'Debugger und Variablen'], ['p-gui', 'GUI-Designer'], ['p-vervoll', 'Wörter beim Tippen vorschlagen'], ['p-sqlite', 'Datenbanken mit sqlite3'],
     ['p-ablauf', 'Struktogramm aus dem Programm zeichnen', true], ['p-klassen', 'Klassendiagramm aus dem Programm zeichnen', true],

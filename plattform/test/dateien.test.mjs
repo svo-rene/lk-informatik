@@ -58,7 +58,8 @@ test('FLACI: Grammatik mit Wortsymbolen, EPSILON und Auslassung', async () => {
 
 test('Filius: schreiben und lesen ändert nichts an Geräten, Kabeln und Adressen', async () => {
   const kern = (p) => ({ k: p.knoten.map((k) => [k.art, k.name, (k.nics ?? []).map((n) => [n.ip, n.maske]), k.gateway ?? '', k.dns ?? '', Object.keys(k.apps ?? {}).sort()]), n: p.kabel.length });
-  for (const b of NETZE) { const plan = b.plan(), r = ausFilius(await ausZip((await alsFilius(plan)).buffer, /konfiguration\.xml$/)); assert.deepEqual(kern(r.plan), kern(plan), b.titel); assert.deepEqual(r.hinweise, []); }
+  // VLANs kennt das Format nicht, das prüft netz.test.mjs
+  for (const b of NETZE.filter((x) => !x.plan().knoten.some((k) => k.vlan))) { const plan = b.plan(), r = ausFilius(await ausZip((await alsFilius(plan)).buffer, /konfiguration\.xml$/)); assert.deepEqual(kern(r.plan), kern(plan), b.titel); assert.deepEqual(r.hinweise, []); }
 });
 
 test('Filius: Originaldateien des Kurses öffnen sich', async () => {

@@ -20,14 +20,15 @@ function rechnerTeil(k, plan) {
 }
 
 export function bericht({ plan }) {
-  const K = plan.knoten, rechner = K.filter(M.istRechner), router = K.filter((k) => k.art === 'router'), netz = new M.Netz(structuredClone(plan)), name = ([id, p]) => { const k = K.find((q) => q.id === id); return k ? k.name + (k.art === 'switch' ? ` (Anschluss ${p + 1})` : k.nics.length > 1 ? ` (Schnittstelle ${p + 1})` : '') : '?'; };
+  const K = plan.knoten, rechner = K.filter(M.istRechner), router = K.filter((k) => k.art === 'router'), netz = new M.Netz(structuredClone(plan)), name = ([id, p]) => { const k = K.find((q) => q.id === id); return k ? k.name + (k.art === 'switch' ? ` (Anschluss ${p + 1})` : k.nics.length > 1 ? ` (${M.nicName(k, p)})` : '') : '?'; };
   const an = (id, p) => { const c = plan.kabel.find((x) => [x.a, x.b].some(([i, q]) => i === id && q === p)); return c ? name(c.a[0] === id && c.a[1] === p ? c.b : c.a) : 'nicht verbunden'; };
   return teil('Netzplan', zeichnung(planBild(plan)))
     + teil('Rechner', tab(['Name', 'IP-Adresse', 'Netzmaske', 'Gateway', 'DNS-Server', 'MAC-Adresse'], rechner.map((k) => (k.dhcp ? [k.name, 'über DHCP', 'über DHCP', 'über DHCP', 'über DHCP', k.nics[0].mac] : [k.name, k.nics[0].ip, k.nics[0].maske, k.gateway, k.dns, k.nics[0].mac])), 'klein'))
     + teil('Vermittlungsrechner', ...router.map((k) => unter(k.name,
-      tab(['Schnittstelle', 'IP-Adresse', 'Netzmaske', 'verbunden mit', 'MAC-Adresse'], k.nics.map((c, i) => [i + 1, c.ip, c.maske, an(k.id, i), c.mac]), 'klein'),
+      tab(['Schnittstelle', 'IP-Adresse', 'Netzmaske', 'verbunden mit', 'MAC-Adresse'], k.nics.map((c, i) => [M.nicName(k, i).replace('Schnittstelle ', ''), c.ip, c.maske, an(k.id, c.ueber ?? i), c.mac]), 'klein'),
       angaben([['Routing', k.auto ? 'automatisch' : 'von Hand'], ['Gateway', k.gateway]]),
       tab(['Zielnetz', 'Netzmaske', 'nächstes Gateway', 'Herkunft'], netz.tabelle(netz.geraet(k.id)).map((r) => [r.ziel, r.maske, r.gateway, r.art]), 'klein'),
       k.firewall && (k.firewall.aktiv || k.firewall.regeln.length > 0) && regeln(k.firewall))))
+    + teil('VLANs', ...K.filter((k) => k.vlan).map((k) => unter(k.name, tab(['Anschluss', 'VLAN', 'verbunden mit'], Array.from({ length: M.portZahl(k) }, (_, p) => [p + 1, M.vlanAn(k, p) === 'trunk' ? 'Trunk' : M.vlanAn(k, p), an(k.id, p)]).filter(([p, , z]) => z !== 'nicht verbunden' || k.vlan[p - 1]), 'klein'))))
     + teil('Programme und Dienste', ...rechner.map((k) => rechnerTeil(k, plan)));
 }

@@ -115,5 +115,5 @@ Für Leistungskontrollen ist das Labor nicht gedacht.
 
 - Python: kein pandas, kein sklearn, kein Zuweisungsausdruck (`:=`). Vorhanden sind unter anderem turtle, tkinter, guizero, matplotlib, numpy und pygame zero in Auszügen.
 - Logik: LogicSim-Dateien lassen sich öffnen, aber nicht schreiben.
-- Netzwerke: kein Heimrouter (NAT) und kein VLAN. Beim Öffnen einer Filius-Datei nennt die App, was fehlt.
+- Netzwerke: kein Heimrouter (NAT). VLANs gibt es an Switches und Routern, eine Filius-Datei kann sie nicht aufnehmen. Beim Öffnen einer Filius-Datei nennt die App, was fehlt.
 - Browserspeicher: rund 5 MB für alles zusammen. Bei größeren Datenbanken warnt das Labor, dann als Datei speichern.

@@ -1,7 +1,7 @@
 // Oberfläche des Netzwerksimulators: Entwurf (Geräte, Kabel, Adressen) und Aktion (Programme, Pakete, Datenaustausch).
 import { h, knopf, sym, menue, dialog, melde, verlauf, flaeche, schalterreihe, ziehbar, klemme } from '../../js/kern.js';
 import * as M from './modell.js';
-import { plan as zeichnePlan, planBild, kasten, symbol, paket, ort } from './zeichnen.js';
+import { plan as zeichnePlan, planBild, kasten, symbol, paket, ort, linie } from './zeichnen.js';
 import { PROGRAMME, SYMBOL, firewallFelder } from './programme.js';
 /*[beispiele*/ import { BEISPIELE } from './beispiele.js'; /*]*/
 
@@ -61,7 +61,7 @@ function mount(el, ctx) {
     netz.bis(netz.jetzt + dt * faktor());
     pakete = pakete.filter((p) => netz.jetzt < p.t0 + p.dauer);
     const g = svg.querySelector('.pakete');
-    if (g) g.innerHTML = pakete.map((p) => { const a = ort(P(), p.von), b = ort(P(), p.kabel.a[0] === p.von ? p.kabel.b[0] : p.kabel.a[0]), q = klemme((netz.jetzt - p.t0) / p.dauer, 0, 1); return paket(a.x + (b.x - a.x) * q, a.y + (b.y - a.y) * q, p.protokoll); }).join('');
+    if (g) g.innerHTML = pakete.map((p) => { const l = linie(P(), p.kabel); if (!l) return ''; const [a, b] = p.kabel.a[0] === p.von ? l : [l[1], l[0]], q = klemme((netz.jetzt - p.t0) / p.dauer, 0, 1); return paket(a.x + (b.x - a.x) * q, a.y + (b.y - a.y) * q, p.protokoll, p.rahmen.vlan); }).join('');
     if (schmutzig.size && t - frischZeit > 120) {
       frischZeit = t; const m = schmutzig; schmutzig = new Set();
       for (const x of fenster) if (m.has(x.g)) x.frisch();
@@ -79,12 +79,13 @@ function mount(el, ctx) {
     palette.append(b);
   }
   function setzeKabelModus(an) { kabelModus = an; kabelVon = null; palette.lastChild.setAttribute('aria-pressed', String(an)); svg.style.cursor = an ? 'crosshair' : 'default'; if (an) { wahl = null; alles(); melde('Tippe nacheinander auf die beiden Geräte, die verbunden werden sollen.'); } }
-  const freierPort = (k) => { for (let i = 0; i < M.portZahl(k); i++) if (!P().kabel.some((c) => [c.a, c.b].some(([id, p]) => id === k.id && p === i))) return i; return -1; };
+  const freiesNetz = (k) => { let i = 0; while (k.nics.some((c) => c.ip === `192.168.${i}.1`)) i++; return `192.168.${i}.1`; };
+  const freierPort = (k) => { for (let i = 0; i < M.portZahl(k); i++) if (k.nics?.[i].ueber === undefined && !P().kabel.some((c) => [c.a, c.b].some(([id, p]) => id === k.id && p === i))) return i; return -1; };
   function verkabeln(a, b) {
     if (a === b) return;
     const k = [a, b].map((id) => ort(P(), id));
-    if (P().kabel.some((c) => (c.a[0] === a && c.b[0] === b) || (c.a[0] === b && c.b[0] === a))) { melde('Diese Geräte sind schon verbunden.'); return; }
-    for (const x of k) if (freierPort(x) < 0 && x.art === 'router') x.nics.push({ ip: `192.168.${x.nics.length}.1`, maske: '255.255.255.0', mac: M.neueMac() });
+    if (!(k.some((x) => x.vlan) && k.some((x) => x.art === 'router')) && P().kabel.some((c) => (c.a[0] === a && c.b[0] === b) || (c.a[0] === b && c.b[0] === a))) { melde('Diese Geräte sind schon verbunden.'); return; }
+    for (const x of k) if (freierPort(x) < 0 && x.art === 'router') x.nics.push({ ip: freiesNetz(x), maske: '255.255.255.0', mac: M.neueMac() });
     const p = k.map(freierPort), voll = p.indexOf(-1);
     if (voll >= 0) { melde(`An ${k[voll].name} ist kein Anschluss mehr frei. Ein Rechner hat nur einen, für mehrere Geräte brauchst du einen Switch.`, 'schlecht'); return; }
     P().kabel.push({ a: [a, p[0]], b: [b, p[1]] }); wahl = null; fertig();
@@ -126,7 +127,7 @@ function mount(el, ctx) {
   });
 
   function zeichneSeite() {
-    const k = modus === 'entwurf' && wahl ? ort(P(), wahl) : null, key = modus + '|' + wahl + '|' + (k?.nics?.length ?? '') + '|' + (k?.dhcp ?? '') + (k?.dhcpServer?.aktiv ?? '') + '|' + P().kabel.length;
+    const k = modus === 'entwurf' && wahl ? ort(P(), wahl) : null, key = modus + '|' + wahl + '|' + (k?.nics?.length ?? '') + '|' + (k?.dhcp ?? '') + (k?.dhcpServer?.aktiv ?? '') + '|' + P().kabel.length + '|' + (k?.vlan ? k.ports + Object.keys(k.vlan).filter((p) => k.vlan[p] === 'trunk').join() : '');
     if (seite.dataset.key === key) return;
     seite.dataset.key = key;
     const war = seite.hidden;
@@ -139,7 +140,7 @@ function mount(el, ctx) {
     const txt = (t, o, n, { ip, hilfe, ...mehr } = {}) => { const i = h('input', { type: 'text', value: o[n] ?? '', autocomplete: 'off', spellcheck: 'false', inputmode: ip ? 'decimal' : null, oninput: () => { o[n] = ip ? i.value.trim().replace(/,/g, '.') : i.value; pruef(); ctx.geaendert(); zeichne(); }, onchange: fertig, ...mehr }), pruef = () => ip && i.setAttribute('aria-invalid', String(!!o[n] && (ip === 'maske' ? M.maskeLaenge(o[n]) === null : !M.istIp(o[n])))); pruef(); return h('label', { class: 'feld' }, t, i, hilfe && h('small', {}, hilfe)); };
     const gegen = (i) => { const c = P().kabel.find((x) => [x.a, x.b].some(([id, p]) => id === k.id && p === i)); return c ? 'verbunden mit ' + ort(P(), c.a[0] === k.id && c.a[1] === i ? c.b[0] : c.a[0]).name : 'nicht verbunden'; };
     const teile = [h('h3', {}, M.ARTEN[k.art].titel, weg), txt('Name', k, 'name')];
-    if (k.art === 'switch') teile.push(h('label', { class: 'feld' }, 'Anschlüsse', h('select', { onchange: (e) => { k.ports = +e.target.value; fertig(); } }, [4, 8, 16, 24].map((n) => h('option', { selected: k.ports === n, disabled: P().kabel.some((c) => [c.a, c.b].some(([id, p]) => id === k.id && p >= n)) }, n)))), h('p', { class: 'hilfe' }, 'Ein Switch braucht keine Adresse. Er lernt aus den Rahmen, welche MAC-Adresse an welchem Anschluss hängt.'));
+    if (k.art === 'switch') teile.push(h('label', { class: 'feld' }, 'Anschlüsse', h('select', { onchange: (e) => { k.ports = +e.target.value; fertig(); } }, [4, 8, 16, 24].map((n) => h('option', { selected: k.ports === n, disabled: P().kabel.some((c) => [c.a, c.b].some(([id, p]) => id === k.id && p >= n)) }, n)))), h('p', { class: 'hilfe' }, 'Ein Switch braucht keine Adresse. Er lernt aus den Rahmen, welche MAC-Adresse an welchem Anschluss hängt.') /*[n-vlan*/, ...vlanFelder(k, gegen) /*]*/);
     if (M.istRechner(k)) {
       if (k.dhcp) teile.push(h('p', { class: 'hilfe' }, 'Dieser Rechner fragt beim Start der Aktion einen DHCP-Server nach seiner Adresse.'));
       else teile.push(txt('IP-Adresse', k.nics[0], 'ip', { ip: true }), txt('Netzmaske', k.nics[0], 'maske', { ip: 'maske' }), txt('Gateway', k, 'gateway', { ip: true }), txt('DNS-Server', k, 'dns', { ip: true }));
@@ -148,13 +149,24 @@ function mount(el, ctx) {
       teile.push(h('p', { class: 'hilfe' }, `MAC-Adresse ${k.nics[0].mac}, ${gegen(0)}`));
     }
     if (k.art === 'router') {
-      k.nics.forEach((c, i) => teile.push(h('h4', {}, `Schnittstelle ${i + 1}`), h('p', { class: 'hilfe', style: 'margin:-4px 0 8px' }, gegen(i)), txt('IP-Adresse', c, 'ip', { ip: true }), txt('Netzmaske', c, 'maske', { ip: 'maske' })));
-      teile.push(h('div', { class: 'zeile' }, knopf('plus', 'Schnittstelle', () => { k.nics.push({ ip: `192.168.${k.nics.length}.1`, maske: '255.255.255.0', mac: M.neueMac() }); fertig(); }), k.nics.length > 1 && gegen(k.nics.length - 1) === 'nicht verbunden' ? knopf('minus', 'Letzte entfernen', () => { k.nics.pop(); fertig(); }) : ''), h('h4', {}, 'Weiterleitung'),
+      k.nics.forEach((c, i) => { if (c.ueber !== undefined) return; teile.push(h('h4', {}, M.nicName(k, i)), h('p', { class: 'hilfe', style: 'margin:-4px 0 8px' }, gegen(i)), txt('IP-Adresse', c, 'ip', { ip: true }), txt('Netzmaske', c, 'maske', { ip: 'maske' })); /*[n-vlan*/ teile.push(...virtuelle(k, i, txt)); /*]*/ });
+      teile.push(h('div', { class: 'zeile' }, knopf('plus', 'Schnittstelle', () => { k.nics.push({ ip: freiesNetz(k), maske: '255.255.255.0', mac: M.neueMac() }); fertig(); }), k.nics.length > 1 && k.nics.at(-1).ueber === undefined && gegen(k.nics.length - 1) === 'nicht verbunden' ? knopf('minus', 'Letzte entfernen', () => { k.nics.pop(); fertig(); }) : ''), h('h4', {}, 'Weiterleitung'),
         h('label', { class: 'haken' }, h('input', { type: 'checkbox', checked: k.auto, onchange: (e) => { k.auto = e.target.checked; fertig(); } }), 'automatisches Routing'), txt('Gateway', k, 'gateway', { ip: true, hilfe: 'für alle Ziele, die nicht in der Tabelle stehen' }),
         h('div', { class: 'zeile' }, knopf('tabelle', 'Weiterleitungstabelle', () => routenDialog(k)), knopf('kasten', 'Firewall', () => { k.firewall ??= { aktiv: false, standard: 'verwerfen', regeln: [] }; const b = h('div'); firewallFelder(b, k.firewall, ctx.geaendert); dialog(`Firewall auf ${k.name}`, b, [['ok', 'Fertig']], { breit: true }).then(fertig); })));
     }
     seite.replaceChildren(...teile);
   }
+  /*[n-vlan*/ function vlanFelder(k, gegen) {
+    const an = h('label', { class: 'haken' }, h('input', { type: 'checkbox', checked: !!k.vlan, onchange: (e) => { if (e.target.checked) k.vlan = {}; else delete k.vlan; fertig(); } }), 'VLANs benutzen');
+    if (!k.vlan) return [an];
+    const zeile = (p) => { const v = M.vlanAn(k, p), z = gegen(p).replace('verbunden mit ', ''), i = h('input', { type: 'text', inputmode: 'numeric', value: v === 'trunk' ? '' : v, disabled: v === 'trunk', 'aria-label': `VLAN von Anschluss ${p + 1}`, oninput: () => { const n = /^\d+$/.test(i.value.trim()) ? +i.value : 0; i.setAttribute('aria-invalid', String(!M.vlanGut(n))); if (M.vlanGut(n)) { k.vlan[p] = n; ctx.geaendert(); zeichne(); } }, onchange: () => { i.value = M.vlanAn(k, p); i.setAttribute('aria-invalid', 'false'); fertig(); } }); return h('tr', {}, h('td', {}, p + 1), h('td', { class: z === 'nicht verbunden' ? 'leer' : '' }, z === 'nicht verbunden' ? 'frei' : z), h('td', {}, i), h('td', {}, h('input', { type: 'checkbox', checked: v === 'trunk', 'aria-label': `Anschluss ${p + 1} als Trunk`, onchange: (e) => { k.vlan[p] = e.target.checked ? 'trunk' : 1; fertig(); } }))); };
+    return [an, h('table', { class: 'tab vlan' }, h('thead', {}, h('tr', {}, ['Nr.', 'Gerät', 'VLAN', 'Trunk'].map((t) => h('th', {}, t)))), h('tbody', {}, Array.from({ length: M.portZahl(k) }, (_, p) => zeile(p)))), h('p', { class: 'hilfe' }, 'Der Switch leitet nur zwischen Anschlüssen mit derselben Nummer weiter. Über einen Trunk laufen alle VLANs, jeder Rahmen trägt dort seine Nummer.')];
+  }
+  function virtuelle(k, i, txt) {
+    const weg = (n) => { k.nics.splice(n, 1); for (const c of k.nics) if (c.ueber > n) c.ueber--; for (const c of P().kabel) for (const e of [c.a, c.b]) if (e[0] === k.id && e[1] > n) e[1]--; seite.dataset.key = ''; fertig(); };
+    return [...k.nics.flatMap((c, n) => { if (c.ueber !== i) return []; const nr = h('input', { type: 'text', inputmode: 'numeric', value: c.vlan, oninput: () => { const v = /^\d+$/.test(nr.value.trim()) ? +nr.value : 0; nr.setAttribute('aria-invalid', String(!M.vlanGut(v))); if (M.vlanGut(v)) { c.vlan = v; ctx.geaendert(); } }, onchange: fertig }); return [h('div', { class: 'vlan-nic' }, h('div', { class: 'zeile' }, h('label', { class: 'feld' }, 'VLAN', nr), knopf('weg', 'VLAN-Schnittstelle löschen', () => weg(n), { nurSymbol: true, klasse: 'still' })), txt('IP-Adresse', c, 'ip', { ip: true }), txt('Netzmaske', c, 'maske', { ip: 'maske' }))]; }),
+      h('div', { style: 'margin:4px 0 14px' }, knopf('plus', 'VLAN-Schnittstelle', () => { const da = k.nics.filter((c) => c.ueber === i).map((c) => c.vlan); k.nics.push({ ip: freiesNetz(k), maske: '255.255.255.0', mac: k.nics[i].mac, ueber: i, vlan: da.length ? Math.min(4094, Math.max(...da) + 10) : 10 }); fertig(); }, { klasse: 'still', titel: 'Virtuelle Schnittstelle für ein VLAN auf diesem Anschluss' }))];
+  } /*]*/
   async function dhcpDialog(k) {
     const n = M.istIp(k.nics[0].ip) ? k.nics[0].ip.split('.').slice(0, 3).join('.') : '192.168.0', d = tief(k.dhcpServer ?? { aktiv: true, von: n + '.100', bis: n + '.200', gateway: k.gateway || '', dns: k.dns || '', fest: [] });
     const t = (l, w) => h('label', { class: 'feld' }, l, h('input', { type: 'text', value: d[w], oninput: (e) => { d[w] = e.target.value.trim(); e.target.setAttribute('aria-invalid', String(!!d[w] && !M.istIp(d[w]))); } })), fest = h('div');
@@ -186,7 +198,7 @@ function mount(el, ctx) {
   function oeffneGeraet(id) {
     const g = netz.geraet(id), x = neuesFenster(g, g.k.name);
     if (!x) return;
-    if (g.k.art === 'switch') { x.titel.textContent = `${g.k.name}: Adresstabelle`; x.frisch = () => x.inhalt.replaceChildren(g.sat.size ? h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, h('th', {}, 'MAC-Adresse'), h('th', {}, 'Anschluss'), h('th', {}, 'Gerät'))), h('tbody', {}, [...g.sat].map(([m, e]) => h('tr', {}, h('td', { class: 'mono' }, m), h('td', {}, e.port + 1), h('td', {}, [...netz.geraete.values()].find((y) => y.nics.some((c) => c.mac === m))?.k.name ?? ''))))) : h('p', { class: 'hilfe' }, 'Der Switch hat noch keinen Rahmen gesehen. Schick zum Beispiel einen Ping durch das Netz.')); x.frisch(); return; }
+    if (g.k.art === 'switch') { x.titel.textContent = `${g.k.name}: Adresstabelle`; x.frisch = () => x.inhalt.replaceChildren(g.sat.size ? h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, h('th', {}, 'MAC-Adresse'), g.k.vlan ? h('th', {}, 'VLAN') : '', h('th', {}, 'Anschluss'), h('th', {}, 'Gerät'))), h('tbody', {}, [...g.sat.values()].map((e) => h('tr', {}, h('td', { class: 'mono' }, e.mac), g.k.vlan ? h('td', {}, e.vlan) : '', h('td', {}, e.port + 1), h('td', {}, [...netz.geraete.values()].find((y) => y.nics.some((c) => c.mac === e.mac))?.k.name ?? ''))))) : h('p', { class: 'hilfe' }, 'Der Switch hat noch keinen Rahmen gesehen. Schick zum Beispiel einen Ping durch das Netz.')); x.frisch(); return; }
     if (g.k.art === 'router') { x.frisch = () => x.inhalt.replaceChildren(h('b', { style: 'margin-bottom:6px' }, 'Weiterleitungstabelle'), h('div', { class: 'rollt', style: 'flex:none' }, h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, ['Zielnetz', 'Netzmaske', 'Gateway', 'über', 'Herkunft'].map((t) => h('th', {}, t)))), h('tbody', {}, netz.tabelle(g).map((r) => h('tr', {}, [r.ziel, r.maske, r.gateway, g.nics[r.nic].ip, r.art].map((t) => h('td', {}, t))))))), h('b', { style: 'margin:14px 0 6px' }, 'ARP-Tabelle'), g.arp.size ? h('table', { class: 'tab' }, h('tbody', {}, [...g.arp].map(([ip, e]) => h('tr', {}, h('td', {}, ip), h('td', { class: 'mono' }, e.mac))))) : h('p', { class: 'hilfe' }, 'noch leer'), g.k.firewall?.aktiv ? h('div', { class: 'dienstlog' }, (g.dienstlog.firewall ?? []).slice(-60).map((l) => l.text).join('\n') || 'Firewall: noch nichts geprüft.') : ''); x.frisch(); return; }
     schreibtisch(x);
   }
@@ -214,7 +226,7 @@ function mount(el, ctx) {
   /*[n-austausch*/ function zeigeAustausch(g, nic = 0) {
     let filter = '', gewaehlt = null, stand = '';
     unten.hidden = false; mitschnitt.setAttribute('aria-pressed', 'true');
-    const wer = h('select', { 'aria-label': 'Schnittstelle', onchange: () => { const [i, n] = wer.value.split('|'); zeigeAustausch(netz.geraet(i), +n); } }, [...netz.geraete.values()].flatMap((x) => x.nics.map((c, n) => h('option', { value: `${x.id}|${n}`, selected: x === g && n === nic }, `${x.k.name}${x.nics.length > 1 ? `, ${c.ip}` : ''}`))));
+    const wer = h('select', { 'aria-label': 'Schnittstelle', onchange: () => { const [i, n] = wer.value.split('|'); zeigeAustausch(netz.geraet(i), +n); } }, [...netz.geraete.values()].flatMap((x) => x.nics.map((c, n) => !(c.ip || x.nics.length === 1) ? '' : h('option', { value: `${x.id}|${n}`, selected: x === g && n === nic }, `${x.k.name}${x.nics.length > 1 ? `, ${c.ip}` : ''}`))));
     const fil = h('select', { 'aria-label': 'Protokoll', onchange: () => { filter = fil.value; stand = ''; frisch(); } }, [['', 'alle Protokolle'], ...['ARP', 'ICMP', 'DHCP', 'DNS', 'TCP', 'HTTP', 'SMTP', 'POP3'].map((p) => [p, p])].map(([v, t]) => h('option', { value: v }, t)));
     const tab = h('tbody'), links = h('div', { class: 'rollt' }, h('table', {}, h('thead', {}, h('tr', {}, ['Nr.', 'Zeit', 'Quelle', 'Ziel', 'Protokoll', 'Inhalt'].map((t) => h('th', {}, t)))), tab)), rechts = h('div', { class: 'ebenen', hidden: true });
     function frisch() {

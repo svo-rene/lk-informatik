@@ -3,7 +3,8 @@
 // Plan: { knoten: [Gerät], kabel: [{ a: [id, port], b: [id, port] }] }
 // Rechner/Notebook: { id, art, name, x, y, nics: [{ ip, maske, mac }], gateway, dns, dhcp, dhcpServer, apps, dateien, eintraege, mail, konto, firewall }
 // Router:           { …, nics: [{ ip, maske, mac }, …], gateway, auto, routen: [{ ziel, maske, gateway }], firewall }
-// Switch:           { id, art, name, x, y, ports }
+//                   Virtuelle Schnittstelle: { ip, maske, mac, ueber: Nummer der echten, vlan }
+// Switch:           { id, art, name, x, y, ports, vlan?: { Anschluss: Nummer | 'trunk' } }, ohne Eintrag gilt VLAN 1
 
 export const ARTEN = {
   rechner: { titel: 'Rechner', kurz: 'PC' }, notebook: { titel: 'Notebook', kurz: 'Notebook' },
@@ -15,6 +16,17 @@ export const APPS = {
 };
 export const DIENSTE = ['webserver', 'dns', 'mailserver', 'echo'];
 export const istRechner = (k) => k.art === 'rechner' || k.art === 'notebook';
+const echt = (c) => c.ueber === undefined;
+/** Name einer Schnittstelle: „Schnittstelle 1“ oder „Schnittstelle 1, VLAN 10“ */
+export const nicName = (k, i) => { const c = k.nics[i], n = echt(c) ? i : c.ueber; return `Schnittstelle ${k.nics.slice(0, n + 1).filter(echt).length}${echt(c) ? '' : `, VLAN ${c.vlan}`}`; };
+export const vlanAn = (k, port) => k.vlan?.[port] ?? 1;
+export const vlanGut = (n) => Number.isInteger(n) && n > 0 && n < 4095;
+/** Zu welchem VLAN gehört ein Rahmen, der hier ankommt? null: wird verworfen, 0: Switch ohne VLANs */
+const vlanEin = (k, port, marke) => { if (!k.vlan) return 0; const v = vlanAn(k, port); return v === 'trunk' ? marke ?? 1 : marke && marke !== v ? null : v; };
+/** Markierung beim Verlassen eines Anschlusses. null: Der Rahmen darf hier nicht hinaus. */
+const vlanAus = (k, port, v, marke) => { if (!k.vlan) return { marke }; const a = vlanAn(k, port); return a === 'trunk' ? { marke: v === 1 ? undefined : v } : a === v ? { marke: undefined } : null; };
+/** Welche Schnittstelle nimmt einen Rahmen an? −1: keine */
+const nicZu = (g, port, marke) => (marke ? g.nics.findIndex((c) => c.ueber === port && c.vlan === marke) : g.nics[port] && echt(g.nics[port]) ? port : -1);
 export const portZahl = (k) => (k.art === 'switch' ? k.ports ?? 8 : k.nics.length);
 
 // ---------------------------------------------------------------- Adressen
@@ -67,12 +79,20 @@ export function installiere(k, app) {
 export function hinweise(plan) {
   const out = [], ips = new Map(), macs = new Map();
   for (const k of plan.knoten) for (const [i, c] of (k.nics ?? []).entries()) {
-    const wo = k.name + (k.nics.length > 1 ? ` (Schnittstelle ${i + 1})` : '');
-    if (k.dhcp) continue;
+    const wo = k.name + (k.nics.length > 1 ? ` (${nicName(k, i)})` : '');
+    if (k.dhcp || (!c.ip && k.nics.some((x) => x.ueber === i))) continue;
+    if (!echt(c) && !vlanGut(c.vlan)) out.push({ id: k.id, text: `${wo}: Eine VLAN-Nummer liegt zwischen 1 und 4094.` });
     if (!istIp(c.ip)) out.push({ id: k.id, text: `${wo}: „${c.ip}“ ist keine gültige IP-Adresse.` });
     else if (maskeLaenge(c.maske) === null) out.push({ id: k.id, text: `${wo}: „${c.maske}“ ist keine gültige Netzmaske.` });
     else if (c.ip !== '0.0.0.0') { if (ips.has(c.ip)) out.push({ id: k.id, text: `${c.ip} ist doppelt vergeben: ${ips.get(c.ip)} und ${wo}.` }); ips.set(c.ip, wo); }
     macs.set(c.mac, wo);
+  }
+  for (const c of plan.kabel) for (const [a, b] of [[c.a, c.b], [c.b, c.a]]) {
+    const [s, z] = [a, b].map(([id]) => plan.knoten.find((k) => k.id === id)); if (!s || !z) continue; const v = s.vlan && vlanAn(s, a[1]), wo = `${s.name}, Anschluss ${a[1] + 1}`;
+    if (v && v !== 'trunk' && !vlanGut(v)) out.push({ id: s.id, text: `${wo}: Eine VLAN-Nummer liegt zwischen 1 und 4094.` });
+    if (v === 'trunk' && istRechner(z)) out.push({ id: s.id, text: `${wo}: ${z.name} ist ein Rechner und braucht einen Anschluss mit einer VLAN-Nummer, keinen Trunk.` });
+    if (v && z.vlan && a === c.a) { const w = vlanAn(z, b[1]); if (v !== w && (v === 'trunk' || w === 'trunk')) out.push({ id: s.id, text: `Zwischen ${s.name} und ${z.name} ist nur ein Ende als Trunk eingestellt.` }); else if (v !== w) out.push({ id: s.id, text: `Zwischen ${s.name} und ${z.name} treffen VLAN ${v} und VLAN ${w} aufeinander.` }); }
+    if (v && v !== 'trunk' && z.nics?.some((x) => x.ueber === b[1])) out.push({ id: s.id, text: `${wo}: ${z.name} hat hier VLAN-Schnittstellen. Dafür muss der Anschluss ein Trunk sein.` });
   }
   for (const k of plan.knoten) if (k.gateway && !k.dhcp) {
     if (!istIp(k.gateway)) out.push({ id: k.id, text: `${k.name}: Das Gateway „${k.gateway}“ ist keine gültige IP-Adresse.` });
@@ -163,22 +183,25 @@ export class Netz {
     this.plane(this.hopZeit, () => { if (this.steckt.get(g.id + ':' + port)?.kabel === s.kabel) this.ankunft(this.geraete.get(s.ziel[0]), s.ziel[1], rahmen); });
   }
   sendeRahmen(g, nic, nach, typ, inhalt) {
-    const r = { id: ++this.nr, von: g.nics[nic].mac, nach, typ, inhalt };
+    const c = g.nics[nic], r = { id: ++this.nr, von: c.mac, nach, typ, inhalt, vlan: c.vlan };
     this.protokolliere(g, nic, r, 'aus');
-    this.aufKabel(g, nic, r);
+    this.aufKabel(g, c.ueber ?? nic, r);
   }
   ankunft(g, port, r) {
     if (!g) return;
     if (g.k.art === 'switch') {
-      if (g.gesehen.has(r.id)) return; // schon weitergeleitet: verhindert endloses Kreisen in Schleifen
-      g.gesehen.add(r.id);
+      const v = vlanEin(g.k, port, r.vlan), nr = r.id + '|' + v;
+      if (v === null || g.gesehen.has(nr)) return; // schon weitergeleitet: verhindert endloses Kreisen in Schleifen
+      g.gesehen.add(nr);
       if (g.gesehen.size > 500) g.gesehen.delete(g.gesehen.values().next().value);
-      g.sat.set(r.von, { port, zeit: this.jetzt });
-      const z = g.sat.get(r.nach);
-      if (z && r.nach !== ALLE) { if (z.port !== port) this.aufKabel(g, z.port, r); } else for (let p = 0; p < portZahl(g.k); p++) if (p !== port) this.aufKabel(g, p, r);
+      const eintrag = (mac) => (v ? v + '|' : '') + mac, hinaus = (p) => { const a = p !== port && vlanAus(g.k, p, v, r.vlan); if (a) this.aufKabel(g, p, a.marke === r.vlan ? r : { ...r, vlan: a.marke }); };
+      g.sat.set(eintrag(r.von), { mac: r.von, port, vlan: v, zeit: this.jetzt });
+      const z = g.sat.get(eintrag(r.nach));
+      if (z && r.nach !== ALLE) hinaus(z.port); else for (let p = 0; p < portZahl(g.k); p++) hinaus(p);
       this.beiAenderung?.(g);
       return;
     }
+    port = nicZu(g, port, r.vlan);
     const c = g.nics[port];
     if (!c || (r.nach !== ALLE && r.nach !== c.mac)) return;
     this.protokolliere(g, port, r, 'ein');
@@ -239,14 +262,16 @@ export class Netz {
     return best && { nic: best.nic, naechster: best.direkt ? ziel : best.gateway };
   }
   /** Wer hängt (über Switches) am selben Netzsegment? */
-  segment(id, port) {
-    const out = [], da = new Set(), q = [[id, port]];
+  segment(id, nic) {
+    const c = this.geraete.get(id).nics[nic], out = [], da = new Set(), q = [[id, c.ueber ?? nic, c.vlan]];
     while (q.length) {
-      const [i, p] = q.pop(), s = this.steckt.get(i + ':' + p);
+      const [i, p, marke] = q.pop(), s = this.steckt.get(i + ':' + p);
       if (!s) continue;
       const [zi, zp] = s.ziel, z = this.geraete.get(zi);
-      if (z.k.art !== 'switch') out.push([z, zp]);
-      else if (!da.has(zi)) { da.add(zi); for (let x = 0; x < portZahl(z.k); x++) if (x !== zp) q.push([zi, x]); }
+      if (z.k.art !== 'switch') { const n = nicZu(z, zp, marke); if (n >= 0) out.push([z, n]); continue; }
+      const v = vlanEin(z.k, zp, marke), nr = `${zi}|${v}|${z.k.vlan ? '' : marke}`;
+      if (v === null || da.has(nr)) continue;
+      da.add(nr); for (let x = 0; x < portZahl(z.k); x++) { const a = x !== zp && vlanAus(z.k, x, v, marke); if (a) q.push([zi, x, a.marke]); }
     }
     return out;
   }
@@ -259,7 +284,7 @@ export class Netz {
       const { z, ip, nic, metrik } = q.shift();
       if (da.has(z.id)) continue;
       da.add(z.id);
-      const netze = [...z.nics.filter((c, i) => c.ip !== '0.0.0.0' && this.steckt.has(z.id + ':' + i)).map((c) => [ipText(netzVon(c.ip, c.maske)), c.maske]), ...(z.k.routen ?? []).map((r) => [r.ziel, r.maske])];
+      const netze = [...z.nics.filter((c, i) => c.ip !== '0.0.0.0' && this.steckt.has(z.id + ':' + (c.ueber ?? i))).map((c) => [ipText(netzVon(c.ip, c.maske)), c.maske]), ...(z.k.routen ?? []).map((r) => [r.ziel, r.maske])];
       for (const [ziel, maske] of netze) if (!out.some((r) => r.ziel === ziel && r.maske === maske)) out.push({ ziel, maske, gateway: ip, nic, metrik, art: 'automatisch' });
       for (const n of nachbarn(z)) q.push({ z: n.z, ip, nic, metrik: metrik + 1 });
     }
@@ -613,7 +638,7 @@ export class Netz {
 const ICMP = { 0: 'Echo-Antwort (Pong)', 8: 'Echo-Anfrage (Ping)', 11: 'TTL abgelaufen', 3: 'Ziel nicht erreichbar' };
 const PORTE = { 80: 'HTTP', 25: 'SMTP', 110: 'POP3', 53: 'DNS', 67: 'DHCP', 68: 'DHCP' };
 export function beschreibe(r) {
-  const ebenen = [{ schicht: 'Netzzugang', titel: 'Ethernet', felder: [['Quelle (MAC)', r.von], ['Ziel (MAC)', r.nach], ['Typ', r.typ === 'ARP' ? '0x0806 (ARP)' : '0x0800 (IPv4)']] }];
+  const ebenen = [{ schicht: 'Netzzugang', titel: 'Ethernet', felder: [['Quelle (MAC)', r.von], ['Ziel (MAC)', r.nach], ['Typ', r.typ === 'ARP' ? '0x0806 (ARP)' : '0x0800 (IPv4)'], ...(r.vlan ? [['VLAN-Markierung', r.vlan]] : [])] }];
   if (r.typ === 'ARP') {
     const a = r.inhalt;
     ebenen.push({ schicht: 'Vermittlung', titel: 'ARP', felder: [['Art', a.art], ['Absender', `${a.vonIp} (${a.vonMac})`], ['Gesucht', a.zielIp + (a.zielMac ? ` (${a.zielMac})` : '')]] });
@@ -637,12 +662,13 @@ export function beschreibe(r) {
 }
 
 // ---------------------------------------------------------------- Prüfen
-/** Prüfblock: ping, keinping („A -> B; …“), http („A -> url = Text“), dhcp („Name; …“), dns („A -> name = ip“), geraete („notebook 3; switch 1“) */
+/** Prüfblock: ping, keinping („A -> B; …“), http („A -> url = Text“), dhcp („Name; …“), dns („A -> name = ip“), geraete („notebook 3; switch 1“), vlan („PC 1 = 10; Router = trunk“: Anschluss am Switch) */
 export async function pruefe(plan, spec) {
   const out = [], sag = (ok, text) => out.push({ ok, text });
   const liste = (s) => (s ?? '').split(';').map((x) => x.trim()).filter(Boolean);
   for (const x of liste(spec.geraete)) { const [, art, n] = x.match(/^(\S+)\s+(\d+)$/), da = plan.knoten.filter((k) => (art === 'rechner' ? istRechner(k) : k.art === art)).length; sag(da >= +n, `${ARTEN[art].titel}: ${da} vorhanden${da >= +n ? '' : `, nötig ${n}`}.`); }
   for (const h of hinweise(plan)) sag(false, h.text);
+  for (const x of liste(spec.vlan)) { const [n, soll] = x.split('=').map((y) => y.trim()), k = plan.knoten.find((q) => q.name === n); if (!k) { sag(false, `Ein Gerät mit dem Namen ${n} gibt es nicht.`); continue; } const da = plan.kabel.flatMap((c) => [[c.a, c.b], [c.b, c.a]]).filter(([a]) => a[0] === k.id).map(([, b]) => [plan.knoten.find((q) => q.id === b[0]), b[1]]).filter(([s]) => s?.vlan).map(([s, p]) => String(vlanAn(s, p))), art = (v) => (v === 'trunk' ? 'ein Trunk' : `in VLAN ${v}`); sag(da.includes(soll), da.length ? `Der Anschluss von ${n} ist ${da.map(art).join(' und ')}${da.includes(soll) ? '' : `, nötig: ${art(soll)}`}.` : `${n} hängt an keinem Switch mit VLANs.`); }
   const netz = new Netz(structuredClone(plan));
   netz.start();
   await netz.laeuft(netz.schlaf(300 * netz.hopZeit));

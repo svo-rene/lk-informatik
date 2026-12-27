@@ -1,5 +1,5 @@
 // Befehle der simulierten Befehlszeile
-import { istIp, ipText } from './modell.js';
+import { istIp, ipText, nicName } from './modell.js';
 
 const sp = (s, n) => String(s).padEnd(n);
 export const BEFEHLE = {
@@ -22,7 +22,7 @@ export async function fuehreAus(netz, g, zeile, schreibe, abbruch = {}) {
   switch (b) {
     case undefined: case '': return;
     case 'help': for (const [k, t] of Object.entries(BEFEHLE)) s(sp(k, 12) + t); return;
-    case 'ipconfig': g.nics.forEach((c, i) => { if (g.nics.length > 1) s(`Schnittstelle ${i + 1}`); s(`IP-Adresse . . . : ${c.ip}`); s(`Netzmaske. . . . : ${c.maske}`); s(`MAC-Adresse. . . : ${c.mac}`); }); s(`Standardgateway. : ${g.gateway || '–'}`); s(`DNS-Server . . . : ${g.dns || '–'}`); return;
+    case 'ipconfig': g.nics.forEach((c, i) => { if (g.nics.length > 1) s(nicName(g.k, i)); s(`IP-Adresse . . . : ${c.ip}`); s(`Netzmaske. . . . : ${c.maske}`); s(`MAC-Adresse. . . : ${c.mac}`); }); s(`Standardgateway. : ${g.gateway || '–'}`); s(`DNS-Server . . . : ${g.dns || '–'}`); return;
     case 'ping': {
       const ip = await ziel();
       if (!ip) return;

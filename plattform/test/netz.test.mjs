@@ -153,3 +153,13 @@ test('Filius: dns_web.fls läuft wie im Kurs beschrieben', async () => {
   assert.ok(nb.length >= 2);
   for (const g of nb) { assert.notEqual(g.nics[0].ip, '0.0.0.0', g.k.name); const r = await n.laeuft(n.hole(g, 'gdp.de')); assert.equal(r.status, 200, JSON.stringify(r)); }
 });
+
+test('VLAN: Trennung am Switch, Trunk zwischen Switches, Router mit VLAN-Schnittstellen, Prüfen', async () => {
+  const an = async (n, a, b) => (await n.laeuft(n.ping(n.geraet(a), b))).ok, vs = (id, vlan) => ({ ...sw(id), vlan });
+  const l = [pc('A', '10.0.0.1'), pc('B', '10.0.0.2'), pc('C', '10.0.0.3'), pc('D', '10.0.0.4'), vs('s', { 0: 10, 1: 20, 7: 'trunk' }), vs('t', { 0: 10, 1: 20, 7: 'trunk' })], k = kabel('A:0 s:0', 'B:0 s:1', 'C:0 t:0', 'D:0 t:1', 's:7 t:7'), n = starte(l, k);
+  assert.deepEqual([await an(n, 'A', '10.0.0.3'), await an(n, 'A', '10.0.0.2'), await an(n, 'A', '10.0.0.4'), await an(n, 'B', '10.0.0.4')], [true, false, false, true]); assert.ok([...n.geraet('t').sat.values()].every((e) => [10, 20].includes(e.vlan))); assert.deepEqual(n.segment('A', 0).map(([g]) => g.id), ['C']); assert.deepEqual(N.hinweise({ knoten: l, kabel: k }), []);
+  assert.match(N.hinweise({ knoten: [...l.slice(0, 5), vs('t', { 0: 10, 7: 10 })], kabel: k }).map((h) => h.text).join(), /nur ein Ende/);
+  const { BEISPIELE } = await import('../apps/netz/beispiele.js'), plan = BEISPIELE.at(-1).plan(), spur = [], m = new N.Netz(structuredClone(plan), { beiRahmen: (r) => spur.push([r.von, r.rahmen.vlan]) }); m.start(); const g = (x) => m.nachName(x), r = await m.laeuft(m.ping(g('Vertrieb 1'), '172.16.0.70')); assert.ok(r.ok); assert.equal(r.ttl, 63); const rid = g('Router').id; assert.deepEqual([...new Set(spur.filter(([v]) => v === rid).map(([, v]) => v))].sort(), [10, 20]); assert.ok(spur.filter(([v]) => m.geraet(v).k.art === 'rechner').every(([, v]) => v === undefined)); assert.deepEqual(m.tabelle(g('Router')).map((x) => x.nic), [1, 2]);
+  assert.ok((await N.pruefe(plan, { vlan: 'Vertrieb 1 = 10; Router = trunk', ping: 'Vertrieb 1 -> Vertrieb 2; Vertrieb 1 -> Entwicklung 1' })).every((x) => x.ok)); assert.ok((await N.pruefe(plan, { vlan: 'Vertrieb 1 = 20' })).some((x) => !x.ok)); assert.match(m.geraet(rid).log[1][0].ebenen[0].felder.at(-1).join(), /VLAN-Markierung,10/);
+  const { alsFilius } = await import('../apps/netz/fls-schreiben.js'); const alt = ausFilius(await ausZip((await alsFilius(plan)).buffer, /konfiguration\.xml$/)); assert.equal(alt.plan.kabel.length, 5); assert.deepEqual(alt.plan.knoten.find((k) => k.art === 'router').nics.map((c) => c.ip), ['172.16.0.1']); const { bericht } = await import('../apps/netz/bericht.js'), b = bericht({ plan }); assert.match(b, /Trunk/); assert.match(b, /1, VLAN 10/);
+});
