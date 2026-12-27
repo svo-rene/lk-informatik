@@ -26,7 +26,7 @@ function mount(el, ctx) {
   const datei = knopf('oeffnen', 'Datei', () => menue(datei, [
     /*[beispiele*/ { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b.titel, () => { uebernimm(structuredClone({ ...s, ...b.stand })); }]), '-', /*]*/
     /*[oeffnen*/ ['oeffnen', 'Öffnen, auch von FLACI', ctx.dateiOeffnen], /*]*/ ['laden', 'Speichern', ctx.dateiSpeichern],
-  ]), { klasse: 'still weit' });
+  ]), { klasse: 'still weit', titel: 'Datei' });
   app.append(h('div', { class: 'reiter', role: 'tablist' }, tabs, datei));
   const bereich = h('div', { class: 'app', style: 'flex:1;height:auto' });
   app.append(bereich);
@@ -54,7 +54,7 @@ function mount(el, ctx) {
   const leerInfo = h('div', { class: 'leerhinweis' }, h('p', {}, 'Tippe doppelt auf die Fläche, um einen Zustand zu setzen. Einen Übergang ziehst du am blauen Pfeil eines ausgewählten Zustands.'));
   platz.append(leerInfo, auswahl); // über der Zeichnung, damit sie beim Auswählen nicht springt
   const unten = h('div', { class: 'unten' });
-  const automatTeile = [h('div', { class: 'leiste' }, typwahl, h('hr'), wkz, h('hr'), undo, redo, knopf('einpassen', 'Alles zeigen', () => passe(), { nurSymbol: true }), h('hr'), wandel, /*[a-tab*/ knopf('tabelle', 'Tabelle', zeigeTabelle, { klasse: 'still' }) /*]*/), platz, unten];
+  const automatTeile = [h('div', { class: 'leiste' }, typwahl, h('hr'), wkz, h('hr'), undo, redo, knopf('einpassen', 'Alles zeigen', () => passe(), { nurSymbol: true }), h('hr'), wandel, /*[a-tab*/ knopf('tabelle', 'Tabelle', zeigeTabelle, { klasse: 'still eng', titel: 'Tabelle' }) /*]*/), platz, unten];
   const hist = schritteVerlauf(() => s.automat, (a) => { s.automat = a; wahl = {}; halt(); geaendert(); typwahl.value = a.typ; zeichne(); }, (v) => { undo.disabled = !v.kannUndo; redo.disabled = !v.kannRedo; });
   const passe = () => requestAnimationFrame(() => f.passe(kasten(A())));
 
@@ -141,7 +141,7 @@ function mount(el, ctx) {
   const wort = h('input', { type: 'text', class: 'schmal mono', id: 'a-wort', placeholder: 'leeres Wort', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', oninput: () => { A().wort = wort.value; halt(); geaendert(); }, onkeydown: (e) => { /*[a-sim*/ if (e.key === 'Enter') spring(Infinity); /*]*/ } });
   /*[a-sim*/ const kn = { anfang: knopf('anfang', 'Zum Anfang', () => { starte(); if (lauf) { lauf.i = 0; zeichne(); } }, { nurSymbol: true }), zurueck: knopf('zurueck', 'Schritt zurück', () => spring(-1), { nurSymbol: true }), play: knopf('play', 'Abspielen', spiele, { klasse: 'haupt' }), vor: knopf('vor', 'Schritt vor', () => spring(1), { nurSymbol: true }) }; /*]*/
   const laufAus = h('div', { class: 'simu' }), problem = h('ul', { class: 'liste-meldung' });
-  unten.append(/*[a-sim*/ h('div', { class: 'zeile' }, h('label', { class: 'zeile', style: 'font-weight:600;font-size:14px;flex-wrap:nowrap' }, 'Wort', wort), kn.anfang, kn.zurueck, kn.play, kn.vor, knopf('liste', 'Viele Wörter', vieleWoerter, { klasse: 'still' })), /*]*/ laufAus, problem);
+  unten.append(/*[a-sim*/ h('div', { class: 'zeile' }, h('label', { class: 'zeile', style: 'font-weight:600;font-size:14px;flex-wrap:nowrap' }, 'Wort', wort), kn.anfang, kn.zurueck, kn.play, kn.vor, knopf('liste', 'Viele Wörter', vieleWoerter, { klasse: 'still eng', titel: 'Viele Wörter' })), /*]*/ laufAus, problem);
   function halt() { clearInterval(takt); takt = null; lauf = null; /*[a-sim*/ kn.play.lastChild.textContent = 'Abspielen'; /*]*/ if (s.bereich === 'automat') { const st = svg.innerHTML && A(); if (st) { svg.innerHTML = inhalt(A(), { wahl }); zeichneLauf(); } } }
   /*[a-sim*/ function starte() { if (lauf) return true; if (!A().zustaende.length) { melde('Zeichne zuerst einen Automaten.'); return false; } lauf = { erg: M.simuliere(A(), wort.value), i: 0 }; if (!lauf.erg.schritte.length) { melde(lauf.erg.grund, 'schlecht'); lauf = null; return false; } return true; }
   function spring(d) { clearInterval(takt); takt = null; kn.play.lastChild.textContent = 'Abspielen'; if (!lauf) { if (!starte()) return; if (d === 1) { zeichne(); return; } } lauf.i = Math.max(0, Math.min(lauf.erg.schritte.length - 1, lauf.i + d)); zeichne(); }

@@ -153,9 +153,7 @@ def paket_marke(k, t):
 def seitenleiste(bereiche, root, aktiv_bereich=None, aktiv_thema=None):
     z = ['<nav class="leiste" id="leiste" aria-label="Lernbereiche">',
          '<div class="suche">' + SVG_LUPE + '<input type="search" id="filter" placeholder="Thema suchen …" aria-label="Thema suchen"></div>',
-         f'<a class="leiste-start{" aktiv" if aktiv_bereich is None else ""}" href="{root}index.html">Überblick</a>',
-         f'<a class="leiste-start{" aktiv" if aktiv_bereich == "werkzeuge" else ""}" href="{root}werkzeuge.html">Werkzeuge</a>',
-         f'<a class="leiste-start{" aktiv" if aktiv_bereich == "projekte" else ""}" href="{root}projekte.html">Lernprojekte</a>']
+         f'<a class="leiste-start{" aktiv" if aktiv_bereich is None else ""}" href="{root}index.html">Überblick</a>']
     for b in bereiche:
         offen = " open" if aktiv_bereich is b else ""
         z.append(f'<details class="lb"{offen}><summary><span class="lb-nr">{e(b["nr"])}</span> {e(b["titel"])}</summary>'
@@ -171,20 +169,30 @@ def seitenleiste(bereiche, root, aktiv_bereich=None, aktiv_thema=None):
                          f'<span class="t-nr">{e(t["nr"])}</span> {e(t["titel"])}{paket_marke(k, t)}</a></li>')
             z.append("</ul></details>")
         z.append("</div></details>")
+    links = "".join(f'<a href="{e(url)}" target="_blank" rel="noopener">{e(text)}</a>' for text, url, _ in SCHNELLZUGRIFF)
+    z.append(f'<div class="leiste-links"><span class="schnell-titel">Oft benötigte Links</span>{links}</div>')
     z.append("</nav>")
     return "\n".join(z)
 
 
+def hauptnav(root, aktiv=None):
+    """Die drei Bereiche der Seite in der Kopfzeile. Kurs ist an, sobald man in einem Lernbereich ist."""
+    kurs = aktiv not in (None, "labor", "spiele")
+    punkte = (("Kurs", root + "index.html#lernbereiche", kurs), ("Labor", root + "labor/index.html", aktiv == "labor"),
+              ("Spiele", root + "spiele.html", aktiv == "spiele"))
+    return '<nav class="hauptnav" aria-label="Bereiche">' + "".join(
+        f'<a href="{u}"{" class=aktiv aria-current=true" if an else ""}>{n}</a>' for n, u, an in punkte) + "</nav>"
+
+
 def schnellzugriff():
-    """Links oben rechts: nebeneinander auf breiten Bildschirmen, sonst aufklappbar unter „Links“."""
+    """Oft benötigte Links, aufklappbar in der Kopfzeile (auf dem Handy unten in der Seitenleiste)."""
     links = "".join(f'<a href="{e(url)}" target="_blank" rel="noopener" title="{e(tip)}">{e(text)}</a>'
                     for text, url, tip in SCHNELLZUGRIFF)
-    return (f'<nav class="schnell" aria-label="Oft benötigte Links"><span class="schnell-titel">Oft benötigte Links:</span>{links}</nav>'
-            f'<details class="schnell-menue"><summary class="knopf-rund">Links</summary>'
+    return (f'<details class="schnell-menue"><summary class="knopf-rund">Links</summary>'
             f'<div class="schnell-liste"><span class="schnell-titel">Oft benötigte Links</span>{links}</div></details>')
 
 
-def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema=None, toc=False):
+def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema=None, toc=False, breit=False):
     return f"""<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -196,10 +204,11 @@ def geruest(kurs, bereiche, root, titel, inhalt, aktiv_bereich=None, aktiv_thema
 <link rel="stylesheet" href="{root}assets/seite.css">
 <link rel="icon" href="{root}assets/icon.svg" type="image/svg+xml">
 </head>
-<body class="{"mit-toc" if toc else ""}" data-root="{root}">
+<body class="{"mit-toc" if toc else "breit" if breit else ""}" data-root="{root}">
 <header class="kopf">
   <button class="menue-knopf" id="menue-knopf" aria-controls="leiste" aria-expanded="false">{SVG_MENUE}<span>Themen</span></button>
   <a class="marke" href="{root}index.html" aria-label="{e(kurs["titel"])} – Startseite"><span class="marke-wort">Informatik in Schule<span class="cursor" aria-hidden="true">_</span></span></a>
+  {hauptnav(root, aktiv_bereich)}
   <div class="kopf-rechts">
     {schnellzugriff()}
     <button class="knopf-rund" id="thema-knopf" title="Hell oder dunkel" aria-label="Hell oder dunkel umschalten">
@@ -299,20 +308,104 @@ def slug_klein_bindestrich(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
-# Apps im Informatiklabor: Adresse, Name, Beschreibung, Vergleichbar mit
-LABOR_APPS = (
-    ("automaten", "Automaten", "Endliche Automaten, Kellerautomaten, Turingmaschinen, Grammatiken und reguläre Ausdrücke.", "ähnlich wie FLACI"),
-    ("netz", "Netzwerke", "Rechner verkabeln, Adressen vergeben, Server einrichten und die Pakete beobachten.", "ähnlich wie Filius"),
-    ("python", "Python", "Programmieren mit Debugger, Turtle, Kara, Fenstern und GUI-Designer.", "ähnlich wie Thonny"),
-    ("logik", "Logik", "Schaltungen aus Gattern und Flipflops bauen, Wahrheitstabellen und Formeln ablesen.", "ähnlich wie LogicSim"),
-    ("daten", "Datenbank", "SQLite-Datenbanken öffnen oder anlegen und mit SQL abfragen.", "ähnlich wie DB Browser for SQLite"),
-    ("diagramme", "Diagramme", "ER-Modelle, Klassendiagramme, Struktogramme, Ablaufpläne, Gantt, Kanban und mehr zeichnen und umwandeln.", "17 Diagrammarten"),
-)
+# Apps im Informatiklabor: Name, Beschreibung, Farbe, Schriftfarbe (wie in plattform/js/apps.js).
+# Bilder: vorlage/labor/<app>.svg und zeichen-<app>.svg, erzeugt aus plattform/js/bilder.js.
+LABOR_APPS = {
+    "automaten": ("Automaten", "Automaten, Grammatiken und reguläre Ausdrücke", "#ffc629", "#1d1600"),
+    "netz": ("Netzwerke", "Rechner verkabeln und Pakete beobachten", "#0b5a5e", "#fff"),
+    "python": ("Python", "Programmieren mit Debugger, Turtle und Fenstern", "#2a50d8", "#fff"),
+    "logik": ("Logik", "Schaltungen, Wahrheitstabellen und Formeln", "#d63f1a", "#fff"),
+    "daten": ("Datenbank", "SQLite-Datenbanken und SQL-Abfragen", "#5b1f4d", "#fff"),
+    "diagramme": ("Diagramme", "ER-Modell, Klassen, Struktogramm, Gantt", "#1f7a4d", "#fff"),
+}
+# Themen, zu denen eine App passt (Anfang des Themenordners). Aufgaben aus plattform/aufgaben/liste.json kommen von selbst dazu.
+LABOR_THEMEN = {
+    "lb1-technische-informatik": {"logik": "2-2 2-4 2-6 3-1 3-2 3-3 3-4 3-5 3-6 3-7 3-8"},
+    "lb2-programmieren-algorithmen": {"python": "2-1-3 2-1-4 2-1-5 2-1-6 2-1-7 2-2-7", "diagramme": "2-2-6"},
+    "lb3-datenstrukturen": {"diagramme": "3-4 3-5"},
+    "lb4-oop-softwareentwicklung": {"python": "4-3 4-4 4-5 4-6 4-10 4-11", "diagramme": "4-3 4-8 4-9 4-10"},
+    "lb6-sprachen-automaten": {"automaten": "6-3 6-4 6-6 6-7 6-8 6-9 6-10 6-11 6-12 6-13", "diagramme": "6-5"},
+    "lb7-rechnernetze": {"netz": "7-2 7-5 7-7 7-8 7-10 7-13 7-14 7-15 7-16 7-17"},
+    "lb9-datenmanagement": {"daten": "1-3 1-4 1-5 1-6 1-7 1-8 1-11-1-11-1 1-19 1-20 3-7", "diagramme": "1-10 1-11-relationenmodell"},
+    "lb10-ki-projektmanagement": {"diagramme": "10-2"},
+}
+
+
+def labor_zeichen(app):
+    return lies(os.path.join(VORLAGE, "labor", f"zeichen-{app}.svg")).strip()
+
+
+def labor_zuordnen(bereiche):
+    """Jedem Thema seine Labor-Apps (t["labor"]) und Labor-Aufgaben (t["labor_aufgaben"]: Aufgabennummer -> Aufgabe) geben.
+    Die Nummern stehen in liste.json bei „thema“ („LB 6: Aufgaben 6.7.1 bis 6.7.3“) oder, für Klassenstufen, bei „kurs“."""
+    for b in bereiche:
+        for t in b["alle_themen"]:
+            t["labor"], t["labor_aufgaben"] = [], {}
+        for app, anfaenge in LABOR_THEMEN.get(b["slug"], {}).items():
+            for a in anfaenge.split():
+                treffer = [t for t in b["alle_themen"] if t["slug"] == a or t["slug"].startswith(a + "-")]
+                if len(treffer) != 1:
+                    sys.exit(f'LABOR_THEMEN: „{a}“ in {b["slug"]} passt auf {len(treffer)} Themen')
+                treffer[0]["labor"].append(app)
+    for a in lies_json(os.path.join(PLATTFORM, "aufgaben", "liste.json")):
+        m = re.match(r"LB (\d+): Aufgaben? (.+)", a.get("kurs") or a["thema"])
+        if not m:
+            continue
+        nummern = []
+        for von, bis in re.findall(r"([\d.]*\d)(?: bis ([\d.]*\d))?", m[2]):
+            kopf, _, letzte = von.rpartition(".")
+            nummern += [f"{kopf}.{i}" for i in range(int(letzte), int((bis or von).rpartition(".")[2]) + 1)]
+        # LB 2/3, 4/5 und 10/11 liegen je in einem Ordner: Die Nummer muss es in genau einem passenden Lernbereich geben.
+        lb = {"5": "4", "11": "10"}.get(m[1], m[1])
+        gefunden = False
+        for b in bereiche:
+            if not b["slug"].startswith(f"lb{lb}-"):
+                continue
+            for t in b["alle_themen"]:
+                roh = "".join(lies(os.path.join(INHALT, b["slug"], t["slug"], s["datei"])) for s in t["seiten"])
+                for n in nummern:
+                    if re.search(r"<summary[^>]*>\s*(?:<[^>]+>\s*)*Aufgabe\s+" + re.escape(n) + r"(?![\d.]*\d)", roh):
+                        t["labor_aufgaben"][n] = a
+                        gefunden = True
+                        if a["app"] not in t["labor"]:
+                            t["labor"].append(a["app"])
+        if not gefunden:
+            sys.exit(f'plattform/aufgaben/liste.json: Kursaufgabe zu „{a["titel"]}“ ({a.get("kurs") or a["thema"]}) nicht gefunden')
+
+
+def labor_zeile(t, root):
+    """Schmale Zeile unter den Reitern: passende Apps und wie viele Aufgaben des Themas im Labor liegen."""
+    if not t["labor"]:
+        return ""
+    knoepfe = "".join(f'<a class="labor-knopf" href="{root}labor/index.html#{a}" target="_blank" rel="noopener" style="--k:{LABOR_APPS[a][2]};--ki:{LABOR_APPS[a][3]}">'
+                      f'{labor_zeichen(a)}{LABOR_APPS[a][0]}</a>' for a in t["labor"])
+    n = len(t["labor_aufgaben"])
+    text = "" if not n else f'<span class="labor-info">{"Eine Aufgabe" if n == 1 else f"{n} Aufgaben"} dieses Themas kannst du dort lösen und prüfen lassen.</span>'
+    return f'<div class="labor-zeile"><span class="labor-titel">Im Labor</span>{knoepfe}{text}</div>'
+
+
+def labor_knoepfe(roh, t, root):
+    """„Im Labor lösen“ gleich unter der Überschrift jeder Kursaufgabe, die es auch im Labor gibt."""
+    schon = {}
+
+    def ergaenze(m):
+        n = re.match(r"Aufgabe\s+([\d.]*\d)", _klartext(m[1]))
+        a = t["labor_aufgaben"].get(n[1]) if n else None
+        if not a:
+            return m[0]
+        schon[a["slug"]] = schon.get(a["slug"], 0) + 1
+        viele = sum(x is a for x in t["labor_aufgaben"].values()) > 5      # lange Aufgabenreihe: einmal je Seite genügt
+        if viele and schon[a["slug"]] > 1:
+            return m[0]
+        name, _, k, ki = LABOR_APPS[a["app"]]
+        return (m[0] + f'\n<p class="im-labor"><a class="labor-knopf" href="{root}labor/index.html#aufgabe-{a["slug"]}" target="_blank" rel="noopener" style="--k:{k};--ki:{ki}">'
+                f'{labor_zeichen(a["app"])}Im Labor lösen</a> <span class="labor-info">{"Die ganze Aufgabenreihe" if viele else "Aufgabe"} und {name} nebeneinander, mit Prüfung</span></p>')
+    return re.sub(r"<summary[^>]*>(.*?)</summary>", ergaenze, roh, flags=re.S) if t["labor_aufgaben"] else roh
 
 
 def sortierlaborseite(kurs, bereiche):
     """Das Sortierlabor mit allen Verfahren auf einer Seite (auf den Themenseiten steckt jeweils nur ein Verfahren)."""
-    inhalt = """<p class="pfad"><a href="index.html">Überblick</a> › <a href="werkzeuge.html">Werkzeuge</a> › Sortierlabor</p>
+    inhalt = """<p class="pfad"><a href="index.html">Überblick</a> › <a href="labor/index.html">Labor</a> › Sortierlabor</p>
 <h1>Sortierlabor</h1>
 <div id="seiteninhalt">
 <div class="sortierlabor" data-verfahren="bubble" data-auswahl="bubble,insertion,selection,merge,quick" data-liste="5, 2, 9, 3, 4, 6"></div>
@@ -320,45 +413,70 @@ def sortierlaborseite(kurs, bereiche):
 <div class="sortierlabor" data-verfahren="rennen"></div>
 </div>
 <script src="lb2-programmieren-algorithmen/sortierlabor.js" defer></script>"""
-    return geruest(kurs, bereiche, "", "Sortierlabor", inhalt, aktiv_bereich="werkzeuge")
+    return geruest(kurs, bereiche, "", "Sortierlabor", inhalt, aktiv_bereich="labor")
 
 
-def werkzeugseite(kurs, bereiche):
-    apps = "".join(f"""<a class="karte werkzeug-karte" href="labor/index.html#{name}"><img class="karte-bild" src="assets/werkzeuge/labor-{name}.webp" alt="Bildschirmfoto: {e(titel)}" width="800" height="500">
-  <span class="karte-titel">{e(titel)}</span>
-  <span class="karte-text">{e(text)}</span>
-  <span class="karte-fuss">{e(fuss)}</span>
-</a>""" for name, titel, text, fuss in LABOR_APPS)
-    karten, spiele = [], []
+def spieleseite(kurs, bereiche):
+    """Alle Spiele an einem Ort: große Lernspiele (kurs.json), kurze Spiele von Themenseiten, Sammlungen aus dem Netz."""
+    namen = {}
+    for b in bereiche:
+        namen.setdefault(b["nr"], b["titel"])
+    namen["LB 2/3"], namen["LB 4/5"] = "Programmieren", "OOP"
+    benutzt = []
+
+    def merke(lb):
+        for x in lb:
+            if x not in benutzt:
+                benutzt.append(x)
+        return " ".join(x.replace(" ", "") for x in lb)
+    gross = []
+    for p in kurs.get("lernprojekte") or []:
+        lb = re.findall(r"LB \d+(?:/\d+)?", p.get("bereich", "")) or ["alle"]
+        bild, alt = p["bilder"][0]
+        gross.append(f"""<article class="karte spiel" data-lb="{merke(lb)}"><img class="karte-bild" src="assets/projekte/{e(bild)}" alt="{e(alt)}" width="800" height="500">
+  <span class="karte-nr">{"Fragen zu allen Lernbereichen" if lb == ["alle"] else e(aufzaehlung([namen.get(x, x) for x in lb]))}</span>
+  <h3 class="karte-titel"><a href="{e(p["url"])}" target="_blank" rel="noopener">{e(p["titel"])}</a></h3>
+  <span class="karte-text">{e(p.get("aufhaenger", ""))}</span>
+  <a class="karte-mehr" href="projekte.html#{slug_klein_bindestrich(p["titel"])}">Mehr zum Spiel</a>
+</article>""")
+    klein, netz = [], []
     for b, liste in werkzeuge_sammeln(bereiche):
         for w in liste:
-            bild = os.path.join(VORLAGE, "werkzeuge", w["bild"] + ".webp")
-            img = (f'<img class="karte-bild" src="assets/werkzeuge/{w["bild"]}.webp" alt="Bildschirmfoto: {e(w["titel"])}" '
-                   f'loading="lazy" width="800" height="500">') if os.path.exists(bild) else ""
-            (spiele if w["titel"].startswith("Spiel") else karten).append(f"""<a class="karte werkzeug-karte" href="{w["link"]}">{img}
-  <span class="karte-nr">{e(b["nr"])} {e(b["titel"])}</span>
-  <span class="karte-titel">{e(w["titel"])}</span>
+            if not w["titel"].startswith("Spiel"):
+                continue
+            if w["link"].endswith("netz-spiele.html"):
+                netz.append(f'<li data-lb="{merke([b["nr"]])}"><a href="{w["link"]}">{e(w["thema"].split(" ", 1)[1])}</a><span>{e(w["text"])}</span></li>')
+            else:
+                klein.append(f"""<article class="karte spiel klein" data-lb="{merke([b["nr"]])}"><img class="karte-bild" src="assets/werkzeuge/{w["bild"]}.webp" alt="" loading="lazy" width="800" height="500">
+  <h3 class="karte-titel"><a href="{w["link"]}">{e(re.sub(r"^Spiel: ", "", w["titel"]))}</a></h3>
   <span class="karte-text">{e(w["text"])}</span>
-  <span class="karte-fuss">{e(w["thema"])}</span>
-</a>""")
-    inhalt = f"""<p class="pfad"><a href="index.html">Überblick</a> › Werkzeuge</p>
-<h1>Werkzeuge</h1>
-<p class="unterzeile">Alles läuft direkt im Browser, ohne Installation und ohne Anmeldung.</p>
-<h2 id="informatiklabor">Informatiklabor</h2>
-<p>Sechs Programme für den Informatikunterricht. Neben jeder App öffnest du Übungsaufgaben, die sich selbst prüfen, oder schreibst eigene Notizen. <a href="labor/index.html">Zur Startseite des Informatiklabors</a></p>
-<div class="karten karten-bild">
-{apps}
-</div>
-<h2>Simulationen und Labore</h2>
-<div class="karten karten-bild">
-{"".join(karten)}
-</div>
-<h2>Spiele</h2>
-<div class="karten karten-bild">
-{"".join(spiele)}
-</div>
-<p class="werkzeug-hinweis">Kleinere interaktive Übungen findest du direkt auf den Themenseiten.</p>"""
-    return geruest(kurs, bereiche, "", "Werkzeuge", inhalt, aktiv_bereich="werkzeuge")
+</article>""")
+    knoepfe = '<button type="button" data-lb="" aria-pressed="true">Alle</button>' + "".join(
+        f'<button type="button" data-lb="{x.replace(" ", "")}" aria-pressed="false">{"Alle Lernbereiche" if x == "alle" else e(namen.get(x, x))}</button>'
+        for x in sorted(benutzt, key=lambda x: (x == "alle", list(namen).index(x) if x in namen else 99)))
+    inhalt = f"""<h1>Spiele</h1>
+<p class="unterzeile">Kursinhalte üben, ohne dass es sich wie Üben anfühlt. Alles läuft im Browser, ohne Anmeldung.</p>
+<div class="spielfilter" role="group" aria-label="Nach Lernbereich filtern">{knoepfe}</div>
+<section class="spielgruppe"><h2>Große Lernspiele</h2>
+<div class="karten karten-bild">{"".join(gross)}</div></section>
+<section class="spielgruppe"><h2>Kurze Spiele zu einem Thema</h2>
+<div class="karten karten-klein">{"".join(klein)}</div></section>
+<section class="spielgruppe"><h2>Aus dem Netz</h2>
+<p>Fremde Spiele und Demos, je mit Anleitung und einer Aufgabe zum Thema.</p>
+<ul class="netzliste">{"".join(netz)}</ul></section>
+<p class="werkzeug-hinweis"><a href="projekte.html#rueckmeldung">Rückmeldung zu den Lernspielen geben</a></p>
+<script>
+document.querySelector(".spielfilter").addEventListener("click", function (ev) {{
+  var k = ev.target.closest("button"); if (!k) return;
+  this.querySelectorAll("button").forEach(function (b) {{ b.setAttribute("aria-pressed", b === k); }});
+  document.querySelectorAll(".spielgruppe").forEach(function (g) {{
+    var da = 0;
+    g.querySelectorAll("[data-lb]").forEach(function (s) {{ s.hidden = !!k.dataset.lb && s.dataset.lb.split(" ").indexOf(k.dataset.lb) < 0; if (!s.hidden) da++; }});
+    g.hidden = !da;
+  }});
+}});
+</script>"""
+    return geruest(kurs, bereiche, "", "Spiele", inhalt, aktiv_bereich="spiele", breit=True)
 
 
 def projekteseite(kurs, bereiche):
@@ -373,7 +491,7 @@ def projekteseite(kurs, bereiche):
             punkte = "".join(f"<div><dt>{e(b)}</dt><dd>{e(t)}</dd></div>" for b, t in p["didaktik"])
             didaktik = f'<details class="projekt-didaktik"><summary>Warum das Spiel so gebaut ist</summary><dl>{punkte}</dl></details>'
         merkmale = "".join(f"<li>{e(m)}</li>" for m in p.get("merkmale", []))
-        teile.append(f"""<section class="projekt">
+        teile.append(f"""<section class="projekt" id="{slug_klein_bindestrich(p["titel"])}">
   <div class="projekt-kopf">
     <div><span class="karte-nr">{e(p.get("bereich", ""))}</span><h2>{e(p["titel"])}</h2></div>
     <a class="projekt-los" href="{e(p["url"])}" target="_blank" rel="noopener">Spielen ↗</a>
@@ -391,13 +509,13 @@ def projekteseite(kurs, bereiche):
   {didaktik}
   <p class="projekt-fuss">{e(p.get("fuss", "läuft im Browser"))}</p>
 </section>""")
-    inhalt = f"""<p class="pfad"><a href="index.html">Überblick</a> › Lernprojekte</p>
-<h1>Lernprojekte</h1>
+    inhalt = f"""<p class="pfad"><a href="spiele.html">Spiele</a> › Lernspiele im Einzelnen</p>
+<h1>Lernspiele im Einzelnen</h1>
 <p class="unterzeile">Spiele, die für diesen Kurs entstanden sind. Sie üben die Inhalte des Kurses auf andere Weise: mit Fragen mitten im Spiel oder mit Programmieren als Spielmechanik. Unter „Warum das Spiel so gebaut ist“ steht jeweils, welche didaktischen Ideen dahinterstecken.</p>
 {"".join(teile)}
 <p class="werkzeug-hinweis">Die Spiele liegen auf eigenen Seiten und öffnen sich in einem neuen Tab. Ein Klick auf ein Bild zeigt es groß.</p>
 {rueckmeldeformular(kurs)}"""
-    return geruest(kurs, bereiche, "", "Lernprojekte", inhalt, aktiv_bereich="projekte")
+    return geruest(kurs, bereiche, "", "Lernspiele im Einzelnen", inhalt, aktiv_bereich="spiele")
 
 
 def rueckmeldeformular(kurs):
@@ -405,7 +523,7 @@ def rueckmeldeformular(kurs):
     Die Adresse steht nicht am Stück im Quelltext, sie wird erst beim Absenden zusammengesetzt (gegen Adress-Sammler)."""
     optionen = "".join(f"<option>{e(p['titel'])}</option>" for p in kurs.get("lernprojekte") or [])
     html = """<section class="projekt rueckmeldung" id="rueckmeldung">
-  <h2>Rückmeldung zu den Lernprojekten</h2>
+  <h2>Rückmeldung zu den Lernspielen</h2>
   <p class="projekt-fuss" style="font-size:0.95rem;color:var(--text-2)">Was macht Spaß, was ist unklar, wo hängt es? Rückmeldungen helfen, die Spiele besser zu machen.</p>
   <form id="rm-form">
     <div class="rm-zeile">
@@ -456,36 +574,29 @@ def startseite(kurs, bereiche):
   <span class="karte-text">{e(b["text"])}</span>
   <span class="karte-fuss">{n} Themen</span>
 </a>""")
+    apps = "".join(f"""<a class="app-kachel" href="labor/index.html#{a}" style="--k:{k};--ki:{ki}"><span class="app-text"><b>{e(name)}</b><span>{e(text)}</span></span>{lies(os.path.join(VORLAGE, "labor", a + ".svg")).strip()}</a>"""
+                   for a, (name, text, k, ki) in LABOR_APPS.items())
+    spiele = "".join(f"""<a class="spiel-kachel" href="{e(p["url"])}" target="_blank" rel="noopener"><img src="assets/projekte/{e(p["bilder"][0][0])}" alt="" loading="lazy" width="800" height="500"><b>{e(re.sub(r" \(.*", "", p["titel"]))}</b></a>"""
+                     for p in (kurs.get("lernprojekte") or [])[:4])
     inhalt = f"""
 <section class="held">
   <h1>{e(kurs["titel"])}</h1>
-  <p class="unterzeile">Alle Themen des Kurses an einem Ort – zum Nachlesen, Üben und Vertiefen.</p>
+  <p class="unterzeile">Nachlesen, üben und direkt im Browser ausprobieren.</p>
 </section>
 
-<h2>So ist jedes Thema aufgebaut</h2>
-<div class="aufbau">
-  <div class="aufbau-teil"><span class="aufbau-kopf"><span class="aufbau-zahl">1</span>Einführung</span>
-    <p>Worum es geht, Beispiele und Erklärvideos. Am Ende <strong>Das Wichtigste</strong> zum Merken und ein bis zwei <strong>Grundaufgaben</strong>.</p></div>
-  <div class="aufbau-teil"><span class="aufbau-kopf"><span class="aufbau-zahl">2</span>Übungen</span>
-    <p>Weitere Aufgaben aus dem Unterricht und zum Üben zu Hause, dazu Notebooks und Material zum Herunterladen.</p></div>
-  <div class="aufbau-teil"><span class="aufbau-kopf"><span class="aufbau-zahl">3</span>Vertiefung</span>
-    <p>Anspruchsvollere Aufgaben, Lösungswege und interaktive Werkzeuge für alle, die weiter gehen wollen.</p></div>
-</div>
+<div class="band-titel"><h2 id="labor">Informatiklabor</h2><a href="labor/index.html">Aufgaben und Simulationen →</a></div>
+<div class="app-kacheln">{apps}</div>
 
-<h2>Lernbereiche</h2>
+<div class="band-titel"><h2 id="lernbereiche">Lernbereiche</h2></div>
+<p class="aufbau-satz">Jedes Thema hat drei Teile: <b>Einführung</b> mit dem Wichtigsten, <b>Übungen</b> aus dem Unterricht und <b>Vertiefung</b> für alle, die weiter wollen.</p>
 <div class="karten">
 {"".join(karten)}
 </div>
 
-<h2>Mehr zum Ausprobieren</h2>
-<div class="karten">
-<a class="karte" href="werkzeuge.html"><span class="karte-nr">alle Themen</span><span class="karte-titel">Werkzeuge</span>
-<span class="karte-text">Informatiklabor mit Automaten, Netzwerken, Python, Logik, Datenbanken und Diagrammen, dazu Simulationen und Spiele.</span></a>
-<a class="karte projekt-karte" href="projekte.html"><span class="karte-nr">Spiele</span><span class="karte-titel">Lernprojekte</span>
-<span class="karte-text">{e(aufzaehlung([p["titel"] for p in kurs.get("lernprojekte") or []]))}: Spiele, mit denen du die Kursinhalte übst.</span></a>
-</div>
+<div class="band-titel"><h2 id="spiele">Spiele</h2><a href="spiele.html">Alle Spiele →</a></div>
+<div class="spiel-kacheln">{spiele}</div>
 """
-    return geruest(kurs, bereiche, "", kurs["titel"], inhalt)
+    return geruest(kurs, bereiche, "", kurs["titel"], inhalt, breit=True)
 
 
 def bereichseite(kurs, bereiche, b):
@@ -503,9 +614,10 @@ def bereichseite(kurs, bereiche, b):
         for t in k["themen_meta"]:
             marken = "".join(f'<span class="marke-klein m-{"zusatz" if s.get("zusatz") else s["datei"][:-5]}">{e(s["titel"])}</span>'
                              for s in t["seiten"][1:] if not s.get("versteckt"))
+            labor = '<span class="marke-klein m-labor">Labor</span>' if t["labor_aufgaben"] else ""
             schl = " ".join(k for _, eintraege in themen_ziele(b, t) for k, _ in eintraege)
             stand = f' data-ziele="{schl}"' if schl else ""
-            teile.append(f'<li{stand}><a href="{t["slug"]}/index.html"><span class="t-nr">{e(t["nr"])}</span> {e(t["titel"])}</a>{paket_marke(k, t)}{marken}</li>')
+            teile.append(f'<li{stand}><a href="{t["slug"]}/index.html"><span class="t-nr">{e(t["nr"])}</span> {e(t["titel"])}</a>{paket_marke(k, t)}{labor}{marken}</li>')
         teile.append("</ul></details>")
     teile.append(lehrplan_uebersicht(b))
     return geruest(kurs, bereiche, root, f'{b["nr"]} {b["titel"]}', "\n".join(teile), aktiv_bereich=b)
@@ -758,7 +870,7 @@ def zusatz_leiste(seite):
 def themenseite(kurs, bereiche, b, t, seite, vorher, nachher):
     root = "../../"
     pfad = os.path.join(INHALT, b["slug"], t["slug"], seite["datei"])
-    roh = einbettungen(rechnungen(lies(pfad)), root)
+    roh = labor_knoepfe(einbettungen(rechnungen(lies(pfad)), root), t, root)
     reiter = []
     for s in t["seiten"]:
         if s.get("versteckt"):
@@ -781,6 +893,7 @@ def themenseite(kurs, bereiche, b, t, seite, vorher, nachher):
     inhalt = f"""<p class="pfad"><a href="{root}index.html">Überblick</a> › <a href="../index.html">{e(b["nr"])} {e(b["titel"])}</a>{unterseite}</p>
 <h1><span class="h1-nr">{e(t["nr"])}</span> {e(t["titel"])}</h1>
 <nav class="reiter" aria-label="Teile dieses Themas">{"".join(reiter)}</nav>
+{"" if seite.get("zusatz") else labor_zeile(t, root)}
 <div class="seiteninhalt{" immer-hell" if seite.get("zusatz") else ""}" id="seiteninhalt">
 {zusatz_leiste(seite) if seite.get("zusatz") else ""}
 {roh}
@@ -921,8 +1034,8 @@ def labor_kopieren(bereiche):
     """plattform/ nach _site/labor/ (ohne Tests); Rückweg zur Kursseite, Pflichtlinks, Hell/Dunkel-Wahl und die
     Simulationen des Kurses (öffnen sich im Labor neben dem Editor) werden ergänzt."""
     simulationen = [{"slug": "kurs-" + slug_klein_bindestrich(w["titel"]), "titel": re.sub(r"^Spiel: ", "", w["titel"]), "text": w["text"],
-                     "link": "../" + w["link"], "bild": f'../assets/werkzeuge/{w["bild"]}.webp', "spiel": w["titel"].startswith("Spiel")}
-                    for _, liste in werkzeuge_sammeln(bereiche) for w in liste if not w["link"].endswith("netz-spiele.html")
+                     "link": "../" + w["link"], "bild": f'../assets/werkzeuge/{w["bild"]}.webp'}
+                    for _, liste in werkzeuge_sammeln(bereiche) for w in liste if not w["titel"].startswith("Spiel")
                     and os.path.exists(os.path.join(VORLAGE, "werkzeuge", w["bild"] + ".webp"))]
     ziel = os.path.join(SITE, "labor")
     shutil.copytree(PLATTFORM, ziel, ignore=shutil.ignore_patterns("test", "package.json", "README.md", "node_modules"))
@@ -931,7 +1044,8 @@ def labor_kopieren(bereiche):
         ('<link rel="stylesheet" href="css/basis.css">',
          '<script>try{var t=localStorage.getItem("thema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>\n'
          '<link rel="stylesheet" href="css/basis.css">'),
-        ('<a href="#dokumente">Dokumente</a>', '<a href="#dokumente">Dokumente</a><a href="../index.html">Kursseite</a>'),
+        ('<header class="kopf"><a class="marke" href="#start">Informatiklabor</a>', '<header class="kopf mit-seite"><a class="marke" href="../index.html">Informatik in Schule</a>'
+         + hauptnav("../", "labor")),
         ('<script type="application/json" id="simulationen">[]</script>',
          '<script type="application/json" id="simulationen">' + json.dumps(simulationen, ensure_ascii=False).replace("</", "<\\/") + "</script>"),
         ('<footer class="fuss"></footer>',
@@ -946,6 +1060,7 @@ def labor_kopieren(bereiche):
 def bauen():
     kurs, bereiche = laden()
     lehrplan_laden(bereiche)
+    labor_zuordnen(bereiche)
     if os.path.isdir(SITE):
         def schreibbar(fn, pfad, _):  # git legt schreibgeschützte Dateien an
             os.chmod(pfad, 0o666)
@@ -961,12 +1076,13 @@ def bauen():
     schreibe(os.path.join(SITE, "hinweise.html"), hinweisseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "impressum.html"), impressumseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "datenschutz.html"), datenschutzseite(kurs, bereiche))
-    schreibe(os.path.join(SITE, "werkzeuge.html"), werkzeugseite(kurs, bereiche))
+    schreibe(os.path.join(SITE, "spiele.html"), spieleseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "sortierlabor.html"), sortierlaborseite(kurs, bereiche))
     schreibe(os.path.join(SITE, "projekte.html"), projekteseite(kurs, bereiche))
     weiter = {f"{name}/index.html": z if z.startswith("http") else "../" + z for name, z in KURZLINKS.items()}
     for ordner, z in UMGEZOGEN.items():
         weiter[ordner + "/index.html"] = weiter[ordner + "/uebungen.html"] = z
+    weiter["werkzeuge.html"] = "labor/index.html"      # bis Dez. 2026 eigene Seite, jetzt im Labor
     for datei, ziel_seite in weiter.items():
         schreibe(os.path.join(SITE, *datei.split("/")),
                  '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">'

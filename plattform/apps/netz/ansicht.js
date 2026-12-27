@@ -19,12 +19,12 @@ function mount(el, ctx) {
   const undo = knopf('undo', 'Rückgängig', () => hist.undo(), { nurSymbol: true }), redo = knopf('redo', 'Wiederholen', () => hist.redo(), { nurSymbol: true });
   const wahlModus = schalterreihe([['entwurf', 'Entwurf', 'stift'], ['aktion', 'Aktion', 'play']], 'entwurf', setzeModus, { name: 'Modus' });
   const tempo = h('input', { type: 'range', min: 1, max: 10, value: 6, oninput: () => { s.tempo = +tempo.value; ctx.geaendert(); } });
-  /*[n-austausch*/ const mitschnitt = knopf('tabelle', 'Datenaustausch', () => { if (austausch) zuAustausch(); else { const g = [...netz.geraete.values()].filter((x) => x.nics.length); if (!g.length) return melde('Es gibt noch keinen Rechner.'); menue(mitschnitt, [{ titel: 'Mitschnitt zeigen von' }, ...g.map((x) => [null, x.k.name, () => zeigeAustausch(x)])]); } }, { klasse: 'still' }); /*]*/
+  /*[n-austausch*/ const mitschnitt = knopf('tabelle', 'Datenaustausch', () => { if (austausch) zuAustausch(); else { const g = [...netz.geraete.values()].filter((x) => x.nics.length); if (!g.length) return melde('Es gibt noch keinen Rechner.'); menue(mitschnitt, [{ titel: 'Mitschnitt zeigen von' }, ...g.map((x) => [null, x.k.name, () => zeigeAustausch(x)])]); } }, { klasse: 'still eng', titel: 'Datenaustausch' }); /*]*/
   const datei = knopf('oeffnen', 'Datei', () => menue(datei, [
     /*[beispiele*/ { titel: 'Beispiele' }, ...BEISPIELE.map((b) => [null, b.titel, () => uebernimm(b.plan())]), '-', /*]*/
     /*[oeffnen*/ ['oeffnen', 'Öffnen, auch aus Filius', ctx.dateiOeffnen], /*]*/ ['laden', 'Speichern', ctx.dateiSpeichern], '-',
     ['weg', 'Alles löschen', () => { uebernimm(leer().plan); melde('Gelöscht.', '', ['Rückgängig', () => hist.undo()]); }],
-  ]), { klasse: 'still weit' });
+  ]), { klasse: 'still weit', titel: 'Datei' });
   const nurEntwurf = [undo, redo], nurAktion = [h('label', { class: 'tempo' }, 'Tempo', tempo), /*[n-austausch*/ mitschnitt /*]*/];
   const palette = h('div', { class: 'palette' }), platz = h('div', { class: 'platz' }, svg), seite = h('div', { class: 'seitenfeld', hidden: true });
   const info = h('div', { class: 'leerhinweis' }, h('p', {}, 'Zieh Rechner und Switches aus der Leiste hierher und verbinde sie mit Kabeln. In der Aktion laufen dann die Pakete.'));
