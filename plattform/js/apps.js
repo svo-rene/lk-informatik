@@ -7,6 +7,7 @@ export const APPS = {
   /*[app-logik*/ logik: { titel: 'Logik', text: 'Schaltungen aus Gattern und Flipflops bauen, Wahrheitstabellen und Formeln ablesen', kurz: 'Schaltungen aus Gattern und Flipflops bauen', k: '#d63f1a', ki: '#ffffff' }, /*]*/
   /*[app-daten*/ daten: { titel: 'Datenbank', text: 'SQLite-Datenbanken öffnen oder selbst anlegen, Daten ansehen, SQL-Abfragen schreiben und Beziehungen zwischen Tabellen zeigen', kurz: 'Daten ansehen und mit SQL abfragen', k: '#5b1f4d', ki: '#ffffff' }, /*]*/
   /*[app-diagramme*/ diagramme: { titel: 'Diagramme', text: 'ER-Modelle, Klassendiagramme, Struktogramme, Ablaufpläne, Netzpläne und mehr zeichnen und umwandeln', kurz: 'Modelle und Abläufe zeichnen', k: '#1f7a4d', ki: '#ffffff' }, /*]*/
+  /*[app-bloecke*/ bloecke: { titel: 'Blöcke', text: 'Programme aus Blöcken bauen: Käfer und Schildkröte steuern, eigene Spiele entwickeln, daneben das Struktogramm und Python', kurz: 'Programme aus Blöcken bauen', k: '#ff92bb', ki: '#380b20' }, /*]*/
 };
 /** Die eigenen Apps des Labors, in der Reihenfolge der Startseite. */
 export const KERN = Object.keys(APPS);
@@ -24,6 +25,7 @@ const geladen = {}, LADER = {
   /*[app-logik*/ logik: () => import('../apps/logik/ansicht.js'), /*]*/
   /*[app-daten*/ daten: () => import('../apps/daten/ansicht.js'), /*]*/
   /*[app-diagramme*/ diagramme: () => import('../apps/diagramme/ansicht.js'), /*]*/
+  /*[app-bloecke*/ bloecke: () => import('../apps/bloecke/ansicht.js'), /*]*/
 };
 /** Ansicht einer App nachladen: { leer(), mount(el, ctx), bild(stand), pruefe(stand, spec) } */
 export const ladeApp = (name) => (geladen[name] ??= APPS[name].extern ? Promise.resolve(rahmen(APPS[name])) : LADER[name]().then((m) => m.default));

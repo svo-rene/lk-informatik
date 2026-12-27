@@ -12,6 +12,7 @@ const LADER = {
   /*[app-logik*/ logik: () => import('../apps/logik/bericht.js'), /*]*/
   /*[app-daten*/ daten: () => import('../apps/daten/bericht.js'), /*]*/
   /*[app-diagramme*/ diagramme: () => import('../apps/diagramme/bericht.js'), /*]*/
+  /*[app-bloecke*/ bloecke: () => import('../apps/bloecke/bericht.js'), /*]*/
 };
 
 /** Druckfassung bauen. app darf null sein (nur das Dokument), dok auch (nur die App). */

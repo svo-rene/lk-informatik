@@ -8,13 +8,14 @@ import * as N from '../apps/netz/modell.js';
 import * as P from '../apps/python/lauf.js';
 import * as D from '../apps/daten/modell.js';
 import * as Dia from '../apps/diagramme/modell.js';
+import * as Bl from '../apps/bloecke/modell.js';
 import { neuesBlatt } from '../apps/diagramme/arten.js';
 import { erm, graph, gantt, kanban } from '../apps/diagramme/beispiele.js';
 import { baue } from '../apps/netz/beispiele.js';
 import { liesAngaben } from '../js/kern.js';
 const O = new URL('../aufgaben/', import.meta.url), wasm = readFileSync(new URL('../vendor/sqlite/sqlite.wasm', import.meta.url));
 const liste = JSON.parse(readFileSync(new URL('liste.json', O)));
-const pruefe = { automaten: A.pruefe, logik: L.pruefe, netz: (s, x) => N.pruefe(s.plan, x), python: P.pruefe, daten: (s, x) => D.pruefe(s, x, wasm), diagramme: Dia.pruefe };
+const pruefe = { automaten: A.pruefe, logik: L.pruefe, netz: (s, x) => N.pruefe(s.plan, x), python: P.pruefe, daten: (s, x) => D.pruefe(s, x, wasm), diagramme: Dia.pruefe, bloecke: Bl.pruefe };
 const lies = (slug) => { const t = readFileSync(new URL(slug + '.md', O), 'utf8'); return { t, start: [...t.matchAll(/^```app (\w+) ([^\n]+)\n(\{.*\})\n```$/gm)].map((m) => ({ app: m[1], stand: JSON.parse(m[3]) })), pr: [...t.matchAll(/^```pruefen (\w+)\n([\s\S]*?)\n```$/gm)].map((m) => ({ app: m[1], spec: liesAngaben(m[2]) })) }; };
 
 const au = (typ, z, k, m = {}) => ({ bereich: 'automat', automat: { typ, boden: '#', akz: 'end', ...m, zustaende: z.map((n) => ({ id: n.replace(/[>*]/g, ''), name: n.replace(/[>*]/g, ''), x: 0, y: 0, start: n.includes('>'), end: n.includes('*'), aus: '' })), kanten: k.map(([von, nach, text]) => ({ von, nach, text })) } });

@@ -53,7 +53,13 @@ function diagramme() {
   <rect x="404" y="262" width="192" height="112" fill="${w}"/><path d="M404 262h192v36h-192z" fill="#bfe8d0"/><path d="M404 298h192M404 336h192" stroke="${i}" stroke-width="4"/><rect x="404" y="262" width="192" height="112" fill="none" stroke="${i}" stroke-width="5"/>${t(500, 288, 'Zutat', 22)}${t(500, 324, 'name', 20)}${t(500, 362, 'kochen()', 20)}
   <g stroke="${i}" stroke-width="5"><rect x="70" y="214" width="258" height="160" fill="${w}"/><path d="M70 214h258L200 280z" fill="#ffc629"/><path d="M70 214V280H328V214M200 280v94M70 326h258" fill="none"/></g>${t(200, 240, 'x &gt; 0', 20)}${t(135, 311, 'x ← 1', 20)}${t(264, 311, 'x ← 2', 20)}</g>`);
 }
-export const szene = { automaten, netz, python, logik, daten, diagramme };
+function bloecke() {
+  const i = '#380b20', bl = (x, y, b, f, s, h = 44) => `<path d="M${x} ${y + 8}a8 8 0 0 1 8-8h14l6 8h20l6-8h${b - 62}a8 8 0 0 1 8 8v${h - 16}a8 8 0 0 1-8 8H${x + 54}l-6 8h-20l-6-8h-14a8 8 0 0 1-8-8z" fill="${f}"/><text x="${x + 20}" y="${y + h / 2 + 8}" font-size="22" ${T} fill="#fff">${s}</text>`, feld = (x, y, s) => `<rect x="${x}" y="${y}" width="44" height="28" rx="14" fill="#fff"/><text x="${x + 22}" y="${y + 21}" text-anchor="middle" font-size="20" ${T} fill="${i}">${s}</text>`;
+  return svg('0 0 640 400', `<circle cx="500" cy="120" r="230" fill="#ffb3cf"/><circle cx="90" cy="400" r="150" fill="#ff78a8"/>
+  <path d="M60 116h26v160h-26z" fill="#a34f00"/>${bl(60, 72, 330, '#b85c00', 'wiederhole')}${feld(212, 80, '4')}<text x="268" y="102" font-size="22" ${T} fill="#fff">mal</text>${bl(86, 120, 250, '#2a5fc4', 'gehe vor')}${bl(86, 168, 290, '#2a5fc4', 'drehe dich')}<path d="M86 216h236v16h-236z" fill="none"/>${bl(60, 222, 236, '#b85c00', '', 34)}${bl(60, 260, 290, '#46505f', 'sage Fertig!')}
+  <g transform="translate(486 236)"><path d="M-84-84H84V84H-84z" fill="#fff"/><path d="M-84-28H84M-84 28H84M-28-84V84M28-84V84" stroke="#ffc9dc" stroke-width="4"/><g transform="translate(-56 56)"><circle cx="-7" cy="3" r="11" fill="#c81e3a"/><circle cx="8" cy="0" r="11" fill="#e0304c"/></g><g transform="translate(56 -56)"><path d="M-6 10h12v14h-12z" fill="#7a4a22"/><circle r="23" cy="-5" fill="#1f7a3d"/></g><g transform="scale(2.1)"><circle cx="11" r="7" fill="${i}"/><ellipse cx="-2" rx="14" ry="12" fill="#e2382a"/><path d="M-16 0H11" stroke="${i}" stroke-width="2"/><circle cx="-8" cy="-6" r="2.600" fill="${i}"/><circle cx="-8" cy="6" r="2.600" fill="${i}"/><circle cx="1" cy="-6" r="2.400" fill="${i}"/><circle cx="1" cy="6" r="2.400" fill="${i}"/></g></g>`);
+}
+export const szene = { automaten, netz, python, logik, daten, diagramme, bloecke };
 const Z = {
   automaten: '<circle cx="9" cy="16" r="5.5"/><circle cx="23" cy="16" r="5.5"/><circle cx="23" cy="16" r="2.5"/><path d="M11 10.5C14 6 18 6 21 10"/>',
   netz: '<rect x="4" y="5" width="9" height="7"/><rect x="19" y="5" width="9" height="7"/><rect x="11.5" y="20" width="9" height="7"/><path d="M8.5 12v4h15v-4M16 16v4"/>',
@@ -61,5 +67,6 @@ const Z = {
   logik: '<path d="M4 11h7M4 21h7M22 16h6"/><rect x="11" y="6" width="11" height="20"/><path d="M14.5 13h4"/>',
   diagramme: '<rect x="3" y="5" width="10" height="7"/><path d="M16 21l6-5 6 5-6 5zM13 8.5h9V16M8 12v9h8"/>',
   daten: '<ellipse cx="16" cy="8" rx="10" ry="4"/><path d="M6 8v16c0 2.2 4.5 4 10 4s10-1.8 10-4V8M6 16c0 2.2 4.5 4 10 4s10-1.8 10-4"/>',
+  bloecke: '<path d="M4 7h4l2 2h4l2-2h8v7H4zM9 14h19v6H9zM4 14v13h16v-7"/>',
 };
 export const zeichen = (app) => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${Z[app]}</svg>`;

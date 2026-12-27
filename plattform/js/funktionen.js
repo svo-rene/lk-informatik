@@ -36,6 +36,7 @@ export const FUNKTIONEN = {
     ['g-zeiten', 'Zeiten und kritischen Pfad im Netzplan berechnen', true], ['g-plan', 'Netzplan und Gantt-Diagramm ineinander umwandeln', true],
     ['g-baum', 'Baum durchlaufen und einsortieren', true], ['g-hinweise', 'Hinweise auf Fehler im Diagramm', true],
   ],
+  bloecke: [['b-python', 'Python-Text zu den Blöcken anzeigen', true], ['b-strukto', 'Struktogramm zu den Blöcken anzeigen', true]],
 };
 export const DIAGRAMMARTEN = ['erm', 'relationen', 'klassen', 'objekte', 'sequenz', 'anwendungsfall', 'aktivitaet', 'zustand', 'pap', 'struktogramm', 'netzplan', 'gantt', 'kanban', 'baum', 'mindmap', 'syntax', 'frei'];
 /** Funktionen, die ohne eine bestimmte Diagrammart sinnlos sind */

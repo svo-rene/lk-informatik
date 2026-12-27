@@ -1,5 +1,5 @@
 // Startseite, Arbeitsfläche und alles, was gespeichert wird.
-import { h, knopf, schalterreihe, speicher, melde, verzoegert, waehleDatei, speichereDatei, dialog, frage, klemme } from './kern.js';
+import { h, knopf, menue, schalterreihe, speicher, melde, verzoegert, waehleDatei, speichereDatei, dialog, frage, klemme } from './kern.js';
 import { APPS, KERN, SIMULATIONEN, NAME, ladeApp } from './apps.js';
 import { szene, zeichen } from './bilder.js';
 import { macheDoku, kopfUndText } from './doku.js';
@@ -138,9 +138,13 @@ griff.addEventListener('pointerdown', (e) => {
 griff.addEventListener('keydown', (e) => { const d = { ArrowLeft: -3, ArrowRight: 3 }[e.key]; if (d) { setzeTeil(ui.teil + d); uiSichern(); e.preventDefault(); } });
 griff.addEventListener('dblclick', () => { setzeTeil(42); uiSichern(); });
 const modi = schalterreihe([['notizen', 'Dokument', 'nurlinks'], ['beide', 'Geteilt', 'teilen'], ['app', 'App', 'nurrechts']], ui.modus, (m) => { ui.modus = m; uiSichern(); setzeModus(); }, { name: 'Aufteilung' });
-const kopf = h('header', { class: 'arbeit-kopf' }, h('a', { class: 'kn still', href: '#start', title: 'Zur Startseite' }), h('nav', { class: 'apps', 'aria-label': 'Apps' }, KERN.map((k) => h('a', { href: '#' + k, 'data-w': k }, APPS[k].titel)), h('a', { class: 'extern', hidden: true })), modi);
+const appwahl = knopf(null, '', () => menue(appwahl, KERN.map((k) => [h('i', { class: 'appzeichen', 'data-app': k, html: zeichen(k) }), APPS[k].titel, () => { location.hash = k; }, k === ui.app ? { 'aria-current': 'page' } : {}])), { klasse: 'still appwahl', titel: 'App wechseln' });
+const kopf = h('header', { class: 'arbeit-kopf' }, h('a', { class: 'kn still', href: '#start', title: 'Zur Startseite' }), h('nav', { class: 'apps', 'aria-label': 'Apps' }, KERN.map((k) => h('a', { href: '#' + k, 'data-w': k }, APPS[k].titel)), h('a', { class: 'extern', hidden: true })), appwahl, modi);
 kopf.firstChild.append(knopf('start', '', null).firstChild, h('span', { class: 'unsichtbar' }, 'Startseite'));
 arbeit.append(kopf, teilEl);
+/** Passen nicht alle Apps nebeneinander, steht dort ein Menü. */
+function kopfPasst() { kopf.classList.remove('eng'); const l = kopf.querySelector('.apps'); kopf.classList.toggle('eng', l.scrollWidth > l.clientWidth + 1 || kopf.scrollWidth > kopf.clientWidth); appwahl.lastChild.textContent = APPS[ui.app].titel; }
+new ResizeObserver(kopfPasst).observe(kopf);
 
 function setzeModus() {
   if (schmal() && ui.modus === 'beide') ui.modus = ui.dok ? 'notizen' : 'app';
@@ -202,7 +206,8 @@ async function zeigeArbeit() {
   document.title = `${APPS[ui.app].titel} – ${NAME}`;
   for (const e of [kopf, buehne]) e.dataset.app = ui.app;
   const ex = kopf.querySelector('.extern'), fremd = !!APPS[ui.app].extern; ex.hidden = !fremd; ex.dataset.w = fremd ? ui.app : ''; if (fremd) { ex.href = '#' + ui.app; ex.textContent = APPS[ui.app].titel; }
-  for (const a of kopf.querySelectorAll('.apps a')) if (a.dataset.w === ui.app) { a.setAttribute('aria-current', 'page'); const l = a.parentElement; if (l.scrollWidth > l.clientWidth) l.scrollLeft = a.offsetLeft - l.offsetLeft - 40; } else a.removeAttribute('aria-current');
+  for (const a of kopf.querySelectorAll('.apps a')) if (a.dataset.w === ui.app) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  kopfPasst();
   zeichneDoku();
   if (laufend?.app === ui.app) return;
   schliesseApp();

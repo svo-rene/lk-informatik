@@ -15,6 +15,7 @@ const geladen = {}, LADER = {
   /*[app-logik*/ logik: () => import('../apps/logik/dateien.js'), /*]*/
   /*[app-daten*/ daten: () => import('../apps/daten/dateien.js'), /*]*/
   /*[app-diagramme*/ diagramme: () => import('../apps/diagramme/dateien.js'), /*]*/
+  /*[app-bloecke*/ bloecke: () => import('../apps/bloecke/dateien.js'), /*]*/
 };
 export const formateVon = (app) => (geladen[app] ??= LADER[app]());
 const endung = (n) => (n.match(/\.(\w+)$/)?.[1] ?? '').toLowerCase();
