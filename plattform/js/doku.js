@@ -54,6 +54,30 @@ const chips = (text, aufgabe) => {
 };
 const chipFeld = (aufgabe) => E.StateField.define({ create: (s) => chips(s.doc.toString(), aufgabe), update: (v, t) => (t.docChanged ? chips(t.newDoc.toString(), aufgabe) : v), provide: (f) => [E.EditorView.decorations.from(f), E.EditorView.atomicRanges.of((v) => v.state.field(f))] });
 
+/** Dokument für das PDF: Antworten als Text, Bilder der eingebetteten Stände, ohne Knöpfe und Prüfungen. In Aufgaben fehlen Tipps und Lösungen. */
+export async function druckText(quelle, { aufgabe = false, titel = '' } = {}) {
+  const lade = [], setze = (ziel, text) => {
+    const env = { bloecke: [] }; ziel.innerHTML = md.render(text, env);
+    for (const p of ziel.querySelectorAll('[data-block]')) { const e = block(env.bloecke[+p.dataset.block]); if (e) p.replaceWith(e); else p.remove(); }
+    return ziel;
+  };
+  const block = (b) => {
+    const [art, ...rest] = b.info.split(/\s+/), app = rest[0], text = b.text.replace(/\n+$/, '');
+    if (art === 'antwort') return h('div', { class: 'b-antwort' + (text.trim() ? '' : ' leer') }, text || 'keine Antwort');
+    if (art === 'pruefen' || ((art === 'tipp' || art === 'loesung') && aufgabe)) return null;
+    if (art === 'tipp' || art === 'loesung') return h('div', { class: 'b-kasten' }, h('b', {}, rest.join(' ') || (art === 'tipp' ? 'Tipp' : 'Lösung')), setze(h('div'), b.text));
+    if (art === 'app' && APPS[app]) {
+      const bild = h('div', { class: 'bild' }); let stand; try { stand = JSON.parse(b.text); } catch { return null; }
+      if (app === 'python') bild.append(h('pre', {}, stand.dateien?.[stand.offen] ?? stand.dateien?.['main.py'] ?? '')); else lade.push(ladeApp(app).then((m) => { bild.innerHTML = m.bild(stand) ?? ''; }).catch(() => {}).then(() => { if (!bild.childElementCount) bild.parentElement.remove(); }));
+      return h('figure', { class: 'b-stand', 'data-app': app }, bild, h('figcaption', {}, rest.slice(1).join(' ') || APPS[app].titel));
+    }
+    return art === 'app' ? null : h('pre', {}, h('code', {}, text));
+  };
+  const t = setze(h('div', { class: 'text' }), quelle), erste = t.firstElementChild;
+  if (erste?.tagName === 'H1' && erste.textContent.trim() === titel.trim()) erste.remove();
+  await Promise.all(lade); return t;
+}
+
 /**
  * @param {{ aendern(text), titelAendern(titel), schliessen(), app(): string, standHolen(app), standSetzen(app, stand), ansicht(modus), zuruecksetzen?(), loeschen(), aufgabe: boolean }} ctx
  */
@@ -64,7 +88,7 @@ export function macheDoku(el, dok, modus, ctx) {
   const wahl = schalterreihe([['schreiben', 'Schreiben'], ['lesen', 'Lesen']], modus, (m) => { modus = m; ctx.ansicht(m); zeige(); }, { name: 'Ansicht' });
   const mehr = knopf('menue', 'Mehr', () => menue(mehr, [
     ['laden', 'Zusammen mit der App speichern', ctx.dateiSpeichern], ['text', 'Nur als Markdown-Datei speichern', () => speichereDatei(dateiname(titel.value) + '.md', text, 'text/markdown')],
-    window.claude ? null : ['drucken', 'Drucken oder als PDF', () => { modus = 'lesen'; wahl.setze(modus); zeige(); setTimeout(() => window.print(), 300); }],
+    window.claude ? null : ['drucken', 'Als PDF speichern oder drucken', ctx.alsPdf],
     ['kopie', 'Text kopieren', () => navigator.clipboard.writeText(text).then(() => melde('Kopiert.'), () => melde('Kopieren ist hier nicht erlaubt.', 'schlecht'))],
     '-',
     ctx.zuruecksetzen && ['undo', 'Aufgabe zurücksetzen', async () => { if (await frage('Aufgabe zurücksetzen?', 'Deine Änderungen und Antworten in diesem Blatt gehen verloren.', 'Zurücksetzen')) ctx.zuruecksetzen(); }],
@@ -128,7 +152,9 @@ export function macheDoku(el, dok, modus, ctx) {
         kn.disabled = true;
         try {
           const erg = await (await ladeApp(app)).pruefe(await ctx.standHolen(app), spec);
-          aus.replaceChildren(...erg.map((r) => h('li', { class: r.ok ? 'gut' : 'schlecht' }, r.text)));
+          const oft = new Map(); // Bricht ein Programm ab, scheitern alle Tests gleich: einmal sagen genügt
+          for (const r of erg) if (!r.ok) oft.set(r.text, (oft.get(r.text) ?? 0) + 1);
+          aus.replaceChildren(...erg.filter((r, i) => r.ok || erg.findIndex((x) => !x.ok && x.text === r.text) === i).map((r) => h('li', { class: r.ok ? 'gut' : 'schlecht' }, r.text, !r.ok && oft.get(r.text) > 1 && ` (bei ${oft.get(r.text)} Tests)`)));
           info.textContent = erg.every((r) => r.ok) ? 'Alles richtig.' : `${erg.filter((r) => r.ok).length} von ${erg.length} richtig`;
         } catch (e) { aus.replaceChildren(h('li', { class: 'schlecht' }, 'Prüfen ging nicht: ' + e.message)); }
         kn.disabled = false;

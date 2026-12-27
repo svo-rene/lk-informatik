@@ -106,3 +106,10 @@ test('Kellerautomat aus einer Grammatik nimmt genau die Wörter der Grammatik an
 test('Kürzeste Wörter fehlen auch bei mehrdeutigen Grammatiken nicht', () => {
   const l = M.beispielwoerter(M.lieseGrammatik('S -> ASS | ε | BA\nA -> ε | Sb\nB -> S'), 5); assert.deepEqual([...(l.woerter ?? l)].slice(0, 5), ['', 'b', 'bb', 'bbb', 'bbbb']);
 });
+
+test('Vollständig heißt: für jedes Zeichen aus der Aufgabe ein Übergang', () => {
+  const spec = { vollstaendig: 'ja', akzeptiert: 'ε, 11', abgelehnt: '0' }, text = (k) => M.pruefe({ automat: aut('DEA', ['>*a', 'b'], k) }, spec)[0];
+  assert.deepEqual(text([]), { ok: false, text: '4 Übergänge fehlen noch.' });
+  assert.deepEqual(text([['a', 'b', '0, 1'], ['b', 'a', '1']]), { ok: false, text: 'Ein Übergang fehlt noch.' });
+  assert.equal(text([['a', 'b', '0, 1'], ['b', 'a', '0, 1']]).ok, true);
+});

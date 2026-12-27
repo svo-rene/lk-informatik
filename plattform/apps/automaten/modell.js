@@ -794,7 +794,11 @@ export function pruefe(stand, spec) {
     test = (w) => akzeptiert(a, w);
     if (spec.typ) sag(a.typ === spec.typ.trim(), a.typ === spec.typ.trim() ? `Typ ${a.typ}.` : `Verlangt ist ein ${spec.typ}, eingestellt ist ${a.typ}.`);
     if (spec.zustaende) { const n = +spec.zustaende.replace(/\D/g, ''); sag(a.zustaende.length <= n, `${a.zustaende.length} Zustände (höchstens ${n}).`); }
-    if (spec.vollstaendig) { const v = vervollstaendige(a).ergaenzt; sag(!v, v ? `${v} Übergänge fehlen noch.` : 'Der Automat ist vollständig.'); }
+    if (spec.vollstaendig) {
+      // Das Alphabet steht in der Aufgabe: Sonst wäre ein Automat ganz ohne Übergänge vollständig.
+      const zeichen = [...wortliste(spec.akzeptiert ?? ''), ...wortliste(spec.abgelehnt ?? '')].flatMap((w) => [...w]).concat(spec.aequivalent ? alphabet(regexZuNea(spec.aequivalent)) : []);
+      const v = vervollstaendige(a, zeichen).ergaenzt; sag(!v, v ? `${v === 1 ? 'Ein Übergang fehlt' : `${v} Übergänge fehlen`} noch.` : 'Der Automat ist vollständig.');
+    }
     if (spec.aequivalent) gleich(a);
     for (const teil of (spec.ausgabe ?? '').split(/[,;]/).filter((x) => x.includes('='))) { const [w, soll] = teil.split('=').map((x) => epsAus(x.trim())); const ist = simuliere(a, w).ausgabe ?? ''; sag(ist === soll, `Eingabe ${zeigeWort(w)}: Ausgabe ${zeigeWort(ist)}${ist === soll ? '' : `, erwartet ${zeigeWort(soll)}`}.`); }
   }

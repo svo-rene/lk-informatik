@@ -56,8 +56,10 @@ ein Kästchen-Raster (eine Ziffer je Kästchen, Kommas untereinander):
 ## Informatiklabor
 
 `plattform/` ist eine eigenständige Webanwendung. `bauen.py` kopiert sie nach `_site/labor/` und ergänzt den Rückweg zur Kursseite,
-Impressum und Datenschutz. Auf der Seite „Werkzeuge“ stehen die Apps ganz oben, umgekehrt bekommen die Simulationen und Spiele des Kurses
-eine Kachel im Labor (Bild: `vorlage/werkzeuge/<name>.webp`, 800 × 500). Eine Themenseite kann direkt eine Aufgabe oder App öffnen, zum Beispiel mit
+Impressum und Datenschutz. Die Kopfzeile teilt die Seite in Kurs, Labor und
+Spiele. Die Simulationen des Kurses bekommen eine Kachel im Labor, die Spiele stehen auf `spiele.html` (Bild jeweils:
+`vorlage/werkzeuge/<name>.webp`, 800 × 500). Auf den Themenseiten kommen die Verweise ins Labor von selbst: „Im Labor lösen“ an jeder Aufgabe,
+deren Nummer in `plattform/aufgaben/liste.json` steht, und die passenden Apps nach `LABOR_THEMEN` in `bauen.py`. Eine Themenseite kann direkt eine Aufgabe oder App öffnen, zum Beispiel mit
 `<a href="../../labor/index.html#aufgabe-zahlenschloss">` oder `<a href="../../labor/index.html#netz">`.
 Aufbau, eigene Aufgaben und Tests stehen in [plattform/README.md](plattform/README.md).
 

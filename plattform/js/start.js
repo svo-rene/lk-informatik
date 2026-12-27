@@ -4,6 +4,7 @@ import { APPS, KERN, SIMULATIONEN, NAME, ladeApp } from './apps.js';
 import { szene, zeichen } from './bilder.js';
 import { macheDoku, kopfUndText } from './doku.js';
 import { speichern } from './dateien.js';
+import { drucke } from './bericht.js';
 /*[oeffnen*/ import { liesDatei } from './dateien.js'; /*]*/
 import { PAKET, text } from './umgebung.js';
 
@@ -41,7 +42,11 @@ async function oeffneDatei(f) {
     if (r.hinweise?.length) dialog(`Aus ${f.name} übernommen`, h('div', {}, h('p', {}, 'Nicht alles gibt es hier auch:'), h('ul', {}, r.hinweise.map((x) => h('li', {}, x)))));
   } catch (e) { console.error(e); melde(`„${f.name}“ ließ sich nicht öffnen. ${e.message}`, 'schlecht'); }
 }
-const dateiSpeichern = async () => { const app = ui.app; if (APPS[app].extern) { melde('Eine Simulation hat keinen Stand zum Speichern.'); return; } await speichern(app, structuredClone(laufend?.app === app ? laufend.ansicht.alles?.() ?? laufend.ansicht.holen() : await standHolen(app)), doks.find((d) => d.id === ui.dok) ?? null); };
+const dateiSpeichern = async (e, start) => {
+  const app = ui.app, dok = doks.find((d) => d.id === ui.dok) ?? null, da = laufend?.app === app ? laufend.ansicht : null;
+  if (APPS[app].extern) { if (start === 'pdf' && dok) await drucke({ app: null, dok }, dok.titel); else melde('Eine Simulation hat keinen Stand zum Speichern.'); return; }
+  try { await speichern(app, structuredClone(da ? da.alles?.() ?? da.holen() : await standHolen(app)), dok, { aktuell: da?.aktuell?.(), start }); } catch (x) { console.error(x); melde(`Speichern ging nicht. ${x.message}`, 'schlecht'); }
+};
 // Dateien lassen sich auch ins Fenster ziehen
 const mitDateien = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files');
 addEventListener('dragover', (e) => { if (mitDateien(e)) { e.preventDefault(); e.stopPropagation(); /*[oeffnen*/ document.body.classList.add('ablegen'); /*]*/ } }, true);
@@ -58,6 +63,7 @@ async function oeffneAufgabe(slug) {
     const m = d.text.match(new RegExp('^```app ' + a.app + '[^\\n]*\\n(\\{.*\\})$', 'm'));
     if (m && !speicher.lies('stand.' + a.app)) { schliesseApp(); speicher.schreibe('stand.' + a.app, { ...(await ladeApp(a.app)).leer(), ...JSON.parse(m[1]) }); }
   }
+  ui.zuletzt = { ...ui.zuletzt, [a.app]: d.id };
   Object.assign(ui, { dok: d.id, app: a.app, ansicht: 'lesen', modus: ui.modus === 'app' ? (schmal() ? 'notizen' : 'beide') : ui.modus });
   uiSichern();
   history.replaceState(null, '', '#' + a.app);
@@ -69,8 +75,8 @@ const schmal = () => matchMedia('(max-width: 820px)').matches;
 document.querySelector('#kacheln').append(...KERN.map((k) => { const a = APPS[k]; const e = h('a', { class: 'kachel', href: '#' + k, style: `--k:${a.k};--ki:${a.ki}` }, h('div', {}, h('h2', {}, a.titel), h('p', {}, PAKET ? a.kurz : a.text))); e.insertAdjacentHTML('beforeend', szene[k]()); return e; }));
 if (SIMULATIONEN.length) {
   const karte = (s) => h('a', { class: 'sim', href: '#' + s.slug }, h('img', { src: s.bild, alt: '', loading: 'lazy', width: 800, height: 500 }), h('b', {}, s.titel), h('span', {}, s.text)), teil = (t, l) => [h('div', { class: 'band-kopf' }, h('h2', {}, t)), h('div', { class: 'sims' }, l.map(karte))];
-  document.querySelector('#aufgaben').before(h('section', { class: 'band', id: 'labore' }, teil('Simulationen und Labore', SIMULATIONEN.filter((s) => !s.spiel)), teil('Spiele', SIMULATIONEN.filter((s) => s.spiel))));
-  document.querySelector('.kopf nav').prepend(h('a', { href: '#labore' }, 'Simulationen'));
+  document.querySelector('#aufgaben').before(h('section', { class: 'band', id: 'labore' }, teil('Simulationen', SIMULATIONEN)));
+  document.querySelector('.kopf nav:last-of-type').prepend(h('a', { href: '#labore' }, 'Simulationen'));
 }
 document.querySelector('.fuss').append(h('p', {}, 'Die Apps sind eigenständig für dieses Labor geschrieben. Vorbilder sind ', ...[['FLACI', 'https://flaci.com'], ['Filius', 'https://www.lernsoftware-filius.de'], ['Thonny', 'https://thonny.org'], ['GuiPy', 'https://guipy.de'], ['LogicSim', 'https://activityworkshop.net/software/logicsim/'], ['DB Browser for SQLite', 'https://sqlitebrowser.org']].flatMap(([t, u], i, l) => [i ? (i === l.length - 1 ? ' und ' : ', ') : '', PAKET ? t : h('a', { href: u, target: '_blank', rel: 'noopener' }, t)]), '. Mit diesen Projekten besteht keine Verbindung.'));
 if (PAKET) {
@@ -174,9 +180,19 @@ function zeichneDoku() {
   }
   doku = macheDoku(dokuEl, d, ui.ansicht, {
     aendern: (t) => { d.text = t; d.zeit = Date.now(); doksSichern(); }, titelAendern: (t) => { d.titel = t; doksSichern(); },
-    schliessen: () => { ui.dok = null; uiSichern(); zeichneDoku(); }, app: () => ui.app, standHolen, standSetzen, dateiSpeichern, ansicht: (m) => { ui.ansicht = m; uiSichern(); }, loeschen: () => loescheDok(d),
+    schliessen: () => { ui.dok = null; delete ui.zuletzt?.[ui.app]; uiSichern(); zeichneDoku(); }, app: () => ui.app, standHolen, standSetzen, dateiSpeichern, alsPdf: () => dateiSpeichern(null, 'pdf'), ansicht: (m) => { ui.ansicht = m; uiSichern(); }, loeschen: () => loescheDok(d),
     zuruecksetzen: d.aufgabe && (async () => { try { d.text = await aufgabeText(d.aufgabe); doksSichern(); zeichneDoku(); } catch (e) { melde(e.message, 'schlecht'); } }),
   });
+}
+/** Beim Wechsel in eine andere App bleibt eine Aufgabe nur stehen, wenn sie dort auch gebraucht wird; zurück in ihrer App ist sie wieder da. Eigene Notizen bleiben immer. */
+function wechsleDok(neu) {
+  if (neu === ui.app && !arbeit.hidden || APPS[neu].extern) return;
+  const d = doks.find((x) => x.id === ui.dok), zuhause = aufgaben.find((a) => a.slug === d?.aufgabe)?.app;
+  if (d && (!zuhause || zuhause === neu || new RegExp('^```(?:app|pruefen) ' + neu + '\\b', 'm').test(d.text))) return;
+  if (d) ui.zuletzt = { ...ui.zuletzt, [zuhause]: d.id };
+  const da = doks.find((x) => x.id === ui.zuletzt?.[neu]);
+  ui.dok = da?.id ?? null;
+  if (da) ui.ansicht = 'lesen'; else if (d && schmal()) ui.modus = 'app';
 }
 let gang = 0;
 async function zeigeArbeit() {
@@ -212,7 +228,7 @@ function route() {
   const z = location.hash.slice(1);
   start.classList.toggle('packt', z === 'herunterladen');
   /*[packen*/ if (z === 'herunterladen') { zeigeStart(); import('./herunterladen.js').then((m) => m.zeige(document.querySelector('#packen'), doks)).catch((e) => melde(e.message, 'schlecht')); scrollTo(0, 0); return; } /*]*/
-  if (APPS[z]) { ui.app = z; uiSichern(); zeigeArbeit(); } else if (z.startsWith('aufgabe-')) oeffneAufgabe(z.slice(8)); else zeigeStart(z);
+  if (APPS[z]) { wechsleDok(z); ui.app = z; uiSichern(); zeigeArbeit(); } else if (z.startsWith('aufgabe-')) oeffneAufgabe(z.slice(8)); else zeigeStart(z);
 }
 addEventListener('hashchange', route);
 addEventListener('pagehide', sofortSichern);

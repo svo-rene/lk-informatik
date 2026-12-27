@@ -92,6 +92,8 @@ export function kasten(s) {
   if (!s.teile.length) return null;
   let k = [Infinity, Infinity, -Infinity, -Infinity];
   for (const t of s.teile) { const f = form(t, s); k = [Math.min(k[0], t.x - 40), Math.min(k[1], t.y - 20), Math.max(k[2], t.x + f.b + 40), Math.max(k[3], t.y + f.h + 20)]; }
+  // Namen stehen links vom Schalter, rechts von der LED, sonst über dem Teil
+  for (const t of s.teile) if (t.name && t.art !== 'text') { const f = form(t, s), b = [...t.name].length * 10 + 8, li = !f.ein.length && f.aus.length; if (li) k[0] = Math.min(k[0], t.x - 8 - b); else if (t.art === 'led') k[2] = Math.max(k[2], t.x + 42 + b); else { k[0] = Math.min(k[0], t.x + f.b / 2 - b / 2); k[1] = Math.min(k[1], t.y - 26); k[2] = Math.max(k[2], t.x + f.b / 2 + b / 2); } }
   return k;
 }
 export function schaltungBild(s) {
