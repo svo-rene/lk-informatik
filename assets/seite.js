@@ -56,6 +56,23 @@
         });
     }
 
+    /* ---------- Fremde Videos und Übungen erst nach Klick laden (Platzhalter aus bauen.py) ---------- */
+    document.addEventListener("click", function (ev) {
+        var knopf = ev.target.closest && ev.target.closest(".extern-laden");
+        if (!knopf) return;
+        var kasten = knopf.closest(".extern");
+        var rahmen = document.createElement("iframe");
+        rahmen.title = kasten.getAttribute("data-titel");
+        rahmen.allow = "encrypted-media; fullscreen; picture-in-picture";
+        rahmen.allowFullscreen = true;
+        rahmen.referrerPolicy = "strict-origin-when-cross-origin";  // ohne Herkunft spielt YouTube nicht ab
+        rahmen.src = kasten.getAttribute("data-src");
+        kasten.textContent = "";
+        kasten.classList.add("geladen");
+        kasten.appendChild(rahmen);
+        rahmen.focus();
+    });
+
     /* ---------- Links-Menü schließt bei Klick daneben ---------- */
     var schnellMenue = document.querySelector(".schnell-menue");
     if (schnellMenue) {

@@ -128,7 +128,9 @@ export function macheDoku(el, dok, modus, ctx) {
         kn.disabled = true;
         try {
           const erg = await (await ladeApp(app)).pruefe(await ctx.standHolen(app), spec);
-          aus.replaceChildren(...erg.map((r) => h('li', { class: r.ok ? 'gut' : 'schlecht' }, r.text)));
+          const oft = new Map(); // Bricht ein Programm ab, scheitern alle Tests gleich: einmal sagen genügt
+          for (const r of erg) if (!r.ok) oft.set(r.text, (oft.get(r.text) ?? 0) + 1);
+          aus.replaceChildren(...erg.filter((r, i) => r.ok || erg.findIndex((x) => !x.ok && x.text === r.text) === i).map((r) => h('li', { class: r.ok ? 'gut' : 'schlecht' }, r.text, !r.ok && oft.get(r.text) > 1 && ` (bei ${oft.get(r.text)} Tests)`)));
           info.textContent = erg.every((r) => r.ok) ? 'Alles richtig.' : `${erg.filter((r) => r.ok).length} von ${erg.length} richtig`;
         } catch (e) { aus.replaceChildren(h('li', { class: 'schlecht' }, 'Prüfen ging nicht: ' + e.message)); }
         kn.disabled = false;

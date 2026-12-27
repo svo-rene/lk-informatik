@@ -18,7 +18,7 @@ function mount(el, ctx) {
     /*[oeffnen*/ ['oeffnen', 'Öffnen, auch aus LogicSim', ctx.dateiOeffnen], /*]*/ ['laden', 'Speichern', ctx.dateiSpeichern], '-',
     [null, s.norm === 'ansi' ? 'Eckige Symbole (IEC)' : 'Runde Symbole (ANSI)', () => { s.norm = s.norm === 'ansi' ? 'iec' : 'ansi'; fertig(); zeichnePalette(); }],
     ['weg', 'Alles löschen', () => { uebernimm({ ...leer(), module: s.module, norm: s.norm }); melde('Gelöscht.', '', ['Rückgängig', () => hist.undo()]); }],
-  ]), { klasse: 'still weit' });
+  ]), { klasse: 'still weit', titel: 'Datei' });
   const undo = knopf('undo', 'Rückgängig', () => hist.undo(), { nurSymbol: true }), redo = knopf('redo', 'Wiederholen', () => hist.redo(), { nurSymbol: true });
   const taktKn = knopf('play', 'Takt', taktUm, { klasse: 'still', titel: 'Taktgeber laufen lassen' }), schritt = knopf('vor', 'Einen Takt weiter', () => { taktSchritt(); setTimeout(taktSchritt, 250); }, { nurSymbol: true });
   const tempoWahl = h('select', { 'aria-label': 'Taktfrequenz', onchange: () => { tempo = +tempoWahl.value; if (takt) { taktUm(); taktUm(); } } }, [[0.5, '0,5 Hz'], [1, '1 Hz'], [2, '2 Hz'], [5, '5 Hz'], [10, '10 Hz']].map(([w, t]) => h('option', { value: w, selected: w === 1 }, t)));

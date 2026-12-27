@@ -160,7 +160,7 @@ body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 128px; }
   .arbeit-kopf .reihe-wahl button[data-w=beide] { display: none; }
   .arbeit-kopf .reihe-wahl span { display: inline; } .arbeit-kopf .reihe-wahl .sym { display: none; }
 }
-@media (max-width: 560px) { .arbeit-kopf { flex-wrap: wrap; } .arbeit-kopf .apps { order: 3; width: 100%; } .arbeit-kopf .reihe-wahl { margin-left: auto; } .arbeit-kopf .apps { gap: 0; justify-content: space-between; } .arbeit-kopf .apps a { flex: none; padding: 8px 7px; font-size: 14px; } }
+@media (max-width: 560px) { .arbeit-kopf { flex-wrap: wrap; } .arbeit-kopf .apps { order: 3; width: 100%; } .arbeit-kopf .reihe-wahl { margin-left: auto; } .arbeit-kopf .apps { gap: 0; justify-content: space-between; } .arbeit-kopf .apps a { flex: none; padding: 11px 3px; font-size: clamp(11.5px, 3.2vw, 14px); } }
 
 /* ---------- Dokument ---------- */
 .doku { container: doku / inline-size; }
@@ -221,3 +221,8 @@ iframe.simulation { display: block; width: 100%; height: 100%; border: 0; backgr
 @media (max-width: 560px) { .kopf { flex-wrap: wrap; gap: 0 16px; padding-block: 8px; } .kopf nav { flex-wrap: wrap; gap: 0 10px; margin-left: -6px; } .kopf nav a { white-space: nowrap; padding: 8px 6px; } }
 /* Auf dem Tablet und Handy groß genug für den Finger */
 @media (pointer: coarse) { input[type=range]:not(.tk) { min-height: 28px; } input[type=checkbox]:not(.tk), input[type=radio]:not(.tk), #packen input[type=checkbox] { width: 24px; height: 24px; } }
+/* Als Teil der Kursseite: dieselben drei Bereiche wie dort, daneben die Abschnitte dieser Seite */
+.mit-seite .marke { font-size: 18px; } .kopf .hauptnav { align-self: stretch; gap: 2px; margin-right: auto; } .kopf .hauptnav a { display: flex; align-items: center; padding: 0 14px; border-block: 3px solid transparent; } .kopf .hauptnav a:hover { text-decoration: none; background: var(--bg2); } .kopf .hauptnav a.aktiv { border-bottom-color: #2a50d8; }
+.mit-seite nav:last-of-type a { font-size: 14px; color: var(--ink2); }
+@media (max-width: 900px) { .mit-seite { flex-wrap: wrap; gap: 0 12px; } .mit-seite .hauptnav { min-height: 52px; margin: 0; } .mit-seite nav:last-of-type { width: 100%; margin-left: -10px; } }
+@media (max-width: 560px) { .mit-seite { padding-block: 0 6px; } .mit-seite .marke { display: none; } .mit-seite .hauptnav { margin-left: -12px; } .mit-seite .hauptnav a { padding: 0 12px; } }

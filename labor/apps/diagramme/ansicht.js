@@ -28,7 +28,7 @@ function mount(el, ctx) {
   const mehr = h('span', { class: 'art-knoepfe' }), datei = knopf('oeffnen', 'Datei', () => menue(datei, [
     /*[beispiele*/ ['liste', 'Beispiele', beispiele], /*]*/ /*[oeffnen*/ ['oeffnen', 'Öffnen', ctx.dateiOeffnen], /*]*/ ['laden', 'Speichern, auch als Bild', ctx.dateiSpeichern], '-',
     ['stift', 'Blatt umbenennen', umbenennen], ['kopie', 'Blatt verdoppeln', () => { s.blaetter.splice(s.offen + 1, 0, { ...structuredClone(B()), name: B().name + ' (Kopie)' }); s.offen++; neuBlatt(); }], ['weg', 'Blatt löschen', loescheBlatt],
-  ]), { klasse: 'still weit' });
+  ]), { klasse: 'still weit', titel: 'Datei' });
   const reiter = h('div', { class: 'dateireiter blattreiter', role: 'tablist' }), palette = h('div', { class: 'palette' }), auswahl = h('div', { class: 'auswahlleiste', hidden: true }), hinweis = h('button', { type: 'button', class: 'diagramm-hinweis', hidden: true, onclick: zeigeHinweise });
   const info = h('div', { class: 'leerhinweis' }), platz = h('div', { class: 'platz' }, svg, info, auswahl, hinweis), seite = h('div', { class: 'seitenfeld', hidden: true });
   el.append(h('div', { class: 'app diagramme' }, reiter, h('div', { class: 'leiste' }, undo, redo, knopf('einpassen', 'Alles zeigen', () => passe(true), { nurSymbol: true }), ordnen, mehr, datei), h('div', { class: 'mitte mit-feld' }, h('div', { class: 'mitte', style: 'flex:1' }, palette, platz), seite)));

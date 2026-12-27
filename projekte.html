@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lernprojekte – Leistungskurs Informatik</title>
+<title>Lernspiele im Einzelnen – Leistungskurs Informatik</title>
 <script>try{var t=localStorage.getItem("thema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}if(/[?&]vollseite/.test(location.search))document.documentElement.classList.add("vollseite");if(/[?&]eingebettet/.test(location.search)){document.documentElement.classList.add("eingebettet");document.documentElement.setAttribute("data-theme","light");document.addEventListener("DOMContentLoaded",function(){var l=document.querySelectorAll("a:not([target])");for(var i=0;i<l.length;i++)l[i].target="_top"})}</script>
 <link rel="stylesheet" href="assets/inhalt.css">
 <link rel="stylesheet" href="assets/seite.css">
@@ -13,8 +13,9 @@
 <header class="kopf">
   <button class="menue-knopf" id="menue-knopf" aria-controls="leiste" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Themen</span></button>
   <a class="marke" href="index.html" aria-label="Leistungskurs Informatik – Startseite"><span class="marke-wort">Informatik in Schule<span class="cursor" aria-hidden="true">_</span></span></a>
+  <nav class="hauptnav" aria-label="Bereiche"><a href="index.html#lernbereiche">Kurs</a><a href="labor/index.html">Labor</a><a href="spiele.html" class=aktiv aria-current=true>Spiele</a></nav>
   <div class="kopf-rechts">
-    <nav class="schnell" aria-label="Oft benötigte Links"><span class="schnell-titel">Oft benötigte Links:</span><a href="https://inf7.eu" target="_blank" rel="noopener" title="inf7.eu">inf7.eu</a><a href="https://git.inf7.eu" target="_blank" rel="noopener" title="Git-Server">Git</a><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener" title="JupyterLite im Browser">Jupyter</a><a href="https://beste.schule" target="_blank" rel="noopener" title="beste.schule">beste.schule</a><a href="https://www.schullogin.de" target="_blank" rel="noopener" title="Schullogin (OPAL, LernSax …)">Schullogin</a><a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener" title="Abitur in Sachsen: Operatoren, Hinweise, Musteraufgaben und alte Prüfungen (Kultusministerium)">Abitur</a></nav><details class="schnell-menue"><summary class="knopf-rund">Links</summary><div class="schnell-liste"><span class="schnell-titel">Oft benötigte Links</span><a href="https://inf7.eu" target="_blank" rel="noopener" title="inf7.eu">inf7.eu</a><a href="https://git.inf7.eu" target="_blank" rel="noopener" title="Git-Server">Git</a><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener" title="JupyterLite im Browser">Jupyter</a><a href="https://beste.schule" target="_blank" rel="noopener" title="beste.schule">beste.schule</a><a href="https://www.schullogin.de" target="_blank" rel="noopener" title="Schullogin (OPAL, LernSax …)">Schullogin</a><a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener" title="Abitur in Sachsen: Operatoren, Hinweise, Musteraufgaben und alte Prüfungen (Kultusministerium)">Abitur</a></div></details>
+    <details class="schnell-menue"><summary class="knopf-rund">Links</summary><div class="schnell-liste"><span class="schnell-titel">Oft benötigte Links</span><a href="https://inf7.eu" target="_blank" rel="noopener" title="inf7.eu">inf7.eu</a><a href="https://git.inf7.eu" target="_blank" rel="noopener" title="Git-Server">Git</a><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener" title="JupyterLite im Browser">Jupyter</a><a href="https://beste.schule" target="_blank" rel="noopener" title="beste.schule">beste.schule</a><a href="https://www.schullogin.de" target="_blank" rel="noopener" title="Schullogin (OPAL, LernSax …)">Schullogin</a><a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener" title="Abitur in Sachsen: Operatoren, Hinweise, Musteraufgaben und alte Prüfungen (Kultusministerium)">Abitur</a></div></details>
     <button class="knopf-rund" id="thema-knopf" title="Hell oder dunkel" aria-label="Hell oder dunkel umschalten">
       <span class="thema-dunkel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="thema-hell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
     </button>
@@ -24,8 +25,6 @@
 <nav class="leiste" id="leiste" aria-label="Lernbereiche">
 <div class="suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="filter" placeholder="Thema suchen …" aria-label="Thema suchen"></div>
 <a class="leiste-start" href="index.html">Überblick</a>
-<a class="leiste-start" href="werkzeuge.html">Werkzeuge</a>
-<a class="leiste-start aktiv" href="projekte.html">Lernprojekte</a>
 <details class="lb"><summary><span class="lb-nr">LB 1</span> Technische Informatik</summary><div class="lb-inhalt">
 <a class="lb-uebersicht" href="lb1-technische-informatik/index.html">Überblick Technische Informatik</a>
 <details class="kap-gruppe" data-kap="lb1-technische-informatik:0"><summary class="kap"><span class="kap-nr">1</span> Grundlagen</summary><ul>
@@ -309,13 +308,14 @@
 <li><a href="lb10-ki-projektmanagement/11-10-generative-ki/index.html"><span class="t-nr">10.10</span> Generative KI und Sprachmodelle</a></li>
 </ul></details>
 </div></details>
+<div class="leiste-links"><span class="schnell-titel">Oft benötigte Links</span><a href="https://inf7.eu" target="_blank" rel="noopener">inf7.eu</a><a href="https://git.inf7.eu" target="_blank" rel="noopener">Git</a><a href="https://jupyterlite.inf7.eu" target="_blank" rel="noopener">Jupyter</a><a href="https://beste.schule" target="_blank" rel="noopener">beste.schule</a><a href="https://www.schullogin.de" target="_blank" rel="noopener">Schullogin</a><a href="https://www.schule.sachsen.de/gymnasium-4701.html" target="_blank" rel="noopener">Abitur</a></div>
 </nav>
 <div class="haupt-rahmen">
 <main class="haupt" id="inhalt">
-<p class="pfad"><a href="index.html">Überblick</a> › Lernprojekte</p>
-<h1>Lernprojekte</h1>
+<p class="pfad"><a href="spiele.html">Spiele</a> › Lernspiele im Einzelnen</p>
+<h1>Lernspiele im Einzelnen</h1>
 <p class="unterzeile">Spiele, die für diesen Kurs entstanden sind. Sie üben die Inhalte des Kurses auf andere Weise: mit Fragen mitten im Spiel oder mit Programmieren als Spielmechanik. Unter „Warum das Spiel so gebaut ist“ steht jeweils, welche didaktischen Ideen dahinterstecken.</p>
-<section class="projekt">
+<section class="projekt" id="lern-survivor">
   <div class="projekt-kopf">
     <div><span class="karte-nr">alle Lernbereiche</span><h2>Lern-Survivor</h2></div>
     <a class="projekt-los" href="https://lern-survivor.de/" target="_blank" rel="noopener">Spielen ↗</a>
@@ -332,7 +332,7 @@
   </dl>
   <details class="projekt-didaktik"><summary>Warum das Spiel so gebaut ist</summary><dl><div><dt>Anforderungsbereich I</dt><dd>Die Fragen zielen auf die Wiedergabe von Fachwissen: Begriffe, Definitionen, Zusammenhänge. Dieses Grundwissen muss sicher sitzen, bevor man es in den Anforderungsbereichen II und III anwenden, übertragen und beurteilen kann.</dd></div><div><dt>Testing-Effekt</dt><dd>Wissen aktiv aus dem Gedächtnis abzurufen, festigt es nachhaltiger als erneutes Durchlesen (Roediger &amp; Karpicke 2006). Jeder Wissensschrein ist eine solche Abrufübung.</dd></div><div><dt>Verteiltes, adaptives Wiederholen</dt><dd>Falsch beantwortete Fragen kehren in späteren Runden zurück, wie bei einer Lernkartei nach Leitner. Geübt wird gezielt, was noch nicht sitzt, und zwar mit zeitlichem Abstand.</dd></div><div><dt>Belohnung für Wissen</dt><dd>Eine richtige Antwort bringt das Wertvollste, was das Spiel zu bieten hat: ein legendäres Upgrade. Fachwissen wird so zum spielentscheidenden Vorteil.</dd></div><div><dt>Motivation durch Spielrahmen</dt><dd>Die Fragen sind bewusst vom Kampfgeschehen getrennt. Das Spiel liefert den Anlass, immer wieder Fragen zu beantworten, ohne dass es sich nach Abfragen anfühlt.</dd></div></dl></details>
   <p class="projekt-fuss">läuft im Browser, ohne Anmeldung</p>
-</section><section class="projekt">
+</section><section class="projekt" id="automate-the-castle">
   <div class="projekt-kopf">
     <div><span class="karte-nr">alle Lernbereiche</span><h2>Automate the Castle</h2></div>
     <a class="projekt-los" href="https://svo-rene.github.io/automate-the-castle/" target="_blank" rel="noopener">Spielen ↗</a>
@@ -349,7 +349,7 @@
   </dl>
   <details class="projekt-didaktik"><summary>Warum das Spiel so gebaut ist</summary><dl><div><dt>Intrinsische Integration</dt><dd>Die Aufträge lassen sich nur mit Code lösen: Programmieren ist die Spielhandlung selbst, keine Hürde zwischen zwei Spielphasen (Habgood &amp; Ainsworth 2011).</dd></div><div><dt>Scaffolding und Binnendifferenzierung</dt><dd>Wer noch unsicher ist, setzt den Code aus vorgegebenen Bausteinen zusammen, wer sicher ist, schreibt ihn frei. Alle arbeiten am selben Auftrag, nur mit unterschiedlich viel Unterstützung (Wood, Bruner &amp; Ross 1976).</dd></div><div><dt>Vom Bild zum Code</dt><dd>Säcke vertauschen, Dinge sortieren: Abstrakte Operationen bekommen erst ein anschauliches Bild und dann eine Formulierung als Code, nach dem EIS-Prinzip von Bruner (enaktiv, ikonisch, symbolisch).</dd></div><div><dt>Unmittelbares Feedback</dt><dd>Testfälle zeigen sofort, ob der Code korrekt arbeitet. Die Sterne für wenige Vergleiche und Schreibzugriffe stellen darüber hinaus die Frage „Wie gut?“. So wird der Aufwand eines Algorithmus erfahrbar, bevor er formal berechnet wird.</dd></div><div><dt>Reflexion</dt><dd>Im Heft hältst du fest, was du gelernt hast. Das Sichern und Formulieren in eigenen Worten unterstützt das Nachdenken über das eigene Lernen (Metakognition).</dd></div></dl></details>
   <p class="projekt-fuss">läuft im Browser, ohne Anmeldung · noch in Erprobung</p>
-</section><section class="projekt">
+</section><section class="projekt" id="pythonia">
   <div class="projekt-kopf">
     <div><span class="karte-nr">LB 2/3 und LB 4/5</span><h2>Pythonia</h2></div>
     <a class="projekt-los" href="https://svo-rene.github.io/pythonia/" target="_blank" rel="noopener">Spielen ↗</a>
@@ -366,7 +366,7 @@
   </dl>
   <details class="projekt-didaktik"><summary>Warum das Spiel so gebaut ist</summary><dl><div><dt>PRIMM (Sentance, Waite &amp; Kallia 2019)</dt><dd>Das Spiel folgt den fünf Schritten des Ansatzes. Predict: Gegnercode lesen und vorhersagen, was passiert. Run: die Karte spielen und die Wirkung beobachten. Investigate: ❓ erklärt das Programm Zeile für Zeile. Modify: fehlerhafte Karten in der Schmiede reparieren. Make: eigene Karten bauen.</dd></div><div><dt>Lesen vor Schreiben</dt><dd>Wer Code nicht sicher lesen und nachvollziehen kann, scheitert meist auch beim Schreiben (Lister u. a. 2004). In Pythonia entscheidet das Lesen den Kampf: Wer den Gegnercode richtig deutet, plant besser.</dd></div><div><dt>Parsons-Aufgaben</dt><dd>Karten aus vorgegebenen Codezeilen zusammensetzen lenkt den Blick auf Logik und Reihenfolge statt auf Tippfehler und Syntax (Parsons &amp; Haden 2006).</dd></div><div><dt>Intrinsische Integration</dt><dd>Die Wirkung einer Karte ist das Ergebnis ihres Programms. Wer eine Verzweigung oder Schleife falsch liest, spielt die falsche Karte: Das Fachkonzept ist die Spielmechanik (Habgood &amp; Ainsworth 2011).</dd></div><div><dt>Aufbauende Progression</dt><dd>Die vier Akte folgen der Reihenfolge des Kurses. Jeder Akt setzt voraus, was im vorigen geübt wurde.</dd></div></dl></details>
   <p class="projekt-fuss">läuft im Browser, ohne Anmeldung · noch in Erprobung</p>
-</section><section class="projekt">
+</section><section class="projekt" id="projekt-schwarm">
   <div class="projekt-kopf">
     <div><span class="karte-nr">LB 10/11 Künstliche Intelligenz</span><h2>Projekt Schwarm</h2></div>
     <a class="projekt-los" href="https://svo-rene.github.io/projekt-schwarm/" target="_blank" rel="noopener">Spielen ↗</a>
@@ -383,7 +383,7 @@
   </dl>
   <details class="projekt-didaktik"><summary>Warum das Spiel so gebaut ist</summary><dl><div><dt>Produktives Scheitern (Kapur 2008)</dt><dd>Zuerst stellst du Regeln von Hand ein und stößt an Grenzen. Genau dieses Erleben macht verständlich, wozu maschinelles Lernen überhaupt gebraucht wird.</dd></div><div><dt>Glass Box statt Black Box</dt><dd>Die Seitenleiste zeigt, was ein Schiff wahrnimmt und wie es entscheidet. KI erscheint so nicht als Magie, sondern als nachvollziehbares System aus Daten und Berechnung.</dd></div><div><dt>Lernen mit eigenen Daten</dt><dd>Das Netz lernt aus deinen Flugdaten, im Minispiel beschriftest du die Daten selbst. So wird spürbar: Das Modell kann nur so gut sein wie seine Trainingsdaten.</dd></div><div><dt>Erfahrung vor Begriff</dt><dd>Overfitting, Bias, Reward Hacking und Datendrift erlebst du erst im Spiel, dann bekommen sie einen Namen. Die Erfahrung bietet einen Anker für den Fachbegriff und für die Beurteilung von Chancen und Risiken (Anforderungsbereich III).</dd></div><div><dt>Verfahren im Vergleich</dt><dd>Regelbasiert, überwacht gelernt, evolutionär optimiert: Dieselbe Aufgabe wird mit verschiedenen Ansätzen gelöst. Dadurch werden Stärken und Grenzen der einzelnen Verfahren vergleichbar.</dd></div></dl></details>
   <p class="projekt-fuss">läuft im Browser, ohne Anmeldung · noch in Entwicklung, Rückmeldungen gern über das Formular unten</p>
-</section><section class="projekt">
+</section><section class="projekt" id="firewall">
   <div class="projekt-kopf">
     <div><span class="karte-nr">LB 2/3 Programmieren und Algorithmen</span><h2>Firewall</h2></div>
     <a class="projekt-los" href="https://svo-rene.github.io/firewall/" target="_blank" rel="noopener">Spielen ↗</a>
@@ -400,7 +400,7 @@
   </dl>
   <details class="projekt-didaktik"><summary>Warum das Spiel so gebaut ist</summary><dl><div><dt>Kontextorientierung</dt><dd>Programmiert wird nicht für eine abstrakte Übung, sondern für Kunden mit Auftrag und Lohn. Der Anwendungszusammenhang gibt jeder Funktion einen Zweck.</dd></div><div><dt>Testen und Randfälle</dt><dd>Versteckte Randfälle belohnen, wer über die Beispiele hinausdenkt: leere Eingaben, Grenzwerte, Sonderfälle. Das ist die Grundhaltung des systematischen Softwaretests.</dd></div><div><dt>Codequalität</dt><dd>Boni für kurzen, gut lesbaren Code machen deutlich: Ein Programm soll nicht nur laufen, sondern auch verständlich sein.</dd></div><div><dt>Hilfe nach Bedarf</dt><dd>Die Suchmaschine im Spiel liefert Hinweise, die du selbst abrufst, wenn du festhängst: gestufte Lernhilfen statt fertiger Lösung. Zugleich ist das die Arbeitsweise echter Entwicklerinnen und Entwickler.</dd></div><div><dt>Konzept wird Spielmechanik</dt><dd>Die Schleifen-Salve feuert, was die Schleife wiederholt: for i in range(3): feuern(). Das Fachkonzept wird im Spiel unmittelbar sichtbar (intrinsische Integration nach Habgood &amp; Ainsworth 2011).</dd></div></dl></details>
   <p class="projekt-fuss">läuft im Browser, ohne Anmeldung · noch in Entwicklung, Rückmeldungen gern über das Formular unten</p>
-</section><section class="projekt">
+</section><section class="projekt" id="aschenhain-work-in-progress">
   <div class="projekt-kopf">
     <div><span class="karte-nr">alle Lernbereiche</span><h2>Aschenhain (Work in Progress)</h2></div>
     <a class="projekt-los" href="https://svo-rene.github.io/aschenhain/" target="_blank" rel="noopener">Spielen ↗</a>
@@ -420,7 +420,7 @@
 </section>
 <p class="werkzeug-hinweis">Die Spiele liegen auf eigenen Seiten und öffnen sich in einem neuen Tab. Ein Klick auf ein Bild zeigt es groß.</p>
 <section class="projekt rueckmeldung" id="rueckmeldung">
-  <h2>Rückmeldung zu den Lernprojekten</h2>
+  <h2>Rückmeldung zu den Lernspielen</h2>
   <p class="projekt-fuss" style="font-size:0.95rem;color:var(--text-2)">Was macht Spaß, was ist unklar, wo hängt es? Rückmeldungen helfen, die Spiele besser zu machen.</p>
   <form id="rm-form">
     <div class="rm-zeile">
