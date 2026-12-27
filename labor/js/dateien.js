@@ -6,6 +6,7 @@
 //   kennt(json)    → Stand der App aus einem fremden oder älteren JSON, sonst null
 import { h, dialog, dateiname, speichereDatei } from './kern.js';
 import { APPS, KERN } from './apps.js';
+import { drucke } from './bericht.js';
 
 const geladen = {}, LADER = {
   /*[app-automaten*/ automaten: () => import('../apps/automaten/dateien.js'), /*]*/
@@ -21,15 +22,16 @@ const endung = (n) => (n.match(/\.(\w+)$/)?.[1] ?? '').toLowerCase();
 /** Inhalt einer eigenen Datei. dok: { id, titel, text, aufgabe? } oder null */
 export const packe = (app, stand, dok) => ({ art: 'labor-datei', version: 1, app, stand, ...(dok ? { dokument: { titel: dok.titel, text: dok.text, ...(dok.aufgabe ? { aufgabe: dok.aufgabe } : {}) } } : {}) });
 
-/** Dialog „Speichern“: Format, Dokument, Name */
-export async function speichern(app, stand, dok) {
-  const formate = [{ titel: 'Informatiklabor', endung: 'json', eigen: true, info: 'Alles bleibt erhalten und lässt sich hier wieder öffnen.' }, ...(await (await formateVon(app)).formate(stand))]; let wahl = formate[0], selbst = false;
-  const vorschlag = () => (wahl.eigen && mit?.checked ? dok.titel : wahl.name ?? (dok?.titel || APPS[app].titel)), mit = dok && h('input', { type: 'checkbox', checked: true, onchange: () => frisch() });
+/** Dialog „Speichern“: Format, Dokument, Name. aktuell: siehe bericht.js, start: Endung des Formats, das zuerst gewählt ist */
+export async function speichern(app, stand, dok, { aktuell, start } = {}) {
+  const formate = [{ titel: 'Informatiklabor', endung: 'json', eigen: true, info: 'Alles bleibt erhalten und lässt sich hier wieder öffnen.' }, ...(window.claude ? [] : [{ titel: 'PDF', endung: 'pdf', druck: true, info: 'Zum Abgeben oder Ausdrucken, mit allen Einstellungen. Wähle im Druckfenster „Als PDF speichern“.' }]), ...(await (await formateVon(app)).formate(stand))]; let wahl = formate.find((f) => f.endung === start) ?? formate[0], selbst = false;
+  const vorschlag = () => ((wahl.eigen || wahl.druck) && mit?.checked ? dok.titel : wahl.name ?? (dok?.titel || APPS[app].titel)), mit = dok && h('input', { type: 'checkbox', checked: true, onchange: () => frisch() });
   const name = h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', oninput: () => { selbst = true; } }), nach = h('span', { class: 'endung' }), hinweis = h('p', { class: 'hilfe' });
-  const frisch = () => { if (!selbst) name.value = dateiname(vorschlag()); nach.textContent = '.' + wahl.endung; if (mit) { mit.disabled = !wahl.eigen; mit.parentElement.classList.toggle('aus', !wahl.eigen); hinweis.textContent = wahl.eigen ? '' : 'Dieses Format kann kein Dokument enthalten. Es wird nur der Stand der App gespeichert.'; hinweis.hidden = wahl.eigen; } else hinweis.hidden = true; };
-  const inhalt = h('div', { class: 'speichern' }, h('fieldset', {}, h('legend', {}, 'Format'), formate.map((f, i) => h('label', { class: 'format' }, h('input', { type: 'radio', name: 'format', value: i, checked: !i, onchange: () => { wahl = f; frisch(); } }), h('span', {}, h('b', {}, f.titel), h('code', {}, '.' + f.endung), f.info && h('small', {}, f.info))))),
+  const frisch = () => { if (!selbst) name.value = dateiname(vorschlag()); nach.textContent = '.' + wahl.endung; const kann = wahl.eigen || wahl.druck; if (mit) { mit.disabled = !kann; mit.parentElement.classList.toggle('aus', !kann); hinweis.textContent = kann ? '' : 'Dieses Format kann kein Dokument enthalten. Es wird nur der Stand der App gespeichert.'; hinweis.hidden = kann; } else hinweis.hidden = true; };
+  const inhalt = h('div', { class: 'speichern' }, h('fieldset', {}, h('legend', {}, 'Format'), formate.map((f, i) => h('label', { class: 'format' }, h('input', { type: 'radio', name: 'format', value: i, checked: f === wahl, onchange: () => { wahl = f; frisch(); } }), h('span', {}, h('b', {}, f.titel), h('code', {}, '.' + f.endung), f.info && h('small', {}, f.info))))),
     mit && h('label', { class: 'hakenzeile' }, mit, h('span', {}, `Dokument „${dok.titel}“ mitspeichern`)), hinweis, h('label', { class: 'feld' }, 'Dateiname', h('span', { class: 'mit-endung' }, name, nach)));
   frisch(); if (await dialog('Speichern', inhalt, [['nein', 'Abbrechen'], ['ja', 'Speichern']]) !== 'ja') return;
+  if (wahl.druck) { await drucke({ app, stand, dok: mit?.checked ? dok : null, aktuell }, name.value.replace(/\.pdf$/i, '')); return; }
   const e = wahl.endung, fertig = dateiname(name.value.replace(new RegExp(`\\.${e}$`, 'i'), '')) + '.' + e;
   if (wahl.eigen) await speichereDatei(fertig, JSON.stringify(packe(app, stand, mit?.checked ? dok : null), null, 1), 'application/json');
   else { const d = await wahl.mach(); await speichereDatei(fertig, d instanceof Uint8Array ? new Blob([d], { type: 'application/octet-stream' }) : d, wahl.typ ?? 'text/plain'); }
