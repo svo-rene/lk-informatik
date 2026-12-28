@@ -5,6 +5,7 @@ Statische Webseite für den Leistungskurs Informatik, veröffentlicht mit GitHub
 - Branch `main`: Quellen (`inhalt/`, `vorlage/`, `bauen.py`)
 - Branch `gh-pages`: fertig gebaute Seite, wird von `python bauen.py --veroeffentlichen` jedes Mal neu geschrieben;
   Ordner, die nur online liegen (z. B. `pythonia`), bleiben erhalten, außer sie stehen in `ONLINE_ENTFERNEN` in `bauen.py`
+  Das Spiel `tiefenwissen` ist eine Kopie aus dem Repo `svo-rene/tiefenwissen`: Nach Änderungen dort die Dateien in diesen Ordner kopieren.
   (bricht ab, wenn auf GitHub in `main` Änderungen liegen, die lokal fehlen: dann erst `git pull origin main`)
 
 ## Aufbau
