@@ -57,10 +57,8 @@ button:disabled{cursor:default;opacity:.5}
 .skillwahl button{padding:12px 8px;display:grid;justify-items:center;gap:6px;line-height:1.15}
 .skillwahl svg{width:46px;height:46px}
 .reihe{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
-.faecher{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center}
 .wahl .zahl{min-width:56px;font-size:20px}
 .schlicht{background:none;padding:8px 0;text-decoration:underline;font-weight:500}
-.fach{justify-self:start;text-align:left;min-height:44px;font-weight:700;display:inline-flex;align-items:center;gap:9px;text-decoration:none}.fach::before{content:"";flex:none;width:18px;height:18px;border:2px solid currentColor;border-radius:4px}.fach[aria-pressed=true]::before{background:var(--glut);box-shadow:inset 0 0 0 3px var(--tinte)}
 .klein{font-size:15px!important;color:var(--matt)}
 
 .kopf{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:18px}
@@ -150,7 +148,7 @@ button:disabled{cursor:default;opacity:.5}
 .karte u.o{left:100%;top:calc(50% - 3px);width:14px;height:6px}.karte u.s{top:100%;left:calc(50% - 3px);height:14px;width:6px}
 .buch h3{font-family:inherit;font-weight:800;font-size:21px}
 @media(max-width:640px){.puppe{grid-template-columns:minmax(0,1fr);grid-template-areas:"m" "helm" "schultern" "brust" "arme" "beine" "fuesse" "waffe" "amulett" "ohrring" "ring1" "ring2"}.mitte canvas{display:none}}
-@media(max-width:560px){.skillwahl,.fuenf{grid-template-columns:repeat(3,minmax(0,1fr))}.faecher{grid-template-columns:1fr;gap:4px}.faecher .wahl{margin-bottom:6px}.karte{gap:8px}.karte button{font-size:0}.karte svg{width:26px;height:26px}.karte u.o{width:8px}.karte u.s{height:8px}}
+@media(max-width:560px){.skillwahl,.fuenf{grid-template-columns:repeat(3,minmax(0,1fr))}.karte{gap:8px}.karte button{font-size:0}.karte svg{width:26px;height:26px}.karte u.o{width:8px}.karte u.s{height:8px}}
 .start>.reihe:last-child{position:sticky;bottom:-24px;border-radius:8px;background:#0c1311;margin-top:14px;padding:10px 0 24px;z-index:1}
 .einsatz{background:#14201c;color:var(--hell);border-radius:6px;padding:10px 14px;margin-bottom:14px!important;font-size:16px}
 .was{margin:16px 0 0!important;font-size:20px;font-weight:700}.was.gut{color:#14724a}.was.gut b{background:#14201c;color:var(--f);padding:0 8px;border-radius:4px}
@@ -230,3 +228,12 @@ button .g{white-space:nowrap}
 @media(max-width:720px){#paktB{top:160px}.gast{grid-template-columns:96px 1fr}.gast canvas{width:96px;height:96px}.pakte{grid-template-columns:1fr}}
 @media(orientation:landscape) and (max-height:500px){#paktB{top:148px}.stapel{grid-template-columns:1fr 1fr}.pakte{grid-template-columns:1fr 1fr}}
 .antw span{white-space:pre-wrap}
+.weg{display:grid;gap:6px;margin-bottom:14px}.weg i{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--glut) calc(var(--n)*100%),var(--stein3) 0)}.start h2+p{margin:6px 0 16px}
+.wahl.gross{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.wahl.gross button{padding:14px 12px;font-size:21px;font-weight:800}.wahl small,.liste small{display:block;font-size:15px;font-weight:500;opacity:.8}
+.start .wahl .zahl{min-width:56px;padding:8px 12px;min-height:60px;font-size:26px}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}.liste button{display:flex;align-items:center;gap:12px;text-align:left;padding:9px 14px;line-height:1.2}.liste button::before{content:"";flex:none;width:18px;height:18px;border:2px solid currentColor;border-radius:4px}.liste [aria-pressed=true]{background:var(--hell);color:var(--tinte)}.liste [aria-pressed=true]::before{background:var(--glut);box-shadow:inset 0 0 0 3px var(--hell)}
+.hilfe{list-style:none;margin:0;padding:0;display:grid;gap:12px}.hilfe li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}.hilfe svg{width:44px;height:44px}.hilfe b{display:block;font-size:19px;line-height:1.2}.hilfe span{font-size:17px;line-height:1.35}
+.zusammen{margin-top:14px;padding-top:12px;border-top:2px solid var(--stein3)}.zusammen b,.zusammen span{display:block}.zusammen span{font-size:16px;color:var(--matt)}
+@media(max-width:560px){.wahl.gross{grid-template-columns:1fr}.wahl.gross button{display:flex;justify-content:space-between;align-items:baseline;padding:16px}}
+#tafel h2+.hilfe,.start h3+.hilfe{margin-top:12px}.start[data-seite="1"]>.reihe:last-child,.start[data-seite="2"]>.reihe:last-child{background:none}
+@media(orientation:landscape) and (max-height:500px){#huelle.start{background:linear-gradient(90deg,#0c1311f5 0,#0c1311e8 66%,#0c131140 88%)}}
