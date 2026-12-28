@@ -260,6 +260,37 @@ const VORLAGEN = {
   ],
   ki:[
     [2, () => { const g = von([20,40,50,80,100,200]), p = von([60,70,75,80,85,90,95]), r = g*p/100; return Number.isInteger(r) ? zahlF(`Eine KI ordnet ${r} von ${g} Testbildern richtig zu. Wie hoch ist die Genauigkeit?`, p, '%', `${r} : ${g} = ${dz(r/g)}, also ${p} %.`) : null; }]
+  ],
+  klima10:[
+    [2, () => { const h = wz(2, 9), t = wz(12, 26), u = von([200,300,400,500]); return zahlF(`Im Tal auf ${u} m sind es ${t} °C. Je 100 m Höhe wird es 0,5 °C kälter. Wie warm ist es auf ${u+h*200} m?`, t-h, '°C', `Der Höhenunterschied ist ${h*200} m, also ${h*2} · 0,5 °C = ${h} °C weniger.`); }],
+    [2, () => { const mm = wz(3, 30), f = von([10,20,50,100,200]); return zahlF(`Es fallen ${mm} mm Regen auf ein Dach mit ${f} m² Grundfläche. Wie viele Liter sind das?`, mm*f, 'Liter', `1 mm Regen ist 1 Liter je m²: ${mm} · ${f} = ${dz(mm*f)}.`); }],
+    [2, () => { const k = wz(-9, 4), w = wz(15, 23); return zahlF(`Der kälteste Monat hat im Mittel ${vz(k)} °C, der wärmste ${w} °C. Wie groß ist die Jahresschwankung?`, w-k, '°C', `Wärmster minus kältester Monat: ${w} − ${k < 0 ? `(${vz(k)})` : k} = ${w-k}.`); }],
+    [1, () => { const [g, r, f] = von([['den Luftdruck','Barometer',['Thermometer','Hygrometer','Anemometer']],['die Temperatur','Thermometer',['Barometer','Hygrometer','Anemometer']],['die Luftfeuchtigkeit','Hygrometer',['Barometer','Thermometer','Anemometer']],['die Windgeschwindigkeit','Anemometer',['Barometer','Hygrometer','Thermometer']]]); return wahlF(`Welches Gerät misst ${g}?`, r, f, `Das ${r} misst ${g}.`); }]
+  ],
+  gestein:[
+    [1, () => { const [n, g] = von([['Granit',0],['Basalt',0],['Rhyolith',0],['Sandstein',1],['Kalkstein',1],['Kreide',1],['Gneis',2],['Marmor',2],['Glimmerschiefer',2]]), G = ['Magmatit','Sedimentgestein','Metamorphit','Das ist kein Gestein']; return wahlF(`Zu welcher Gruppe gehört ${n}?`, G[g], G.filter((_, i) => i !== g), `${n} ist ${['aus Gesteinsschmelze erstarrt','durch Ablagerung entstanden','durch Druck und Hitze umgewandelt'][g]}.`); }]
+  ],
+  boden:[
+    [2, () => { const g = von([100,150,200,250]), a = wz(3, 9)*g/10; return zahlF(`Auf eine Bodenprobe werden ${g} ml Wasser gegossen, unten kommen ${dz(a)} ml an. Wie viel Wasser hat der Boden gehalten?`, g-a, 'ml', `${g} − ${dz(a)} = ${dz(g-a)} ml.`); }],
+    [2, () => { const c = wz(5, 60), d = von([100,200]); return zahlF(`In ${d} Jahren bildet sich 1 cm Boden. Wie lange dauert es, bis ${c} cm entstanden sind?`, c*d, 'Jahre', `${c} · ${d} Jahre = ${dz(c*d)} Jahre.`); }]
+  ],
+  sachsen:[
+    [2, () => { const [m, e] = von([[25000,250],[50000,500],[100000,1000]]), c = wz(2, 12)*2; return zahlF(`Auf einer Karte 1 : ${dz(m)} sind es ${c} cm bis zum Ziel. Wie viele Kilometer sind das in Wirklichkeit?`, c*e/1000, 'km', `1 cm sind ${e} m. ${c} · ${e} m = ${dz(c*e)} m.`); }],
+    [2, () => { const [m, e] = von([[25000,.25],[50000,.5],[100000,1]]), k = wz(2, 9); return zahlF(`Eine Karte hat den Maßstab 1 : ${dz(m)}. Wie viele Zentimeter auf der Karte sind ${k} km?`, k/e, 'cm', `1 cm sind ${dz(e)} km. ${k} : ${dz(e)} = ${k/e}.`); }],
+    [1, () => { const a = wz(12, 40)*10, d = wz(5, 45)*5; return zahlF(`Eine Wanderung beginnt auf ${a} m und endet auf ${a+d} m Höhe. Wie groß ist der Höhenunterschied?`, d, 'm', `${a+d} − ${a} = ${d} m.`); }]
+  ],
+  tropen:[
+    [2, () => { const t = wz(3, 9)*10, j = wz(3, 9); return zahlF(`Auf 1 ha gerodeter Fläche gehen ${t} t Boden im Jahr verloren. Wie viel ist das nach ${j} Jahren?`, t*j, 't', `${j} · ${t} t = ${t*j} t.`); }],
+    [2, () => { const k = wz(24, 26), w = k+wz(1, 3); return zahlF(`Am Äquator hat der kühlste Monat im Mittel ${k} °C, der wärmste ${w} °C. Wie groß ist die Jahresschwankung?`, w-k, '°C', `${w} − ${k} = ${w-k}. In den Tropen ist sie sehr klein.`); }]
+  ],
+  kultur:[
+    [2, () => { const f = von([20,25,40,50,80]), d = wz(4, 40)*10; return zahlF(`Eine Gemeinde hat ${dz(f*d)} Einwohner auf ${f} km². Wie groß ist die Bevölkerungsdichte?`, d, 'Einwohner/km²', `${dz(f*d)} : ${f} = ${d}.`); }],
+    [2, () => { const a = wz(3, 20), e = a+wz(2, 25); return zahlF(`In eine Stadt pendeln täglich ${dz(e*1000)} Menschen ein und ${dz(a*1000)} aus. Wie groß ist der Überschuss?`, (e-a)*1000, 'Menschen', `${dz(e*1000)} − ${dz(a*1000)} = ${dz((e-a)*1000)}.`); }],
+    [2, () => { const g = wz(4, 15)*100, s = g+wz(1, 9)*100, z = wz(1, 9)*100+s-g; return zahlF(`Eine Stadt hat ${dz(g)} Geburten, ${dz(s)} Sterbefälle und ${dz(z)} Menschen mehr Zuzüge als Fortzüge. Um wie viele Menschen wächst sie?`, g-s+z, 'Menschen', `${dz(g)} − ${dz(s)} + ${dz(z)} = ${dz(g-s+z)}. Der Zuzug gleicht die Sterbefälle mehr als aus.`); }]
+  ],
+  global:[
+    [2, () => { const p = von([10,20,25,30,50]), q = von([1,2,3,4]); return zahlF(`Eine Hose kostet ${p} €. Davon sind ${q} % Lohn für die Näherei. Wie viele Cent sind das?`, p*q, 'Cent', `1 % von ${p} € sind ${p} Cent. ${q} · ${p} = ${p*q}.`); }],
+    [2, () => { const v = von([30,35,40]), t = wz(10, 30); return zahlF(`Ein Containerschiff fährt ${v} km/h. Wie viele Kilometer schafft es in ${t} Tagen ohne Pause?`, v*24*t, 'km', `${v} · 24 = ${v*24} km am Tag, mal ${t} sind ${dz(v*24*t)} km.`); }]
   ]
 };
 const BRUCHTEIL = { 2:'Hälfte', 3:'Drittel', 4:'Viertel', 5:'Fünftel' };
