@@ -4,6 +4,9 @@ const wz = (a, b) => a+Math.floor(Math.random()*(b-a+1));          // ganze Zufa
 const von = l => l[Math.floor(Math.random()*l.length)];
 const dz = x => String(+x.toFixed(4)).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d)(?=,|$))/g, m => x >= 10000 ? '.' : '');
 const bin = (n, l = 0) => n.toString(2).padStart(l, '0');
+const vz = x => dz(x).replace('-', '−'), pm = n => `${n < 0 ? '−' : '+'} ${dz(Math.abs(n))}`, mal = n => n === 1 ? '' : vz(n);   // Vorzeichen, Rechenzeichen, Faktor vor einer Variablen
+const eu = x => +x.toFixed(2)%1 ? x.toFixed(2).replace('.', ',') : dz(x);                       // Geldbetrag
+const hoch = n => [...String(n)].map(z => z === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[z]).join(''), tief = n => [...String(n)].map(z => '₀₁₂₃₄₅₆₇₈₉'[z]).join('');
 const zahlF = (frage, loesung, einheit, erklaerung, mehr) => ({ typ:'zahl', frage, loesung:+loesung.toFixed(6), einheit, erklaerung, ...mehr });
 const wahlF = (frage, richtig, falsch, erklaerung, mehr) => ({ typ:'auswahl', frage, antworten:[richtig, ...[...new Set(falsch)].filter(x => x !== richtig).slice(0, 3)], richtig:[0], erklaerung, ...mehr });
 const VORLAGEN = {
@@ -46,22 +49,150 @@ const VORLAGEN = {
   netz:[
     [2, () => { const k = wz(1, 9), w = von(['HUND','BURG','CODE','NETZ','MOND','ZAUN']), c = t => [...t].map(x => String.fromCharCode((x.charCodeAt(0)-65+k)%26+65)).join(''), v = (t, s) => [...t].map(x => String.fromCharCode((x.charCodeAt(0)-65+s+26)%26+65)).join(''); return wahlF(`Verschlüssele „${w}“ mit der Caesar-Verschiebung ${k}.`, c(w), [v(w, k+1), v(w, -k), v(w, k-1), v(w, k+2)], `Jeder Buchstabe rückt ${k === 1 ? 'eine Stelle' : k+' Stellen'} weiter, aus ${w[0]} wird ${c(w[0])}. Nach Z geht es bei A weiter.`); }]
   ],
+  brueche:[
+    [1, () => { const n = von([3,4,5,6,8]), z = wz(1, n-1), k = wz(2, 9); return zahlF(`Erweitere: ${z}/${n} = ?/${n*k}. Welcher Zähler fehlt?`, z*k, undefined, `Der Nenner wurde mit ${k} multipliziert, also auch der Zähler: ${z} · ${k} = ${z*k}.`); }],
+    [1, () => { const n = von([3,4,5,6,8]), z = von([1,2,3].filter(x => x < n)), g = n*wz(3, 12); return zahlF(`Wie viel sind ${z}/${n} von ${g}?`, g/n*z, undefined, `${g} : ${n} = ${g/n}${z > 1 ? `, mal ${z} ergibt ${g/n*z}` : ''}.`); }],
+    [2, () => { const [a, b] = von([[2,3],[3,4],[2,5],[3,5],[4,5],[5,6],[3,7]]); const h = a*b, s = a+b; return wahlF(`Was ergibt 1/${a} + 1/${b}?`, `${s}/${h}`, [`2/${s}`, `1/${s}`, `1/${h}`, `2/${h}`], `Hauptnenner ist ${h}: ${b}/${h} + ${a}/${h} = ${s}/${h}.`, { irrtum:{ 1:'Zähler und Nenner darfst du nicht einzeln addieren. Du brauchst erst einen gemeinsamen Nenner.' } }); }],
+    [2, () => { const a = wz(2, 9), b = wz(2, 9); return zahlF(`Berechne ${dz(a/10)} · ${dz(b/10)}.`, a*b/100, undefined, `${a} · ${b} = ${a*b}. Zusammen gibt es zwei Nachkommastellen, also ${dz(a*b/100)}.`); }],
+    [2, () => { const b = von([2,3,4,5,6,8]), q = wz(3, 15); return zahlF(`Berechne ${dz(b*q/10)} : ${dz(b/10)}.`, q, undefined, `Beide Zahlen mal 10: ${b*q} : ${b} = ${q}.`); }],
+    [3, () => { const n = von([3,4,5,6,8]), g = wz(2, 9); return zahlF(`Wie viele Becher mit je 1/${n} Liter füllst du aus ${g} Litern?`, g*n, 'Becher', `${g} : 1/${n} = ${g} · ${n} = ${g*n}.`); }]
+  ],
+  zuordnung:[
+    [1, () => { const p = wz(2, 9)*10, a = wz(2, 5), b = von([6,7,8,9,10]); return zahlF(`${a} Hefte kosten ${eu(a*p/100)} €. Was kosten ${b} Hefte?`, b*p/100, '€', `Ein Heft kostet ${eu(p/100)} €, ${b} Hefte also ${eu(b*p/100)} €.`); }],
+    [2, () => { const [a, b, t] = von([[4,6,9],[3,4,8],[6,4,6],[2,5,10],[8,6,3],[5,3,6],[6,8,12],[4,3,6]]); return zahlF(`${a} gleiche Pumpen leeren ein Becken in ${t} Stunden. Wie lange brauchen ${b} Pumpen?`, a*t/b, 'Stunden', `Das Produkt bleibt gleich: ${a} · ${t} = ${a*t}. ${a*t} : ${b} = ${dz(a*t/b)}.`); }],
+    [2, () => { const k = von([3,4,5,6]), a = wz(2, 4), b = wz(5, 9); return zahlF('Die Zuordnung ist proportional. Welche Zahl fehlt?', b*k, undefined, `Immer mal ${k}: ${b} · ${k} = ${b*k}.`, { code:`x: ${a}   ${b}\ny: ${a*k}   ?` }); }],
+    [2, () => { const p = von([12,24,36,48,60]), t = p*2, a = von([2,3,4,6].filter(x => t % x === 0)), b = von([1,8,12].filter(x => t % x === 0)); return zahlF('Die Zuordnung ist indirekt proportional. Welche Zahl fehlt?', t/b, undefined, `x · y ist immer ${t}, also ${t} : ${b} = ${t/b}.`, { code:`x: ${a}   ${b}\ny: ${t/a}   ?` }); }],
+    [2, () => { const n = von([20,25,50]), h = wz(2, n/2); return zahlF(`Bei ${n} Würfen kommt ${h}-mal Zahl. Wie groß ist die relative Häufigkeit als Dezimalzahl?`, h/n, undefined, `${h} : ${n} = ${dz(h/n)}.`); }]
+  ],
+  dreieck:[
+    [1, () => { const a = wz(4, 9)*5+wz(0, 4), b = wz(5, 17)*5; return zahlF(`Zwei Winkel eines Dreiecks sind ${a}° und ${b}° groß. Wie groß ist der dritte?`, 180-a-b, '°', `Die Winkel ergeben zusammen 180°: 180 − ${a} − ${b} = ${180-a-b}.`); }],
+    [2, () => { const s = wz(10, 40)*2; return zahlF(`Ein gleichschenkliges Dreieck hat an der Spitze ${s}°. Wie groß ist ein Basiswinkel?`, (180-s)/2, '°', `Für beide Basiswinkel bleiben ${180-s}°, für einen ${(180-s)/2}°.`); }],
+    [1, () => { const g = wz(2, 9)*2, h = wz(3, 12); return zahlF(`Ein Dreieck hat die Grundseite ${g} cm und die Höhe ${h} cm. Wie groß ist der Flächeninhalt?`, g*h/2, 'cm²', `Grundseite mal Höhe durch 2: ${g} · ${h} : 2 = ${g*h/2}.`); }],
+    [2, () => { const a = wz(5, 12), c = a-wz(1, 3), h = wz(2, 5)*2; return zahlF(`Ein Trapez hat parallele Seiten von ${a} cm und ${c} cm und die Höhe ${h} cm. Wie groß ist die Fläche?`, (a+c)*h/2, 'cm²', `(${a} + ${c}) · ${h} : 2 = ${(a+c)*h/2}.`); }],
+    [2, () => { const g = wz(4, 20), h = wz(3, 12); return zahlF(`Ein Prisma hat ${g} cm² Grundfläche und ist ${h} cm hoch. Wie groß ist das Volumen?`, g*h, 'cm³', `Grundfläche mal Höhe: ${g} · ${h} = ${g*h}.`); }],
+    [3, () => { const a = wz(2, 6), b = wz(2, 6), c = wz(3, 8); return zahlF(`Ein Quader ist ${a} cm, ${b} cm und ${c} cm lang. Wie groß ist seine Oberfläche?`, 2*(a*b+a*c+b*c), 'cm²', `2 · (${a*b} + ${a*c} + ${b*c}) = ${2*(a*b+a*c+b*c)}.`); }]
+  ],
+  rational:[
+    [1, () => { const a = -wz(2, 15), b = wz(3, 20); return zahlF(`Morgens sind es ${vz(a)} °C. Bis mittags wird es ${b} Grad wärmer. Wie warm ist es dann?`, a+b, '°C', `${vz(a)} + ${b} = ${vz(a+b)}.`); }],
+    [1, () => { const a = wz(-12, 12) || 5, b = -wz(2, 12); return zahlF(`Berechne ${vz(a)} − (${vz(b)}).`, a-b, undefined, `Minus eine negative Zahl heißt plus: ${vz(a)} + ${-b} = ${vz(a-b)}.`); }],
+    [1, () => { const a = -wz(2, 12), b = (Math.random() < .5 ? -1 : 1)*wz(2, 9); return zahlF(`Berechne (${vz(a)}) · ${b < 0 ? `(${vz(b)})` : b}.`, a*b, undefined, `${b < 0 ? 'Minus mal minus ergibt plus' : 'Minus mal plus ergibt minus'}: ${vz(a*b)}.`); }],
+    [2, () => { const a = wz(2, 9), b = wz(2, 6), c = wz(2, 9); return zahlF(`Berechne ${a} − ${b} · (−${c}).`, a+b*c, undefined, `Punkt vor Strich: ${b} · (−${c}) = −${b*c}, dann ${a} + ${b*c} = ${a+b*c}.`); }],
+    [2, () => { const a = wz(2, 9), q = Math.random() < .5; return zahlF(`Berechne ${q ? `(−${a})²` : `−${a}²`}.`, q ? a*a : -a*a, undefined, q ? `Das Minus steht in der Klammer: (−${a}) · (−${a}) = ${a*a}.` : `Nur die ${a} wird quadriert, das Minus bleibt davor: −${a*a}.`); }],
+    [3, () => { let l, m, d; do { l = [wz(-9, 9), wz(-9, 9), wz(-9, 9)]; m = wz(-4, 4); d = m*4-l[0]-l[1]-l[2]; } while(Math.abs(d) > 12); const w = [...l, d]; return zahlF('Vier Nächte wurden gemessen (in °C). Wie hoch ist der Durchschnitt?', m, '°C', `Die Summe ist ${vz(m*4)}, geteilt durch 4 ergibt ${vz(m)}.`, { code:w.map(vz).join('   ') }); }]
+  ],
+  gleichung:[
+    [1, () => { const x = wz(-9, 12) || 3, a = wz(2, 9), b = wz(2, 15); return zahlF('Löse die Gleichung. Wie groß ist x?', x, undefined, `Minus ${b}: ${a}x = ${vz(a*x)}. Geteilt durch ${a}: x = ${vz(x)}.`, { code:`${a}x + ${b} = ${vz(a*x+b)}` }); }],
+    [2, () => { let x, a, b, c; do { x = wz(-6, 9) || 4; c = wz(2, 5); a = c+wz(1, 5); b = wz(1, 12); } while((a-c)*x+b === 0); return zahlF('Löse die Gleichung. Wie groß ist x?', x, undefined, `Minus ${c}x: ${a-c === 1 ? '' : a-c}x + ${b} = ${vz((a-c)*x+b)}. Also x = ${vz(x)}.`, { code:`${a}x + ${b} = ${c}x ${pm((a-c)*x+b)}` }); }],
+    [2, () => { const x = wz(-5, 9) || 2, a = wz(2, 6), b = wz(1, 9); return zahlF('Löse die Gleichung. Wie groß ist x?', x, undefined, `Geteilt durch ${a}: x + ${b} = ${vz(x+b)}, also x = ${vz(x)}.`, { code:`${a} · (x + ${b}) = ${vz(a*(x+b))}` }); }],
+    [2, () => { const x = wz(3, 15), a = wz(2, 5), b = wz(3, 20); return zahlF(`Das ${['','','Doppelte','Dreifache','Vierfache','Fünffache'][a]} einer Zahl, vermehrt um ${b}, ergibt ${a*x+b}. Wie heißt die Zahl?`, x, undefined, `${a}x + ${b} = ${a*x+b}, also ${a}x = ${a*x} und x = ${x}.`); }],
+    [3, () => { const k = wz(6, 14), d = wz(20, 32), n = wz(2, 9), z = von([2,3]); const v = z*(k+n)-n; return v > k+15 ? zahlF(`Mia ist ${k}, ihre Mutter ${v}. In wie vielen Jahren ist die Mutter ${z === 2 ? 'doppelt' : 'dreimal'} so alt wie Mia?`, n, 'Jahre', `${v} + x = ${z} · (${k} + x). Das stimmt für x = ${n}: ${v+n} = ${z} · ${k+n}.`) : zahlF(`Ein Seil ist ${3*d} m lang. Ein Stück ist doppelt so lang wie das andere. Wie lang ist das kürzere?`, d, 'm', `x + 2x = ${3*d}, also 3x = ${3*d} und x = ${d}.`); }]
+  ],
+  koerper:[
+    [2, () => { const g = wz(3, 15)*3, h = wz(2, 12); return zahlF(`Eine Pyramide hat ${g} cm² Grundfläche und ist ${h} cm hoch. Wie groß ist das Volumen?`, g*h/3, 'cm³', `Ein Drittel von Grundfläche mal Höhe: ${g} · ${h} : 3 = ${g*h/3}.`); }],
+    [2, () => { const w = wz(12, 78); return zahlF(`AB ist Durchmesser eines Kreises, C liegt auf dem Kreis. Bei A sind es ${w}°. Wie groß ist der Winkel bei B?`, 90-w, '°', `Nach dem Satz des Thales ist bei C ein rechter Winkel. 180 − 90 − ${w} = ${90-w}.`); }],
+    [2, () => { const p = wz(20, 85), z = Math.random() < .5; return z ? zahlF(`Der Zentriwinkel über einem Bogen ist ${2*p}° groß. Wie groß ist der Peripheriewinkel über demselben Bogen?`, p, '°', `Der Peripheriewinkel ist halb so groß: ${2*p} : 2 = ${p}.`) : zahlF(`Der Peripheriewinkel über einem Bogen ist ${p}° groß. Wie groß ist der Zentriwinkel über demselben Bogen?`, 2*p, '°', `Der Zentriwinkel ist doppelt so groß: 2 · ${p} = ${2*p}.`); }],
+    [2, () => { const p = von([5,10,15,20,25,30,35,40]); return zahlF(`In einem Kreisdiagramm soll ein Anteil von ${p} % stehen. Wie groß ist der Winkel?`, p*3.6, '°', `1 % sind 3,6°, also ${p} · 3,6 = ${dz(p*3.6)}.`); }],
+    [3, () => { const a = wz(2, 9)*2, h = wz(5, 12); return zahlF(`Eine Pyramide hat ein Quadrat mit ${a} cm Seite als Grundfläche. Jedes Seitendreieck ist ${h} cm hoch. Wie groß ist die Oberfläche?`, a*a+2*a*h, 'cm²', `Quadrat ${a*a}, vier Dreiecke mit je ${a*h/2}: ${a*a} + ${2*a*h} = ${a*a+2*a*h}.`); }]
+  ],
+  terme:[
+    [1, () => { const a = wz(4, 9), b = wz(2, 6), c = wz(2, a-1); return wahlF(`Fasse zusammen: ${a}x + ${b}y − ${c}x`, `${mal(a-c)}x + ${b}y`, [`${a+b-c}xy`, `${a+c}x + ${b}y`, `${mal(a-c)}x − ${b}y`, `${a}x + ${b}y`], `Nur gleiche Variablen gehören zusammen: ${a}x − ${c}x = ${mal(a-c)}x.`, { irrtum:{ 1:'x und y sind verschiedene Variablen, die darfst du nicht zusammenziehen.' } }); }],
+    [2, () => { const a = wz(2, 9), m = Math.random() < .5 ? '+' : '−'; return wahlF(`Was ergibt (x ${m} ${a})²?`, `x² ${m} ${2*a}x + ${a*a}`, [`x² + ${a*a}`, `x² ${m} ${a}x + ${a*a}`, `x² ${m} ${2*a}x − ${a*a}`, `x² − ${a*a}`], `Binomische Formel: x² ${m} 2 · ${a} · x + ${a}².`, { irrtum:{ 1:'Das gemischte Glied fehlt. Rechne die Klammer mal sich selbst aus.' } }); }],
+    [2, () => { const a = wz(2, 7), b = wz(2, 9); return wahlF(`Multipliziere aus: ${a} · (x − ${b})`, `${a}x − ${a*b}`, [`${a}x − ${b}`, `x − ${a*b}`, `${a}x + ${a*b}`], `Die ${a} gilt für beide Teile der Klammer.`, { irrtum:{ 1:'Auch die zweite Zahl in der Klammer muss multipliziert werden.' } }); }],
+    [2, () => { const b = wz(2, 9), a = b+wz(1, 6); return wahlF(`Schreibe als Produkt: x² − ${a*a}`, `(x + ${a})(x − ${a})`, [`(x − ${a})²`, `(x + ${a})²`, `(x − ${a*a})(x + 1)`], `Dritte binomische Formel: Das gemischte Glied hebt sich auf.`, { irrtum:{ 1:`(x − ${a})² hätte noch ein Glied mit x.` } }); }],
+    [3, () => { const n = von([20,30,40,50]), d = wz(1, 3); return zahlF(`Rechne geschickt: ${n-d} · ${n+d}`, n*n-d*d, undefined, `(${n} − ${d}) · (${n} + ${d}) = ${n*n} − ${d*d} = ${n*n-d*d}.`); }],
+    [3, () => { let x, a, c, r; do { x = wz(-5, 8) || 3; a = wz(2, 5); c = wz(1, 6); r = a*(x-c); } while(r === x); return zahlF('Löse die Gleichung. Wie groß ist x?', x, undefined, `Ausmultipliziert: ${a}x − ${a*c} = x ${pm(r-x)}. Also ${a > 2 ? `${a-1}x = ${vz(r-x+a*c)} und ` : ''}x = ${vz(x)}.`, { code:`${a} · (x − ${c}) = x ${pm(r-x)}` }); }]
+  ],
+  zufall:[
+    [1, () => { const [r, b] = von([[2,3],[3,7],[4,6],[2,8],[3,5],[7,3],[6,2],[3,9],[4,16],[6,14],[3,2],[5,3]]); return zahlF(`In einer Urne liegen ${r} rote und ${b} blaue Kugeln. Wie groß ist die Wahrscheinlichkeit für Rot als Dezimalzahl?`, r/(r+b), undefined, `${r} von ${r+b} Kugeln sind rot: ${r} : ${r+b} = ${dz(r/(r+b))}.`); }],
+    [1, () => { const p = wz(2, 19)*5; return zahlF(`Die Wahrscheinlichkeit für Regen ist ${p} %. Wie groß ist sie für das Gegenereignis?`, 100-p, '%', `Beide zusammen ergeben 100 %: 100 − ${p} = ${100-p}.`); }],
+    [2, () => { const n = von([2,3,4]), f = von([['Eine Münze wird',2,'Zahl'],['Ein Würfel wird',6,'eine Sechs']]); const k = f[1]**n; return wahlF(`${f[0]} ${n}-mal geworfen. Wie wahrscheinlich ist jedes Mal ${f[2]}?`, `1/${k}`, [`1/${f[1]*n}`, `${n}/${k}`, `1/${f[1]}`, `1/${k*2}`], `Entlang des Pfades wird multipliziert: ${Array(n).fill('1/'+f[1]).join(' · ')} = 1/${k}.`); }],
+    [2, () => { const a = wz(3, 6), b = wz(2, 5), c = wz(2, 4); return zahlF(`Zur Wahl stehen ${a} Hosen, ${b} Shirts und ${c} Paar Schuhe. Wie viele Outfits sind möglich?`, a*b*c, undefined, `Produktregel: ${a} · ${b} · ${c} = ${a*b*c}.`); }],
+    [3, () => { const r = wz(2, 5), b = wz(2, 5), n = r+b; return wahlF(`${r} rote und ${b} blaue Kugeln. Du ziehst zweimal ohne Zurücklegen. Wie wahrscheinlich ist zweimal Rot?`, `${r}/${n} · ${r-1}/${n-1}`, [`${r}/${n} · ${r}/${n}`, `${r}/${n} + ${r-1}/${n-1}`, `${r}/${n} · ${r-1}/${n}`], `Beim zweiten Zug fehlt eine rote Kugel, es sind nur noch ${n-1} Kugeln da.`, { irrtum:{ 1:'So wäre es mit Zurücklegen.' } }); }]
+  ],
+  aehnlich:[
+    [1, () => { const m = von([1000,2000,5000,10000,20000,50000]), c = wz(2, 9); return zahlF(`Eine Karte hat den Maßstab 1 : ${dz(m)}. Zwei Orte liegen auf der Karte ${c} cm auseinander. Wie viele Meter sind das?`, c*m/100, 'm', `${c} · ${dz(m)} cm = ${dz(c*m)} cm = ${dz(c*m/100)} m.`); }],
+    [2, () => { const s = wz(2, 5), k = wz(3, 9); return zahlF(`Ein ${s} m hoher Pfahl wirft ${s*2} m Schatten. Ein Baum wirft gleichzeitig ${k*2} m Schatten. Wie hoch ist der Baum?`, k, 'm', `Der Schatten ist immer doppelt so lang wie der Gegenstand hoch: ${k*2} : 2 = ${k}.`); }],
+    [2, () => { const k = wz(2, 6), f = wz(2, 12); return zahlF(`Eine Figur mit ${f} cm² wird mit dem Faktor ${k} gestreckt. Wie groß ist die neue Fläche?`, f*k*k, 'cm²', `Flächen wachsen mit dem Quadrat des Faktors: ${f} · ${k*k} = ${f*k*k}.`); }],
+    [3, () => { const k = wz(2, 5), v = wz(2, 9); return zahlF(`Ein Würfelturm hat ${v} cm³ Volumen. Alle Längen werden ${k}-mal so groß. Wie groß ist das Volumen jetzt?`, v*k**3, 'cm³', `Volumen wächst mit der dritten Potenz: ${v} · ${k**3} = ${v*k**3}.`); }],
+    [2, () => { const a = wz(2, 6), b = wz(3, 8), k = von([2,3,4,1.5]); return zahlF(`Zwei Dreiecke sind ähnlich. Zur Seite ${a*2} cm gehört ${dz(a*2*k)} cm. Wie lang ist die Seite, die zu ${b*2} cm gehört?`, b*2*k, 'cm', `Der Faktor ist ${dz(a*2*k)} : ${a*2} = ${dz(k)}, also ${b*2} · ${dz(k)} = ${dz(b*2*k)}.`); }]
+  ],
+  potenz:[
+    [1, () => { const b = von([2,3,5,7,'a','x']), m = wz(3, 9), n = wz(2, 6); return zahlF(`Schreibe ${b}${hoch(m)} · ${b}${hoch(n)} als eine Potenz von ${b}. Wie heißt der Exponent?`, m+n, undefined, `Beim Multiplizieren gleicher Basen addierst du die Exponenten: ${m} + ${n} = ${m+n}.`); }],
+    [2, () => { const b = von([2,3,5,10]), m = wz(2, 5), n = wz(2, 5); return zahlF(`Schreibe (${b}${hoch(m)})${hoch(n)} als eine Potenz von ${b}. Wie heißt der Exponent?`, m*n, undefined, `Potenz einer Potenz: Exponenten multiplizieren, ${m} · ${n} = ${m*n}.`); }],
+    [2, () => { const [b, n] = von([[2,1],[2,2],[2,3],[4,1],[5,1],[5,2],[10,1],[10,2],[10,3],[4,2]]); return zahlF(`Wie groß ist ${b}${hoch(-n)} als Dezimalzahl?`, b**-n, undefined, `${b}${hoch(-n)} = 1/${b**n} = ${dz(b**-n)}.`); }],
+    [2, () => { const a = wz(2, 5), n = von([3,4].filter(x => a**x < 700)); return zahlF(`Berechne ${n === 3 ? '∛' : '∜'}${a**n}.`, a, undefined, `${a}${hoch(n)} = ${a**n}.`); }],
+    [3, () => { const w = wz(2, 9), c = wz(1, 9); return zahlF(`Löse √(x + ${c}) = ${w}. Wie groß ist x?`, w*w-c, undefined, `Quadrieren: x + ${c} = ${w*w}, also x = ${vz(w*w-c)}.`); }],
+    [2, () => { const z = wz(11, 98), n = wz(3, 6); return zahlF(`Schreibe ${dz(z/10)} · 10${hoch(n)} als gewöhnliche Zahl.`, z*10**(n-1), undefined, `Das Komma rückt ${n} Stellen nach rechts.`); }]
+  ],
+  kreis:[
+    [1, () => { const r = wz(2, 15), f = Math.random() < .5; return zahlF(`Ein Kreis hat den Radius ${r} cm. ${f ? 'Sein Flächeninhalt ist ? · π cm²' : 'Sein Umfang ist ? · π cm'}. Welche Zahl fehlt?`, f ? r*r : 2*r, undefined, f ? `Fläche = π · r², also ${r}² = ${r*r}.` : `Umfang = 2 · π · r, also 2 · ${r} = ${2*r}.`); }],
+    [2, () => { const r = wz(2, 6), h = wz(2, 12); return zahlF(`Ein Zylinder hat den Radius ${r} cm und die Höhe ${h} cm. Sein Volumen ist ? · π cm³. Welche Zahl fehlt?`, r*r*h, undefined, `Volumen = π · r² · h = π · ${r*r} · ${h}.`); }],
+    [2, () => { const w = von([30,45,60,90,120,180]), r = von([6,12]); return zahlF(`Ein Kreisausschnitt hat ${w}° und den Radius ${r} cm. Seine Fläche ist ? · π cm². Welche Zahl fehlt?`, r*r*w/360, undefined, `${w}° sind 1/${dz(360/w)} des Kreises. ${r*r} : ${dz(360/w)} = ${dz(r*r*w/360)}.`); }],
+    [3, () => { const r = wz(1, 4)*3; return zahlF(`Eine Kugel hat den Radius ${r} cm. Ihr Volumen ist ? · π cm³. Welche Zahl fehlt?`, 4/3*r**3, undefined, `Volumen = 4/3 · π · r³ = 4/3 · ${r**3} · π.`); }],
+    [2, () => { const d = von([20,30,40,50,60,70]), n = wz(2, 9)*10; return zahlF(`Ein Rad hat ${d} cm Durchmesser. Wie weit rollt es bei ${n} Umdrehungen? Rechne mit π ≈ 3.`, 3*d*n/100, 'm', `Eine Umdrehung sind 3 · ${d} = ${3*d} cm. Mal ${n} ergibt ${dz(3*d*n)} cm.`); }]
+  ],
+  daten:[
+    [1, () => { const m = wz(4, 12), l = [m-wz(1, 3), m+wz(0, 3), m-wz(0, 3), m+wz(1, 3)]; l.push(5*m-l.reduce((a, b) => a+b)); return zahlF('Wie groß ist das arithmetische Mittel?', m, undefined, `Die Summe ist ${5*m}, geteilt durch 5 ergibt ${m}.`, { code:l.join('   ') }); }],
+    [1, () => { const l = Array.from({ length:von([5,7]) }, () => wz(1, 20)), s = [...l].sort((a, b) => a-b), m = s[(s.length-1)/2]; return zahlF('Wie groß ist der Median?', m, undefined, `Geordnet: ${s.join(', ')}. In der Mitte steht ${m}.`, { code:l.join('   ') }); }],
+    [2, () => { const l = Array.from({ length:von([4,6]) }, () => wz(1, 15)), s = [...l].sort((a, b) => a-b), h = s.length/2, m = (s[h-1]+s[h])/2; return zahlF('Wie groß ist der Median?', m, undefined, `Geordnet: ${s.join(', ')}. Mitte zwischen ${s[h-1]} und ${s[h]}: ${dz(m)}.`, { code:l.join('   ') }); }],
+    [1, () => { const l = Array.from({ length:6 }, () => wz(2, 40)); const a = Math.max(...l), b = Math.min(...l); return zahlF('Wie groß ist die Spannweite?', a-b, undefined, `Größter minus kleinster Wert: ${a} − ${b} = ${a-b}.`, { code:l.join('   ') }); }],
+    [3, () => { const n = von([3,4,5]), m = wz(6, 12), z = m+wz(1, 3)*(n+1); return zahlF(`Der Durchschnitt aus ${n} Zahlen ist ${m}. Dann kommt die Zahl ${z} dazu. Wie groß ist der neue Durchschnitt?`, (n*m+z)/(n+1), undefined, `Summe vorher ${n*m}, nachher ${n*m+z}. Geteilt durch ${n+1} ergibt ${(n*m+z)/(n+1)}.`); }]
+  ],
+  wachstum:[
+    [1, () => { const p = wz(1, 18)*5, r = Math.random() < .4; return zahlF(`Ein Bestand ${r ? 'nimmt' : 'wächst'} jedes Jahr um ${p} %${r ? ' ab' : ''}. Wie groß ist der Wachstumsfaktor?`, r ? 1-p/100 : 1+p/100, undefined, `${r ? '100 % − ' : '100 % + '}${p} % = ${r ? 100-p : 100+p} %, also ${dz(r ? 1-p/100 : 1+p/100)}.`); }],
+    [2, () => { const a = wz(1, 9)*10, d = von([2,3,5]), k = wz(3, 5); return zahlF(`${a} Bakterien verdoppeln sich alle ${d} Stunden. Wie viele sind es nach ${d*k} Stunden?`, a*2**k, undefined, `Das sind ${k} Verdopplungen: ${a} · 2${hoch(k)} = ${dz(a*2**k)}.`); }],
+    [2, () => { const k = wz(2, 5), e = wz(1, 9), t = von([3,5,8,10,30]); return zahlF(`Ein Stoff hat ${t} Tage Halbwertszeit. Am Anfang sind es ${e*2**k} g. Wie viel ist nach ${t*k} Tagen übrig?`, e, 'g', `Das sind ${k} Halbwertszeiten: ${e*2**k} : ${2**k} = ${e}.`); }],
+    [2, () => { const k = wz(1, 9)*1000, p = von([5,10,20]); return zahlF(`${dz(k)} € werden 2 Jahre mit ${p} % verzinst, die Zinsen bleiben auf dem Konto. Wie viel Geld ist es dann?`, k*(1+p/100)**2, '€', `${dz(k)} · ${dz(1+p/100)}² = ${dz(k*(1+p/100)**2)}.`); }],
+    [2, () => { const a = wz(1, 5), q = von([2,3]), n = wz(3, 4); return zahlF(`Wie groß ist a${tief(n)}?`, a*q**n, undefined, `Jedes Mal mal ${q}: ${Array.from({ length:n+1 }, (_, i) => a*q**i).join(', ')}.`, { code:`a₀ = ${a}\naₙ₊₁ = ${q} · aₙ` }); }]
+  ],
+  funktion:[
+    [1, () => { const [b, n] = von([[2,3],[2,4],[2,5],[2,6],[3,2],[3,3],[3,4],[5,2],[5,3],[10,2],[10,3],[10,4],[4,2],[4,3]]); return zahlF(`Berechne log${tief(b)}(${dz(b**n)}).`, n, undefined, `${b}${hoch(n)} = ${dz(b**n)}.`); }],
+    [2, () => { const [b, n] = von([[2,1],[2,2],[2,3],[2,4],[3,1],[3,2],[5,2],[10,1],[10,3]]); return zahlF(`Berechne log${tief(b)}(1/${dz(b**n)}).`, -n, undefined, `${b}${hoch(-n)} = 1/${dz(b**n)}.`); }],
+    [2, () => { const [b, n] = von([[2,3],[2,5],[3,3],[3,2],[5,2],[10,2]]), k = wz(2, 5); return zahlF(`Löse ${k} · ${b}ˣ = ${dz(k*b**n)}. Wie groß ist x?`, n, undefined, `Geteilt durch ${k}: ${b}ˣ = ${b**n}, also x = ${n}.`); }],
+    [2, () => { const a = wz(2, 5), b = wz(1, 9), y = wz(-3, 8) || 2; return zahlF(`f(x) = ${a}x − ${b}. Für welches x ist f(x) = ${vz(a*y-b)}?`, y, undefined, `Umkehren: erst + ${b}, dann : ${a}. (${vz(a*y-b)} + ${b}) : ${a} = ${vz(y)}.`); }],
+    [2, () => { const a = wz(1, 9), d = von([2,3,4,5,-2,-3]), n = wz(6, 15); return zahlF(`Eine Folge beginnt mit a₁ = ${a}, dann kommt immer ${d < 0 ? `${-d} weg` : `${d} dazu`}. Wie groß ist a${tief(n)}?`, a+(n-1)*d, undefined, `Bis zum ${n}. Glied sind es ${n-1} Schritte: ${a} ${pm((n-1)*d)} = ${vz(a+(n-1)*d)}.`); }]
+  ],
+  erwartung:[
+    [2, () => { const [g, p] = von([[10,.2],[20,.1],[5,.4],[8,.25],[4,.5],[50,.02],[30,.1],[12,.25],[15,.2]]), e = wz(1, 4); return zahlF(`Einsatz ${e} €. Mit Wahrscheinlichkeit ${dz(p)} werden ${g} € ausgezahlt, sonst nichts. Wie viel Gewinn ist je Spiel zu erwarten?`, g*p-e, '€', `Erwartete Auszahlung: ${dz(p)} · ${g} = ${dz(g*p)}. Minus Einsatz ${e} ergibt ${vz(g*p-e)}.`); }],
+    [2, () => { const w = [0, wz(1, 4), wz(5, 10)], p = von([[.5,.3,.2],[.6,.3,.1],[.4,.4,.2],[.7,.2,.1],[.2,.5,.3]]); const e = p[1]*w[1]+p[2]*w[2]; return zahlF('Wie groß ist der Erwartungswert von X?', e, undefined, `0 + ${w[1]} · ${dz(p[1])} + ${w[2]} · ${dz(p[2])} = ${dz(e)}.`, { code:`k         ${w.map(x => String(x).padEnd(5)).join('')}\nP(X = k)  ${p.map(x => dz(x).padEnd(5)).join('')}` }); }],
+    [1, () => { const a = wz(1, 4)/10, b = wz(1, 4)/10, c = +(1-a-b).toFixed(2); return zahlF('Welche Wahrscheinlichkeit fehlt in der Verteilung (als Dezimalzahl)?', c, undefined, `Alle zusammen ergeben 1: 1 − ${dz(a)} − ${dz(b)} = ${dz(c)}.`, { code:`k         1    2    3\nP(X = k)  ${dz(a)}  ${dz(b)}  ?` }); }],
+    [2, () => { const p = von([[.1,.3,.4,.2],[.2,.4,.3,.1],[.3,.3,.3,.1],[.1,.2,.3,.4],[.4,.3,.2,.1]]), k = wz(1, 2), m = Math.random() < .5, r = p.filter((_, i) => m ? i >= k : i <= k).reduce((a, b) => a+b); return zahlF(`Wie groß ist die Wahrscheinlichkeit für ${m ? 'mindestens' : 'höchstens'} ${k} (als Dezimalzahl)?`, r, undefined, `${k} zählt mit: ${p.map((x, i) => [x, i]).filter(([, i]) => m ? i >= k : i <= k).map(x => dz(x[0])).join(' + ')} = ${dz(r)}.`, { code:`k         0    1    2    3\nP(X = k)  ${p.map(dz).join('  ')}` }); }]
+  ],
+  sinus:[
+    [1, () => { const a = wz(2, 9), c = wz(1, 9), m = Math.random() < .5; return zahlF(`Wie groß ist der ${m ? 'größte' : 'kleinste'} Funktionswert von f(x) = ${a} · sin(x) + ${c}?`, m ? a+c : c-a, undefined, `sin(x) liegt zwischen −1 und 1: ${m ? `${a} + ${c}` : `−${a} + ${c}`} = ${vz(m ? a+c : c-a)}.`); }],
+    [1, () => { const [w, b] = von([[30,'π/6'],[45,'π/4'],[60,'π/3'],[90,'π/2'],[180,'π'],[270,'3π/2'],[360,'2π'],[120,'2π/3'],[135,'3π/4']]); return zahlF(`Ein Winkel ist im Bogenmaß ${b}. Wie viel Grad sind das?`, w, '°', `π entspricht 180°, also ${b} = ${w}°.`); }],
+    [2, () => { const b = von([2,3,4,5,6,8,9,10]); return zahlF(`Wie viele Grad lang ist eine Periode von f(x) = sin(${b}x)?`, 360/b, '°', `Der Faktor ${b} staucht die Kurve: 360° : ${b} = ${360/b}°.`); }],
+    [2, () => { const a = wz(3, 12), b = wz(2, 9)*2; return zahlF(`Zwei Seiten eines Dreiecks sind ${a} cm und ${b} cm lang. Sie schließen 30° ein. Wie groß ist die Fläche? (sin 30° = 0,5)`, a*b/4, 'cm²', `1/2 · a · b · sin γ = 0,5 · ${a} · ${b} · 0,5 = ${dz(a*b/4)}.`); }],
+    [3, () => { const [a, b, c] = von([[3,8,7],[5,8,7],[7,15,13],[8,15,13],[5,21,19],[16,21,19]]); return zahlF(`Zwei Seiten sind ${a} cm und ${b} cm lang und schließen 60° ein. Wie lang ist die dritte Seite? (cos 60° = 0,5)`, c, 'cm', `Kosinussatz: ${a*a} + ${b*b} − 2 · ${a} · ${b} · 0,5 = ${c*c}, die Wurzel ist ${c}.`); }]
+  ],
   prozent:[
+    [2, () => { const g = wz(2, 12)*20, p = von([5,10,15,20,25,30]); return zahlF(`Ein Preis steigt von ${g} € auf ${eu(g*(1+p/100))} €. Um wie viel Prozent ist er gestiegen?`, p, '%', `Der Unterschied ist ${dz(g*p/100)} €. ${dz(g*p/100)} : ${g} = ${dz(p/100)}, also ${p} %.`); }],
+    [3, () => { const p = von([10,20,25,30,40,50]), g = wz(2, 15)*20, n = g*(1-p/100); return zahlF(`Nach ${p} % Rabatt kostet ein Spiel noch ${dz(n)} €. Wie viel kostete es vorher?`, g, '€', `${dz(n)} € sind ${100-p} %. Geteilt durch ${dz(1-p/100)} ergibt ${g} €.`); }],
+    [2, () => { const k = wz(2, 20)*100, p = von([1,2,3,4,5]), m = von([3,6,9]); return zahlF(`${dz(k)} € werden ${m} Monate lang zu ${p} % Jahreszinsen angelegt. Wie viel Zinsen gibt es?`, k*p/100*m/12, '€', `Im Jahr wären es ${dz(k*p/100)} €, in ${m} Monaten ${m}/12 davon.`); }],
     [1, () => { const p = von([10,20,25,50]), g = wz(2, 20)*20; return zahlF(`Wie viel sind ${p} % von ${g} €?`, p*g/100, '€', `${g} · ${p} : 100 = ${dz(p*g/100)}.`); }],
     [2, () => { const p = von([10,15,20,25,30,40]), g = wz(2, 12)*20; return zahlF(`Eine Jacke kostet ${g} €. Es gibt ${p} % Rabatt. Wie viel zahlst du?`, g*(1-p/100), '€', `Du zahlst ${100-p} % von ${g} €, das sind ${dz(g*(100-p)/100)} €.`); }],
     [2, () => { const g = von([20,25,40,50,80,200]), p = wz(1, 9)*(g === 25 ? 8 : 10), w = g*p/100; return zahlF(`${dz(w)} von ${g} Schülern kommen mit dem Rad. Wie viel Prozent sind das?`, p, '%', `${dz(w)} : ${g} = ${dz(w/g)}, also ${p} %.`); }],
     [3, () => { const p = von([10,20,25,40]), g = wz(2, 15)*20, w = g*p/100; return zahlF(`${p} % eines Betrags sind ${dz(w)} €. Wie groß ist der ganze Betrag?`, g, '€', `1 % sind ${dz(w/p)} €, 100 % also ${g} €.`); }]
   ],
   linear:[
+    [2, () => { const x = wz(1, 9), y = wz(1, 9), a = wz(2, 4); return zahlF('Löse das Gleichungssystem. Wie groß ist x?', x, undefined, `Setze y = ${x+y} − x ein: ${a}x + ${x+y} − x = ${a*x+y}, also ${mal(a-1)}x = ${(a-1)*x} und x = ${x}.`, { code:`x + y = ${x+y}\n${a}x + y = ${a*x+y}` }); }],
+    [3, () => { const e = wz(3, 12), k = wz(3, 12), p = von([3,4,5]), q = p+wz(2, 4); return zahlF(`${e+k} Leute gehen ins Kino. Kinder zahlen ${p} €, Erwachsene ${q} €. Zusammen sind es ${e*q+k*p} €. Wie viele Erwachsene sind dabei?`, e, undefined, `Alle zum Kinderpreis wären ${(e+k)*p} €. Es fehlen ${e*(q-p)} €, je Erwachsenem ${q-p} €: ${e*(q-p)} : ${q-p} = ${e}.`); }],
+    [2, () => { const g = wz(2, 9)*10, p = wz(2, 9), n = wz(3, 12); return zahlF(`Ein Ruderboot kostet ${g} € Pfand und ${p} € je Stunde. Du zahlst zuerst ${g+n*p} €. Für wie viele Stunden?`, n, 'Stunden', `${p}x + ${g} = ${g+n*p}, also ${p}x = ${n*p} und x = ${n}.`); }],
     [1, () => { const m = wz(2, 6), n = wz(-9, 9) || 4, x = wz(2, 7); return zahlF(`Berechne f(${x}) für f(x) = ${m}x ${n < 0 ? '−' : '+'} ${Math.abs(n)}.`, m*x+n, undefined, `${m} · ${x} ${n < 0 ? '−' : '+'} ${Math.abs(n)} = ${m*x+n}.`); }],
     [2, () => { const m = wz(2, 6), x = wz(2, 9); return zahlF(`Wo ist die Nullstelle von f(x) = ${m}x − ${m*x}?`, x, undefined, `${m}x = ${m*x}, also x = ${x}.`); }],
     [3, () => { const m = wz(2, 5), a = wz(0, 3), n = wz(1, 9), d = wz(2, 4); return zahlF(`Eine Gerade geht durch (${a} | ${m*a+n}) und (${a+d} | ${m*(a+d)+n}). Wie groß ist ihr Anstieg?`, m, undefined, `Unterschied der y-Werte durch Unterschied der x-Werte: ${m*d} : ${d} = ${m}.`); }]
   ],
   pythagoras:[
+    [1, () => { const [a, b, h] = von([[3,4,5],[6,8,10],[8,6,10],[4,3,5]]), f = von(['sin','cos','tan']), w = { sin:a/h, cos:b/h, tan:a/b }[f]; return f === 'tan' && a < b ? zahlF(`Rechtwinkliges Dreieck: Gegenkathete von α ${a} cm, Ankathete ${b} cm. Wie groß ist tan α?`, a/b, undefined, `Gegenkathete durch Ankathete: ${a} : ${b} = ${dz(a/b)}.`) : zahlF(`Rechtwinkliges Dreieck: Gegenkathete von α ${a} cm, Ankathete ${b} cm, Hypotenuse ${h} cm. Wie groß ist ${f === 'cos' ? 'cos' : 'sin'} α?`, f === 'cos' ? b/h : a/h, undefined, f === 'cos' ? `Ankathete durch Hypotenuse: ${b} : ${h} = ${dz(b/h)}.` : `Gegenkathete durch Hypotenuse: ${a} : ${h} = ${dz(a/h)}.`); }],
+    [2, () => { const l = wz(2, 30)*2; return zahlF(`Eine Rampe ist ${l} m lang und steigt mit 30° an. Wie hoch führt sie? (sin 30° = 0,5)`, l/2, 'm', `Höhe = Länge · sin 30° = ${l} · 0,5 = ${l/2}.`); }],
+    [3, () => { const [p, q] = von([[4,9],[2,8],[3,12],[1,9],[1,16],[4,16],[9,16],[5,20]]); return zahlF(`Die Höhe teilt die Hypotenuse in ${p} cm und ${q} cm. Wie lang ist die Höhe?`, Math.sqrt(p*q), 'cm', `Höhensatz: h² = ${p} · ${q} = ${p*q}, also h = ${Math.sqrt(p*q)}.`); }],
     [2, () => { const [a, b, h] = von([[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17],[12,16,20]]); return zahlF(`Die Katheten sind ${a} cm und ${b} cm lang. Wie lang ist die Hypotenuse?`, h, 'cm', `${a}² + ${b}² = ${a*a+b*b}, die Wurzel ist ${h}.`); }],
     [3, () => { const [a, b, h] = von([[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17]]); return zahlF(`Eine ${h} m lange Leiter steht unten ${a} m von der Wand weg. Wie hoch reicht sie?`, b, 'm', `${h}² − ${a}² = ${h*h-a*a}, die Wurzel ist ${b}.`); }]
   ],
   quadrat:[
+    [1, () => { const d = wz(-6, 6) || 2, e = wz(-9, 9) || 3, x = Math.random() < .5; return zahlF(`Der Scheitel von y = (x ${pm(-d)})² ${pm(e)} liegt bei (? | ?). Wie groß ist seine ${x ? 'x' : 'y'}-Koordinate?`, x ? d : e, undefined, `Der Scheitel ist (${vz(d)} | ${vz(e)}). In der Klammer ist das Vorzeichen umgekehrt.`); }],
+    [2, () => { const p = wz(-4, 4)*2 || 6, q = wz(-9, 9) || 5; return zahlF('Welche Zahl steht in der Lösungsformel unter der Wurzel?', p*p/4-q, undefined, `(p/2)² − q = ${p*p/4} ${pm(-q)} = ${vz(p*p/4-q)}.`, { code:`x² ${pm(p)}x ${pm(q)} = 0` }); }],
+    [3, () => { const u = wz(4, 15)*2; return zahlF(`Mit ${2*u} m Zaun soll ein Rechteck möglichst viel Fläche einschließen. Wie groß wird sie höchstens?`, u*u/4, 'm²', `Am größten ist das Quadrat mit ${u/2} m Seite: ${u/2}² = ${u*u/4}.`); }],
     [2, () => { const a = wz(1, 6), b = wz(a+1, 9); return zahlF(`Welche größere Lösung hat x² − ${a+b}x + ${a*b} = 0?`, b, undefined, `(x − ${a})(x − ${b}) = 0, also x = ${a} oder x = ${b}.`); }],
     [1, () => { const a = wz(3, 12); return zahlF(`Wie heißt die positive Lösung von x² = ${a*a}?`, a, undefined, `${a} · ${a} = ${a*a}. Auch −${a} ist eine Lösung.`); }]
   ],

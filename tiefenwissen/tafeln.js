@@ -36,9 +36,10 @@ const anzahl = ids => FRAGEN.fragen.filter(f => ids.includes(f.thema)).length;
 function themenwahl(k, ids, a){
   const t = fuerKlasse(k), alle = t.every(x => ids.includes(x.id));
   return `<h3>Klasse</h3><div class="wahl">${klassen().map(n => kn(a+'klasse', n, n, 'zahl', `aria-pressed="${n === k}" aria-label="Klasse ${n}"`)).join('')}</div>
-  <h3>Themen</h3><div class="faecher">${[...new Set(t.map(x => x.fach))].map(f => `<span>${esc(f)}</span><div class="wahl">${t.filter(x => x.fach === f).map(x => kn(a+'thema', x.id, esc(x.name), '', `title="${esc(x.lehrplan ? 'Lehrplan Gymnasium Sachsen: '+x.lehrplan : '')}" aria-pressed="${ids.includes(x.id)}"`)).join('')}</div>`).join('')}</div>
+  <h3>Themen</h3><div class="faecher">${[...new Set(t.map(x => x.fach))].map(f => `${kn(a+'fach', f, esc(f), 'schlicht fach', `title="Ganzes Fach an- oder abwählen" aria-pressed="${t.every(x => x.fach !== f || ids.includes(x.id))}"`)}<div class="wahl">${t.filter(x => x.fach === f).map(x => kn(a+'thema', x.id, esc(x.name), '', `title="${esc(x.lehrplan ? 'Lehrplan Gymnasium Sachsen: '+x.lehrplan : '')}" aria-pressed="${ids.includes(x.id)}"`)).join('')}</div>`).join('')}</div>
   <div class="reihe" style="margin-top:8px">${kn(a+'alle', '', alle ? 'Alle abwählen' : 'Alle auswählen', 'schlicht')}<span class="klein" role="status">${ids.length ? `${anzahl(ids)} Fragen, nur diese kommen im Spiel vor` : 'Wähle mindestens ein Thema'}</span></div>`;
 }
+const wechsleFach = (k, ids, f) => { const t = fuerKlasse(k).filter(x => x.fach === f).map(x => x.id), rest = ids.filter(x => !t.includes(x)); return t.every(x => ids.includes(x)) ? rest : [...rest, ...t]; };
 const wechsle = (ids, v) => ids.includes(v) ? ids.filter(x => x !== v) : [...ids, v];
 function merkeWahl(){ speicher.setz('tw-wahl', { klasse:wahl.klasse, themen:wahl.themen }); try{ history.replaceState(null, '', '#'+['klasse'+wahl.klasse, ...wahl.themen].join('-')); }catch{} zeigeStart(); }
 function zeigeStart(){
@@ -91,7 +92,7 @@ function maleFrage(){
   const f = B.f, z = B.fertig, viele = f.richtig?.length > 1; let e = '';
   if(f.typ === 'auswahl') e = `<div class="antw">${B.ord.map((o, n) => z && !f.richtig.includes(o) && !B.an.has(o) ? '' : kn('antw', o, `<b>${n+1}</b>${esc(f.antworten[o])}${z && !z.ok ? `<em>${f.richtig.includes(o) ? B.an.has(o) ? 'richtig, von dir' : 'richtig' : 'deine Antwort'}</em>` : ''}`, z ? f.richtig.includes(o) ? 'gut' : B.an.has(o) ? 'schlecht' : '' : B.weg.has(o) ? 'weg' : B.an.has(o) ? 'an' : '', z || B.weg.has(o) ? 'disabled' : `aria-pressed="${B.an.has(o)}"`)).join('')}</div>`;
   if(f.typ === 'reihenfolge') e = `${z && !z.ok ? '<p><b>So ist es richtig:</b></p>' : ''}<div class="antw">${(z ? f.teile.map((_, i) => i) : B.ord).map(o => { const p = B.folge.indexOf(o); return kn('ordne', o, `<b>${z ? o+1 : p < 0 ? '·' : p+1}</b>${esc(f.teile[o])}${z && p !== o ? `<em>bei dir auf ${p+1}</em>` : ''}`, z ? p === o ? 'gut' : '' : p < 0 ? '' : 'an', z ? 'disabled' : ''); }).join('')}</div>`;
-  if(f.typ === 'luecke' || f.typ === 'zahl') e = `<label class="klein" for="eingabe">Deine Antwort${f.einheit ? ` in ${esc(f.einheit)}` : ''}</label><br><input id="eingabe" autocomplete="off" autocapitalize="off" spellcheck="false" ${f.typ === 'zahl' ? 'inputmode="decimal"' : ''} value="${esc(B.text)}" ${z ? 'disabled' : ''}>`;
+  if(f.typ === 'luecke' || f.typ === 'zahl') e = `<label class="klein" for="eingabe">Deine Antwort${f.einheit ? ` in ${esc(f.einheit)}` : ''}</label><br><input id="eingabe" autocomplete="off" autocapitalize="off" spellcheck="false" ${f.typ === 'zahl' ? 'inputmode="decimal"' : ''} value="${esc(B.text)}" ${z ? 'disabled' : ''}>${f.typ === 'zahl' && !z && FRAGEN.themen.find(t => t.id === f.thema)?.fach === 'Mathe' ? kn('vorzeichen', '', '+/−', 'vorz', 'aria-label="Vorzeichen wechseln"') : ''}`;
   const hinweis = { auswahl:viele ? 'Mehrere Antworten sind richtig.' : '', reihenfolge:'Tippe die Teile in der richtigen Reihenfolge an.' }[f.typ] || '';
   zeige(`${z ? '' : `<p class="einsatz">${einsatz()}</p>`}<h3>${esc(tName(f.thema))}, ${STUFENNAME[f.stufe]}</h3>
   <p class="frage">${esc(f.frage)}</p>${f.code ? `<pre>${esc(f.code)}</pre>` : ''}${hinweis && !z ? `<p class="wie">${hinweis}</p>` : ''}${e}
@@ -106,7 +107,7 @@ function pruefe(){
   if(f.typ === 'auswahl'){ if(!B.an.size) return; ok = B.an.size === f.richtig.length && f.richtig.every(r => B.an.has(r)); }
   if(f.typ === 'reihenfolge'){ if(B.folge.length < f.teile.length) return; ok = B.folge.every((o, i) => o === i); }
   if(f.typ === 'luecke'){ if(!B.text.trim()) return; ok = f.loesungen.some(l => glatt(l) === glatt(B.text)); lsg = f.loesungen[0]; }
-  if(f.typ === 'zahl'){ let e = B.text.replace(/[^\d.,−-]/g, '').replace('−', '-'); if(/^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(e)) e = e.replace(/\./g, ''); const n = parseFloat(e.replace(',', '.')); if(isNaN(n)) return; ok = Math.abs(n-f.loesung) <= (f.toleranz || 1e-9); lsg = `${String(f.loesung).replace('.', ',')} ${f.einheit || ''}`.trim(); }
+  if(f.typ === 'zahl'){ let e = B.text.replace(/[^\d.,\/−-]/g, '').replace(/−/g, '-'); if(/^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(e)) e = e.replace(/\./g, ''); const [z, nenner = '1'] = e.replace(/,/g, '.').split('/'), n = parseFloat(z)/parseFloat(nenner); if(!isFinite(n)) return; ok = Math.abs(n-f.loesung) <= (f.toleranz || 1e-9); lsg = `${vz(f.loesung)} ${f.einheit || ''}`.trim(); }
   const viele = B.zweck === 'stapel' ? B.liste : null, fund = B.zweck === 'fund' || viele;
   if(!ok && fund && tal('meister') && !(viele || [i]).some(x => x.zweit)){ for(const x of viele || [i]) x.zweit = true; B.tipp = 'Das stimmt noch nicht. Als Meisterschüler hast du einen zweiten Versuch.'; if(f.typ === 'auswahl') for(const o of B.an) if(!f.richtig.includes(o)) B.weg.add(o); B.an.clear(); B.folge = []; klang.falsch(); return maleFrage(); }
   const l = lern[f.id] ||= { r:0, f:0, z:0 }, wieder = l.offen; ok ? l.r++ : l.f++; l.offen = !ok; l.z = Date.now(); speicher.setz('tw-lern', lern);
@@ -314,16 +315,19 @@ function zeigeSieg(){ zeige(`<h1>Bezwungen!</h1><p>Der Aschefürst ist gefallen.
 function legeAn(i, p){ const alt = L.items[p], g = alt ? preisItem(alt) : 0; L.funde = L.funde.filter(x => x !== i); for(const k of ['wurf','ab','mal','aus','zweit','guete','kennt']) delete i[k]; L.items[p] = i; L.gold += g; return g; }
 const tu = {
   klasse(v){ wahl.klasse = +v; wahl.themen = vorwahl(+v); merkeWahl(); },
+  fach(v){ wahl.themen = wechsleFach(wahl.klasse, wahl.themen, v); merkeWahl(); },
   thema(v){ wahl.themen = wechsle(wahl.themen, v); merkeWahl(); },
   alle(){ const t = fuerKlasse(wahl.klasse).map(t => t.id); wahl.themen = wahl.themen.length === t.length ? [] : t; merkeWahl(); },
   // dieselbe Auswahl im laufenden Spiel; ganz leer darf sie dort nicht werden
   lklasse(v){ L.klasse = +v; L.themen = vorwahl(+v); zeigeHeld('fragen'); },
+  lfach(v){ const t = wechsleFach(L.klasse, L.themen, v); if(t.length) L.themen = t; zeigeHeld('fragen'); },
   lthema(v){ const t = wechsle(L.themen, v); if(t.length) L.themen = t; zeigeHeld('fragen'); },
   lalle(){ const t = fuerKlasse(L.klasse).map(t => t.id); L.themen = L.themen.length === t.length ? t.slice(0, 1) : t; zeigeHeld('fragen'); },
   skill(v){ wahl.skill = v; zeigeStart(); },
   neu(){ tonAn(); neuerLauf([...wahl.themen], wahl.skill); L.klasse = wahl.klasse;  zu(); sag('Lauf zum Buch und untersuche deinen ersten Fund', 5); },
   weiter(){ tonAn(); setzeFort(speicher.hol('tw-lauf', null)); },
   pruefe, joker, zu,
+  vorzeichen(){ const i = $('eingabe'), t = i.value.trim(); i.value = /^[−-]/.test(t) ? t.slice(1) : '−'+t; i.focus(); i.setSelectionRange(i.value.length, i.value.length); },
   untersuche(n){ const i = L.funde[+n]; if(!i || !ruhig() || i.kennt && !kannAufwerten(i)) return; frage('fund', i, FRAGE_FUER[i.kennt ? i.rang+1 : i.ab > 1 ? 2 : 1]); },
   zeigeFund(n){ const i = L.funde[+n]; if(i) zeige(`<h2>${esc(i.name)}</h2>${fundTafel(i)}`, 'held'); },
   stapelWahl(n){ const i = L.funde[+n]; nichtMit.has(i) ? nichtMit.delete(i) : nichtMit.add(i); const y = huelle.scrollTop; zeigeHeld('funde'); huelle.scrollTop = y; },
