@@ -425,7 +425,7 @@ print(zahlen)   # [1, 2, 4, 5, 6, 7]</code></pre>
 
 <div class="sortierlabor" data-verfahren="quick" data-liste="1, 2, 3, 4, 5, 6, 7, 8" data-code="nein"></div>
 
-<p>Bei der sortierten Liste ist das letzte Element immer das größte. Dann ist <code>groesser</code> immer leer, und <code>kleiner</code> enthält alle übrigen Zahlen: Jeder Aufruf wird nur um <em>eine</em> Zahl kleiner. Statt log<sub>2</sub> n Ebenen gibt es n Ebenen, und die Vergleiche summieren sich zu n + (n − 1) + … + 2 ≈ n² / 2 – so schlecht wie Bubblesort.</p>
+<p>Bei der sortierten Liste ist das letzte Element immer das größte. Dann ist <code>groesser</code> immer leer, und <code>kleiner</code> enthält alle übrigen Zahlen: Jeder Aufruf wird nur um <em>eine</em> Zahl kleiner. Statt log<sub>2</sub> n Ebenen gibt es n Ebenen, und die Vergleiche summieren sich zu n + (n − 1) + … + 2 ≈ n² / 2 – so schlecht wie Bubblesort. Gezählt wird hier jeder Vergleich in Zeile 9, auch der des Pivots mit sich selbst.</p>
 
 <table>
             <thead><tr><th>Liste mit 8 Zahlen</th><th>Pivot</th><th>Ebenen im Baum</th><th>Vergleiche mit dem Pivot</th></tr></thead>
@@ -529,7 +529,7 @@ print(zahlen)   # [1, 2, 3, 5, 6, 7, 8, 9]</code></pre>
                 <summary>Kurz geprüft 5: Wer gewinnt wann? <span class="niveau">AFB II</span></summary>
                 <p>Lass das Wettrennen mit n = 40 einmal „zufällig“ und einmal „schon sortiert“ laufen. Welches Verfahren gewinnt jeweils, und welches fällt bei „schon sortiert“ zurück? Erkläre beides.</p>
                 <details class="loesung-details"><summary>Lösung zeigen</summary>
-                <p>Zufällig: Mergesort und Quicksort liegen weit vorn, die drei einfachen Verfahren brauchen ein Vielfaches an Vergleichen. Schon sortiert: Bubblesort und Insertionsort gewinnen mit n − 1 = 39 Vergleichen (ein Durchlauf, nie getauscht), Mergesort bleibt gut, Quicksort mit der letzten Zahl als Pivot fällt mit 40 · 39 / 2 = 780 Vergleichen auf das Niveau von Selectionsort zurück – das Pivot ist immer das größte Element.</p>
+                <p>Zufällig: Mergesort und Quicksort liegen weit vorn, die drei einfachen Verfahren brauchen ein Vielfaches an Vergleichen. Schon sortiert: Bubblesort und Insertionsort gewinnen mit n − 1 = 39 Vergleichen (ein Durchlauf, nie getauscht), Mergesort bleibt gut, Quicksort mit der letzten Zahl als Pivot fällt mit 40 · 39 / 2 = 780 Vergleichen auf das Niveau von Selectionsort zurück – das Pivot ist immer das größte Element. (Das Wettrennen zählt die In-place-Fassung aus Schritt 4. Dort wird das Pivot nicht mit sich selbst verglichen, deshalb 39 + 38 + … + 1. Die Fassung mit Listen aus Schritt 3 bräuchte 40 + 39 + … + 2 = 819.)</p>
                 </details>
             </details>
         </div>
