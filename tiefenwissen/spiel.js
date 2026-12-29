@@ -212,7 +212,7 @@ function betrete(id, her){
   if(MASSE[d.typ]) for(const [x, y] of [[[.25,.3],[.75,.3],[.25,.7],[.75,.7]],[[.3,.5],[.7,.5]],[[.2,.25],[.5,.32],[.8,.25],[.35,.72],[.65,.72]],[[.5,.25],[.5,.75],[.22,.5],[.78,.5]]][id%4]) R.pfeiler.push({ x:x*w, y:y*h, r:38 });
   const start = { n:[w/2,64], s:[w/2,h-64], w:[64,h/2], o:[w-64,h/2] }[her] || [w/2, h*.62]; [P.x, P.y] = start;
   P.laufzeit = 0; P.unverwundbar = Math.max(P.unverwundbar, .6);
-  if(d.typ === 'lager'){ R.dinge.push({ art:'pult', x:w/2, y:h*.42, r:40, nah:false }); if(modus === 'spiel') for(const id in LEUTE) if(istDa(id)) R.dinge.push({ art:'mensch', id, x:w*(.5+(LEUTE[id].wo[0]-.5)*(w < 700 ? .86 : 1)), y:h*LEUTE[id].wo[1], r:24, nah:true }); P.hp = S.leben; }
+  if(d.typ === 'lager'){ R.dinge.push({ art:'pult', x:w/2, y:h*.42, r:40, nah:false }, { art:'truhe', x:w*.32, y:h*.66, r:30, nah:true }); if(modus === 'spiel') for(const id in LEUTE) if(istDa(id)) R.dinge.push({ art:'mensch', id, x:w*(.5+(LEUTE[id].wo[0]-.5)*(w < 700 ? .86 : 1)), y:h*LEUTE[id].wo[1], r:24, nah:true }); P.hp = S.leben; }
   else if(!d.frei){ if(modus === 'spiel' && fluchDa(d)){ R.wartet = true; zeigeFluch(); } else starteRaum(); }
   else raumRuhig();
   if(d.typ === 'lager' && modus === 'spiel') sag(neueLeute().length ? neueLeute().length > 1 ? 'Neue Leute im Lager! Sprich alle an, die ein Ausrufezeichen haben.' : `${LEUTE[neueLeute()[0]].name} ist neu im Lager. Geh hin und sprich mit ${['kaja','frieda','rosa','morla'].includes(neueLeute()[0]) ? 'ihr' : 'ihm'}.` : L.funde.length ? 'Lauf zum Buch und untersuche deine Funde' : 'Im Lager bist du sicher. Such dir eine Tür aus.', 4);
@@ -283,7 +283,7 @@ function raumFrei(){
   if(R.segen){ R.segen = null; berechne(); } R.dinge = R.dinge.filter(d => d.art !== 'schrein');
   richteEin(d, true); raumRuhig(); sag(neueLeute().length ? `Geschafft! Im Lager wartet ${neueLeute().map(k => LEUTE[k].name).join(', ').replace(/, ([^,]*)$/, ' und $1')} auf dich.` : d.typ === 'boss' ? 'Geschafft! Die Treppe ist frei.' : 'Geschafft! Die Türen sind offen.', 4); klang.stufe(); hud(true); sichere();
 }
-const TODTIPP = ['Tipp: Über die Karte springst du sofort in jeden Raum, in dem du schon warst.', 'Tipp: Lauf im Kreis um die Monster, statt stehen zu bleiben.', 'Tipp: Beim Dash trifft dich nichts. Nutz ihn, wenn du umzingelt bist.', 'Tipp: Mit Gold steigerst du deinen Skill. Das hilft am schnellsten.', 'Tipp: Werte deine Funde mit Fragen auf.', 'Tipp: Schreine im Raum geben dir kurz einen starken Bonus.'];
+const TODTIPP = ['Tipp: Über die Karte springst du sofort in jeden Raum, in dem du schon warst.', 'Tipp: Lauf im Kreis um die Monster, statt stehen zu bleiben.', 'Tipp: Beim Dash trifft dich nichts. Nutz ihn, wenn du umzingelt bist.', 'Tipp: Mit Gold steigerst du deinen Skill. Das hilft am schnellsten.', 'Tipp: Werte deine Funde mit Fragen auf.', 'Tipp: Ausrüstung, die du behalten willst, legst du in die Truhe im Lager.', 'Tipp: Schreine im Raum geben dir kurz einen starken Bonus.'];
 function tod(){
   if(modus === 'start'){ P.hp = S.leben; return; }
   const leer = !L.funde.length; if(leer) L.funde.push(neuerFund(zufallsArt(), 0, 3));
@@ -689,6 +689,7 @@ function kleinkram(dt){
     if(d.art === 'gong'){ klang.schlag(); zeigeGong(); }
     if(d.art === 'mensch') sprich(d.id);
     if(d.art === 'pult'){ L.funde.length ? zeigeHeld('funde') : sag('Keine Funde da. Besiegte Räume bringen neue.', 3); }
+    if(d.art === 'truhe') zeigeHeld('truhe');
     if(d.art === 'treppe'){ if(L.ebene === 3 && !L.gewonnen){ L.gewonnen = true; zeigeSieg(); } else naechsteEbene(); return; }
   }
   R.dinge = R.dinge.filter(d => !d.weg);

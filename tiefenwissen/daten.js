@@ -315,6 +315,8 @@ const LOHN = {
   gold:n => `${paktProzent('gold', n)} mehr Gold`, xp:n => `${paktProzent('xp', n)} mehr XP`, farbe:n => n > 1 ? `Funde starten ${n} Farben höher` : 'Funde starten eine Farbe höher',
   fund:n => n > 1 ? `${n} weitere Funde je Raum` : 'Ein weiterer Fund je Raum', mal:n => n > 1 ? `Funde haben ${n} Aufwertungen mehr` : 'Funde haben eine Aufwertung mehr'
 };
+// Truhe im Lager: Plätze zu Beginn, Plätze je Ausbau und was die Ausbauten kosten
+const TRUHE = { platz:12, mehr:6, preis:[150, 350, 700, 1200] };
 // Leute, die nach und nach ins Lager kommen. ab: wann, seite: was man bei ihnen macht, wo: Platz im Lager
 // Freigeräumte Räume auf einer Ebene: danach richtet sich, wann Schmied und Wirtin kommen
 const weitGenug = (l, ebene, n) => l.ebene > ebene || l.ebene === ebene && l.karte.filter(r => r.frei && r.typ !== 'lager').length >= n;
