@@ -14,13 +14,13 @@ const preisWechsel = reihe => Math.round((reihe+1)*(25+12*L.level)/5)*5;
 const SKILLS = {
   wirbel:{ reihe:0, name:'Wirbelsturm', text:'Klingen kreisen dicht um dich und treffen alles in deiner Nähe.', schaden:46, radius:108,
     spezial:[['Blutdurst',{d:.15, heil:1}],['Lange Klingen',{f:.3}],['Sog der Klingen',{schock:1, d:.15}],
-      ['Klingenwurf',{wurf:6}, 'Alle 2 Sekunden fliegen sechs Klingen nach außen'],['Zweiter Ring',{aussen:1}, 'Weiter außen dreht sich ein zweiter Klingenring mit'],['Rückenwind',{wind:.45}, 'Beim Laufen wächst der Wirbel um bis zu 45 %'],['Strudel',{zug:1}, 'Zieht Gegner in die Klingen hinein'],['Enthauptung',{henk:.25}, 'Gegner unter 25 % Leben sterben sofort'],['Klingenrausch',{rausch:.02}, 'Jeder Besiegte beschleunigt die Klingen kurz, bis zu +60 %']] },
+      ['Klingenwurf',{wurf:6}, 'Alle 2 Sekunden fliegen sechs Klingen nach außen'],['Zweiter Ring',{aussen:1}, 'Weiter außen dreht sich ein zweiter Klingenring mit'],['Rückenwind',{wind:.45}, 'Beim Laufen bekommt der Wirbel bis zu +45 % Reichweite'],['Strudel',{zug:1}, 'Zieht Gegner in die Klingen hinein'],['Enthauptung',{henk:.25}, 'Gegner unter 25 % Leben sterben sofort'],['Klingenrausch',{rausch:.02}, 'Jeder Besiegte beschleunigt die Klingen kurz, bis zu +60 %']] },
   feuer:{ reihe:0, name:'Heiliges Feuer', text:'Eine Feueraura verbrennt alles ringsum und langsam auch dich.', schaden:27, radius:145,
     spezial:[['Innere Glut',{innen:1, d:.15}],['Nachbrennen',{d:.15, brenn:1}],['Scheiterhaufen',{d:.15, knall:1}],
       ['Brennende Sohlen',{spur:1}, 'Beim Laufen hinterlässt du eine Feuerspur'],['Feuerbälle',{baelle:2}, 'Jede Sekunde schießen zwei Feuerbälle aus der Aura'],['Feuerring',{puls:1}, 'Alle 3 Sekunden rollt ein Feuerring nach außen'],['Stichflamme',{dash:1}, 'Dein Dash löst eine Explosion aus'],['Hitzestau',{stapel:.2}, 'Je länger ein Gegner im Feuer steht, desto mehr Schaden, bis zu +100 %'],['Warme Asche',{orb:.05}, 'Manche Besiegte lassen Leben fallen']] },
   frost:{ reihe:0, name:'Frostwirbel', text:'Unter dir entstehen Eiswirbel, die schaden und bremsen.', schaden:38, radius:120, takt:2.4, dauer:3, n:1, was:'Wirbel',
     spezial:[['Doppelwirbel',{n:1}],['Splittereis',{d:.15, knall:1}],['Ewiges Eis',{l:.7, f:.1}],
-      ['Wandernde Wirbel',{folgt:1}, 'Die Wirbel wandern den Gegnern hinterher'],['Berstendes Eis',{bersten:1}, 'Jeder Wirbel explodiert am Ende'],['Lawine',{wachs:.7}, 'Wirbel wachsen, bis sie 70 % größer sind'],['Eissplitter',{split:2}, 'Aus Besiegten schießen zwei Eissplitter'],['Kältetod',{henk:.28}, 'Gegner unter 28 % Leben erfrieren sofort'],['Eisige Flucht',{dash:1}, 'Dein Dash setzt sofort neue Wirbel']] },
+      ['Wandernde Wirbel',{folgt:1}, 'Die Wirbel wandern den Gegnern hinterher'],['Berstendes Eis',{bersten:1}, 'Jeder Wirbel explodiert am Ende'],['Lawine',{wachs:.7}, 'Wirbel wachsen und bekommen dabei bis zu +70 % Reichweite'],['Eissplitter',{split:2}, 'Aus Besiegten schießen zwei Eissplitter'],['Kältetod',{henk:.28}, 'Gegner unter 28 % Leben erfrieren sofort'],['Eisige Flucht',{dash:1}, 'Dein Dash setzt sofort neue Wirbel']] },
   blitz:{ reihe:0, name:'Kettenblitz', text:'Ein Blitz springt von Gegner zu Gegner.', schaden:36, radius:310, takt:1.1, n:5, was:'Sprünge',
     spezial:[['Lange Kette',{n:4}],['Schock',{d:.15, schock:1}],['Überladung',{t:.4}],
       ['Gabelblitz',{gabel:1}, 'Ein zweiter, halb so langer Blitz schlägt gleichzeitig ein'],['Entladung',{ende:1}, 'Der letzte Sprung endet in einer Explosion'],['Rückschlag',{rueck:1}, 'Die Kette läuft noch einmal zurück und trifft alle erneut'],['Lawine aus Licht',{anstieg:.09}, 'Jeder Sprung trifft härter als der davor'],['Blitzstart',{dash:1}, 'Dein Dash löst sofort einen Kettenblitz aus'],['Donnerkeil',{jede:4}, 'Jeder vierte Blitz ist ein riesiger mit mehr als doppeltem Schaden']] },
@@ -49,7 +49,7 @@ const SKILLS = {
       ['Krater',{glut:1}, 'Jeder Einschlag lässt Lava zurück'],['Trümmerregen',{truemmer:4}, 'Der Meteor zerbricht in vier kleine Brocken'],['Einschlagswelle',{welle:1}, 'Auf den Einschlag folgt eine große Druckwelle'],['Schwerkraft',{zieh:1}, 'Der fallende Meteor zieht Gegner an'],['Weltuntergang',{jede:3}, 'Jeder dritte Meteor ist riesig und trifft mehr als doppelt so hart'],['Wunschstern',{seelen:20}, 'Je 20 Besiegte fällt sofort ein weiterer Meteor']] },
   loch:{ reihe:2, name:'Schwarzes Loch', text:'Saugt Gegner zusammen und zermalmt sie.', schaden:86, radius:180, takt:6, dauer:3, n:1, was:'Loch',
     spezial:[['Ereignishorizont',{f:.26}],['Zweites Loch',{n:1}],['Kollaps',{d:.15, knall:1, schock:1}],
-      ['Hungriges Loch',{folgt:1}, 'Das Loch wandert zu den Gegnern'],['Ausbruch',{bersten:1}, 'Am Ende explodiert es'],['Es wächst',{wachs:.7}, 'Das Loch wächst, bis es 70 % größer ist'],['Zerreißen',{stapel:.2}, 'Je länger ein Gegner darin steckt, desto mehr Schaden, bis zu +100 %'],['Verschlingen',{henk:.3}, 'Gegner unter 30 % Leben verschwinden sofort'],['Seelenhunger',{seelen:25}, 'Je 25 Besiegte öffnet sich sofort ein weiteres Loch']] },
+      ['Hungriges Loch',{folgt:1}, 'Das Loch wandert zu den Gegnern'],['Ausbruch',{bersten:1}, 'Am Ende explodiert es'],['Es wächst',{wachs:.7}, 'Das Loch wächst und bekommt dabei bis zu +70 % Reichweite'],['Zerreißen',{stapel:.2}, 'Je länger ein Gegner darin steckt, desto mehr Schaden, bis zu +100 %'],['Verschlingen',{henk:.3}, 'Gegner unter 30 % Leben verschwinden sofort'],['Seelenhunger',{seelen:25}, 'Je 25 Besiegte öffnet sich sofort ein weiteres Loch']] },
   strahl:{ reihe:2, name:'Lichtstrahl', text:'Ein Strahl dreht sich um dich und schneidet durch alles hindurch.', schaden:60, radius:340, n:1, was:'Strahl',
     spezial:[['Gegenstrahl',{n:1}],['Sengendes Licht',{d:.15, brenn:1}],['Heilendes Licht',{heil:1, d:.15}],
       ['Glühender Boden',{glutspur:1}, 'Wo der Strahl endet, brennt der Boden'],['Im Brennpunkt',{stapel:.2}, 'Jeder Treffer am selben Gegner wird stärker, bis zu +100 %'],['Lichtblitz',{puls:1}, 'Alle 3 Sekunden trifft ein Lichtblitz alles um dich'],['Wirbelndes Licht',{dreh:.45}, 'Der Strahl dreht sich viel schneller und trifft öfter'],['Lichtscherben',{split:2}, 'Aus Besiegten schießen zwei Lichtscherben'],['Leuchtfeuer',{baelle:2}, 'Jede Sekunde springen zwei Feuerbälle auf Gegner']] },
@@ -143,9 +143,13 @@ function berechneSkills(){
     for(const k of KOMBI) if(k.m?.[p.skill] && KN.has(k.name)) dazu(k.m[p.skill]);
   }
 }
+// Reichweite flacht ab: Die ersten Punkte zählen fast voll, danach bringt jeder weitere weniger. Eine Obergrenze gibt es nicht.
+// Aus +30 % werden +25 %, aus +100 % werden +62 %, aus +300 % werden +117 %.
+const WEIT_K = .7, weitung = b => b > 0 ? WEIT_K*Math.log(1+b/WEIT_K) : Math.max(-.6, b);
+const aussenRing = w => w.r+65;                   // zweiter Klingenring: fester Abstand, damit er nicht noch einmal mitwächst
 function wert(id){
-  const k = SKILLS[id], m = SM[id], st = platzVon(id).stufe, rausch = m.rausch && R.rausch?.[id]?.bis > zeit ? m.rausch*R.rausch[id].n : 0, rate = S.takt+m.t+rausch;
-  return { m, d:k.schaden*Math.pow(JE_STUFE, Math.min(st, 10)-1)*Math.pow(JE_SPAET, Math.max(0, st-10))*(1+m.d)*(tal('einzel') ? 1+.9*(L.plaetze.filter(p => p?.an).length-1) : 1)*kraft()*(k.takt ? 1 : 1+rate*.8), r:k.radius*(1+S.flaeche+m.f)*(1+(m.wind || 0)*(R.wind || 0)), takt:(k.takt || 0)/(1+rate), n:((k.n || 0)+m.n)*m.nx, dauer:(k.dauer || 0)*(1+m.l+.15*tal('ausdauer')+.6*tal('felder')) };
+  const k = SKILLS[id], m = SM[id], st = platzVon(id).stufe, rausch = m.rausch && R.rausch?.[id]?.bis > zeit ? m.rausch*R.rausch[id].n : 0, rate = S.takt+m.t+rausch, roh = S.flaeche+m.f+(m.wind || 0)*(R.wind || 0);
+  return { m, d:k.schaden*Math.pow(JE_STUFE, Math.min(st, 10)-1)*Math.pow(JE_SPAET, Math.max(0, st-10))*(1+m.d)*(tal('einzel') ? 1+.9*(L.plaetze.filter(p => p?.an).length-1) : 1)*kraft()*(k.takt ? 1 : 1+rate*.8), roh, r:k.radius*(1+weitung(roh)), takt:(k.takt || 0)/(1+rate), n:((k.n || 0)+m.n)*m.nx, dauer:(k.dauer || 0)*(1+m.l+.15*tal('ausdauer')+.6*tal('felder')) };
 }
 
 /* ---------- Treffer mit den Eigenschaften des Skills ---------- */
@@ -240,7 +244,7 @@ const LOS = {
   zeit(w){ schlag(P.x, P.y, w.r, w.d, 'zeit'); ring(P.x, P.y, w.r, '#e6c8ff', .5); R.riss = .5; ton(900,.5,'sine',.06,90); },
   flut(w){ for(let i=0;i<w.n;i++) R.geschosse.push({ art:'welle', id:'flut', x:P.x, y:P.y, a:blick()+i*6.283/w.n, v:430, r:w.r, d:w.d, t:1.5, eis:w.m.eisfeld, hat:new Set() }); if(w.m.seiten) for(const s of [-1, 1]) R.geschosse.push({ art:'welle', id:'flut', x:P.x, y:P.y, a:blick()+s*1.571, v:430, r:w.r*.6, d:w.d*.35, t:1, hat:new Set() }); ton(140,.4,'sawtooth',.03,60); }
 };
-const feldNeu = (id, x, y, w, gen=0) => { if(R.felder.length < 190) R.felder.push({ id, x, y, r:w.r, r0:w.r, t:w.dauer, t0:w.dauer, gen, d:w.d, m:w.m || {}, s:zf(6) }); };
+const feldNeu = (id, x, y, w, gen=0) => { if(R.felder.length < 190) R.felder.push({ id, x, y, r:w.r, r0:w.r, roh:w.roh, t:w.dauer, t0:w.dauer, gen, d:w.d, m:w.m || {}, s:zf(6) }); };
 function blitzschlag(w){ const weg = new Set(); blitzKette(w, w.n, weg); if(w.m.gabel) blitzKette(w, Math.ceil(w.n/2), weg); }
 function blitzKette(w, n, weg){
   const m = w.m, zuletzt = []; let x = P.x, y = P.y-24, r = w.r; const pf = [[x, y]];
@@ -284,7 +288,7 @@ function skillSchritt(dt){
   R.geschosse = R.geschosse.filter(g => g.t > 0);
   const brocken = []; for(const f of R.fallend){ f.t -= dt; if(f.m?.zieh) zieheZu(f.x, f.y, f.r*2.2, 190, dt); if(f.t <= 0){ schlag(f.x, f.y, f.r, f.d, f.id); folgeWelle(f.x, f.y, f, f.id, .4); if(f.m?.glut) glut(f.x, f.y, f.r*.9, 2.4, f.d*.2); for(let i=0;i<(f.m?.truemmer || 0);i++){ const a = i*1.571+zf(.8), t = .3+i*.07; brocken.push({ x:f.x+Math.cos(a)*f.r*1.1, y:f.y+Math.sin(a)*f.r*1.1, t, t0:t, r:f.r*.55, d:f.d*.32, id:f.id }); } ring(f.x, f.y, f.r, '#ff8a4a', .35); flecken(f.x, f.y, f.r*.9, '', true); funken(f.x, f.y, '#ffb640', 14); schuettel = Math.max(schuettel, 3); ton(70,.25,'sawtooth',.05,30); } } R.fallend = R.fallend.filter(f => f.t > 0).concat(brocken);
   const streu = []; for(const m of R.minen){ m.t -= dt; m.scharf -= dt; if(m.m?.zieh) zieheZu(m.x, m.y, 170, 75, dt); if(m.zuend || m.scharf <= 0 && naechster(m.x, m.y, 20)){ if(KN.has('Seuchenbomben')) feldNeu('gift', m.x, m.y, { r:95, dauer:3, d:W.gift.d }); m.t = 0; if(m.m?.glut) glut(m.x, m.y, m.r*.75, 2.2, m.d*.22); if(m.m?.zuender) for(const o of R.minen) if(o.t > 0 && !o.zuend && Math.hypot(o.x-m.x, o.y-m.y) < 185){ o.zuend = true; o.d *= 2; } for(let i=0;i<(m.m?.truemmer || 0);i++){ const a = i*2.094+zf(1); streu.push({ x:m.x+Math.cos(a)*m.r*.9, y:m.y+Math.sin(a)*m.r*.9, r:m.r*.65, d:m.d*.3, t:4, scharf:.25 }); } schlag(m.x, m.y, m.r, m.d, 'minen'); ring(m.x, m.y, m.r, '#ffb640', .28); flecken(m.x, m.y, m.r*.6, '', true); funken(m.x, m.y, '#ff6a3d', 8); ton(110,.14,'sawtooth',.035,45); } } R.minen = R.minen.filter(m => m.t > 0).concat(streu).slice(-46);
-  for(const f of R.felder){ f.t -= dt; if(f.m.wachs) f.r = f.r0*(1+f.m.wachs*Math.min(1, 1.4*(1-f.t/f.t0))); if(f.m.folgt){ const e = naechster(f.x, f.y, 520); if(e){ const d = Math.hypot(e.x-f.x, e.y-f.y) || 1, v = Math.min(d, 95*dt)/d; f.x += (e.x-f.x)*v; f.y += (e.y-f.y)*v; } } if(f.t <= 0 && f.m.bersten) knallen(f.x, f.y, f.r*1.25, f.d*1.1, f.id, .4); if(f.t <= 0 && f.id === 'frost' && f.gen < 2 && hat('rekursion')) feldNeu('frost', f.x, f.y, { r:f.r*.72, dauer:f.t0, d:f.d*.8 }, f.gen+1); } R.felder = R.felder.filter(f => f.t > 0);
+  for(const f of R.felder){ f.t -= dt; if(f.m.wachs && f.roh !== undefined) f.r = f.r0*(1+weitung(f.roh+f.m.wachs*Math.min(1, 1.4*(1-f.t/f.t0))))/(1+weitung(f.roh)); if(f.m.folgt){ const e = naechster(f.x, f.y, 520); if(e){ const d = Math.hypot(e.x-f.x, e.y-f.y) || 1, v = Math.min(d, 95*dt)/d; f.x += (e.x-f.x)*v; f.y += (e.y-f.y)*v; } } if(f.t <= 0 && f.m.bersten) knallen(f.x, f.y, f.r*1.25, f.d*1.1, f.id, .4); if(f.t <= 0 && f.id === 'frost' && f.gen < 2 && hat('rekursion')) feldNeu('frost', f.x, f.y, { r:f.r*.72, dauer:f.t0, d:f.d*.8 }, f.gen+1); } R.felder = R.felder.filter(f => f.t > 0);
 
   // Flächenschaden fünfmal je Sekunde
   if((R.dot -= dt) > 0) return; R.dot = .2; const q = .2, gift = R.felder.filter(f => f.id === 'gift'), feuer = R.felder.filter(f => f.id === 'glut'), rest = R.felder.filter(f => f.id !== 'gift' && f.id !== 'glut');
@@ -293,7 +297,7 @@ function skillSchritt(dt){
   for(const e of [...R.gegner]){
     const d = abst(e, P)-e.r; e.kalt = tal('eiszeit') ? Math.max(.3, e.kalt || 0) : Math.max(0, (e.kalt || 0)-q); e.starr = Math.max(0, (e.starr || 0)-q); e.schock -= q;
     if(e.brenn > 0){ e.brenn -= q; treffe(e, (e.brennD || 0)*q); if(e.brenn <= 0) e.brennD = 0; }
-    if(W.wirbel && d < W.wirbel.r) triff(e, W.wirbel.d*q, 'wirbel', q); else if(W.wirbel?.m.aussen && d < W.wirbel.r*1.7) triff(e, W.wirbel.d*q*.5, 'wirbel', q);
+    if(W.wirbel && d < W.wirbel.r) triff(e, W.wirbel.d*q, 'wirbel', q); else if(W.wirbel?.m.aussen && d < aussenRing(W.wirbel)) triff(e, W.wirbel.d*q*.5, 'wirbel', q);
     if(W.feuer && d < W.feuer.r) triff(e, W.feuer.d*q, 'feuer', q);
     if(atem && d < atem.r && (rund || winkelAb(Math.atan2(e.y-P.y, e.x-P.x), ba) < .6)) triff(e, atem.d*q*(rund ? .6 : 1), 'atem', q); else if(atem?.m.kopf && d < atem.r && winkelAb(Math.atan2(e.y-P.y, e.x-P.x), ba+Math.PI) < .6) triff(e, atem.d*q*.45, 'atem', q);
     for(const s of R.schatten) if(Math.hypot(e.x-s[0], e.y-s[1]) < W.schatten.r+e.r){ triff(e, W.schatten.d*q, 'schatten', q); break; }

@@ -30,6 +30,28 @@ const FARBIG = {};
 function farbig(typ, i, f){ const k = typ+i+f; if(!FARBIG[k]){ const l = FARBIG[k] = leinwand(220, 220), g = l.getContext('2d'); g.drawImage(BILD[typ][i].n, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = f; g.fillRect(0,0,220,220); } return FARBIG[k]; }
 function symbol(n, x, y, g){ if(ICON[n].complete) c.drawImage(ICON[n], x-g/2, y-g/2, g, g); }
 
+// Wie kräftig die eigenen Skills gerade gezeichnet werden. Je mehr Bildfläche sie bedecken, desto durchsichtiger.
+// Droht etwas auf dem Boden, treten sie noch weiter zurück. Der Übergang ist weich, damit nichts flackert.
+let sichtW = 1;
+function sicht(welt){
+  let r2 = 0; const dazu = (r, n=1) => { r2 += n*Math.min(welt/3.14, r*r); };
+  if(aktiv('wirbel')){ const w = wert('wirbel'); dazu(w.m.aussen ? aussenRing(w) : w.r); } if(aktiv('feuer')) dazu(wert('feuer').r); if(aktiv('atem')) dazu(wert('atem').r*.5);
+  if(R.schatten.length) dazu(wert('schatten').r, R.schatten.length); for(const f of R.felder) if(f.id !== 'gift') dazu(f.r, f.id === 'loch' ? 1 : .4);
+  const gefahr = R.zonen.some(z => z.t < z.warn+z.nach), ziel = klemm(1.15-.9*r2*3.14/welt, .35, 1)*(gefahr ? .5 : R.boss ? .8 : 1);
+  sichtW += (ziel-sichtW)*(ziel < sichtW ? .2 : .05); return Math.max(.16, sichtW*effekte);
+}
+// Bodenwarnungen liegen über allen eigenen Effekten: getönte Fläche, dunkler Rand, helle Linie
+function warnungOben(z){
+  if(z.t >= z.warn+z.nach || z.nur && z.t >= z.warn) return; const eis = R.boss?.bossNr === 1, f = z.gift ? '#c8ff5a' : eis ? '#d8f6ff' : '#ff8a5a', jetzt = z.t >= z.warn; c.save(); c.beginPath(); c.rect(0,0,R.w,R.h); c.clip();
+  const strich = (g, b) => { c.strokeStyle = g; c.lineWidth = b; c.stroke(); };
+  if(z.art === 'welle'){ c.beginPath(); c.arc(z.x, z.y, jetzt ? z.r : 70, z.a+z.o/2, z.a-z.o/2+6.283); strich('#0a0f0ecc', jetzt ? 26 : 10); strich(f, jetzt ? 14 : 5); }
+  else {
+    zonePfad(z); c.fillStyle = z.gift ? '#5a9a1a' : eis ? '#2f8fc0' : '#d8260a'; c.globalAlpha = jetzt ? .3 : .12+.16*z.t/z.warn; c.fill('evenodd'); c.globalAlpha = 1; strich('#0a0f0ecc', 9); if(!jetzt){ c.setLineDash([16,8]); c.lineDashOffset = -zeit*40; } strich(f, 4); c.setLineDash([]);
+    if(z.wandert || !jetzt && ['ring','sicher','blick'].includes(z.art)) sichereStellen(z);
+  }
+  c.restore();
+}
+
 function male(){
   if(!R) return; const b = innerWidth, h = innerHeight;
   const klein = Math.min(b, h) < 520; let s = Math.sqrt(b*h/(1180*760))*(klein ? 1.18 : 1); if(R.boss) s *= klein ? .9 : .82; s = klemm(s, .5, 2); KAM.s += (s-KAM.s)*(KAM.neu ? .08 : 1); KAM.neu = 1; s = KAM.s;
@@ -40,7 +62,7 @@ function male(){
   c.translate(b*KAM.mx+zf(w,-w), h/2+zf(w,-w)); c.scale(s, s); c.translate(-kx, -ky);
   raum(); 
   if(R.riss2){ const q = R.riss2, k = Math.min(1, (zeit-q.t)*1.4); c.lineJoin = 'round'; glanz(q.x, q.y, 420*k, q.f, .28+.08*Math.sin(zeit*2.4)); c.globalAlpha = k; c.strokeStyle = '#06080a'; c.lineWidth = 13; c.stroke(q.p); c.globalAlpha = k*(.55+.2*Math.sin(zeit*3)); c.strokeStyle = q.f; c.lineWidth = 5; c.stroke(q.p); c.globalAlpha = 1; }
-  fxa = effekte; skillsUnten(); fxa = 1;
+  const fxJetzt = sicht(b*h/s/s); fxa = fxJetzt; skillsUnten(); fxa = 1;
   for(const z of R.zonen) zoneBild(z);
   for(const m of R.marken){ c.strokeStyle = m.elite || m.bonus ? ELITEN[m.elite?.[0] || m.bonus].f : '#ff6a3d'; c.lineWidth = 3; const r = (m.elite ? 40 : 18)*Math.max(.1, 1-m.t); c.globalAlpha = .8; c.beginPath(); c.ellipse(m.x, m.y, r, r*.6, 0, 0, 7); c.stroke(); c.globalAlpha = 1; }
   for(const e of R.gegner) if(kann(e, 'eis')){ glanz(e.x, e.y, EISRADIUS*1.25, '#3f9fc4', .35); c.strokeStyle = '#a9ecff'; c.lineWidth = 3; c.globalAlpha = .6; c.setLineDash([16,12]); c.lineDashOffset = -zeit*30; c.beginPath(); c.arc(e.x, e.y, EISRADIUS, 0, 7); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
@@ -54,12 +76,11 @@ function male(){
   for(const l of R.lichter || []){ const y = l.y-14+Math.sin(l.ph*4)*6; ellipse(l.x, l.y+10, 16, 7, '#0007'); glanz(l.x, y, 70, l.f, .9); c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.globalAlpha = .5+.3*Math.sin(l.ph*6); c.beginPath(); c.arc(l.x, y, 27, 0, 7); c.stroke(); c.globalAlpha = 1; ellipse(l.x, y, 13, 13, l.f); ellipse(l.x-3, y-3, 6, 6, '#ffffff'); }
   if(R.strahlLicht && (R.strahlLicht.t -= 1/60) > 0){ const q = R.strahlLicht; c.globalAlpha = q.t/.35; for(const [f, w] of [[q.f, 14],['#ffffff', 5]]){ c.strokeStyle = f; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.zx, q.zy); c.stroke(); } c.globalAlpha = 1; }
   for(const z of R.zonen) if(z.wurf) wurfBild(z);
-  fxa = effekte; skillsOben(); fxa = 1;
-  // Warnungen bleiben auch unter den eigenen Effekten sichtbar
-  for(const z of R.zonen) if(z.t < z.warn && z.art !== 'welle'){ zonePfad(z); c.strokeStyle = z.gift ? '#c8ff5acc' : R.boss?.bossNr === 1 ? '#d8f6ffcc' : '#ff7a4acc'; c.lineWidth = 3; c.setLineDash([12,8]); c.lineDashOffset = -zeit*40; c.stroke(); c.setLineDash([]); }
+  fxa = fxJetzt; skillsOben(); for(const b of R.blitze) blitzBild(b); for(const p of R.teilchen) if(p.ring) ringBild(p); fxa = 1;
+  for(const z of R.zonen) warnungOben(z);
+  if(fxJetzt < .75){ c.strokeStyle = '#0a0f0eaa'; c.lineWidth = 7; c.beginPath(); c.ellipse(P.x, P.y+10, 25, 13, 0, 0, 7); c.stroke(); c.strokeStyle = '#8af4dc'; c.lineWidth = 3; c.stroke(); }   // Wo stehe ich? Ring um die Füße, sobald viel los ist
   for(const q of R.schuesse){ const f = q.f || '#4ad0ff'; ellipse(q.x, q.y+14, 7, 4, '#0006'); druck(schweif(f), q.x-q.vx*.09, q.y-q.vy*.09, 74, 40, Math.atan2(q.vy, q.vx), 1); glanz(q.x, q.y, 24, f, .9); ellipse(q.x, q.y, 6, 6, '#ffffff'); }
-  for(const b of R.blitze) blitzBild(b);
-  for(const p of R.teilchen) if(p.ring) ringBild(p); else { const a = Math.min(1, p.t*4); glanz(p.x, p.y, p.r*2.4, p.f, a*.7); c.globalAlpha = a; c.strokeStyle = p.f; c.lineWidth = p.r*.7; c.lineCap = 'round'; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x-p.vx*.035, p.y-p.vy*.035); c.stroke(); c.globalAlpha = 1; }
+  for(const p of R.teilchen) if(!p.ring) { const a = Math.min(1, p.t*4); glanz(p.x, p.y, p.r*2.4, p.f, a*.7); c.globalAlpha = a; c.strokeStyle = p.f; c.lineWidth = p.r*.7; c.lineCap = 'round'; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x-p.vx*.035, p.y-p.vy*.035); c.stroke(); c.globalAlpha = 1; }
   c.textAlign = 'center'; for(const t of R.texte){ c.globalAlpha = Math.min(1, t.t*3); c.font = `800 ${sz(t.g)}px "Alegreya Sans",sans-serif`; c.lineWidth = 4; c.strokeStyle = '#0a0f0e'; c.strokeText(t.s, t.x, t.y); c.fillStyle = t.f; c.fillText(t.s, t.x, t.y); } c.globalAlpha = 1;
   c.setTransform(DPR,0,0,DPR,0,0); const px = b*KAM.mx+(P.x-kx)*s, py = h/2+(P.y-ky)*s, g = Math.max(b, h)*2; c.drawImage(vignette, px-g/2, py-g/2, g, g);
   if(los('nebel') && R.aktiv){ const v = c.createRadialGradient(px, py, 150*s, px, py, 330*s); v.addColorStop(0, '#05080700'); v.addColorStop(1, '#050807f2'); c.fillStyle = v; c.fillRect(0, 0, b, h); }

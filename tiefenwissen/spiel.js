@@ -63,6 +63,7 @@ function berechne(){
 function vorherNachher(tue){
   const a = werteJetzt(), merk = JSON.stringify({ i:L.items, t:L.talente, p:L.plaetze, w:L.wahl, g:L.weg, u:L.punkte }); tue(); const b = werteJetzt();
   const m = JSON.parse(merk); L.items = m.i; L.talente = m.t; L.plaetze = m.p; L.wahl = m.w; L.weg = m.g; L.punkte = m.u; werteJetzt();
+  a.flaeche = weitung(a.flaeche); b.flaeche = weitung(b.flaeche);   // gezeigt wird, was wirklich ankommt
   return Object.keys(EIGEN).filter(k => EIGEN[k].f(a[k]) !== EIGEN[k].f(b[k])).map(k => ({ k, a:a[k], b:b[k], gut:b[k] > a[k] })).sort((x, y) => y.gut-x.gut);
 }
 const plaetzeFuer = i => i.slot === 'ring' ? ['ring1','ring2'] : [i.slot];
