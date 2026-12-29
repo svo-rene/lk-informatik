@@ -318,7 +318,7 @@ function besiegt(e){
   e.tot = true; R.letzter = e; R.siege++; if(modus === 'spiel') L.siege++;
   const f = GEGNER[e.typ]?.f || '#f4c752'; flecken(e.x, e.y, e.r*(e === R.boss ? 2.4 : 1.25), f);
   funken(e.x, e.y-e.r*.6, f, e.elite || e.bossNr !== undefined ? 26 : 6);
-  if(e === R.boss){ if(modus === 'spiel'){ R.sieg = { t:0, n:e.name || $('bossN').textContent, mini:!!e.mini }; ring(e.x, e.y, 260, '#f4c752', .9); ring(e.x, e.y, 420, '#ffffff', 1.2); funken(e.x, e.y-20, '#f4c752', 40); klang.stufe(); } R.boss = null; R.plan = []; R.zonen = []; schuettel = 14; klang.schlag(); for(const g of R.gegner){ g.hp = Math.min(g.hp, 1); if(g.typ === 'kristall') g.tot = true; } for(let i=0;i<(e.mini ? 12 : 24);i++) R.kugeln.push({ x:e.x+zf(90,-90), y:e.y+zf(90,-90), art:'xp', w:(9+1.6*R.d.tiefe) }); return; }
+  if(e === R.boss){ if(modus === 'spiel'){ R.sieg = { t:0, n:e.name || $('bossN').textContent, mini:!!e.mini }; ring(e.x, e.y, 260, '#f4c752', .9); ring(e.x, e.y, 420, '#ffffff', 1.2); funken(e.x, e.y-20, '#f4c752', 40); klang.stufe(); } R.boss = null; R.plan = []; R.zonen = []; schuettel = 14; klang.schlag(); for(const g of R.gegner){ g.hp = Math.min(g.hp, 1); if(g.wache) g.tot = true; } for(let i=0;i<(e.mini ? 12 : 24);i++) R.kugeln.push({ x:e.x+zf(90,-90), y:e.y+zf(90,-90), art:'xp', w:(9+1.6*R.d.tiefe) }); return; }
   if(R.kugeln.length < 160) R.kugeln.push({ x:e.x, y:e.y, art:'xp', w:e.xp }); else { const k = aus(R.kugeln); if(k.art === 'xp') k.w += e.xp; else gibXp(e.xp); }
   if(Math.random() < .022 || e.elite) R.kugeln.push({ x:e.x+14, y:e.y, art:'hp', w:.15 });
   if(e.elite) for(let i=0;i<2+e.elite.length;i++) R.kugeln.push({ x:e.x+zf(40,-40), y:e.y+zf(40,-40), art:'gold', w:Math.round(5*(1+.2*R.d.tiefe)) });
@@ -348,6 +348,7 @@ function inZone(z, x, y){
     case 'strahl': { const u = dx*Math.cos(z.a)+dy*Math.sin(z.a), v = Math.abs(-dx*Math.sin(z.a)+dy*Math.cos(z.a)); return u > 0 && u < z.l && v < z.b/2; }
     case 'feld': return x > z.x && x < z.x+z.w && y > z.y && y < z.y+z.h;
     case 'sicher': return !z.inseln.some(i => Math.hypot(x-i.x, y-i.y) < i.r);         // sicher sind nur die Inseln
+    case 'blick': return !versteckt(z, x, y);                                         // sicher ist man nur hinter etwas
     case 'welle': return Math.abs(d-z.r) < 20 && winkelAb(a, z.a) > z.o/2;
   }
 }
@@ -355,7 +356,7 @@ function zonenSchritt(dt){
   const grund = (R.boss ? R.boss.mini ? .85 : R.boss.form ? 1.1+.1*R.boss.form : 1 : .65)*SCHWER.boden*wachs(SCHWER.bodenJeTiefe, R.d.tiefe)*mehrDurch('wucht');
   for(const z of R.zonen){
     z.t += dt; if(z.t < z.warn){ if(z.von?.tot) z.t = 99; continue; }
-    if(z.art === 'welle') z.r += z.v*dt; if(z.dreh) z.a += z.dreh*dt;
+    if(z.art === 'welle') z.r += z.v*dt; if(z.dreh) z.a += z.dreh*dt; if(z.wandert) for(const i of z.inseln){ i.x += i.vx*dt; i.y += i.vy*dt; if(i.x < i.r || i.x > R.w-i.r) i.vx = Math.abs(i.vx)*(i.x < i.r ? 1 : -1); if(i.y < i.r || i.y > R.h-i.r) i.vy = Math.abs(i.vy)*(i.y < i.r ? 1 : -1); }
     if(!z.traf){ z.traf = true; z.tick = 0; if(!z.leise) klang.schlag(); if(!z.leise && !z.dreh && z.art !== 'welle') schuettel = Math.max(schuettel, 4); }
     z.tick -= dt; const aktiv = z.t < z.warn + Math.max(z.nach, .05);
     if(aktiv && !z.nur && z.tick <= 0 && inZone(z, P.x, P.y)){ verletze(grund*z.d*(z.nach && z.t > z.warn+.1 && z.art !== 'welle' ? .5 : 1), true); z.tick = z.art === 'welle' ? 9 : .5; }
@@ -364,6 +365,24 @@ function zonenSchritt(dt){
 }
 const spaeter = (t, f) => R.plan.push({ t, f });
 
+/* ---------- Bausteine für Aufgaben im Bosskampf. Grün heißt immer: Hier bist du sicher ---------- */
+const deckel = b => b.max*(3-(b.form || 0))/3;      // mehr Leben kann der Boss in dieser Gestalt nicht haben
+const heile = (b, k) => { b.hp = Math.min(deckel(b), b.hp+b.max*k); ring(b.x, b.y, 150, '#ff5a4a', .5); };
+// Schild, der hält, bis alle Wachen besiegt sind
+function schild(b, typ, n, weit, k, t, wuchs){
+  const w = zf(6.283); b.schutz = t; b.wachen = []; for(let i=0;i<n;i++){ const e = macheGegner(typ, klemm(b.x+Math.cos(w+i/n*6.283)*weit, 70, R.w-70), klemm(b.y+Math.sin(w+i/n*6.283)*weit, 80, R.h-70), null, null, wuchs); e.hp = e.max = b.max*k; e.wache = true; if(typ === 'kristall') e.v = 0; b.wachen.push(e); ring(e.x, e.y, 90, '#ff4a78', .5); }
+}
+// Lichter schweben zum Boss. Eingesammelt treffen sie ihn, sonst heilen sie ihn
+function lichter(b, n, f){ const w = zf(6.283); R.lichter = Array.from({ length:n }, (_, i) => ({ x:klemm(b.x+Math.cos(w+i/n*6.283)*420, 50, R.w-50), y:klemm(b.y+Math.sin(w+i/n*6.283)*420, 60, R.h-50), f, ruhe:1.2, ph:i })); }
+function lichterSchritt(dt){
+  const b = R.boss; if(!R.lichter?.length) return; if(!b){ R.lichter = []; return; }
+  for(const l of [...R.lichter]){ l.ph += dt; if((l.ruhe -= dt) > 0 && abst(l, P) > 40) continue; const d = abst(l, b)||1; l.x += (b.x-l.x)/d*46*dt; l.y += (b.y-l.y)/d*46*dt;
+    if(abst(l, P) < 40){ R.lichter = R.lichter.filter(x => x !== l); klang.gold(); funken(l.x, l.y, l.f, 12); R.strahlLicht = { x:l.x, y:l.y, zx:b.x, zy:b.y-b.r*.6, f:l.f, t:.35 }; ring(b.x, b.y, 130, l.f, .4); treffe(b, b.max*.012); if(!R.lichter.length && R.boss === b && !(b.wandel > 0)) sag('Alle eingesammelt!', 1.5); }
+    else if(d < b.r+10){ R.lichter = R.lichter.filter(x => x !== l); heile(b, .02); R.texte.push({ x:b.x, y:b.y-b.r*2, s:'geheilt', f:'#ff8d7a', t:1, g:20 }); } }
+}
+// Eisblöcke, hinter denen man sich vor dem Blick des Bosses versteckt
+const versteckt = (z, x, y) => R.pfeiler.some(p => { const d = Math.hypot(p.x-z.x, p.y-z.y), e = Math.hypot(x-z.x, y-z.y); return e > d && winkelAb(Math.atan2(y-z.y, x-z.x), Math.atan2(p.y-z.y, p.x-z.x)) < Math.asin(Math.min(1, (p.r+16)/d)); });
+
 /* ---------- Bosse ---------- */
 const zuP = b => Math.atan2(P.y-b.y, P.x-b.x);
 const ANGRIFFE = [
@@ -371,19 +390,22 @@ const ANGRIFFE = [
     { n:'Grabfelder', dauer:3, f(b, w){ for(let i=0;i<(w?8:5);i++) spaeter(i*(w?.32:.45), () => zone({ art:'kreis', x:P.x, y:P.y, r:92, warn:.95 })); } },
     { n:'Königshieb', dauer:2.4, f(b, w){ const a = zuP(b); b.steht = w ? 2.4 : 1.4; zone({ art:'kegel', x:b.x, y:b.y, a, o:2.5, l:470, warn:1.15, d:1.3 }); if(w) spaeter(1, () => zone({ art:'kegel', x:b.x, y:b.y, a:a+Math.PI, o:3.7, l:470, warn:1, d:1.3 })); } },
     { n:'Knochenkreuz', dauer:3.2, f(b, w){ const a = zuP(b); b.steht = 2.6; for(let k=0;k<(w?3:2);k++) spaeter(k*.95, () => { for(let i=0;i<4;i++) zone({ art:'strahl', x:b.x, y:b.y, a:a+k*.785+i*1.571, l:900, b:84, warn:1.1, leise:i }); }); } },
-    { n:'Erhebt euch!', dauer:3, f(b, w){ for(let i=0;i<(w?16:10);i++){ const a = i/(w?16:10)*6.283; R.marken.push({ x:klemm(P.x+Math.cos(a)*300,40,R.w-40), y:klemm(P.y+Math.sin(a)*300,40,R.h-40), typ:'skelett', t:1 }); } } }
+    { n:'Erhebt euch!', dauer:3, f(b, w){ for(let i=0;i<(w?16:10);i++){ const a = i/(w?16:10)*6.283; R.marken.push({ x:klemm(P.x+Math.cos(a)*300,40,R.w-40), y:klemm(P.y+Math.sin(a)*300,40,R.h-40), typ:'skelett', t:1 }); } } },
+    { n:'Leibwache: Besiege erst seine Wachen!', mech:1, schild:1, dauer:3, f(b){ schild(b, 'skelett', 4, 200, .012, 16, 2); } }
   ],
   [ // Gletscherherz
     { n:'Schachbrett', dauer:4, f(b, w){ const fw = R.w/4, fh = R.h/3; for(let k=0;k<(w?3:2);k++) spaeter(k*1.45, () => { for(let i=0;i<4;i++) for(let j=0;j<3;j++) if((i+j+k)%2) zone({ art:'feld', x:i*fw, y:j*fh, w:fw, h:fh, warn:1.45, leise:i+j>1 }); }); } },
     { n:'Außen, dann innen', dauer:4.2, f(b, w){ b.steht = 3.6; zone({ art:'ring', x:b.x, y:b.y, r:215, warn:2, d:1.2 }); spaeter(1.7, () => zone({ art:'kreis', x:b.x, y:b.y, r:250, warn:1.35, d:1.2 })); } },
     { n:'Eisräder', dauer:6, f(b, w){ b.steht = 6; const a = zuP(b)+.6, n = w?4:3, s = Math.random()<.5?-1:1; for(let i=0;i<n;i++) zone({ art:'strahl', x:b.x, y:b.y, a:a+i/n*6.283, l:900, b:58, warn:1.2, nach:4.6, dreh:s*(w?.55:.45), leise:i }); } },
-    { n:'Eiswand', dauer:3.6, f(b, w){ const s = Math.random()<.5, n = 6, fw = R.w/n; for(let i=0;i<n;i++) spaeter(i*(w?.3:.4), () => zone({ art:'feld', x:(s?i:n-1-i)*fw, y:0, w:fw, h:R.h, warn:1.2, leise:i%2 })); } }
+    { n:'Eiswand', dauer:3.6, f(b, w){ const s = Math.random()<.5, n = 6, fw = R.w/n; for(let i=0;i<n;i++) spaeter(i*(w?.3:.4), () => zone({ art:'feld', x:(s?i:n-1-i)*fw, y:0, w:fw, h:R.h, warn:1.2, leise:i%2 })); } },
+    { n:'Frostnova: Rette dich in den grünen Kreis!', mech:1, dauer:4.4, f(b){ b.steht = 4; zone({ art:'sicher', x:0, y:0, inseln:inseln(1, 115, 400), warn:3.1, d:1.9 }); } }
   ],
   [ // Aschefürst
     { n:'Feuersturm: Rette dich in die Kreise!', dauer:3.6, f(b, w){ const p = []; const a = zf(6.283); p.push({ x:klemm(P.x+Math.cos(a)*280,130,R.w-130), y:klemm(P.y+Math.sin(a)*280,130,R.h-130), r:w?95:120 }); for(let i=0, v=0;i<2 && v<60;v++){ const q = { x:zf(R.w-130,130), y:zf(R.h-130,130), r:w?95:120 }; if(p.every(o => abst(o, q) > 330)){ p.push(q); i++; } } zone({ art:'sicher', x:0, y:0, inseln:p, warn:2.4, d:1.7 }); } },
     { n:'Druckwellen: Lauf durch die Lücke!', dauer:5, f(b, w){ b.steht = 3; let a = zuP(b); for(let i=0;i<(w?4:3);i++) spaeter(i*1.05, () => { a += zf(1.1,-1.1); zone({ art:'welle', x:b.x, y:b.y, a, o:1.15, r:50, v:285, warn:.8, nach:3.6, d:1.1 }); }); } },
     { n:'Meteore', dauer:3.6, f(b, w){ for(let i=0;i<(w?16:11);i++) spaeter(i*.16, () => { const nah = i%3 === 0; zone({ art:'kreis', x:nah?P.x:zf(R.w-60,60), y:nah?P.y:zf(R.h-60,60), r:82, warn:1.15, nach:2.6, leise:i%3 }); }); } },
-    { n:'Flammenfächer', dauer:3.4, f(b, w){ b.steht = 3; const a = zuP(b); for(let k=0;k<(w?4:2);k++) spaeter(k*.8, () => { for(let i=0;i<3;i++) zone({ art:'kegel', x:b.x, y:b.y, a:a+i*2.094+k*1.047, o:1.047, l:620, warn:1.05, leise:i }); }); } }
+    { n:'Flammenfächer', dauer:3.4, f(b, w){ b.steht = 3; const a = zuP(b); for(let k=0;k<(w?4:2);k++) spaeter(k*.8, () => { for(let i=0;i<3;i++) zone({ art:'kegel', x:b.x, y:b.y, a:a+i*2.094+k*1.047, o:1.047, l:620, warn:1.05, leise:i }); }); } },
+    { n:'Glutsteine: Sammle sie ein, bevor er sie frisst!', mech:1, dauer:6.5, f(b){ b.steht = 6.4; lichter(b, 5, '#ffb03a'); for(let i=0;i<4;i++) spaeter(1.6+i*1.2, () => zone({ art:'kreis', x:P.x, y:P.y, r:72, warn:1.1, leise:true })); } }
   ]
 ];
 // Minibosse: je drei Angriffe. fahre() bewegt sie an eine Stelle, hoch lässt sie springen.
@@ -458,7 +480,7 @@ function bossSchritt(b, dt){
   b.cd -= dt; b.steht -= dt;
   if(b.cd <= 0){
     const eigene = b.mini ? [...MINI[b.typ], ...(b.gelernt ? [LETZTE_MINI[b.typ]] : [])] : b.form ? [...gestalt(b).neu, ...gestalt(b).alt.map(i => ANGRIFFE[n][i]), ...(b.form > 1 ? LETZTE[n] : [])] : ANGRIFFE[n], A = [...eigene, ...(b.extra || [])].filter(x => !(x.schild && b.schutz > 0));
-    let g = b.neu; b.neu = null; while(!g || g === b.letzte && A.length > 1) g = aus(A); b.letzte = g; sag(g.n, 1.8); g.f(b, wut); b.cd = g.dauer + (b.form ? .55 : wut ? .3 : 1.1);
+    let g = b.neu; b.neu = null; b.zug = (b.zug || 0)+1; if(!g && b.zug === 2 && !b.mini) g = A.find(x => x.mech); while(!g || g === b.letzte && A.length > 1) g = aus(A); b.letzte = g; sag(g.n, 1.8); g.f(b, wut); b.cd = g.dauer + (b.form ? .55 : wut ? .3 : 1.1);
   }
 }
 
@@ -468,19 +490,22 @@ const GESTALT = [
   [{ typ:'boss1b', f:'#4affa8', r:58, v:80, vor:'Seine Knochen setzen sich neu zusammen …', alt:[0, 3], neu:[ // Knochendrache
     { n:'Knochenatem: Lauf vor ihm weg!', dauer:4, f(b){ b.steht = 3.9; const s = Math.random() < .5 ? -1 : 1; zone({ art:'kegel', x:b.x, y:b.y, a:zuP(b)-s*1.1, o:.8, l:640, warn:1.2, nach:2.6, dreh:s*.62, d:1.1 }); } },
     { n:'Sturzflug!', dauer:4.2, f(b){ for(let k=0;k<3;k++) spaeter(k*1.3, () => { const a = zuP(b), l = Math.min(760, abst(b, P)+240); b.steht = 1.35; b.blick = a; zone({ art:'strahl', x:b.x, y:b.y, a, l, b:124, warn:.95, d:1.3 }); spaeter(.8, () => fahre(b, b.x+Math.cos(a)*l, b.y+Math.sin(a)*l, .45, 90)); }); } },
-    { n:'Flügelschlag: Lauf gegen den Wind!', dauer:4, f(b){ b.steht = 3.6; b.wind = 3; zone({ art:'ring', x:b.x, y:b.y, r:285, warn:3, d:1.3 }); for(let i=0;i<4;i++) spaeter(.5+i*.6, () => { for(let k=0;k<8;k++) schuss(b, k*.785+i*.39, 170, '#efead0', 3); }); } } ] },
+    { n:'Flügelschlag: Lauf gegen den Wind!', mech:1, dauer:4, f(b){ b.steht = 3.6; b.wind = 3; zone({ art:'ring', x:b.x, y:b.y, r:285, warn:3, d:1.3 }); for(let i=0;i<4;i++) spaeter(.5+i*.6, () => { for(let k=0;k<8;k++) schuss(b, k*.785+i*.39, 170, '#efead0', 3); }); } } ] },
   { typ:'boss1c', f:'#b46cff', r:56, v:92, vor:'Der Drache zerfällt, doch etwas steigt aus ihm auf …', alt:[2], neu:[ // Totengeist: taucht neben dir auf und schwingt die Sense
     { n:'Seelenernte: Er taucht neben dir auf!', dauer:4.4, f(b){ for(let k=0;k<4;k++) spaeter(k*1.05, () => { const w = zf(6.283), x = klemm(P.x+Math.cos(w)*150, 90, R.w-90), y = klemm(P.y+Math.sin(w)*150, 110, R.h-80); funken(b.x, b.y-30, '#b46cff', 16); b.x = x; b.y = y; ring(x, y, 120, '#b46cff', .4); funken(x, y-30, '#b46cff', 16); b.steht = 1; zone({ art:'kegel', x, y, a:zuP(b), o:2.7, l:300, warn:.95, d:1.2 }); }); } },
     { n:'Geisterkreis: Brich aus!', dauer:4.2, f(b){ for(let k=0;k<2;k++) spaeter(k*2, () => { const x = P.x, y = P.y, w = zf(6.283); for(let i=0;i<9;i++) zone({ art:'kreis', x:x+Math.cos(w+i*.524)*235, y:y+Math.sin(w+i*.524)*235, r:62, warn:.8, nach:.7, leise:i }); zone({ art:'kreis', x, y, r:172, warn:1.75, d:1.4 }); }); } },
-    { n:'Seelenstrom: Such die Lücke!', dauer:5, f(b){ const l = Math.random() < .5; for(let k=0;k<5;k++) spaeter(k*.9, () => { const g = klemm(P.y+zf(230,-230), 130, R.h-130); for(let y=30;y<R.h;y+=48) if(Math.abs(y-g) > 95) schuss({ x:l ? 8 : R.w-8, y, r:0, d:b.d }, l ? 0 : Math.PI, 215, '#c08aff', 9); }); } } ] }],
+    { n:'Seelenstrom: Such die Lücke!', dauer:5, f(b){ const l = Math.random() < .5; for(let k=0;k<5;k++) spaeter(k*.9, () => { const g = klemm(P.y+zf(230,-230), 130, R.h-130); for(let y=30;y<R.h;y+=48) if(Math.abs(y-g) > 95) schuss({ x:l ? 8 : R.w-8, y, r:0, d:b.d }, l ? 0 : Math.PI, 215, '#c08aff', 9); }); } },
+    { n:'Verlorene Seelen: Sammle sie ein!', mech:1, dauer:6.5, f(b){ b.steht = 6.4; lichter(b, 6, '#c08aff'); for(let k=0;k<5;k++) spaeter(1.4+k, () => { for(let i=0;i<10;i++) schuss(b, i*.628+k*.31, 160, '#c08aff', 4); }); } } ] }],
   [{ typ:'boss2b', f:'#ff4a78', r:50, v:96, vor:'Der Panzer zerspringt …', alt:[1, 2], neu:[ // Entfesseltes Herz
-    { n:'Schutzschild: Zerstör die Kristalle!', schild:1, dauer:3, f(b){ const w = zf(6.283); b.schutz = 11; for(let i=0;i<3;i++){ const e = macheGegner('kristall', klemm(b.x+Math.cos(w+i*2.094)*250, 70, R.w-70), klemm(b.y+Math.sin(w+i*2.094)*250, 80, R.h-70)); e.hp = e.max = b.max*.02; e.v = 0; ring(e.x, e.y, 90, '#ff4a78', .5); } } },
+    { n:'Schutzschild: Zerstör die Kristalle!', schild:1, dauer:3, f(b){ schild(b, 'kristall', 3, 250, .02, 11, 1); } },
     { n:'Herzschlag: Lauf durch die Lücken!', dauer:4.8, f(b){ b.steht = 4; let a = zuP(b); for(let i=0;i<5;i++) spaeter(i*.7, () => { a += zf(.7, -.7); zone({ art:'welle', x:b.x, y:b.y, a, o:1.3, r:50, v:300, warn:.7, nach:3.4, d:.9 }); }); } },
     { n:'Scherbentanz', dauer:4.4, f(b){ b.steht = 3.6; const s = Math.random() < .5 ? -1 : 1; for(let k=0;k<20;k++) spaeter(.4+k*.16, () => { for(let i=0;i<4;i++) schuss(b, i*1.571+s*k*.21, 200, '#ff9ab8', 5); }); } } ] },
   { typ:'boss2c', f:'#5ad0ff', r:64, v:58, vor:'Das Eis kehrt zurück und wächst …', alt:[0], neu:[ // Eiskoloss: langsam, aber jeder Schlag bebt nach
     { n:'Eisfäuste: Pass auf die Risse auf!', dauer:4.8, f(b){ b.steht = 3.6; for(let k=0;k<4;k++) spaeter(k*1.05, () => { const x = P.x, y = P.y, w = k%2*.785; zone({ art:'kreis', x, y, r:112, warn:.95, d:1.3 }); spaeter(.9, () => { for(let i=0;i<4;i++) zone({ art:'strahl', x, y, a:w+i*1.571, l:430, b:46, warn:.8, leise:true }); }); }); } },
     { n:'Er springt!', dauer:4.6, f(b){ for(let k=0;k<3;k++) spaeter(k*1.4, () => { const x = P.x, y = P.y; b.steht = 1.4; fahre(b, x, y, 1, 230); zone({ art:'kreis', x, y, r:168, warn:1, d:1.4 }); spaeter(1, () => { schuettel = 12; for(let i=0;i<10;i++) schuss(b, i*.628+k*.3, 190, '#a9ecff', 4); }); }); } },
-    { n:'Hagelsturm', dauer:4.4, f(b){ for(let i=0;i<30;i++) spaeter(i*.12, () => { const nah = i%5 === 0; zone({ art:'kreis', x:nah ? P.x : zf(R.w-50, 50), y:nah ? P.y : zf(R.h-50, 50), r:58, warn:1, leise:i%4 }); }); } } ] }],
+    { n:'Hagelsturm', dauer:4.4, f(b){ for(let i=0;i<30;i++) spaeter(i*.12, () => { const nah = i%5 === 0; zone({ art:'kreis', x:nah ? P.x : zf(R.w-50, 50), y:nah ? P.y : zf(R.h-50, 50), r:58, warn:1, leise:i%4 }); }); } },
+    { n:'Eisiger Blick: Versteck dich hinter einem Eisblock!', mech:1, dauer:5, f(b){ const x = R.w/2, y = R.h*.46, w = zf(6.283); b.steht = 5; fahre(b, x, y, .6, 60);
+      for(let i=0;i<3;i++) R.pfeiler.push({ x:x+Math.cos(w+i*2.094)*(230+zf(60)), y:y+Math.sin(w+i*2.094)*(200+zf(60)), r:36, eis:true, bis:zeit+4.6 }); spaeter(.65, () => zone({ art:'blick', x, y, warn:3, d:2, nach:.4 })); } } ] }],
   [{ typ:'boss3b', f:'#ffb02a', r:54, v:90, vor:'Er zerfällt zu Asche …', alt:[0, 2], neu:[ // Aschephönix
     { n:'Feuerflug!', dauer:4.6, f(b){ for(let k=0;k<3;k++) spaeter(k*1.35, () => { const a = zuP(b), l = abst(b, P)+300; b.steht = 1.4; zone({ art:'strahl', x:b.x, y:b.y, a, l, b:92, warn:1, nach:2.2, d:1.1 }); spaeter(.85, () => fahre(b, b.x+Math.cos(a)*l, b.y+Math.sin(a)*l, .45, 60)); }); } },
     { n:'Federsturm', dauer:4, f(b){ b.steht = 3.2; for(let k=0;k<5;k++) spaeter(.3+k*.55, () => { const a = zuP(b); for(let i=-3;i<4;i++) schuss(b, a+i*.24+(k%2 ? .12 : 0), 235, '#ffb03a', 4); }); } },
@@ -488,15 +513,16 @@ const GESTALT = [
   { typ:'boss3c', f:'#ff6a1f', r:64, v:60, vor:'Aus dem Ei bricht glühendes Gestein …', alt:[1], neu:[ // Lavatitan: Lava bleibt liegen
     { n:'Rein, raus, rein!', dauer:5.4, f(b){ b.steht = 5; for(let k=0;k<4;k++) spaeter(k*1.25, () => zone({ art:k%2 ? 'ring' : 'kreis', x:b.x, y:b.y, r:215, warn:1.2, d:1.2 })); } },
     { n:'Magmabrocken', dauer:4.4, f(b){ for(let k=0;k<6;k++) spaeter(k*.6, () => { const [x, y] = imRaum(P.x+P.dx*80, P.y+P.dy*80); zone({ art:'kreis', x, y, r:80, warn:1.1, nach:2.4, d:1.1, wurf:{ x:b.x, y:b.y-90, art:'fels' } }); spaeter(1.1, () => { for(let i=0;i<6;i++) schuss({ x, y, r:0, d:b.d }, i*1.047+k*.5, 165, '#ffb03a', 2.6); }); }); } },
-    { n:'Lavaadern', dauer:4.6, f(b){ b.steht = 3.4; const s = Math.random() < .5 ? -1 : 1, w = zuP(b)+.5; for(let k=1;k<7;k++) spaeter(k*.3, () => { for(let i=0;i<5;i++){ const a = w+i*1.257+s*k*.2; zone({ art:'kreis', x:b.x+Math.cos(a)*(k*112+20), y:b.y+Math.sin(a)*(k*112+20), r:60, warn:1, nach:1.6, leise:i }); } }); } } ] }]
+    { n:'Lavaadern', dauer:4.6, f(b){ b.steht = 3.4; const s = Math.random() < .5 ? -1 : 1, w = zuP(b)+.5; for(let k=1;k<7;k++) spaeter(k*.3, () => { for(let i=0;i<5;i++){ const a = w+i*1.257+s*k*.2; zone({ art:'kreis', x:b.x+Math.cos(a)*(k*112+20), y:b.y+Math.sin(a)*(k*112+20), r:60, warn:1, nach:1.6, leise:i }); } }); } },
+    { n:'Weltenglut: Bleib im grünen Licht, es wandert!', mech:1, dauer:8, f(b){ b.steht = 7.8; const [i] = inseln(1, 135, 330), w = zf(6.283); Object.assign(i, { vx:Math.cos(w)*105, vy:Math.sin(w)*105 }); const z = zone({ art:'sicher', x:0, y:0, inseln:[i], warn:2.8, nach:4.6, d:.9 }); spaeter(2.8, () => { z.wandert = true; }); } } ] }]
 ];
 const WANDEL = 3, WANDEL_DA = 1.3;                 // so lange dauert die Verwandlung, und so lange vor dem Ende steht die neue Gestalt da
 function raeume(b){ // Alles, was noch im Raum ist, fliegt in den Boss hinein
-  R.zonen = []; R.plan = []; R.schuesse = []; R.netze = []; R.marken = [];
+  R.zonen = []; R.plan = []; R.schuesse = []; R.netze = []; R.marken = []; R.lichter = []; R.pfeiler = R.pfeiler.filter(p => !p.eis);
   for(const g of R.gegner) if(g !== b && !g.tot){ g.tot = true; if(R.kugeln.length < 160) R.kugeln.push({ x:g.x, y:g.y, art:'xp', w:g.xp }); for(let i=0;i<3 && R.teilchen.length<240;i++) R.teilchen.push({ x:g.x, y:g.y-g.r, vx:(b.x-g.x)*zf(1.3,1), vy:(b.y-g.y)*zf(1.3,1), f:gestalt(b).f, t:.85, r:zf(6,3) }); }
 }
 function verwandle(b){
-  b.form = (b.form || 0)+1; b.hp = b.max*(3-b.form)/3; b.wandel = WANDEL; b.wind = b.matt = 0; b.ei = null; b.steht = WANDEL; b.cd = WANDEL+.4; b.fahrt = b.neu = null; b.hoch = 0; b.schutz = 0; raeume(b); klang.schlag(); sag(gestalt(b).vor, 2);
+  b.form = (b.form || 0)+1; b.hp = b.max*(3-b.form)/3; b.wandel = WANDEL; b.wind = b.matt = b.zug = 0; b.ei = null; b.steht = WANDEL; b.cd = WANDEL+.4; b.fahrt = b.neu = null; b.hoch = 0; b.schutz = 0; raeume(b); klang.schlag(); sag(gestalt(b).vor, 2);
 }
 // Gibt true zurück, solange der Boss gerade nichts anderes tut
 function wandelSchritt(b, dt){
@@ -513,9 +539,9 @@ function wandelSchritt(b, dt){
   }
   if(b.wind > 0){ b.wind -= dt; const d = abst(b, P)||1; if(!(P.dash > 0)){ P.x += (P.x-b.x)/d*115*dt; P.y += (P.y-b.y)/d*115*dt; } if(R.teilchen.length < 200) R.teilchen.push({ x:b.x+zf(60,-60), y:b.y+zf(60,-60), vx:zf(520,-520), vy:zf(520,-520), f:'#dfe8e0', t:.7, r:3 }); }
   if(b.matt > 0){ b.matt -= dt; b.steht = .1; return true; }
-  if(b.schutz > 0){ b.schutz -= dt; const da = R.gegner.filter(g => g.typ === 'kristall' && !g.tot);
+  if(b.schutz > 0){ b.schutz -= dt; const da = b.wachen.filter(g => !g.tot);
     if(!da.length){ b.schutz = 0; betaeube(b, 3.2, 'Der Schild ist gebrochen! Jetzt trifft alles härter.'); return true; }
-    if(b.schutz <= 0){ for(const k of da){ k.tot = true; funken(k.x, k.y-20, G.f, 14); } b.hp = Math.min(b.max*2/3, b.hp+b.max*.03); sag('Die Kristalle haben das Herz geheilt.', 2); } }
+    if(b.schutz <= 0){ for(const k of da){ k.tot = true; funken(k.x, k.y-20, '#ff4a78', 14); } heile(b, .03); sag('Zu langsam, er hat sich geheilt.', 2); } }
   if(b.ei){ b.ei.t -= dt; b.steht = .1; if((b.ei.z -= dt) <= 0){ b.ei.z = 1.15; zone({ art:'kreis', x:P.x, y:P.y, r:82, warn:1.05, nach:.8, leise:true }); }
     const auf = b.ei.s >= b.max*.05; if(auf || b.ei.t <= 0){ b.benommen = auf; ring(b.x, b.y, 340, G.f, .8); funken(b.x, b.y-20, G.f, 36); verwandle(b); sag(auf ? 'Das Ei ist zerbrochen!' : 'Zu spät, er schlüpft!', 2); }
     return true; }
@@ -562,6 +588,8 @@ function bot(){
     for(const z of R.zonen) if(inZone(z, x, y)) w -= z.t > z.warn-.9 ? 320 : 90;
     for(const k of R.kugeln){ const d = Math.hypot(k.x-x, k.y-y); if(d < 260) w += (k.art === 'xp' ? 4 : 14)*(1-d/260); }
     if(R.boss){ const d = Math.hypot(R.boss.x-x, R.boss.y-y); w -= Math.abs(d-120)*.25; }
+    for(const l of R.lichter || []) w += 60*(1-Math.min(1, Math.hypot(l.x-x, l.y-y)/500));
+    for(const z of R.zonen) if(z.art === 'sicher') w += 260*(1-Math.min(1, Math.min(...z.inseln.map(i => Math.hypot(i.x-x, i.y-y)))/700)); else if(z.art === 'blick') w += 260*(1-Math.min(1, Math.min(...R.pfeiler.map(p => { const a = Math.atan2(p.y-z.y, p.x-z.x); return Math.hypot(p.x+Math.cos(a)*70-x, p.y+Math.sin(a)*70-y); }))/700));
     for(const p of R.pfeiler) if(Math.hypot(p.x-x, p.y-y) < p.r+20) w -= 200;
     if(w > best){ best = w; b = [vx, vy]; }
   }
@@ -593,6 +621,7 @@ function schritt(dt){
   }
   for(const m of R.marken){ m.t -= dt; if(m.t <= 0) macheGegner(m.typ, m.x, m.y, m.elite, m.bonus, m.wuchs); } R.marken = R.marken.filter(m => m.t > 0);
   for(const p of R.plan){ p.t -= dt; if(p.t <= 0 && (R.boss || p.immer)) p.f(); } R.plan = R.plan.filter(p => p.t > 0);
+  lichterSchritt(dt); if(R.pfeiler.some(p => p.bis < zeit)) R.pfeiler = R.pfeiler.filter(p => { if(p.bis < zeit) funken(p.x, p.y-30, '#a9ecff', 10); return !(p.bis < zeit); });
   skillSchritt(dt); teamSchritt(dt); gegnerSchritt(dt); zonenSchritt(dt); kleinkram(dt);
   if(R.segen && (R.segen.t -= dt) <= 0){ R.segen = null; berechne(); }
   if(P.stirbt){ P.stirbt = false; return tod(); }
