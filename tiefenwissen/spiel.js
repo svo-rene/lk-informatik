@@ -75,7 +75,6 @@ function kraft(){                                // alles, was den Schaden gerad
   if(tal('meute')) m += Math.min(.4, R.gegner.length*.01);
   if(tal('einklang')) m += .12*KN.size;
   if(hat('atlas')) m += klemm((S.leben-100)*.002, 0, .8);
-  m += .12*bonus('schaden');
   if(hat('perpetuum')) m += Math.min(.8, P.laufzeit*.1);
   // Faktoren der Entweder-oder-Talente
   if(tal('nachhall')) m *= P.nachhall > zeit ? 1.6 : .9;
@@ -137,6 +136,7 @@ const zufallsArt = () => PLAETZE[aus(Object.keys(PLAETZE).flatMap(p => Array(L?.
 // L.pakte = [[Fluch, Bonus], …], L.last sind die festen Flüche einer Endlos-Ebene
 const verflucht = f => (L.pakte || []).filter(p => p[0] === f).length+(L.last || []).filter(x => x === f).length;
 const bonus = l => (L.pakte || []).filter(p => p[1] === l).length;
+const mehrDurch = k => 1+PAKT[k]*(k in FLUCH ? verflucht(k) : bonus(k));
 const fluchZahl = () => (L.pakte?.length || 0)+(L.last?.length || 0);
 const stapel = x => Math.floor(x)+(Math.random() < x%1 ? 1 : 0);
 // Leute im Lager: da heißt angekommen, kennt heißt angesprochen
@@ -223,10 +223,10 @@ function raumRuhig(){
   const boss = R.d.typ === 'boss'; R.dinge.push(boss ? { art:'treppe', x:R.w/2, y:R.h*.3, r:44, nah:false, ab:zeit+4 } : { art:'gong', x:R.w/2, y:R.h/2, r:36, nah:true, ab:zeit+3 });
 }
 function starteRaum(pakt){
-  const d = R.d, t = d.tiefe; R.wartet = false; if(modus === 'spiel'){ if(pakt) (L.pakte ||= []).push(pakt); d.fluch = null; berechne(); } R.aktiv = true; R.frei = !!d.frei; R.dinge = R.dinge.filter(d => d.art !== 'gong'); R.hpMax = P.hp;
+  const d = R.d, t = d.tiefe; R.wartet = false; if(modus === 'spiel'){ if(pakt) (L.pakte ||= []).push(pakt); d.fluch = null; berechne(); } R.aktiv = true; R.frei = !!d.frei; R.dinge = R.dinge.filter(d => d.art !== 'gong');
   if(d.schrein){ const [x, y] = [[.5,.5],[.3,.32],[.7,.68],[.68,.3]][d.id%4]; R.dinge.push({ art:'schrein', k:d.schrein, x:x*R.w, y:y*R.h, r:34 }); R.pfeiler = R.pfeiler.filter(p => Math.hypot(p.x-x*R.w, p.y-y*R.h) > 110); }
   if(d.typ === 'boss') return starteBoss(); if(d.typ === 'mini') return starteMini();
-  const e = d.typ === 'elite', m = 1+.2*verflucht('masse');
+  const e = d.typ === 'elite', m = mehrDurch('masse');
   R.rest = R.gesamt = Math.round((SCHWER.anzahl + Math.min(12, t)*SCHWER.anzahlJeTiefe)*(e ? .5 : 1)*m*(L.ebene > 1 ? 1 : Math.min(1, .4+.1*(L.geschafft ?? 9)))*Math.max(.4, 1-.18*(d.pech || 0))); R.max = Math.min(130, SCHWER.gleichzeitig + t*SCHWER.gleichzeitigJeTiefe);
   R.elite = (e ? 3+Math.min(3, Math.floor(t/5)) : t < 1 ? 0 : Math.min(4, 1+Math.floor(t/5))) + verflucht('elite'); R.eliteBei = R.elite;
   if(los('ueberfall')){ R.gesamt = R.rest = Math.round(R.rest*.7); R.max = 130; } if(los('riesen')) R.gesamt = R.rest = Math.round(R.rest*.5); if(los('schatz')) for(let i=0;i<3;i++) R.marken.push({ ...punktFern(200, 420), typ:'dieb', t:.6+i*.2 }); R.uhr = 0; R.fels = 2;
@@ -252,7 +252,7 @@ const klemm = (v, a, b) => Math.max(a, Math.min(b, v));
 const wuerfleBoni = t => mische(Object.keys(ELITEN)).slice(0, Math.min(t > 17 ? 4 : 3, 1 + Math.floor(t/3)));
 const kann = (e, k) => e.bonus === k || !!e.elite && e.elite.includes(k);
 function macheGegner(typ, x, y, elite, bonus, wuchs=1){
-  const g = GEGNER[typ], t = R.d.tiefe, e = { typ, x, y, r:g.r, v:g.v*zf(1.12,.9), hp:g.hp*SCHWER.leben*wachs(SCHWER.lebenJeTiefe, t)*(1+.25*verflucht('zaeh')), d:g.d*SCHWER.schaden*wachs(SCHWER.schadenJeTiefe, t)*(1+.2*verflucht('wucht')), xp:g.xp*SCHWER.xp*(1+.16*t), cd:zf(2,.5), slow:0, brenn:0, schock:0, zahl:0, zt:0, weiss:0, ph:zf(6), dir:1, da:0, takt:{} }, k = wuchs*zf(1.1,.92);
+  const g = GEGNER[typ], t = R.d.tiefe, e = { typ, x, y, r:g.r, v:g.v*zf(1.12,.9), hp:g.hp*SCHWER.leben*wachs(SCHWER.lebenJeTiefe, t)*mehrDurch('zaeh'), d:g.d*SCHWER.schaden*wachs(SCHWER.schadenJeTiefe, t)*mehrDurch('wucht'), xp:g.xp*SCHWER.xp*(1+.16*t), cd:zf(2,.5), slow:0, brenn:0, schock:0, zahl:0, zt:0, weiss:0, ph:zf(6), dir:1, da:0, takt:{} }, k = wuchs*zf(1.1,.92);
   e.r *= k; e.hp *= k**2.2; e.d *= k**.6; e.v /= k**.35; e.xp *= k**2; if(typ === 'wurm') e.unter = true, e.tief = 0;
   if(elite){ e.elite = elite; e.r *= 1.65; e.hp *= 11; e.d *= 1.35; e.xp *= 9+2*elite.length; e.v *= .95; }
   if(bonus){ e.bonus = bonus; e.r *= 1.12; e.xp *= 1.6; }
@@ -261,9 +261,9 @@ function macheGegner(typ, x, y, elite, bonus, wuchs=1){
   e.max = e.hp; e.blick = Math.atan2(P.y-y, P.x-x); R.gegner.push(e); return e;
 }
 function setzeBoss(mehr, leben){
-  const t = R.d.tiefe; R.boss = { bossNr:EBENEN[reich()].bild ?? reich(), x:R.w/2, y:R.h*.36, r:52, v:74*(1+Math.min(.8, .1*verflucht('eile'))), d:15*SCHWER.schaden*wachs(SCHWER.schadenJeTiefe, t)*(1+.2*verflucht('wucht')), xp:0, cd:2.4, slow:0, brenn:0, schock:0, zahl:0, zt:0, weiss:0, ph:0, dir:1, letzte:-1, steht:0, blick:Math.PI/2, takt:{}, ...mehr };
+  const t = R.d.tiefe; R.boss = { bossNr:EBENEN[reich()].bild ?? reich(), x:R.w/2, y:R.h*.36, r:52, v:74*(1+Math.min(.8, .1*verflucht('eile'))), d:15*SCHWER.schaden*wachs(SCHWER.schadenJeTiefe, t)*mehrDurch('wucht'), xp:0, cd:2.4, slow:0, brenn:0, schock:0, zahl:0, zt:0, weiss:0, ph:0, dir:1, letzte:-1, steht:0, blick:Math.PI/2, takt:{}, ...mehr };
   if(L.ebene > 3){ R.boss.bonus = aus(['eis','vampir','wut','glut','diener','zaeh','strahl']); R.boss.name += `, ${ELITEN[R.boss.bonus].name}`; }
-  R.boss.hp = R.boss.max = leben*wachs(SCHWER.lebenJeTiefe, t)*(1+.25*verflucht('zaeh')); R.gegner.push(R.boss); sag(R.boss.name, 2.5);
+  R.boss.hp = R.boss.max = leben*wachs(SCHWER.lebenJeTiefe, t)*mehrDurch('zaeh'); R.gegner.push(R.boss); sag(R.boss.name, 2.5);
 }
 // Im Endlosmodus lernt jeder Boss zwei Angriffe von den anderen
 function starteBoss(){ const e = EBENEN[reich()], n = e.bild ?? reich(); setzeBoss({ typ:'boss'+(n+1), name:e.boss, extra:L.ebene > 3 ? mische([0,1,2].filter(i => i !== n).flatMap(i => [...ANGRIFFE[i], ...LETZTE[i]])).slice(0, 2) : [] }, SCHWER.boss); }
@@ -276,12 +276,12 @@ function raumFrei(){
   L.best = Math.max(L.best, d.tiefe); L.geschafft = (L.geschafft ?? 9)+1; d.pech = 0; R.schuesse = []; R.zonen = []; for(const k of R.kugeln) k.zu = true;
   P.hp = Math.min(S.leben, P.hp + S.leben*.25); L.joker = tal('joker')+(mitDabei('aklug') ? 1 : 0);
   // Beute: Erster Durchgang wie an der Tür gezeigt, Wiederholungen starten eine Farbe tiefer
-  const n = b.n+stapel(.3*bonus('fund'))+(Math.random() < .3*tal('sammler') ? 1 : 0)+(los('eile') && R.uhr < 60 ? 1 : 0), ab = b.ab-(erstes ? 0 : 1)+(L.ebene > 3 ? 1 : 0), lege = (art, w, i) => R.kugeln.push({ x:klemm(o.x+zf(70,-70), 40, R.w-40), y:klemm(o.y+zf(70,-70), 40, R.h-40), art, w, warte:.9+i*.25 });
-  for(let i=0;i<n;i++) lege('fund', neuerFund(i ? zufallsArt() : d.art, klemm(ab+stapel(.4*bonus('farbe'))+(Math.random() < .1*tal('auge') ? 1 : 0), 0, 3), b.mal+bonus('mal')+tal('mehr')-tal('sammler')), i);
+  const n = b.n+bonus('fund')+(Math.random() < .3*tal('sammler') ? 1 : 0)+(los('eile') && R.uhr < 60 ? 1 : 0), ab = b.ab-(erstes ? 0 : 1)+(L.ebene > 3 ? 1 : 0), lege = (art, w, i) => R.kugeln.push({ x:klemm(o.x+zf(70,-70), 40, R.w-40), y:klemm(o.y+zf(70,-70), 40, R.h-40), art, w, warte:.9+i*.25 });
+  for(let i=0;i<n;i++) lege('fund', neuerFund(i ? zufallsArt() : d.art, klemm(ab+bonus('farbe')+(Math.random() < .1*tal('auge') ? 1 : 0), 0, 3), b.mal+bonus('mal')+tal('mehr')-tal('sammler')), i);
   const gold = 50*(1+.2*d.tiefe); for(const g of [erstes && d.extra === 'gold', d.typ === 'mini' || d.typ === 'boss']) if(g) for(let i=0;i<5;i++) lege('gold', Math.round(gold*zf(.24,.16)), i*.3);
   if(erstes && d.extra === 'stufe') lege('stufe', 1, n);
   if(R.segen){ R.segen = null; berechne(); } R.dinge = R.dinge.filter(d => d.art !== 'schrein');
-  richteEin(d, true); raumRuhig(); sag(neueLeute().length ? `Geschafft! Im Lager wartet ${neueLeute().map(k => LEUTE[k].name).join(' und ')} auf dich.` : d.typ === 'boss' ? 'Geschafft! Die Treppe ist frei.' : 'Geschafft! Die Türen sind offen.', 4); klang.stufe(); hud(true); sichere();
+  richteEin(d, true); raumRuhig(); sag(neueLeute().length ? `Geschafft! Im Lager wartet ${neueLeute().map(k => LEUTE[k].name).join(', ').replace(/, ([^,]*)$/, ' und $1')} auf dich.` : d.typ === 'boss' ? 'Geschafft! Die Treppe ist frei.' : 'Geschafft! Die Türen sind offen.', 4); klang.stufe(); hud(true); sichere();
 }
 const TODTIPP = ['Tipp: Über die Karte springst du sofort in jeden Raum, in dem du schon warst.', 'Tipp: Lauf im Kreis um die Monster, statt stehen zu bleiben.', 'Tipp: Beim Dash trifft dich nichts. Nutz ihn, wenn du umzingelt bist.', 'Tipp: Mit Gold steigerst du deinen Skill. Das hilft am schnellsten.', 'Tipp: Werte deine Funde mit Fragen auf.', 'Tipp: Schreine im Raum geben dir kurz einen starken Bonus.'];
 function tod(){
@@ -291,7 +291,7 @@ function tod(){
   sag(`Besiegt! Du bist wieder im Lager. ${weg ? `Deine ${weg > 1 ? weg+' Flüche und Boni sind' : 'Fluch und dein Bonus sind'} weg.` : leer ? 'Dort liegt ein Fund für dich.' : L.punkte && kennt('anselm') ? 'Du hast noch Talentpunkte frei.' : wo === 'boss' || wo === 'mini' ? 'Rote Flächen am Boden schlagen gleich ein. Lauf vorher hinaus.' : TODTIPP[(L.tode-1)%TODTIPP.length]}`, 7); schuettel = 0;
 }
 function naechsteEbene(){ nimmAlles(); const reich2 = reich();
-  L.ebene++; L.reich = L.ebene > 3 ? aus(EBENEN.map((_, i) => i).filter(i => i !== reich2)) : L.ebene-1; L.last = L.ebene > 3 ? mische(['eile','wucht','zaeh','traege']).slice(0, Math.min(4, L.ebene-3)).flatMap(f => [f, f]) : []; L.karte = baueEbene(L.ebene); L.her = null; betrete(0);
+  L.ebene++; L.reich = L.ebene > 3 ? aus(EBENEN.map((_, i) => i).filter(i => i !== reich2)) : L.ebene-1; L.last = L.ebene > 3 ? mische(['eile','wucht','zaeh','masse']).slice(0, Math.min(4, L.ebene-3)).flatMap(f => [f, f]) : []; L.karte = baueEbene(L.ebene); L.her = null; betrete(0);
   speicher.setz('tw-rekord', Math.max(L.ebene, speicher.hol('tw-rekord', 0)));
   sag(`Ebene ${L.ebene}: ${EBENEN[reich()].name}${L.last.length ? `. ${[...new Set(L.last)].map(f => FLUCH[f](2)).join(', ')}` : ''}`, 6);
 }
@@ -307,17 +307,18 @@ function verletze(d, flaeche){
   if(hat('dornen') && !T.dornen){ T.dornen = .6; R.knalle.push([P.x, P.y, 190, 110, '#8fe3a8']); }
   pruefeTod();
 }
-function pruefeTod(){ if(P.hp > 0) return; if(R.chance){ R.chance = false; R.hpMax = P.hp = S.leben*.4; P.unverwundbar = 1.5; sag('Zweite Chance!', 2); } else P.stirbt = true; }
+function pruefeTod(){ if(P.hp > 0) return; if(R.chance){ R.chance = false; P.hp = S.leben*.4; P.unverwundbar = 1.5; sag('Zweite Chance!', 2); } else P.stirbt = true; }
 function treffe(e, d){
   if(e.tot || e.unter || e.weg > 0) return; if(kann(e, 'zaeh')) d *= .65; if(e.typ === 'schild' && winkelAb(e.blick, Math.atan2(P.y-e.y, P.x-e.x)) < 1){ d *= .25; e.block = .12; } if(Math.random() < S.krit) d *= tal('alles') ? 3.5 : 2; else if(tal('alles')) d *= .6; if(tal('richter') && e.hp < e.max*.25) d *= 1.5; if(e.schock > 0) d *= tal('ueberspannt') ? 1.6 : 1.25; if(R.boss !== e && !e.elite ? 0 : hat('jaegerring')) d *= 1.6; if(e.elite || e === R.boss) d *= 1+.1*tal('vollstrecker'); if(e.hp < e.max*.3 && hat('henker')) d *= 2;
-  e.hp -= d; e.zahl += d; e.weiss = .07;
+  if(e === R.boss){ if(e.wandel > 0) return; if(e.schutz > 0) d *= .08; if(e.matt > 0) d *= 1.5; if(e.ei){ e.ei.s += d; e.zahl += d; e.weiss = .07; return; } }
+  e.hp -= d; e.zahl += d; e.weiss = .07; if(e === R.boss && !e.mini && (e.form || 0) < 2 && e.hp <= e.max*(2-(e.form || 0))/3) return e.typ === 'boss3b' ? legeEi(e) : verwandle(e);
   if(e.hp <= 0) besiegt(e);
 }
 function besiegt(e){
   e.tot = true; R.letzter = e; R.siege++; if(modus === 'spiel') L.siege++;
   const f = GEGNER[e.typ]?.f || '#f4c752'; flecken(e.x, e.y, e.r*(e === R.boss ? 2.4 : 1.25), f);
   funken(e.x, e.y-e.r*.6, f, e.elite || e.bossNr !== undefined ? 26 : 6);
-  if(e === R.boss){ if(modus === 'spiel'){ R.sieg = { t:0, n:e.name || $('bossN').textContent, mini:!!e.mini }; ring(e.x, e.y, 260, '#f4c752', .9); ring(e.x, e.y, 420, '#ffffff', 1.2); funken(e.x, e.y-20, '#f4c752', 40); klang.stufe(); } R.boss = null; R.plan = []; R.zonen = []; schuettel = 14; klang.schlag(); for(const g of R.gegner) g.hp = Math.min(g.hp, 1); for(let i=0;i<(e.mini ? 12 : 24);i++) R.kugeln.push({ x:e.x+zf(90,-90), y:e.y+zf(90,-90), art:'xp', w:(9+1.6*R.d.tiefe) }); return; }
+  if(e === R.boss){ if(modus === 'spiel'){ R.sieg = { t:0, n:e.name || $('bossN').textContent, mini:!!e.mini }; ring(e.x, e.y, 260, '#f4c752', .9); ring(e.x, e.y, 420, '#ffffff', 1.2); funken(e.x, e.y-20, '#f4c752', 40); klang.stufe(); } R.boss = null; R.plan = []; R.zonen = []; schuettel = 14; klang.schlag(); for(const g of R.gegner){ g.hp = Math.min(g.hp, 1); if(g.typ === 'kristall') g.tot = true; } for(let i=0;i<(e.mini ? 12 : 24);i++) R.kugeln.push({ x:e.x+zf(90,-90), y:e.y+zf(90,-90), art:'xp', w:(9+1.6*R.d.tiefe) }); return; }
   if(R.kugeln.length < 160) R.kugeln.push({ x:e.x, y:e.y, art:'xp', w:e.xp }); else { const k = aus(R.kugeln); if(k.art === 'xp') k.w += e.xp; else gibXp(e.xp); }
   if(Math.random() < .022 || e.elite) R.kugeln.push({ x:e.x+14, y:e.y, art:'hp', w:.15 });
   if(e.elite) for(let i=0;i<2+e.elite.length;i++) R.kugeln.push({ x:e.x+zf(40,-40), y:e.y+zf(40,-40), art:'gold', w:Math.round(5*(1+.2*R.d.tiefe)) });
@@ -351,7 +352,7 @@ function inZone(z, x, y){
   }
 }
 function zonenSchritt(dt){
-  const grund = (R.boss ? R.boss.mini ? .85 : 1 : .65)*SCHWER.boden*wachs(SCHWER.bodenJeTiefe, R.d.tiefe)*(1+.2*verflucht('wucht'));
+  const grund = (R.boss ? R.boss.mini ? .85 : R.boss.form ? 1.1+.1*R.boss.form : 1 : .65)*SCHWER.boden*wachs(SCHWER.bodenJeTiefe, R.d.tiefe)*mehrDurch('wucht');
   for(const z of R.zonen){
     z.t += dt; if(z.t < z.warn){ if(z.von?.tot) z.t = 99; continue; }
     if(z.art === 'welle') z.r += z.v*dt; if(z.dreh) z.a += z.dreh*dt;
@@ -450,11 +451,79 @@ const LETZTE_MINI = {
 function bossSchritt(b, dt){
   if(b.typ === 'schild'){ const w = zuP(b)-b.blick; b.blick += klemm(Math.atan2(Math.sin(w), Math.cos(w)), -1.3*dt, 1.3*dt); b.block -= dt; }
   if(b.fahrt){ const f = b.fahrt; f.t += dt/f.d; const k = Math.min(1, f.t); b.x = f.x0+(f.x1-f.x0)*k; b.y = f.y0+(f.y1-f.y0)*k; b.hoch = Math.sin(k*Math.PI)*f.hoch; if(k >= 1){ b.fahrt = null; b.hoch = 0; } }
-  const anteil = b.hp/b.max, wut = anteil < .5, neu = b.mini ? [[.4, LETZTE_MINI[b.typ]]] : [[.5, LETZTE[b.bossNr][0]], [.25, LETZTE[b.bossNr][1]]];
-  b.gelernt ??= 0; if(neu[b.gelernt] && anteil < neu[b.gelernt][0] && !b.fahrt){ b.neu = neu[b.gelernt++][1]; b.cd = 1.6; b.steht = 1.6; R.zonen = []; R.plan = []; R.schuesse = []; schuettel = 12; ring(b.x, b.y, 320, '#ff5a4a', .7); funken(b.x, b.y-20, '#ffb04a', 26); klang.stufe(); sag(b.mini ? `${b.name} wird wütend!` : b.gelernt > 1 ? 'Letzte Phase!' : 'Zweite Phase!', 1.5); }
+  if(!b.mini && wandelSchritt(b, dt)) return;
+  const n = b.bossNr, wut = b.form || b.hp < b.max/2; b.gelernt ??= 0;
+  if(b.mini && !b.gelernt && b.hp < b.max*.4 && !b.fahrt){ // Minibosse werden wütend und lernen einen Angriff dazu
+    b.gelernt = 1; b.neu = LETZTE_MINI[b.typ]; b.cd = b.steht = 1.6; b.r *= 1.15; R.zonen = []; R.plan = []; R.schuesse = []; schuettel = 12; ring(b.x, b.y, 320, '#ff5a4a', .7); funken(b.x, b.y-20, '#ffb04a', 26); klang.stufe(); sag(`${b.name} wird wütend!`, 1.5); }
   b.cd -= dt; b.steht -= dt;
-  if(b.cd <= 0){ const A = [...(b.mini ? MINI[b.typ] : ANGRIFFE[b.bossNr]), ...(b.extra || []), ...neu.slice(0, b.gelernt).map(x => x[1])]; let g = b.neu; b.neu = null; while(!g || g === b.letzte && A.length > 1) g = aus(A); b.letzte = g; sag(g.n, 1.8); g.f(b, wut); b.cd = g.dauer + (wut ? .3 : 1.1); }
+  if(b.cd <= 0){
+    const eigene = b.mini ? [...MINI[b.typ], ...(b.gelernt ? [LETZTE_MINI[b.typ]] : [])] : b.form ? [...gestalt(b).neu, ...gestalt(b).alt.map(i => ANGRIFFE[n][i]), ...(b.form > 1 ? LETZTE[n] : [])] : ANGRIFFE[n], A = [...eigene, ...(b.extra || [])].filter(x => !(x.schild && b.schutz > 0));
+    let g = b.neu; b.neu = null; while(!g || g === b.letzte && A.length > 1) g = aus(A); b.letzte = g; sag(g.n, 1.8); g.f(b, wut); b.cd = g.dauer + (b.form ? .55 : wut ? .3 : 1.1);
+  }
 }
+
+/* ---------- Verwandlung: Nach jedem Drittel Leben nimmt der Boss eine neue Gestalt mit eigenen Angriffen an ---------- */
+const gestalt = b => GESTALT[b.bossNr][Math.max(1, b.form)-1];
+const GESTALT = [
+  [{ typ:'boss1b', f:'#4affa8', r:58, v:80, vor:'Seine Knochen setzen sich neu zusammen …', alt:[0, 3], neu:[ // Knochendrache
+    { n:'Knochenatem: Lauf vor ihm weg!', dauer:4, f(b){ b.steht = 3.9; const s = Math.random() < .5 ? -1 : 1; zone({ art:'kegel', x:b.x, y:b.y, a:zuP(b)-s*1.1, o:.8, l:640, warn:1.2, nach:2.6, dreh:s*.62, d:1.1 }); } },
+    { n:'Sturzflug!', dauer:4.2, f(b){ for(let k=0;k<3;k++) spaeter(k*1.3, () => { const a = zuP(b), l = Math.min(760, abst(b, P)+240); b.steht = 1.35; b.blick = a; zone({ art:'strahl', x:b.x, y:b.y, a, l, b:124, warn:.95, d:1.3 }); spaeter(.8, () => fahre(b, b.x+Math.cos(a)*l, b.y+Math.sin(a)*l, .45, 90)); }); } },
+    { n:'Flügelschlag: Lauf gegen den Wind!', dauer:4, f(b){ b.steht = 3.6; b.wind = 3; zone({ art:'ring', x:b.x, y:b.y, r:285, warn:3, d:1.3 }); for(let i=0;i<4;i++) spaeter(.5+i*.6, () => { for(let k=0;k<8;k++) schuss(b, k*.785+i*.39, 170, '#efead0', 3); }); } } ] },
+  { typ:'boss1c', f:'#b46cff', r:56, v:92, vor:'Der Drache zerfällt, doch etwas steigt aus ihm auf …', alt:[2], neu:[ // Totengeist: taucht neben dir auf und schwingt die Sense
+    { n:'Seelenernte: Er taucht neben dir auf!', dauer:4.4, f(b){ for(let k=0;k<4;k++) spaeter(k*1.05, () => { const w = zf(6.283), x = klemm(P.x+Math.cos(w)*150, 90, R.w-90), y = klemm(P.y+Math.sin(w)*150, 110, R.h-80); funken(b.x, b.y-30, '#b46cff', 16); b.x = x; b.y = y; ring(x, y, 120, '#b46cff', .4); funken(x, y-30, '#b46cff', 16); b.steht = 1; zone({ art:'kegel', x, y, a:zuP(b), o:2.7, l:300, warn:.95, d:1.2 }); }); } },
+    { n:'Geisterkreis: Brich aus!', dauer:4.2, f(b){ for(let k=0;k<2;k++) spaeter(k*2, () => { const x = P.x, y = P.y, w = zf(6.283); for(let i=0;i<9;i++) zone({ art:'kreis', x:x+Math.cos(w+i*.524)*235, y:y+Math.sin(w+i*.524)*235, r:62, warn:.8, nach:.7, leise:i }); zone({ art:'kreis', x, y, r:172, warn:1.75, d:1.4 }); }); } },
+    { n:'Seelenstrom: Such die Lücke!', dauer:5, f(b){ const l = Math.random() < .5; for(let k=0;k<5;k++) spaeter(k*.9, () => { const g = klemm(P.y+zf(230,-230), 130, R.h-130); for(let y=30;y<R.h;y+=48) if(Math.abs(y-g) > 95) schuss({ x:l ? 8 : R.w-8, y, r:0, d:b.d }, l ? 0 : Math.PI, 215, '#c08aff', 9); }); } } ] }],
+  [{ typ:'boss2b', f:'#ff4a78', r:50, v:96, vor:'Der Panzer zerspringt …', alt:[1, 2], neu:[ // Entfesseltes Herz
+    { n:'Schutzschild: Zerstör die Kristalle!', schild:1, dauer:3, f(b){ const w = zf(6.283); b.schutz = 11; for(let i=0;i<3;i++){ const e = macheGegner('kristall', klemm(b.x+Math.cos(w+i*2.094)*250, 70, R.w-70), klemm(b.y+Math.sin(w+i*2.094)*250, 80, R.h-70)); e.hp = e.max = b.max*.02; e.v = 0; ring(e.x, e.y, 90, '#ff4a78', .5); } } },
+    { n:'Herzschlag: Lauf durch die Lücken!', dauer:4.8, f(b){ b.steht = 4; let a = zuP(b); for(let i=0;i<5;i++) spaeter(i*.7, () => { a += zf(.7, -.7); zone({ art:'welle', x:b.x, y:b.y, a, o:1.3, r:50, v:300, warn:.7, nach:3.4, d:.9 }); }); } },
+    { n:'Scherbentanz', dauer:4.4, f(b){ b.steht = 3.6; const s = Math.random() < .5 ? -1 : 1; for(let k=0;k<20;k++) spaeter(.4+k*.16, () => { for(let i=0;i<4;i++) schuss(b, i*1.571+s*k*.21, 200, '#ff9ab8', 5); }); } } ] },
+  { typ:'boss2c', f:'#5ad0ff', r:64, v:58, vor:'Das Eis kehrt zurück und wächst …', alt:[0], neu:[ // Eiskoloss: langsam, aber jeder Schlag bebt nach
+    { n:'Eisfäuste: Pass auf die Risse auf!', dauer:4.8, f(b){ b.steht = 3.6; for(let k=0;k<4;k++) spaeter(k*1.05, () => { const x = P.x, y = P.y, w = k%2*.785; zone({ art:'kreis', x, y, r:112, warn:.95, d:1.3 }); spaeter(.9, () => { for(let i=0;i<4;i++) zone({ art:'strahl', x, y, a:w+i*1.571, l:430, b:46, warn:.8, leise:true }); }); }); } },
+    { n:'Er springt!', dauer:4.6, f(b){ for(let k=0;k<3;k++) spaeter(k*1.4, () => { const x = P.x, y = P.y; b.steht = 1.4; fahre(b, x, y, 1, 230); zone({ art:'kreis', x, y, r:168, warn:1, d:1.4 }); spaeter(1, () => { schuettel = 12; for(let i=0;i<10;i++) schuss(b, i*.628+k*.3, 190, '#a9ecff', 4); }); }); } },
+    { n:'Hagelsturm', dauer:4.4, f(b){ for(let i=0;i<30;i++) spaeter(i*.12, () => { const nah = i%5 === 0; zone({ art:'kreis', x:nah ? P.x : zf(R.w-50, 50), y:nah ? P.y : zf(R.h-50, 50), r:58, warn:1, leise:i%4 }); }); } } ] }],
+  [{ typ:'boss3b', f:'#ffb02a', r:54, v:90, vor:'Er zerfällt zu Asche …', alt:[0, 2], neu:[ // Aschephönix
+    { n:'Feuerflug!', dauer:4.6, f(b){ for(let k=0;k<3;k++) spaeter(k*1.35, () => { const a = zuP(b), l = abst(b, P)+300; b.steht = 1.4; zone({ art:'strahl', x:b.x, y:b.y, a, l, b:92, warn:1, nach:2.2, d:1.1 }); spaeter(.85, () => fahre(b, b.x+Math.cos(a)*l, b.y+Math.sin(a)*l, .45, 60)); }); } },
+    { n:'Federsturm', dauer:4, f(b){ b.steht = 3.2; for(let k=0;k<5;k++) spaeter(.3+k*.55, () => { const a = zuP(b); for(let i=-3;i<4;i++) schuss(b, a+i*.24+(k%2 ? .12 : 0), 235, '#ffb03a', 4); }); } },
+    { n:'Flammenschwingen: Bleib vor oder hinter ihm!', dauer:3.8, f(b){ b.steht = 3.4; for(let k=0;k<2;k++) spaeter(k*1.5, () => { const a = zuP(b); for(const s of [-1, 1]) zone({ art:'kegel', x:b.x, y:b.y, a:a+s*1.571, o:2.1, l:620, warn:1.2, nach:.4, leise:s > 0 }); zone({ art:'kreis', x:P.x, y:P.y, r:70, warn:1.2, leise:true }); }); } } ] },
+  { typ:'boss3c', f:'#ff6a1f', r:64, v:60, vor:'Aus dem Ei bricht glühendes Gestein …', alt:[1], neu:[ // Lavatitan: Lava bleibt liegen
+    { n:'Rein, raus, rein!', dauer:5.4, f(b){ b.steht = 5; for(let k=0;k<4;k++) spaeter(k*1.25, () => zone({ art:k%2 ? 'ring' : 'kreis', x:b.x, y:b.y, r:215, warn:1.2, d:1.2 })); } },
+    { n:'Magmabrocken', dauer:4.4, f(b){ for(let k=0;k<6;k++) spaeter(k*.6, () => { const [x, y] = imRaum(P.x+P.dx*80, P.y+P.dy*80); zone({ art:'kreis', x, y, r:80, warn:1.1, nach:2.4, d:1.1, wurf:{ x:b.x, y:b.y-90, art:'fels' } }); spaeter(1.1, () => { for(let i=0;i<6;i++) schuss({ x, y, r:0, d:b.d }, i*1.047+k*.5, 165, '#ffb03a', 2.6); }); }); } },
+    { n:'Lavaadern', dauer:4.6, f(b){ b.steht = 3.4; const s = Math.random() < .5 ? -1 : 1, w = zuP(b)+.5; for(let k=1;k<7;k++) spaeter(k*.3, () => { for(let i=0;i<5;i++){ const a = w+i*1.257+s*k*.2; zone({ art:'kreis', x:b.x+Math.cos(a)*(k*112+20), y:b.y+Math.sin(a)*(k*112+20), r:60, warn:1, nach:1.6, leise:i }); } }); } } ] }]
+];
+const WANDEL = 3, WANDEL_DA = 1.3;                 // so lange dauert die Verwandlung, und so lange vor dem Ende steht die neue Gestalt da
+function raeume(b){ // Alles, was noch im Raum ist, fliegt in den Boss hinein
+  R.zonen = []; R.plan = []; R.schuesse = []; R.netze = []; R.marken = [];
+  for(const g of R.gegner) if(g !== b && !g.tot){ g.tot = true; if(R.kugeln.length < 160) R.kugeln.push({ x:g.x, y:g.y, art:'xp', w:g.xp }); for(let i=0;i<3 && R.teilchen.length<240;i++) R.teilchen.push({ x:g.x, y:g.y-g.r, vx:(b.x-g.x)*zf(1.3,1), vy:(b.y-g.y)*zf(1.3,1), f:gestalt(b).f, t:.85, r:zf(6,3) }); }
+}
+function verwandle(b){
+  b.form = (b.form || 0)+1; b.hp = b.max*(3-b.form)/3; b.wandel = WANDEL; b.wind = b.matt = 0; b.ei = null; b.steht = WANDEL; b.cd = WANDEL+.4; b.fahrt = b.neu = null; b.hoch = 0; b.schutz = 0; raeume(b); klang.schlag(); sag(gestalt(b).vor, 2);
+}
+// Gibt true zurück, solange der Boss gerade nichts anderes tut
+function wandelSchritt(b, dt){
+  const G = gestalt(b), N = [EBENEN[reich()].boss, EBENEN[reich()].boss2, EBENEN[reich()].boss3];
+  if(b.wandel > 0){
+    const vorher = b.wandel; b.wandel -= dt; b.steht = .1; if(abst(b, P) < 190){ const d = abst(b, P)||1; P.x += (P.x-b.x)/d*330*dt; P.y += (P.y-b.y)/d*330*dt; }
+    if(vorher > WANDEL_DA){ if(!ruhigeBilder) schuettel = Math.max(schuettel, 4); const w = zf(6.283); if(R.teilchen.length < 230) R.teilchen.push({ x:b.x+Math.cos(w)*150, y:b.y-30+Math.sin(w)*150, vx:-Math.cos(w)*260, vy:-Math.sin(w)*260, f:G.f, t:.5, r:zf(6,3) }); }
+    if(vorher > WANDEL_DA && b.wandel <= WANDEL_DA){
+      b.typ = G.typ; b.r = G.r; b.v *= G.v/(b.v1 || 74); b.v1 = G.v; b.name = b.name.replace(N[b.form-1], N[b.form]); b.cd = WANDEL_DA+.3; b.neu = G.neu[0]; R.riss2 = rissBoden(b, G.f); sag(`${b.name}!`, 2.2);
+      for(const [r, t] of [[260,.6],[430,.9],[620,1.2]]) ring(b.x, b.y, r, G.f, t); funken(b.x, b.y-30, G.f, 44); schuettel = 14; klang.schlag(); klang.stufe(); for(let i=0;i<2;i++) R.kugeln.push({ x:b.x+(i ? 130 : -130), y:b.y+90, art:'hp', w:.2 });
+      if(b.benommen){ b.benommen = 0; b.wandel = 0; betaeube(b, 3.4, `${b.name} ist noch benommen! Jetzt trifft alles härter.`); b.neu = G.neu[0]; }
+    }
+    return true;
+  }
+  if(b.wind > 0){ b.wind -= dt; const d = abst(b, P)||1; if(!(P.dash > 0)){ P.x += (P.x-b.x)/d*115*dt; P.y += (P.y-b.y)/d*115*dt; } if(R.teilchen.length < 200) R.teilchen.push({ x:b.x+zf(60,-60), y:b.y+zf(60,-60), vx:zf(520,-520), vy:zf(520,-520), f:'#dfe8e0', t:.7, r:3 }); }
+  if(b.matt > 0){ b.matt -= dt; b.steht = .1; return true; }
+  if(b.schutz > 0){ b.schutz -= dt; const da = R.gegner.filter(g => g.typ === 'kristall' && !g.tot);
+    if(!da.length){ b.schutz = 0; betaeube(b, 3.2, 'Der Schild ist gebrochen! Jetzt trifft alles härter.'); return true; }
+    if(b.schutz <= 0){ for(const k of da){ k.tot = true; funken(k.x, k.y-20, G.f, 14); } b.hp = Math.min(b.max*2/3, b.hp+b.max*.03); sag('Die Kristalle haben das Herz geheilt.', 2); } }
+  if(b.ei){ b.ei.t -= dt; b.steht = .1; if((b.ei.z -= dt) <= 0){ b.ei.z = 1.15; zone({ art:'kreis', x:P.x, y:P.y, r:82, warn:1.05, nach:.8, leise:true }); }
+    const auf = b.ei.s >= b.max*.05; if(auf || b.ei.t <= 0){ b.benommen = auf; ring(b.x, b.y, 340, G.f, .8); funken(b.x, b.y-20, G.f, 36); verwandle(b); sag(auf ? 'Das Ei ist zerbrochen!' : 'Zu spät, er schlüpft!', 2); }
+    return true; }
+}
+function betaeube(b, t, text){ b.matt = t; b.cd = .8; b.neu = null; R.plan = []; R.zonen = []; schuettel = 10; klang.stufe(); sag(text, 2.6); }
+function legeEi(b){ b.hp = b.max/3; b.typ = 'boss3e'; b.ei = { t:7, z:.8, s:0 }; b.fahrt = b.neu = null; b.hoch = 0; b.wind = 0; raeume(b); klang.stufe(); sag('Er wird zum Ei: Zerbrich es, bevor er schlüpft!', 3); }
+// Risse im Boden rund um die neue Gestalt
+function rissBoden(b, f){ const p = new Path2D(); for(let i=0;i<9;i++){ let a = i*.698+zf(.3), x = b.x+Math.cos(a)*30, y = b.y+Math.sin(a)*20; p.moveTo(x, y); for(let k=0;k<9;k++){ a += zf(.5,-.5); x += Math.cos(a)*zf(75,45); y += Math.sin(a)*zf(75,45); if(x < 20 || y < 20 || x > R.w-20 || y > R.h-20) break; p.lineTo(x, y); if(k%3 === 1){ const q = a+(Math.random() < .5 ? .8 : -.8), l = zf(80,40); p.lineTo(klemm(x+Math.cos(q)*l, 10, R.w-10), klemm(y+Math.sin(q)*l, 10, R.h-10)); p.moveTo(x, y); } } } return { p, f, t:zeit, x:b.x, y:b.y }; }
 
 /* ---------- Eingabe ---------- */
 const tasten = new Set(), zeiger = { an:false, x:0, y:0, x0:0, y0:0, maus:false };
@@ -526,14 +595,13 @@ function schritt(dt){
   for(const p of R.plan){ p.t -= dt; if(p.t <= 0 && (R.boss || p.immer)) p.f(); } R.plan = R.plan.filter(p => p.t > 0);
   skillSchritt(dt); teamSchritt(dt); gegnerSchritt(dt); zonenSchritt(dt); kleinkram(dt);
   if(R.segen && (R.segen.t -= dt) <= 0){ R.segen = null; berechne(); }
-  if(R.aktiv && verflucht('wunde')){ if(P.hp > R.hpMax) P.hp = R.hpMax+(P.hp-R.hpMax)*.75**verflucht('wunde'); R.hpMax = P.hp; }
   if(P.stirbt){ P.stirbt = false; return tod(); }
   if(R.aktiv && !R.boss && !R.rest && !R.elite && !R.gegner.length && !R.marken.length){ if(modus === 'start') starteRaum(); else raumFrei(); }
 }
 // Kurzer Satz in Laufrichtung. Solange er dauert, trifft dich nichts.
 function dash(){
   if(P.dashPause > 0 || P.dash > 0) return; let x = P.dx, y = P.dy; if(!x && !y){ x = P.dir < 0 ? -1 : 1; y = 0; }
-  P.dashX = x; P.dashY = y; P.dash = DASH.weg*(tal('satz') ? 2 : tal('haken') ? .7 : 1); P.dashPause = P.dashVoll = DASH.pause*(1+.35*verflucht('traege'))*(1-.15*tal('feder'))*(tal('satz') ? 1.4 : tal('haken') ? .5 : 1); P.nachhall = zeit+2; if(tal('sturmdash')) for(let i=0;i<3;i++) R.knalle.push([P.x+x*i*75, P.y+y*i*75, 85, 90, '#7fd0c0']); P.unverwundbar = Math.max(P.unverwundbar, P.dash+.12+tal('nebel')); if(tal('tanz')) for(const id in LOS) T[id] = 0; P.lahm = 0; if(modus === 'spiel' && R.aktiv) dashSkills(); klang.dash?.();
+  P.dashX = x; P.dashY = y; P.dash = DASH.weg*(tal('satz') ? 2 : tal('haken') ? .7 : 1); P.dashPause = P.dashVoll = DASH.pause*(1-.15*tal('feder'))*(tal('satz') ? 1.4 : tal('haken') ? .5 : 1); P.nachhall = zeit+2; if(tal('sturmdash')) for(let i=0;i<3;i++) R.knalle.push([P.x+x*i*75, P.y+y*i*75, 85, 90, '#7fd0c0']); P.unverwundbar = Math.max(P.unverwundbar, P.dash+.12+tal('nebel')); if(tal('tanz')) for(const id in LOS) T[id] = 0; P.lahm = 0; if(modus === 'spiel' && R.aktiv) dashSkills(); klang.dash?.();
 }
 function schiebe(a, p, r){ const d = Math.hypot(a.x-p.x, a.y-p.y), m = p.r+r; if(d < m && d > 0){ a.x = p.x+(a.x-p.x)/d*m; a.y = p.y+(a.y-p.y)/d*m; } }
 const tuerOffen = d => R.frei || d === R.her;
@@ -596,8 +664,8 @@ function kleinkram(dt){
   }
   R.dinge = R.dinge.filter(d => !d.weg);
 }
-function gibXp(n){ if(modus !== 'spiel') return; klang.xp(); L.xp += n*(1+.2*bonus('xp'))*(1+.06*tal('lehre'))*(1+(teamAn().includes('samir') ? .1 : 0)+(mitDabei('aklug') ? .08*teamK(L.hs.aklug.st)*(zusatz('aklug', 'stark') ? 1.5 : 1) : 0)+(mitDabei('sammeln') && zusatz('sammeln', 'xp') ? .1 : 0)); while(L.xp >= xpBedarf(L.level)){ L.xp -= xpBedarf(L.level); L.level++; L.punkte++; berechne(); P.hp = Math.min(S.leben, P.hp+S.leben*.3); klang.stufe(); sag(REIHEN.includes(L.level) ? `Level ${L.level}: neue Skill-Reihe frei! Öffne „Held“.` : `Level ${L.level}: +5 Leben und ein Talentpunkt`, REIHEN.includes(L.level) ? 6 : 2.5); R.teilchen.push({ x:P.x, y:P.y, ring:130, t:.5, f:'#fff3c4' }); } }
-function gibGold(n){ if(modus === 'spiel'){ L.gold += Math.round(n*(1+.25*bonus('gold'))*(mitDabei('sammeln') ? 1+.08*teamK(L.hs.sammeln.st)+(zusatz('sammeln', 'gold') ? .15 : 0) : 1)); klang.gold(); } }
+function gibXp(n){ if(modus !== 'spiel') return; klang.xp(); L.xp += n*mehrDurch('xp')*(1+.06*tal('lehre'))*(1+(teamAn().includes('samir') ? .1 : 0)+(mitDabei('aklug') ? .08*teamK(L.hs.aklug.st)*(zusatz('aklug', 'stark') ? 1.5 : 1) : 0)+(mitDabei('sammeln') && zusatz('sammeln', 'xp') ? .1 : 0)); while(L.xp >= xpBedarf(L.level)){ L.xp -= xpBedarf(L.level); L.level++; L.punkte++; berechne(); P.hp = Math.min(S.leben, P.hp+S.leben*.3); klang.stufe(); sag(REIHEN.includes(L.level) ? `Level ${L.level}: neue Skill-Reihe frei! Öffne „Held“.` : `Level ${L.level}: +5 Leben und ein Talentpunkt`, REIHEN.includes(L.level) ? 6 : 2.5); R.teilchen.push({ x:P.x, y:P.y, ring:130, t:.5, f:'#fff3c4' }); } }
+function gibGold(n){ if(modus === 'spiel'){ L.gold += Math.round(n*mehrDurch('gold')*(mitDabei('sammeln') ? 1+.08*teamK(L.hs.sammeln.st)+(zusatz('sammeln', 'gold') ? .15 : 0) : 1)); klang.gold(); } }
 
 /* ---------- Items ---------- */
 // Ein Fund ist ein Item, das man noch nicht kennt. slot: Art, ab: Farbe zu Beginn, mal: wie oft man es aufwerten darf.
@@ -615,14 +683,17 @@ function forme(i){
   i.werte = i.wurf.slice(0, RANG[i.rang].n).map(([k, v]) => [k, v*RANG[i.rang].m*i.guete]); return i;
 }
 const verstaerke = (i, f) => { i.werte = i.werte.map(([k, v]) => [k, v*f]); };
-const chance = i => Math.min(1, CHANCE[i.rang+1]+.04*tal('glueck')+.1*tal('gruendlich')-.08*tal('haendler')+.2*tal('risiko'));
+// Jede richtige Antwort in Folge erhöht die Chance. vor = 1 rechnet die Antwort schon mit, um die es gerade geht.
+const serienBonus = (vor=0) => SERIE*Math.min(SERIE_MAX, (L.serie || 0)+vor);
+const chance = (i, vor=0) => Math.min(1, serienBonus(vor)+CHANCE[i.rang+1]+MEHR*(i.plus || 0)+(i.rang === 3 ? FUNKE*(L.funken || 0) : 0)+.04*tal('glueck')+.1*tal('gruendlich')-.08*tal('haendler')+.2*tal('risiko'));
 const kannAufwerten = i => i.rang < 4 && i.mal > 0 && !i.aus;
 // Ergebnis einer Antwort beim Untersuchen. Gibt zurück, was passiert ist.
 function werteAuf(i, ok, glueck=Math.random()){
   if(!i.kennt){ i.kennt = true; if(!ok) i.aus = true; forme(i); return ok ? 'erkannt' : 'erkanntAus'; }
   i.mal--; if(!ok && tal('risiko')){ i.weg = true; return 'zerstoert'; } if(!ok){ i.aus = true; i.guete *= PATZER; forme(i); return 'aus'; }
-  if(glueck < chance(i)){ i.rang++; forme(i); return 'hoch'; }
-  i.guete *= TROST; forme(i); return 'trost';
+  if(glueck < chance(i)){ i.rang++; i.plus = 0; if(i.rang === 4) L.funken = 0; forme(i); return 'hoch'; }
+  // Ohne neue Farbe wächst die Chance: bei diesem Item stark, auf orange ein wenig auch bei allen anderen
+  i.plus = (i.plus || 0)+1; if(i.rang === 3) L.funken = (L.funken || 0)+1; i.guete *= TROST; forme(i); return 'trost';
 }
 // Zwei Items für denselben Platz werden eins und behalten alle Werte und Kräfte
 function verschmilz(a, b){

@@ -4,10 +4,10 @@
 // Schwierigkeit: hier drehen, wenn das Spiel zu leicht oder zu schwer ist
 const SCHWER = {
   leben:2, lebenJeTiefe:1.35,        // Gegnerleben und Wachstum je Tiefe
-  schaden:2.2, schadenJeTiefe:1.115,   // Gegnerschaden und Wachstum je Tiefe
+  schaden:2.2, schadenJeTiefe:1.14,   // Gegnerschaden und Wachstum je Tiefe
   anzahl:90, anzahlJeTiefe:15, gleichzeitig:70, gleichzeitigJeTiefe:6,
   boden:32, bodenJeTiefe:1.05,         // Schaden der Bodenzeichen
-  boss:15000, mini:7000, xp:.62, gold:19
+  boss:19500, mini:7000, xp:.62, gold:19
 };
 
 // Ein Baum für alle, von oben nach unten: Auf eine Ebene mit einfachen Talenten folgt eine mit starken.
@@ -197,7 +197,7 @@ const SLOTEIGEN = { waffe:['schaden','takt','krit','flaeche'], helm:['leben','fl
 const RANG = [ {name:'Normal',f:'#b9c4bb',m:1,n:1}, {name:'Magisch',f:'#86b8ff',m:1.1,n:2}, {name:'Selten',f:'#f4e06a',m:1.25,n:3}, {name:'Episch',f:'#cf8dff',m:1.35,n:4}, {name:'Legendär',f:'#ff8d5c',m:1.45,n:4} ];
 const FARBE = ['grau','blau','gelb','lila','orange'];
 // Aufwerten: Stufe der Frage und Chance, mit einer richtigen Antwort diese Farbe zu erreichen. Eine falsche Antwort beendet das Aufwerten.
-const FRAGE_FUER = [1, 1, 2, 2, 3], CHANCE = [1, 1, .8, .5, .2], TROST = 1.08, PATZER = .95;
+const FRAGE_FUER = [1, 1, 2, 2, 3], CHANCE = [1, 1, .8, .5, .2], MEHR = .1, FUNKE = .03, SERIE = .02, SERIE_MAX = 10, TROST = 1.08, PATZER = .95;
 // Schmiede: so oft lässt sich ein Item verstärken, um so viel je Erfolg und Fehlschlag
 const SCHMIED = { mal:5, gut:1.15, schlecht:.95, stufe:[1,2,2,3,3], gold:55 };
 // Verschmelzen: Chance nach richtiger Antwort, sonst zerbricht das schwächere Item. Nach einer falschen sind beide weg. Haben beide denselben Wert, zählt der kleinere zur Hälfte.
@@ -231,14 +231,14 @@ const LEGENDEN = {
 };
 
 const EBENEN = [
-  { name:'Katakomben', boss:'Der Knochenkönig', boden:['#2b3833','#25312d','#303e38'], fuge:'#19221f', wand:'#4d5f56', wandO:'#6d8276', wandS:'#2f3d37', licht:'#ffb26b' },
-  { name:'Gletschergruft', boss:'Das Gletscherherz', boden:['#2c4048','#263940','#334a52'], fuge:'#18262b', wand:'#5b7f8a', wandO:'#8cb4bd', wandS:'#365059', licht:'#a9ecff' },
-  { name:'Glutkern', boss:'Der Aschefürst', boden:['#3c2925','#34231f','#46302a'], fuge:'#1f1210', wand:'#74483a', wandO:'#a0654e', wandS:'#472a22', licht:'#ff8a4a' },
+  { name:'Katakomben', boss:'Der Knochenkönig', boss2:'Der Knochendrache', boss3:'Der Totengeist', boden:['#2b3833','#25312d','#303e38'], fuge:'#19221f', wand:'#4d5f56', wandO:'#6d8276', wandS:'#2f3d37', licht:'#ffb26b' },
+  { name:'Gletschergruft', boss:'Das Gletscherherz', boss2:'Das entfesselte Herz', boss3:'Der Eiskoloss', boden:['#2c4048','#263940','#334a52'], fuge:'#18262b', wand:'#5b7f8a', wandO:'#8cb4bd', wandS:'#365059', licht:'#a9ecff' },
+  { name:'Glutkern', boss:'Der Aschefürst', boss2:'Der Aschephönix', boss3:'Der Lavatitan', boden:['#3c2925','#34231f','#46302a'], fuge:'#1f1210', wand:'#74483a', wandO:'#a0654e', wandS:'#472a22', licht:'#ff8a4a' },
   // Nur im Endlosmodus. bild: welcher der drei Bosse dahintersteckt
-  { name:'Versunkener Tempel', boss:'Der ertrunkene König', bild:0, boden:['#1f3d42','#1a353a','#27474b'], fuge:'#102428', wand:'#3f7a74', wandO:'#63a596', wandS:'#24504e', licht:'#8dffe0' },
-  { name:'Kristallmine', boss:'Das Herz der Mine', bild:1, boden:['#352c48','#2e263f','#3e3454'], fuge:'#1c1629', wand:'#66508a', wandO:'#9478bd', wandS:'#3f305a', licht:'#e2a8ff' },
-  { name:'Pilzgarten', boss:'Der Moderfürst', bild:2, boden:['#33402a','#2b3723','#3c4931'], fuge:'#1b2415', wand:'#6d5a3a', wandO:'#97824f', wandS:'#433722', licht:'#c8ff7a' },
-  { name:'Sternwarte', boss:'Der gefallene Stern', bild:1, boden:['#262c4a','#20253f','#2e3557'], fuge:'#141829', wand:'#4a5590', wandO:'#7684c4', wandS:'#2c345e', licht:'#fff0a8' }
+  { name:'Versunkener Tempel', boss:'Der ertrunkene König', boss2:'Der Tiefseedrache', boss3:'Der Fluch der Tiefe', bild:0, boden:['#1f3d42','#1a353a','#27474b'], fuge:'#102428', wand:'#3f7a74', wandO:'#63a596', wandS:'#24504e', licht:'#8dffe0' },
+  { name:'Kristallmine', boss:'Das Herz der Mine', boss2:'Das blutende Kristallherz', boss3:'Der Kristallkoloss', bild:1, boden:['#352c48','#2e263f','#3e3454'], fuge:'#1c1629', wand:'#66508a', wandO:'#9478bd', wandS:'#3f305a', licht:'#e2a8ff' },
+  { name:'Pilzgarten', boss:'Der Moderfürst', boss2:'Die Moderschwinge', boss3:'Der Pilztitan', bild:2, boden:['#33402a','#2b3723','#3c4931'], fuge:'#1b2415', wand:'#6d5a3a', wandO:'#97824f', wandS:'#433722', licht:'#c8ff7a' },
+  { name:'Sternwarte', boss:'Der gefallene Stern', boss2:'Die Supernova', boss3:'Der Sternenkoloss', bild:1, boden:['#262c4a','#20253f','#2e3557'], fuge:'#141829', wand:'#4a5590', wandO:'#7684c4', wandS:'#2c345e', licht:'#fff0a8' }
 ];
 // Besondere Räume ab Ebene 2. Der Name steht an der Tür, wenn man näher kommt.
 const EREIGNIS = {
@@ -287,6 +287,7 @@ const GEGNER = {
   spaeher:{ name:'Allauge', hp:78, v:84, d:10, r:23, xp:4, ab:7, n:2, f:'#b03a62' },
   wurm:{ name:'Grabwurm', hp:120, v:0, d:16, r:25, xp:4.5, ab:8, n:3, f:'#c87a66' },
   phantom:{ name:'Phantom', hp:52, v:96, d:12, r:19, xp:3, ab:9, n:4, f:'#6a6ad0' },
+  kristall:{ name:'Herzkristall', hp:100, v:0, d:6, r:26, xp:4, f:'#a8ecfa' },
   dieb:{ name:'Schatzgoblin', hp:190, v:172, d:0, r:18, xp:6, f:'#f0c84a' }
 };
 // Manche Rudel sind riesig, andere winzig: [Größe, Anteil der Anzahl, Chance]
@@ -301,15 +302,18 @@ const GEGNERTIPP = {
   wurm:'Der Grabwurm gräbt sich zu dir. Bebt der Boden unter dir, lauf!', phantom:'Phantome verschwinden und tauchen neben dir wieder auf.', dieb:'Ein Schatzgoblin! Erwisch ihn, bevor er mit dem Gold verschwindet!'
 };
 // Räume: Anzahl der Funde, ihre Startfarbe und wie oft man sie aufwerten darf
-const BEUTE = { kampf:{ n:1, ab:0, mal:3 }, elite:{ n:1, ab:1, mal:5 }, mini:{ n:1, ab:2, mal:10 }, boss:{ n:2, ab:2, mal:10 } };
+const BEUTE = { kampf:{ n:1, ab:0, mal:4 }, elite:{ n:1, ab:1, mal:5 }, mini:{ n:1, ab:2, mal:10 }, boss:{ n:2, ab:2, mal:10 } };
 // Flüche und Boni gibt es nur zusammen, höchstens einmal je Raum. Beide bleiben und stapeln sich, bis man besiegt wird. n ist die Anzahl.
+// Fluch heißt: Die Monster werden stärker. Bonus heißt: Es gibt mehr zu holen. PAKT sagt, um wie viel je Fluch oder Bonus.
+const PAKT = { wucht:.25, zaeh:.3, masse:.25, eile:.1, gold:.5, xp:.4 };
+const paktProzent = (k, n) => `${Math.round(PAKT[k]*n*100)} %`;
 const FLUCH = {
-  eile:n => `Monster sind ${Math.min(80, 10*n)} % schneller`, wucht:n => `Monster machen ${20*n} % mehr Schaden`, zaeh:n => `Monster haben ${25*n} % mehr Leben`, masse:n => `${20*n} % mehr Monster`,
-  elite:n => n > 1 ? `${n} zusätzliche Elitegegner je Raum` : 'Ein zusätzlicher Elitegegner je Raum', traege:n => `Dein Dash lädt ${35*n} % langsamer`, wunde:n => `Heilung wirkt ${Math.round(100*(1-.75**n))} % schwächer`
+  wucht:n => `Monster machen ${paktProzent('wucht', n)} mehr Schaden`, zaeh:n => `Monster haben ${paktProzent('zaeh', n)} mehr Leben`, masse:n => `${paktProzent('masse', n)} mehr Monster`,
+  eile:n => `Monster sind ${paktProzent('eile', Math.min(8, n))} schneller`, elite:n => n > 1 ? `${n} zusätzliche Elitegegner je Raum` : 'Ein zusätzlicher Elitegegner je Raum'
 };
 const LOHN = {
-  farbe:n => `${40*n} % Chance, dass Funde eine Farbe höher starten`, fund:n => `${30*n} % Chance auf einen weiteren Fund`, mal:n => n > 1 ? `Funde haben ${n} Aufwertungen mehr` : 'Funde haben eine Aufwertung mehr',
-  gold:n => `${25*n} % mehr Gold`, xp:n => `${20*n} % mehr XP`, schaden:n => `${12*n} % mehr Schaden`
+  gold:n => `${paktProzent('gold', n)} mehr Gold`, xp:n => `${paktProzent('xp', n)} mehr XP`, farbe:n => n > 1 ? `Funde starten ${n} Farben höher` : 'Funde starten eine Farbe höher',
+  fund:n => n > 1 ? `${n} weitere Funde je Raum` : 'Ein weiterer Fund je Raum', mal:n => n > 1 ? `Funde haben ${n} Aufwertungen mehr` : 'Funde haben eine Aufwertung mehr'
 };
 // Leute, die nach und nach ins Lager kommen. ab: wann, seite: was man bei ihnen macht, wo: Platz im Lager
 // Freigeräumte Räume auf einer Ebene: danach richtet sich, wann Schmied und Wirtin kommen
@@ -320,7 +324,7 @@ const LEUTE = {
   frieda:{ name:'Frieda', art:'Gelehrte', seite:'funde', ab:l => l.geschafft >= 2, wo:[.32,.2], f:'#8fb8ff', text:'Bring mir deine Funde! Du musst sie nicht mehr einzeln untersuchen. Such dir aus, welche ich zusammen nehmen soll. Jede Antwort zählt dann für alle auf einmal, im Guten wie im Schlechten.', stil:{ u:'#2a4a8a', k:'#4a6ab0', s:'#f0e4c0', kopf:'lang', h:'#c8853a', haut:'#f4d0b0', waffe:'buch', f:'#6ab0ff' } },
   rosa:{ name:'Rosa', art:'Wirtin', seite:'team', ab:l => weitGenug(l, 3, 3), wo:[.68,.2], f:'#ff9ac0', text:'Bei mir sitzen Helden, die Arbeit suchen. Heuere sie an, gib ihnen einen Skill und eine Aura, dann kämpfen sie neben dir.', geschenk:'Den ersten bezahle ich: 80 Gold für dich.', stil:{ u:'#8a3a5a', k:'#c85a7a', s:'#f4ecd8', kopf:'zopf', h:'#a83a1a', haut:'#d8a07a', waffe:'krug' } },
   oskar:{ name:'Oskar', art:'Schmied', seite:'schmiede', ab:l => weitGenug(l, 2, 4), wo:[.16,.78], f:'#ffb04a', text:'Bring mir deine Ausrüstung. Ich verstärke sie, verschmelze zwei Items zu einem oder setze eine legendäre Kraft um. Dafür brauche ich Gold und eine richtige Antwort.', stil:{ u:'#4a3a34', k:'#7a5a3a', s:'#a84a2a', kopf:'bart', h:'#3a2a24', haut:'#c88a5a', waffe:'hammer', f:'#ffb04a' } },
-  morla:{ name:'Morla', art:'Hexe', seite:'flueche', ab:l => l.ebene >= 2, wo:[.84,.78], f:'#c98aff', text:'Vor manchen Räumen biete ich dir ab jetzt einen Fluch an, zusammen mit einem Bonus. Beides bleibt und wird immer mehr, bis dich etwas besiegt. Dann ist alles weg.', stil:{ u:'#3a1a5a', k:'#5a2a8a', s:'#8fe36a', kopf:'hut', h:'#e8e4f4', haut:'#a8b88a', waffe:'stab', f:'#c86aff' } }
+  morla:{ name:'Morla', art:'Hexe', seite:'flueche', ab:l => l.ebene >= 2, wo:[.84,.78], f:'#c98aff', text:'Vor manchen Räumen biete ich dir ab jetzt einen Fluch an. Er macht die Monster stärker, dafür bekommst du mehr Gold, mehr XP oder bessere Funde. Beides bleibt und wird immer mehr, bis dich etwas besiegt. Dann ist alles weg.', stil:{ u:'#3a1a5a', k:'#5a2a8a', s:'#8fe36a', kopf:'hut', h:'#e8e4f4', haut:'#a8b88a', waffe:'stab', f:'#c86aff' } }
 };
 // Schreine wirken kurz, sobald man sie im Kampf berührt
 const SCHREIN = {

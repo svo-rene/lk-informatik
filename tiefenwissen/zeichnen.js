@@ -39,6 +39,7 @@ function male(){
   c.setTransform(DPR,0,0,DPR,0,0); c.fillStyle = '#0a0f0e'; c.fillRect(0,0,b,h);
   c.translate(b*KAM.mx+zf(w,-w), h/2+zf(w,-w)); c.scale(s, s); c.translate(-kx, -ky);
   raum(); 
+  if(R.riss2){ const q = R.riss2, k = Math.min(1, (zeit-q.t)*1.4); c.lineJoin = 'round'; glanz(q.x, q.y, 420*k, q.f, .28+.08*Math.sin(zeit*2.4)); c.globalAlpha = k; c.strokeStyle = '#06080a'; c.lineWidth = 13; c.stroke(q.p); c.globalAlpha = k*(.55+.2*Math.sin(zeit*3)); c.strokeStyle = q.f; c.lineWidth = 5; c.stroke(q.p); c.globalAlpha = 1; }
   fxa = effekte; skillsUnten(); fxa = 1;
   for(const z of R.zonen) zoneBild(z);
   for(const m of R.marken){ c.strokeStyle = m.elite || m.bonus ? ELITEN[m.elite?.[0] || m.bonus].f : '#ff6a3d'; c.lineWidth = 3; const r = (m.elite ? 40 : 18)*Math.max(.1, 1-m.t); c.globalAlpha = .8; c.beginPath(); c.ellipse(m.x, m.y, r, r*.6, 0, 0, 7); c.stroke(); c.globalAlpha = 1; }
@@ -144,16 +145,16 @@ function zoneBild(z){
   c.restore();
 }
 // Laufbild je Sekunde
-const SCHRITT = { maus:2.6, spinne:2, kaefer:2.4, dieb:2.2, trommler:.9, oger:.8, gallert:.8, pilz:.5, spaeher:.7, wurm:.8, brocken:.9 }, FLUG = { maus:16, spaeher:14, phantom:8 };
+const SCHRITT = { maus:2.6, spinne:2, kaefer:2.4, dieb:2.2, trommler:.9, oger:.8, gallert:.8, pilz:.5, spaeher:.7, wurm:.8, brocken:.9, kristall:.6, boss2c:.7, boss3c:.7 }, FLUG = { maus:16, spaeher:14, phantom:8, boss1b:12, boss2b:16, boss3b:24, boss1c:18 };
 function gegnerBild(e){
   if(e.unter){ const b = e.steigt > 0 ? zf(3,-3) : 0; ellipse(e.x+b, e.y+3, 30, 15, '#120c08aa'); ellipse(e.x+b, e.y-2, 24, 12, '#4a3422'); ellipse(e.x-3+b, e.y-5, 17, 7, '#6e5034'); for(let i=0;i<7;i++){ const k = (zeit*2.4+i*.143)%1, w = i*2.4; ellipse(e.x+Math.cos(w)*(12+k*20), e.y+Math.sin(w)*(6+k*9)-Math.sin(k*3.14)*16, 4.5*(1-k*.7), 3.6*(1-k*.7), i%2 ? '#8a6440' : '#3a281a'); } return; }
   if(e.weg > 0){ for(const [x, y, k] of [[e.x, e.y, e.weg/.95],[e.zx, e.zy, 1-e.weg/.95]]){ glanz(x, y-14, 60, '#7a7aff', k*.8); druck(BILD.phantom[0].n, x, y-22, e.r*3*k, e.r*3, 0, k*.6); } return; }
-  const boss = e === R.boss, flug = FLUG[e.typ] || e.hoch || 0, sch = e.typ === 'schleim' || e.typ === 'gallert', welle = Math.abs(Math.sin(e.ph*(sch ? 5 : 8))), h = welle*(sch ? 7 : 3), g = e.r*(boss ? 3.1 : 2.75), i = Math.floor((e.ph*(SCHRITT[e.typ] || 1.4)*(e.lauf > 0 ? 2.5 : 1)%1)*BILDER);
-  const da = boss ? 1 : Math.min(1, (e.da||0)*4), f = e.elite ? ELITEN[e.elite[Math.floor(zeit*1.2)%e.elite.length]].f : e.bonus ? ELITEN[e.bonus].f : null;
+  const boss = e === R.boss, flug = FLUG[e.typ] || e.hoch || 0, sch = e.typ === 'schleim' || e.typ === 'gallert', welle = Math.abs(Math.sin(e.ph*(sch ? 5 : 8))), h = welle*(sch ? 7 : 3), g = e.r*(boss ? e.form && e.typ !== 'boss3e' && (e.form > 1 || !(e.wandel > WANDEL_DA)) ? 3.9 : 3.1 : 2.75), i = Math.floor((e.ph*(SCHRITT[e.typ] || 1.4)*(e.lauf > 0 ? 2.5 : 1)%1)*BILDER);
+  const wa = boss && e.wandel > 0 ? e.wandel : 0, da = wa > WANDEL_DA ? 1+.05*Math.sin(zeit*55)-.25*(WANDEL-wa)/(WANDEL-WANDEL_DA) : wa ? 1+.4*wa/WANDEL_DA : boss ? 1 : Math.min(1, (e.da||0)*4), f = e.elite ? ELITEN[e.elite[Math.floor(zeit*1.2)%e.elite.length]].f : e.bonus ? ELITEN[e.bonus].f : null;
   ellipse(e.x+e.r*.2, e.y+e.r*.55, e.r*1.05*da, e.r*.5*da, '#0008');
   if(f) glanz(e.x, e.y, e.r*(e.elite ? 3.1 : 1.9), f, e.elite ? .55+.15*Math.sin(zeit*5) : .5);
   if(e.lauf > 0) druck(schweif('#ff8a4a'), e.x-Math.cos(e.ziel)*60, e.y-Math.sin(e.ziel)*60, 170, 110, e.ziel, .9); if(e.eil > zeit) glanz(e.x, e.y, e.r*1.7, '#ff7a2a', .5); if(e.typ === 'dieb') glanz(e.x, e.y-12, 60, '#ffd84a', .6+.2*Math.sin(zeit*8));
-  if(boss) glanz(e.x, e.y-20, 190, ['#a8457c','#3fa9c4','#ff5a2b'][e.bossNr], .6+.12*Math.sin(zeit*3));
+  if(boss) glanz(e.x, e.y-20, 190, e.form ? gestalt(e).f : ['#a8457c','#3fa9c4','#ff5a2b'][e.bossNr], .6+.12*Math.sin(zeit*3));
   if(e.elite){ c.strokeStyle = f; c.lineWidth = 3; for(let k=0;k<2;k++){ const a = zeit*(k ? -1.4 : 1.1); c.beginPath(); for(let n=0;n<3;n++){ const w = a+n*2.094, q = e.r*(1.45+k*.28); c.moveTo(e.x+Math.cos(w)*q, e.y+e.r*.5+Math.sin(w)*q*.55); c.ellipse(e.x, e.y+e.r*.5, q, q*.55, 0, w, w+1.35); } c.stroke(); } }
   c.save(); c.translate(e.x, e.y+e.r*.6-h-flug); c.scale(e.dir < 0 ? -1 : 1, 1); if(e.ansatz > 0 || e.holt > 0) c.translate(zf(2.5,-2.5), 0); if(e.matt > 0) c.rotate(Math.sin(zeit*9)*.12); if(e.typ === 'stachler' && e.holt > 0) c.scale(1.18, .86); c.scale(da*(sch ? 1.08-.14*welle : 1), da*(sch ? .92+.16*welle : 1));
   const b = BILD[e.typ][i], x = -g*.55, y = -g*1.02, w = g*1.1;
@@ -161,8 +162,11 @@ function gegnerBild(e){
   c.drawImage(b.n, x, y, w, w);
   if(kann(e, 'wut') && e.hp < e.max/2){ c.globalAlpha = .25+.15*Math.sin(zeit*16); c.drawImage(farbig(e.typ, i, '#ff3d1f'), x, y, w, w); c.globalAlpha = 1; }
   if(e.kalt > 0){ c.globalAlpha = .4; c.drawImage(farbig(e.typ, i, '#8fdcf0'), x, y, w, w); c.globalAlpha = 1; }
+  if(wa){ c.globalAlpha = wa > WANDEL_DA ? Math.min(1, (WANDEL-wa)/(WANDEL-WANDEL_DA)) : wa/WANDEL_DA; c.drawImage(farbig(e.typ, i, '#ffffff'), x, y, w, w); c.globalAlpha = 1; }
   if(e.weiss > 0){ c.globalAlpha = .55; c.drawImage(farbig(e.typ, i, '#ffffff'), x, y, w, w); c.globalAlpha = 1; }
   c.restore();
+  if(boss && e.schutz > 0){ const r = e.r*1.75+Math.sin(zeit*6)*3; for(const k of R.gegner) if(k.typ === 'kristall' && !k.tot){ c.strokeStyle = '#ff4a7855'; c.lineWidth = 12; c.beginPath(); c.moveTo(k.x, k.y-24); c.lineTo(e.x, e.y-e.r*.6); c.stroke(); c.strokeStyle = '#ffd0e0'; c.lineWidth = 3; c.stroke(); } glanz(e.x, e.y-e.r*.6, r*1.5, '#8fe0ff', .6); c.fillStyle = '#a8ecfa22'; c.strokeStyle = '#d8f8ff'; c.lineWidth = 4; c.beginPath(); c.arc(e.x, e.y-e.r*.6, r, 0, 7); c.fill(); c.stroke(); }
+  if(boss && e.matt > 0) for(let k=0;k<4;k++){ const a = zeit*3+k*1.571; glanz(e.x+Math.cos(a)*e.r*1.1, e.y-g*.85+Math.sin(a)*14, 16, '#ffe04a', 1); }
   if(e.typ === 'schild'){ const a = e.blick, x = e.x+Math.cos(a)*e.r*.95, y = e.y-e.r*.35+Math.sin(a)*e.r*.55, b = e.block > 0; if(b) glanz(x, y, e.r*1.6, '#bfe0ff', .9); c.save(); c.translate(x, y); c.scale(Math.max(.35, Math.abs(Math.sin(a))*.6+.4), 1); form(c, new Path2D(`M0 ${-e.r*.85} L${e.r*.62} ${-e.r*.55} L${e.r*.55} ${e.r*.35} L0 ${e.r*.95} L${-e.r*.55} ${e.r*.35} L${-e.r*.62} ${-e.r*.55}Z`), b ? '#dcecff' : '#7f96b0', '#4a5c74', '#d5e4f5', 3, 3); c.fillStyle = '#f4c752'; c.beginPath(); c.arc(0, 0, e.r*.17, 0, 7); c.fill(); c.restore(); }
   if(e.elite){
     const l = e.r*2.6, o = e.y-g*1.08; for(let k=0;k<3;k++){ const a = zeit*2+k*2.094, z = (zeit*.9+k/3)%1; glanz(e.x+Math.cos(a)*e.r, e.y+e.r*.4-z*e.r*2.4, 9, f, 1-z); }
