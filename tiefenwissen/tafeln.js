@@ -151,7 +151,7 @@ let nichtMit = new Set();   // beim gemeinsamen Untersuchen abgewählte Funde
 const ruhig = () => !R.aktiv && !R.wartet && !R.gegner.length;
 // zweck: fund (untersuchen und aufwerten), schmied (Item verstärken) oder kraft (legendäre Kraft übertragen)
 function frage(zweck, item, stufe, mehr){
-  const f = waehleFrage(L.themen, stufe); B = { zweck, item, stufe, f, an:new Set(), weg:new Set(), ord:mische((f.antworten || f.teile || []).map((_, i) => i)), folge:[], text:'', fertig:null, tipp:'', ...mehr }; maleFrage();
+  const f = zumTippen(waehleFrage(L.themen, stufe)); B = { zweck, item, stufe, f, an:new Set(), weg:new Set(), ord:(f.sortiert ? x => x : mische)((f.antworten || f.teile).map((_, i) => i)), folge:[], fertig:null, tipp:'', ...mehr }; maleFrage();
 }
 const schmelzChance = (vor=0) => Math.min(1, serienBonus(vor)+SCHMELZ.gut+.04*tal('glueck'));
 const farbname = r => `<b style="color:var(--r${r})">${FARBE[r]}</b>`;
@@ -166,24 +166,20 @@ function einsatz(){ // worum es bei dieser Frage geht
 }
 function maleFrage(){
   const f = B.f, z = B.fertig, viele = f.richtig?.length > 1; let e = '';
-  if(f.typ === 'auswahl') e = `<div class="antw">${B.ord.map((o, n) => z && !f.richtig.includes(o) && !B.an.has(o) ? '' : kn('antw', o, `<b>${n+1}</b>${esc(f.antworten[o])}${z && !z.ok ? `<em>${f.richtig.includes(o) ? B.an.has(o) ? 'richtig, von dir' : 'richtig' : 'deine Antwort'}</em>` : ''}`, z ? f.richtig.includes(o) ? 'gut' : B.an.has(o) ? 'schlecht' : '' : B.weg.has(o) ? 'weg' : B.an.has(o) ? 'an' : '', z || B.weg.has(o) ? 'disabled' : `aria-pressed="${B.an.has(o)}"`)).join('')}</div>`;
+  if(f.typ === 'auswahl') e = `<div class="antw ${!(z && !z.ok) && f.antworten.every(a => a.length < 15 && !/\n/.test(a)) ? 'kurz' : ''}">${B.ord.map((o, n) => z && !f.richtig.includes(o) && !B.an.has(o) ? '' : kn('antw', o, `<b>${n+1}</b>${esc(f.antworten[o])}${z && !z.ok ? `<em>${f.richtig.includes(o) ? B.an.has(o) ? 'richtig, von dir' : 'richtig' : 'deine Antwort'}</em>` : ''}`, z ? f.richtig.includes(o) ? 'gut' : B.an.has(o) ? 'schlecht' : '' : B.weg.has(o) ? 'weg' : B.an.has(o) ? 'an' : '', z || B.weg.has(o) ? 'disabled' : `aria-pressed="${B.an.has(o)}"`)).join('')}</div>`;
   if(f.typ === 'reihenfolge') e = `${z && !z.ok ? '<p><b>So ist es richtig:</b></p>' : ''}<div class="antw">${(z ? f.teile.map((_, i) => i) : B.ord).map(o => { const p = B.folge.indexOf(o); return kn('ordne', o, `<b>${z ? o+1 : p < 0 ? '·' : p+1}</b>${esc(f.teile[o])}${z && p !== o ? `<em>bei dir auf ${p+1}</em>` : ''}`, z ? p === o ? 'gut' : '' : p < 0 ? '' : 'an', z ? 'disabled' : ''); }).join('')}</div>`;
-  if(f.typ === 'luecke' || f.typ === 'zahl') e = `<label class="klein" for="eingabe">Deine Antwort${f.einheit ? ` in ${esc(f.einheit)}` : ''}</label><br><input id="eingabe" autocomplete="off" autocapitalize="off" spellcheck="false" ${f.typ === 'zahl' ? 'inputmode="decimal"' : ''} value="${esc(B.text)}" ${z ? 'disabled' : ''}>${f.typ === 'zahl' && !z && FRAGEN.themen.find(t => t.id === f.thema)?.fach === 'Mathe' ? kn('vorzeichen', '', '+/−', 'vorz', 'aria-label="Vorzeichen wechseln"') : ''}`;
   const hinweis = { auswahl:viele ? 'Mehrere Antworten sind richtig.' : '', reihenfolge:'Tippe die Teile in der richtigen Reihenfolge an.' }[f.typ] || '';
   zeige(`${z ? '' : `<p class="einsatz">${einsatz()}</p>${['fund','stapel','schmelz'].includes(B.zweck) ? serienText() : ''}`}<h3>${esc(tName(f.thema))}, ${STUFENNAME[f.stufe]}</h3>
   <p class="frage">${esc(f.frage)}</p>${f.code ? `<pre>${esc(f.code)}</pre>` : ''}${hinweis && !z ? `<p class="wie">${hinweis}</p>` : ''}${e}
   ${B.tipp && !z ? `<p class="wie" style="margin-top:10px">${esc(B.tipp)}</p>` : ''}
-  ${z ? `<div class="urteil ${z.ok ? '' : 'nein'}" role="status"><b>${z.ok ? `Richtig${z.gold ? `, +${z.gold} Gold` : ''}.` : viele && [...B.an].every(o => f.richtig.includes(o)) ? 'Nur zum Teil richtig, es fehlt noch etwas.' : 'Leider falsch.'}</b> ${z.ok || !z.lsg ? '' : `Richtig ist: ${esc(z.lsg)}. `}${esc(f.erklaerung)}${z.ok ? '' : [...B.an].filter(o => f.irrtum?.[o]).map(o => ` <span class="irrtum">${esc(f.irrtum[o])}</span>`).join('')}</div>${z.ok ? serienText() : ''}${ergebnis()}`
+  ${z ? `<div class="urteil ${z.ok ? '' : 'nein'}" role="status"><b>${z.ok ? `Richtig${z.gold ? `, +${z.gold} Gold` : ''}.` : viele && [...B.an].every(o => f.richtig.includes(o)) ? 'Nur zum Teil richtig, es fehlt noch etwas.' : 'Leider falsch.'}</b> ${esc(f.erklaerung)}${z.ok ? '' : [...B.an].filter(o => f.irrtum?.[o]).map(o => ` <span class="irrtum">${esc(f.irrtum[o])}</span>`).join('')}</div>${z.ok ? serienText() : ''}${ergebnis()}`
     : `<div class="reihe">${kn('pruefe','','Antworten','haupt')}${L.joker > 0 ? kn('joker','',`Joker (${L.joker})`) : ''}</div>`}`, 'buch');
-  if(z) tafel.querySelector('.haupt')?.focus({ preventScroll:true }); else { const i = $('eingabe'); if(i && matchMedia('(hover:hover)').matches) i.focus(); }
+  if(z) tafel.querySelector('.haupt')?.focus({ preventScroll:true });
 }
-const glatt = s => s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[;.]$/, '');
 function pruefe(){
-  const f = B.f, i = B.item; let ok, lsg = ''; if($('eingabe')) B.text = $('eingabe').value;
+  const f = B.f, i = B.item; let ok;
   if(f.typ === 'auswahl'){ if(!B.an.size) return; ok = B.an.size === f.richtig.length && f.richtig.every(r => B.an.has(r)); }
   if(f.typ === 'reihenfolge'){ if(B.folge.length < f.teile.length) return; ok = B.folge.every((o, i) => o === i); }
-  if(f.typ === 'luecke'){ if(!B.text.trim()) return; ok = f.loesungen.some(l => glatt(l) === glatt(B.text)); lsg = f.loesungen[0]; }
-  if(f.typ === 'zahl'){ let e = B.text.replace(/[^\d.,\/−-]/g, '').replace(/−/g, '-'); if(/^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(e)) e = e.replace(/\./g, ''); const [z, nenner = '1'] = e.replace(/,/g, '.').split('/'), n = parseFloat(z)/parseFloat(nenner); if(!isFinite(n)) return; ok = Math.abs(n-f.loesung) <= (f.toleranz || 1e-9); lsg = `${vz(f.loesung)} ${f.einheit || ''}`.trim(); }
   const viele = B.zweck === 'stapel' ? B.liste : null, fund = B.zweck === 'fund' || viele;
   if(!ok && fund && tal('meister') && !(viele || [i]).some(x => x.zweit)){ for(const x of viele || [i]) x.zweit = true; B.tipp = 'Das stimmt noch nicht. Als Meisterschüler hast du einen zweiten Versuch.'; if(f.typ === 'auswahl') for(const o of B.an) if(!f.richtig.includes(o)) B.weg.add(o); B.an.clear(); B.folge = []; klang.falsch(); return maleFrage(); }
   const l = lern[f.id] ||= { r:0, f:0, z:0 }, wieder = l.offen; ok ? l.r++ : l.f++; l.offen = !ok; l.z = Date.now(); speicher.setz('tw-lern', lern);
@@ -195,14 +191,12 @@ function pruefe(){
   if(B.zweck === 'kraft'){ if(ok){ const z = L.items[B.ziel]; z.leg = i.leg; z.rang = 4; L.funde = L.funde.filter(x => x !== i); } was = ok ? 'kraft' : 'kraftAus'; }
   if(B.zweck === 'schmelz'){ const p = B.platz; L.funde = L.funde.filter(x => x !== i); const a = L.items[p], besser = i.rang > a.rang ? i : a; if(!ok){ delete L.items[p]; was = 'weg'; } else if(Math.random() < schmelzChance()){ B.item = L.items[p] = verschmilz(a, i); was = 'eins'; } else { B.item = L.items[p] = besser; was = 'halb'; } }
   was === 'hoch' || was === 'kraft' || was === 'eins' || B.folgen?.some(x => x[2] === 'hoch') ? klang.stufe() : ok ? klang.gut() : klang.falsch();
-  B.fertig = { ok, gold, lsg, was }; berechne(); sichere(); maleFrage();
+  B.fertig = { ok, gold, was }; berechne(); sichere(); maleFrage();
 }
 function joker(){
-  const f = B.f; L.joker--; if($('eingabe')) B.text = $('eingabe').value;
+  const f = B.f; L.joker--;
   if(f.typ === 'auswahl') mische(B.ord.filter(o => !f.richtig.includes(o) && !B.weg.has(o))).slice(0, 2).forEach(o => { B.weg.add(o); B.an.delete(o); });
   if(f.typ === 'reihenfolge') B.tipp = `Es beginnt mit: ${f.teile[0]}, dann ${f.teile[1]}`;
-  if(f.typ === 'luecke') { const l = f.loesungen[0], n = l.length; B.tipp = n < 2 ? 'Es ist nur ein einziges Zeichen.' : `${n} ${/^[a-zäöüß]+$/i.test(l) ? 'Buchstaben' : 'Zeichen'}, beginnt mit ${l.slice(0, n < 5 ? 1 : 2)}`; };
-  if(f.typ === 'zahl') B.tipp = `Die Zahl liegt zwischen ${Math.floor(f.loesung*.75)} und ${Math.ceil(f.loesung*1.25)+1}`;
   maleFrage();
 }
 
@@ -414,7 +408,6 @@ const tu = {
   neu(){ tonAn(); neuerLauf([...wahl.themen], wahl.skill); for(const k of ['schulart', 'klasse', 'fach']) L[k] = wahl[k]; merkeName(wahl.name.trim() || wuerfle()); L.id = neueKennung(); L.name = wahl.name; if(!speicher.hol('tw-schule', 0)) L.schule = {}; sichere(); zu(); if(L.schule) sagT = 0; else sag('Lauf zum Buch und untersuche deinen ersten Fund', 5); },
   weiter(){ tonAn(); setzeFort(speicher.hol('tw-lauf', null)); },
   pruefe, joker, zu,
-  vorzeichen(){ const i = $('eingabe'), t = i.value.trim(); i.value = /^[−-]/.test(t) ? t.slice(1) : '−'+t; i.focus(); i.setSelectionRange(i.value.length, i.value.length); },
   untersuche(n){ const i = L.funde[+n]; if(!i || !imLager() || !ruhig() || i.kennt && !kannAufwerten(i)) return; frage('fund', i, FRAGE_FUER[i.kennt ? i.rang+1 : i.ab > 1 ? 2 : 1]); },
   zeigeFund(n){ const i = L.funde[+n]; if(i) zeige(`<h2>${esc(i.name)}</h2>${fundTafel(i)}`, 'held'); },
   stapelWahl(n){ const i = L.funde[+n]; nichtMit.has(i) ? nichtMit.delete(i) : nichtMit.add(i); const y = huelle.scrollTop; zeigeHeld('funde'); huelle.scrollTop = y; },
@@ -431,7 +424,7 @@ const tu = {
   zurueck(){ if(!imLager() || !L.her) return; betrete(L.her); zu(); },
   ablegen(){ L.pakte = []; berechne(); klang.gold(); zeigeHeld('flueche'); },
   antw(v){ v = +v; const viele = B.f.richtig.length > 1; if(!viele) B.an.clear(); B.an.has(v) ? B.an.delete(v) : B.an.add(v); maleFrage(); },
-  ordne(v){ v = +v; const p = B.folge.indexOf(v); p < 0 ? B.folge.push(v) : B.folge.splice(p); maleFrage(); },
+  ordne(v){ v = +v; const p = B.folge.indexOf(v); p < 0 ? B.folge.push(v) : B.folge.splice(p); const rest = B.ord.filter(o => !B.folge.includes(o)); if(p < 0 && rest.length === 1) B.folge.push(rest[0]); maleFrage(); },
   nimm(v){ const [n, p] = v.split('|'), i = L.funde[+n]; if(!i || !plaetzeFuer(i).includes(p)) return; const g = legeAn(i, p); B = null; berechne(); klang.stufe(); if(L.funde.length) zeigeHeld('funde'); else zu(); sag(`${i.name} angelegt${g ? `, altes Item für ${g} Gold verkauft` : ''}`, 3); },
   reiter(v){ if(v === 'talente') talentWahl = ''; zeigeHeld(v); if(v === 'talente') zurEbene(); },
   reise(v){

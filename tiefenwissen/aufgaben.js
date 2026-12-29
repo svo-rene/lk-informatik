@@ -297,3 +297,23 @@ const BRUCHTEIL = { 2:'Hälfte', 3:'Drittel', 4:'Viertel', 5:'Fünftel' };
 // Eine Vorlage füllen. Die Kennung bleibt gleich, damit Fehler gemerkt werden und die Aufgabe mit neuen Zahlen wiederkommt.
 function erzeuge(thema, i){ const [stufe, f] = VORLAGEN[thema][i]; let a; for(let n=0;n<30 && !a;n++){ a = f(); if(a && a.typ === 'auswahl' && a.antworten.length < 4) a = null; } return a && { id:`v-${thema}-${i}`, thema, stufe, neu:true, ...a }; }
 const vorlagenFuer = (themen, stufe) => themen.flatMap(t => (VORLAGEN[t] || []).map(([s], i) => [t, i, s])).filter(x => Math.abs(x[2]-stufe) < 1);
+
+/* ---------- Rechenfragen zum Antippen: drei falsche Zahlen, wie sie bei typischen Fehlern entstehen ---------- */
+const zahlenIn = t => [...String(t || '').matchAll(/([−-](?=\d))?(\d{1,3}(?:[. ]\d{3})+(?![\d])|\d+)(,\d+)?/g)].map(m => (m[1] && !/[\d)a-z]\s?$/i.test(t.slice(0, m.index)) ? -1 : 1)*parseFloat(m[2].replace(/[. ]/g, '')+(m[3] || '').replace(',', '.'))).filter(isFinite);
+const stellen = x => (String(+x.toFixed(6)).split('.')[1] || '').length;
+function falscheZahlen(f){
+  const x = f.loesung, b = Math.abs(x), grob = /ungefähr|etwa|rund|≈|schätz/i.test(f.frage), text = f.frage+' '+(f.code || ''), da = zahlenIn(text), minus = x < 0 || !/Fläche|lang|Länge|Volumen|Abstand|Masse|schwer|weit/i.test(f.frage) && /[−-]\d|minus|abnahm|Anstieg|Gefälle|Nullstelle/i.test(text);
+  // Rasterweite: falsche Zahlen sehen so glatt oder krumm aus wie die richtige
+  let schritt = 10**-stellen(x); while(b >= schritt*10 && Number.isInteger(+(b/(schritt*10)).toFixed(9))) schritt *= 10; if(!b) schritt = 1; if(schritt > b/2 && b > 1) schritt = schritt >= 10 ? schritt/2 : 1;
+  const nah = Math.max((f.toleranz || 0)*2.5, b*(grob ? .15 : .03), schritt*.5), hoechst = /Wahrscheinlich|Anteil/i.test(f.frage) && !f.einheit && b <= 1 ? 1 : /Winkel/i.test(f.frage) && /°$|Grad/.test(f.einheit || '') && b <= 180 ? 180 : /%|Prozent/.test(f.einheit || '') && b <= 100 ? 100 : 1e15, l = [], mehrzahl = /^[A-ZÄÖÜ][a-zäöüß]{2,}(n|e|er|en|s)$/.test(f.einheit || '') && !/^(Ampere|Joule|Meter|Zentimeter|Kilometer|Liter|Milliliter|.*byte)$/i.test(f.einheit);   // „1 Stunden“ wäre schief
+  const dazu = (v, rund) => { if(!isFinite(v)) return; v = +(rund ? Math.round(v/schritt)*schritt : v).toFixed(6); if(Math.abs(v-x) < nah || !minus && v < 0 || v === 0 && !(b === 1 || f.code && b < 3) || Math.abs(v) === 1 && mehrzahl || Math.abs(v) > hoechst || stellen(v) > Math.max(stellen(x), x%1 ? 1 : 0) || b && (Math.abs(v) > b*10.01 || Math.abs(v) < b/10.01 && v !== 0) || l.some(w => Math.abs(w-v) < nah*.9)) return; l.push(v); };
+  if(minus && x) dazu(-x);
+  mische(zahlenIn(f.erklaerung)).slice(0, 5).forEach(v => dazu(v));                                    // Zwischenergebnisse
+  for(let i=0;i+1<da.length && i<3;i++){ const [p, q] = [da[i], da[i+1]]; for(const v of mische([p+q, p*q, Math.abs(p-q), p/q, q/p])) if(l.length < 7) dazu(v); }
+  const eigen = l.length;
+  for(const k of mische([2, .5, 1.5, 1.25, .75])) dazu(x*k, true); if(b >= 10) for(const k of [10, .1]) dazu(x*k);
+  for(const k of mische([1, -1, 2, -2])) dazu(x+k*schritt); for(const k of [3, 4, 5, -3, 6]) dazu(x+k*schritt);
+  // Die richtige Zahl soll gleich oft die kleinste, eine mittlere oder die größte sein
+  const wert = new Map(l.map((v, i) => [v, (i < eigen ? 0 : 3)+Math.random()*3])), gut = a => a.sort((a, b) => wert.get(a)-wert.get(b)), kl = gut(l.filter(v => v < x)), gr = gut(l.filter(v => v > x)); let n = wz(0, 3); n = Math.max(3-gr.length, Math.min(n, kl.length)); return [...kl.slice(0, n), ...gr.slice(0, 3-n)];
+}
+function zumTippen(f){ if(f.typ !== 'zahl') return f; const l = [f.loesung, ...falscheZahlen(f)].sort((a, b) => a-b), geld = f.einheit === '€' && l.some(v => v%1), z = v => `${geld ? v.toFixed(2).replace('.', ',') : vz(v)}${f.einheit ? (f.einheit === '°' ? '' : '\u00a0')+f.einheit : ''}`; return { ...f, typ:'auswahl', sortiert:true, antworten:l.map(z), richtig:[l.indexOf(f.loesung)] }; }
