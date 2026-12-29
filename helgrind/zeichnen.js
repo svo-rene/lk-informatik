@@ -54,6 +54,7 @@ function warnungOben(z){
 
 function male(){
   if(!R) return; const b = innerWidth, h = innerHeight;
+  if(modus === 'start' && startSeite === 0) return torBild(b, h);
   const klein = Math.min(b, h) < 520; let s = Math.sqrt(b*h/(1180*760))*(klein ? 1.18 : 1); if(R.boss) s *= klein ? .9 : .82; s = klemm(s, .5, 2); KAM.s += (s-KAM.s)*(KAM.neu ? .08 : 1); KAM.neu = 1; s = KAM.s;
   KAM.mx = modus === 'start' && b > 900 ? .72 : .5;
   const hb = b/s/2, hh = h/s/2, rand = 130, kx = R.w+2*rand < b/s && modus !== 'start' ? R.w/2 : modus === 'start' ? P.x : klemm(P.x, hb-rand, R.w-hb+rand), ky = R.h+2*rand+60 < h/s ? R.h/2-30 : klemm(P.y, hh-rand-60, R.h-hh+rand);

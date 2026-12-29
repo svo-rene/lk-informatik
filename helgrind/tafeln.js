@@ -111,7 +111,7 @@ function zeigeStart(){
   const gleich = art === 'start' && +tafel.dataset.seite === startSeite, oben = gleich ? huelle.scrollTop : 0, fokus = document.activeElement?.dataset; modus = 'start'; $('hud').hidden = true; const alt = speicher.hol('tw-lauf', null), w = wahl;
   const kopf = (n, t, text) => `<div class="weg"><span class="klein">Schritt ${n} von 4</span><i style="--n:${n/4}"></i></div><h2>${t}</h2><p>${text}</p>`, zurueck = kn('seite', startSeite-1, 'Zurück');
   zeige([
-    () => `<h1>Tiefenwissen</h1><p>Kämpf dich durch den Dungeon und finde Ausrüstung. Mit richtigen Antworten machst du sie besser.</p>
+    () => `<h1 class="logo">Helgrind</h1><p class="ruf">Wie tief kommst du?</p>
     ${alt?.v ? `<div class="reihe">${kn('weiter','','Weiterspielen','haupt')}<span class="klein">Ebene ${+alt.ebene}, Level ${+alt.level}</span></div>` : ''}${speicher.hol('tw-rekord', 0) > 3 ? `<p class="klein" style="margin-top:8px">Dein Rekord: Ebene ${+speicher.hol('tw-rekord', 0)}</p>` : ''}
     <h3>So geht’s</h3>${hilfe()}
     <div class="reihe">${kn('seite', vomLink ? 4 : 1, alt ? 'Neuen Lauf beginnen' : 'Los geht’s', alt ? '' : 'haupt')}${bestenliste().length ? kn('seite', 5, 'Bestenliste') : ''}</div>`,
