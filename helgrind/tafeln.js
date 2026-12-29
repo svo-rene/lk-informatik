@@ -72,29 +72,36 @@ function ordne(ids, k){
 }
 const anzahl = ids => FRAGEN.fragen.filter(f => ids.includes(f.thema)).length;
 // Auswahl von Klasse und Themen, nach Fächern gruppiert. a ist der Vorsatz der Knöpfe: Startbild oder laufendes Spiel.
+const istLK = s => s === 'Leistungskurs';   // hat keine einzelne Klasse, gilt für 11 und 12
+const klassenName = w => istLK(w.schulart) ? 'Leistungskurs 11/12' : `Klasse ${+w.klasse}`;
 const vonBis = k => k.length > 1 ? `Klasse ${k[0]} bis ${k.at(-1)}` : `Klasse ${k[0]}`;
-const fachKnoepfe = (w, a) => `<div class="wahl gross">${faecher().map(x => kn(a+'fach', x, `${esc(x)}<small>${schularten(x).map(s => (s === 'Gymnasium' ? '' : s+', ')+vonBis(klassenVon(x, s))).join('<br>')}</small>`, '', `aria-pressed="${x === w.fach}"`)).join('')}</div>`;
-const klassenKnoepfe = (w, a) => schularten(w.fach).map(s => `<h3>${esc(s)}</h3><div class="wahl">${klassenVon(w.fach, s).map(n => kn(a+'klasse', `${s} ${n}`, n, 'zahl', `aria-pressed="${n === w.klasse && s === w.schulart}" aria-label="${esc(s)}, Klasse ${n}"`)).join('')}</div>`).join('');
+const fachKnoepfe = (w, a) => `<div class="wahl gross">${faecher().map(x => kn(a+'fach', x, `${esc(x)}<small>${schularten(x).map(s => istLK(s) ? s : (s === 'Gymnasium' ? '' : s+', ')+vonBis(klassenVon(x, s))).join('<br>')}</small>`, '', `aria-pressed="${x === w.fach}"`)).join('')}</div>`;
+const klassenKnoepfe = (w, a) => schularten(w.fach).map(s => `<h3>${esc(s)}</h3><div class="wahl">${klassenVon(w.fach, s).map(n => kn(a+'klasse', `${s} ${n}`, istLK(s) ? '11/12' : n, 'zahl', `aria-pressed="${n === w.klasse && s === w.schulart}" aria-label="${istLK(s) ? 'Leistungskurs, Klasse 11 und 12' : `${esc(s)}, Klasse ${n}`}"`)).join('')}</div>`).join('');
 function bereichKnoepfe(w, a){
-  const t = bereiche(w), ids = w.themen, alle = t.every(x => ids.includes(x.id));
-  return `<div class="liste">${t.map(x => kn(a+'thema', x.id, `<span>${esc(x.name)}<small>${esc(x.lehrplan || '')}</small></span>`, '', `aria-pressed="${ids.includes(x.id)}"`)).join('')}</div>
-  <div class="reihe eng">${t.length > 1 ? kn(a+'alle', '', alle ? 'Alle abwählen' : 'Alle auswählen', 'schlicht') : ''}<span class="klein" role="status">${ids.length ? `${anzahl(ids)} Fragen, nur diese kommen im Spiel vor` : 'Wähle mindestens einen Lernbereich'}</span></div>`;
+  const t = bereiche(w), ids = w.themen, alle = t.every(x => ids.includes(x.id)), an = x => `aria-pressed="${ids.includes(x.id)}"`, lbs = eindeutig(t.map(x => x.lehrplan));
+  // Viele Themen (Leistungskurs) stehen nach Lernbereichen sortiert, die Überschrift schaltet alle Themen darunter
+  const gruppen = t.length > 12 && lbs.map(lb => { const m = t.filter(x => x.lehrplan === lb), n = m.filter(x => ids.includes(x.id)).length; return `<div class="gruppe">${kn(a+'gruppe', lb, `<span>${esc(lb)}<small>${n === m.length ? 'alle Themen' : n ? `${n} von ${m.length} Themen` : 'kein Thema'}</small></span>`, '', `aria-pressed="${n === m.length ? 'true' : n ? 'mixed' : 'false'}"`)}<div class="wahl">${m.map(x => kn(a+'thema', x.id, esc(x.name), '', an(x))).join('')}</div></div>`; }).join('');
+  const alleKn = t.length > 1 ? kn(a+'alle', '', alle ? 'Alle abwählen' : 'Alle auswählen', 'schlicht') : '', stand = `<span class="klein" role="status">${ids.length ? `${anzahl(ids)} Fragen, nur diese kommen im Spiel vor` : 'Wähle mindestens einen Lernbereich'}</span>`;
+  return gruppen ? `<div class="reihe eng">${alleKn}${stand}</div><div class="gruppen">${gruppen}</div>` : `<div class="liste">${t.map(x => kn(a+'thema', x.id, `<span>${esc(x.name)}<small>${esc(x.lehrplan || '')}</small></span>`, '', an(x))).join('')}</div><div class="reihe eng">${alleKn}${stand}</div>`;
 }
 // Name für die Bestenliste, bleibt im Browser
 const wuerfle = () => aus(['Funken','Nebel','Schatten','Sturm','Frost','Donner','Glut','Mond','Silber','Eisen'])+aus(['fuchs','wolf','rabe','falke','dachs','luchs','eule','drache','bär','otter']);
 const nameFeld = n => `<div class="namen"><input id="name" value="${esc(n)}" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Dein Name im Spiel">${kn('wuerfeln', '', 'Zufall')}</div><p class="klein">Nimm am besten einen Fantasienamen. Er wird nur in diesem Browser gespeichert.</p>`;
 const zahl = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
 function listeBild(id){
-  const l = bestenliste(), zeile = (x, i) => `<li class="${x.id === id ? 'ich' : ''}"><i>${i+1}</i><div><b>${esc(x.name || 'Ohne Namen')}</b><span>${x.fach ? `${esc(x.fach)}, Klasse ${+x.klasse}. ` : ''}Ebene ${+x.ebene}, ${+x.richtig} von ${x.richtig+x.falsch} Fragen richtig</span></div><strong>${zahl(x.p)}</strong></li>`, ich = l.findIndex(x => x.id === id);
+  const l = bestenliste(), zeile = (x, i) => `<li class="${x.id === id ? 'ich' : ''}"><i>${i+1}</i><div><b>${esc(x.name || 'Ohne Namen')}</b><span>${x.fach ? `${esc(x.fach)}, ${klassenName(x)}. ` : ''}Ebene ${+x.ebene}, ${+x.richtig} von ${x.richtig+x.falsch} Fragen richtig</span></div><strong>${zahl(x.p)}</strong></li>`, ich = l.findIndex(x => x.id === id);
   return `${l.length ? `<ol class="besten">${l.slice(0, 10).map(zeile).join('')}${ich > 9 ? zeile(l[ich], ich) : ''}</ol>` : '<p>Noch steht niemand hier. Mit der ersten richtigen Antwort kommst du auf die Liste.</p>'}<p class="klein">Punkte: ${zahl(PUNKTE.ebene)} für jede geschaffte Ebene, ${PUNKTE.richtig} für jede richtige Antwort, 1 für jedes Monster. Eine falsche Antwort kostet ${-PUNKTE.falsch}. Die Liste zeigt alle Läufe in diesem Browser.</p>`;
 }
-const kurzWahl = w => `${esc(w.fach)}, Klasse ${w.klasse}, ${esc(w.schulart)}`;
+const themenText = w => { const t = bereiche(w); return t.length > 12 && w.themen.length > 6 ? w.themen.length === t.length ? `alle ${t.length} Themen` : `${w.themen.length} von ${t.length} Themen` : w.themen.map(id => esc(tName(id))).join(', '); };
+const kurzWahl = w => `${esc(w.fach)}, ${klassenName(w)}${istLK(w.schulart) ? '' : ', '+esc(w.schulart)}`;
 // Ändert Fach oder Klasse. Was danach noch passt, bleibt. Mit fuelle wird der Rest gleich ergänzt (im laufenden Spiel).
 function stelle(w, neu, fuelle){
   if(Object.entries(neu).every(([k, v]) => w[k] === v)) return; Object.assign(w, neu);
   const l = stufen(w.fach); if(!l.some(s => s.schulart === w.schulart && s.klasse === w.klasse)) Object.assign(w, fuelle ? l.find(s => s.klasse === w.klasse) || l[0] : { schulart:'', klasse:0 });
   w.themen = w.klasse ? vorwahl(w) : [];
 }
+// Ein ganzer Lernbereich an oder aus, die Reihenfolge der Themen bleibt
+const wechsleGruppe = (w, lb) => { const t = bereiche(w), m = t.filter(x => x.lehrplan === lb).map(x => x.id), voll = m.every(id => w.themen.includes(id)); return t.map(x => x.id).filter(id => m.includes(id) ? !voll : w.themen.includes(id)); };
 const klassenWert = v => { const [schulart, klasse] = v.split(' '); return { schulart, klasse:+klasse }; };
 const LBTEXT = 'LB ist die Nummer des Lernbereichs im sächsischen Lehrplan.';
 // Erklärung vor dem ersten Lauf, im Spiel unter „Pause“
@@ -129,7 +136,7 @@ function zeigeStart(){
     () => `${kopf(3, 'Welche Lernbereiche?', `${kurzWahl(w)}. Tippe weg, was du nicht üben willst. ${LBTEXT}`)}${bereichKnoepfe(w, '')}<div class="reihe">${kn('seite', 4, 'Weiter', 'haupt', w.themen.length ? '' : 'disabled')}${zurueck}</div>`,
     () => `${kopf(4, 'Dein Held', 'Unter diesem Namen stehst du in der Bestenliste.')}${nameFeld(w.name ||= wuerfle())}<h3>Dein erster Skill</h3><div class="skillwahl">${Object.keys(SKILLS).filter(k => !SKILLS[k].reihe).map(k => kn('skill', k, zeichen(k)+SKILLS[k].name, '', `aria-pressed="${w.skill === k}"`)).join('')}</div>
     <p class="klein" style="margin-top:8px">${SKILLS[w.skill].text} Er greift von allein an. Später kommen mehr Skills dazu.</p>
-    <p class="zusammen"><b>${kurzWahl(w)}</b><span>${w.themen.map(id => esc(tName(id))).join(', ')}</span>${vomLink ? kn('seite', 1, 'Ändern', 'schlicht') : ''}</p>
+    <p class="zusammen"><b>${kurzWahl(w)}</b><span>${themenText(w)}</span>${vomLink ? kn('seite', 1, 'Ändern', 'schlicht') : ''}</p>
     <div class="reihe">${kn('neu', '', 'In den Dungeon', 'haupt')}${vomLink ? kn('seite', 0, 'Zurück') : zurueck}${alt?.v ? '<span class="klein">Dein alter Lauf wird dabei ersetzt.</span>' : ''}</div>`,
     () => `<h2>Bestenliste</h2>${listeBild(alt?.id)}<div class="reihe">${kn('seite', 0, 'Zurück', 'haupt')}${bestenliste().length ? kn('leeren', '', leeren ? 'Wirklich alles löschen?' : 'Liste leeren') : ''}</div>`
   ][startSeite](), 'start');
@@ -425,11 +432,13 @@ const tu = {
   fach(v){ stelle(wahl, { fach:v }); startSeite = 2; zeigeStart(); },
   klasse(v){ stelle(wahl, klassenWert(v)); startSeite = 3; merkeWahl(); },
   thema(v){ wahl.themen = wechsle(wahl.themen, v); merkeWahl(); },
+  gruppe(v){ wahl.themen = wechsleGruppe(wahl, v); merkeWahl(); },
   alle(){ const t = bereiche(wahl).map(t => t.id); wahl.themen = wahl.themen.length === t.length ? [] : t; merkeWahl(); },
   // dieselbe Auswahl im laufenden Spiel; ganz leer darf sie dort nicht werden
   lfach(v){ stelle(L, { fach:v }, true); zeigeHeld('fragen'); },
   lklasse(v){ stelle(L, klassenWert(v), true); zeigeHeld('fragen'); },
   lthema(v){ const t = wechsle(L.themen, v); if(t.length) L.themen = t; zeigeHeld('fragen'); },
+  lgruppe(v){ const t = wechsleGruppe(L, v); if(t.length) L.themen = t; zeigeHeld('fragen'); },
   lalle(){ const t = bereiche(L).map(t => t.id); L.themen = L.themen.length === t.length ? t.slice(0, 1) : t; zeigeHeld('fragen'); },
   ohneSchule(){ delete L.schule; speicher.setz('tw-schule', 1); zeigeHeld('pause'); },
   skill(v){ wahl.skill = v; zeigeStart(); },
