@@ -9,6 +9,9 @@ const SCHWER = {
   boden:32, bodenJeTiefe:1.05,         // Schaden der Bodenzeichen
   boss:19500, mini:7000, xp:.62, gold:19
 };
+// Sanfter Einstieg auf Ebene 1: Anteil der Monster, ihres Schadens und Lebens im ersten, zweiten, dritten … Raum.
+// In den ersten retter Räumen übersteht man außerdem einmal je Raum einen tödlichen Treffer, vor Raum elite+1 kommen in normalen Räumen keine Elitegegner. Jede Niederlage in einem Raum macht seine Monster dort 15 % schwächer.
+const ANFANG = { menge:[.35,.45,.55,.65,.75,.85,.95], schaden:[.18,.24,.32,.42,.52,.64,.8], leben:[1,1,1,.75,.8,.85,.9], retter:6, elite:4 };
 
 // Ein Baum für alle, von oben nach unten: Auf eine Ebene mit einfachen Talenten folgt eine mit starken.
 // Die nächste Ebene öffnet sich, wenn in jeder einfachen Ebene darüber EBENE_AB Punkte stecken. nimm: so viele starke Talente darf man hier höchstens haben.
@@ -69,7 +72,7 @@ const TALENTE = [
     T_('tiefkalt','Tiefkühlung','flocke',1,{},{},'30 % mehr Schaden an gebremsten Gegnern','10 % weniger an allen anderen'),
     T_('eisen','Eiserne Haut','schild',1,{},{erlitten:-.25,takt:-.08}),
     T_('haken','Haken schlagen','stiefel',1,{},{},'Dein Dash lädt in der halben Zeit','Er reicht 30 % weniger weit'),
-    T_('sammler','Sammelwut','beutel',1,{},{},'30 % Chance auf einen Fund mehr je Raum','Funde haben eine Aufwertung weniger') ] },
+    T_('sammler','Sammelwut','beutel',1,{},{},'30 % Chance auf einen Fund mehr je Raum','Funde haben einen Versuch weniger') ] },
   { k:[
     T_('klinge','Scharfe Klinge','schwert',3,{krit:.04,schaden:.02}),
     T_('baer','Bärenherz','herz',3,{leben:12,regen:.4}),
@@ -103,7 +106,7 @@ const TALENTE = [
     T_('richter','Hinrichtung','ziel',1,{schaden:.06},{},'50 % mehr Schaden an Gegnern unter 25 % Leben'),
     T_('mut','Letzter Mut','schild',1,{leben:25},{},'Unter 35 % Leben erleidest du 40 % weniger Schaden'),
     T_('nebel','Nebelschritt','kreis',1,{},{},'Nach einem Dash bist du eine Sekunde lang unverwundbar'),
-    T_('mehr','Feinarbeit','hammer',2,{schaden:.04},{},'Funde haben eine Aufwertung mehr') ] },
+    T_('mehr','Feinarbeit','hammer',2,{schaden:.04},{},'Funde haben einen Versuch mehr') ] },
   { nimm:2, k:[
     T_('bluete','In voller Blüte','herz',1,{},{},'Über 90 % Leben 35 % mehr Schaden','Darunter 10 % weniger'),
     T_('rache','Vergeltung','faust',1,{},{erlitten:.15},'4 Sekunden nach einem Treffer 60 % mehr Schaden'),
@@ -196,8 +199,8 @@ const HAUPT = ['schaden','leben','flaeche','tempo'];
 const SLOTEIGEN = { waffe:['schaden','takt','krit','flaeche'], helm:['leben','flaeche','regen','takt'], schultern:['schaden','leben','panzer','krit'], brust:['leben','panzer','regen','schaden'], arme:['schaden','takt','krit','leben'], beine:['leben','tempo','panzer','regen'], fuesse:['tempo','leben','flaeche','panzer'], amulett:['flaeche','schaden','leben','regen'], ohrring:['flaeche','krit','takt','schaden'], ring:['schaden','leben','flaeche','tempo','krit','takt'] };
 const RANG = [ {name:'Normal',f:'#b9c4bb',m:1,n:1}, {name:'Magisch',f:'#86b8ff',m:1.1,n:2}, {name:'Selten',f:'#f4e06a',m:1.25,n:3}, {name:'Episch',f:'#cf8dff',m:1.35,n:4}, {name:'Legendär',f:'#ff8d5c',m:1.45,n:4} ];
 const FARBE = ['grau','blau','gelb','lila','orange'];
-// Aufwerten: Stufe der Frage und Chance, mit einer richtigen Antwort diese Farbe zu erreichen. Eine falsche Antwort beendet das Aufwerten.
-const FRAGE_FUER = [1, 1, 2, 2, 3], CHANCE = [1, 1, .8, .5, .2], MEHR = .1, FUNKE = .03, SERIE = .02, SERIE_MAX = 10, TROST = 1.08, PATZER = .95;
+// Aufwerten: Stufe der Frage und Chance, mit einer richtigen Antwort diese Farbe zu erreichen. Jede Frage kostet einen Versuch, auch bei einer falschen Antwort.
+const FRAGE_FUER = [1, 1, 2, 2, 3], CHANCE = [1, 1, .8, .5, .2], MEHR = .1, FUNKE = .03, SERIE = .02, SERIE_MAX = 10, TROST = 1.08;
 // Schmiede: so oft lässt sich ein Item verstärken, um so viel je Erfolg und Fehlschlag
 const SCHMIED = { mal:5, gut:1.15, schlecht:.95, stufe:[1,2,2,3,3], gold:55 };
 // Verschmelzen: Chance nach richtiger Antwort, sonst zerbricht das schwächere Item. Nach einer falschen sind beide weg. Haben beide denselben Wert, zählt der kleinere zur Hälfte.
@@ -301,8 +304,8 @@ const GEGNERTIPP = {
   oger:'Der Oger holt weit aus. Geh aus dem Bogen, bevor die Keule trifft!', moerser:'Mörserkobolde zielen dorthin, wo du hinläufst. Ändere die Richtung!', trommler:'In seinem Kreis treibt der Kriegstrommler alle Monster an. Erledige ihn zuerst!', spaeher:'Das Allauge zielt mit einem Strahl. Geh aus der Linie!',
   wurm:'Der Grabwurm gräbt sich zu dir. Bebt der Boden unter dir, lauf!', phantom:'Phantome verschwinden und tauchen neben dir wieder auf.', dieb:'Ein Schatzgoblin! Erwisch ihn, bevor er mit dem Gold verschwindet!'
 };
-// Räume: Anzahl der Funde, ihre Startfarbe und wie oft man sie aufwerten darf
-const BEUTE = { kampf:{ n:1, ab:0, mal:4 }, elite:{ n:1, ab:1, mal:5 }, mini:{ n:1, ab:2, mal:10 }, boss:{ n:2, ab:2, mal:10 } };
+// Räume: Anzahl der Funde, ihre Startfarbe und wie viele Versuche sie zum Aufwerten haben
+const BEUTE = { kampf:{ n:1, ab:0, mal:4 }, elite:{ n:1, ab:1, mal:4 }, mini:{ n:1, ab:2, mal:5 }, boss:{ n:2, ab:2, mal:5 } };
 // Flüche und Boni gibt es nur zusammen, höchstens einmal je Raum. Beide bleiben und stapeln sich, bis man besiegt wird. n ist die Anzahl.
 // Fluch heißt: Die Monster werden stärker. Bonus heißt: Es gibt mehr zu holen. PAKT sagt, um wie viel je Fluch oder Bonus.
 const PAKT = { wucht:.25, zaeh:.3, masse:.25, eile:.1, gold:.5, xp:.4 };
@@ -313,7 +316,7 @@ const FLUCH = {
 };
 const LOHN = {
   gold:n => `${paktProzent('gold', n)} mehr Gold`, xp:n => `${paktProzent('xp', n)} mehr XP`, farbe:n => n > 1 ? `Funde starten ${n} Farben höher` : 'Funde starten eine Farbe höher',
-  fund:n => n > 1 ? `${n} weitere Funde je Raum` : 'Ein weiterer Fund je Raum', mal:n => n > 1 ? `Funde haben ${n} Aufwertungen mehr` : 'Funde haben eine Aufwertung mehr'
+  fund:n => n > 1 ? `${n} weitere Funde je Raum` : 'Ein weiterer Fund je Raum', mal:n => n > 1 ? `Funde haben ${n} Versuche mehr` : 'Funde haben einen Versuch mehr'
 };
 // Truhe im Lager: Plätze zu Beginn, Plätze je Ausbau und was die Ausbauten kosten
 const TRUHE = { platz:12, mehr:6, preis:[150, 350, 700, 1200] };

@@ -208,7 +208,7 @@ function betrete(id, her){
   const d = L.karte[id], segen = R?.segen; let [w, h] = GROESSE[d.typ]; if(d.typ === 'lager' && innerHeight > innerWidth*1.2) [w, h] = [640, 880];
   if(MASSE[d.typ]){ w = 1450 + (id*137%5)*110; h = 1050 + (id*89%4)*110; }
   L.ort = id; d.besucht = true;
-  R = { d, w, h, her, frei:d.typ === 'lager' || d.frei, aktiv:false, rest:0, elite:0, siege:0, gegner:[], marken:[], schuesse:[], zonen:[], felder:[], geschosse:[], spaeter:[], fallend:[], minen:[], woelfe:[], netze:[], sterne:[], strahlen:[], schatten:[], pfad:[], schritte:0, riss:0, kugeln:[], teilchen:[], texte:[], blitze:[], knalle:[], plan:[], pfeiler:[], dinge:[], blende:1, boss:null, dot:0, spawn:0, chance:tal('chance') > 0 };
+  R = { d, w, h, her, frei:d.typ === 'lager' || d.frei, aktiv:false, rest:0, elite:0, siege:0, gegner:[], marken:[], schuesse:[], zonen:[], felder:[], geschosse:[], spaeter:[], fallend:[], minen:[], woelfe:[], netze:[], sterne:[], strahlen:[], schatten:[], pfad:[], schritte:0, riss:0, kugeln:[], teilchen:[], texte:[], blitze:[], knalle:[], plan:[], pfeiler:[], dinge:[], blende:1, boss:null, dot:0, spawn:0, chance:tal('chance') > 0, retter:modus === 'spiel' && L.ebene === 1 && (L.geschafft ?? 9) < ANFANG.retter };
   if(segen) berechne();
   if(MASSE[d.typ]) for(const [x, y] of [[[.25,.3],[.75,.3],[.25,.7],[.75,.7]],[[.3,.5],[.7,.5]],[[.2,.25],[.5,.32],[.8,.25],[.35,.72],[.65,.72]],[[.5,.25],[.5,.75],[.22,.5],[.78,.5]]][id%4]) R.pfeiler.push({ x:x*w, y:y*h, r:38 });
   const start = { n:[w/2,64], s:[w/2,h-64], w:[64,h/2], o:[w-64,h/2] }[her] || [w/2, h*.62]; [P.x, P.y] = start;
@@ -223,13 +223,14 @@ function betrete(id, her){
 function raumRuhig(){
   const boss = R.d.typ === 'boss'; R.dinge.push(boss ? { art:'treppe', x:R.w/2, y:R.h*.3, r:44, nah:false, ab:zeit+4 } : { art:'gong', x:R.w/2, y:R.h/2, r:36, nah:true, ab:zeit+3 });
 }
+const sanft = k => modus === 'spiel' && L.ebene === 1 ? ANFANG[k][L.geschafft ?? 9] ?? 1 : 1;
 function starteRaum(pakt){
   const d = R.d, t = d.tiefe; R.wartet = false; if(modus === 'spiel'){ if(pakt) (L.pakte ||= []).push(pakt); d.fluch = null; berechne(); } R.aktiv = true; R.frei = !!d.frei; R.dinge = R.dinge.filter(d => d.art !== 'gong');
   if(d.schrein){ const [x, y] = [[.5,.5],[.3,.32],[.7,.68],[.68,.3]][d.id%4]; R.dinge.push({ art:'schrein', k:d.schrein, x:x*R.w, y:y*R.h, r:34 }); R.pfeiler = R.pfeiler.filter(p => Math.hypot(p.x-x*R.w, p.y-y*R.h) > 110); }
   if(d.typ === 'boss') return starteBoss(); if(d.typ === 'mini') return starteMini();
   const e = d.typ === 'elite', m = mehrDurch('masse');
-  R.rest = R.gesamt = Math.round((SCHWER.anzahl + Math.min(12, t)*SCHWER.anzahlJeTiefe)*(e ? .5 : 1)*m*(L.ebene > 1 ? 1 : Math.min(1, .4+.1*(L.geschafft ?? 9)))*Math.max(.4, 1-.18*(d.pech || 0))); R.max = Math.min(130, SCHWER.gleichzeitig + t*SCHWER.gleichzeitigJeTiefe);
-  R.elite = (e ? 3+Math.min(3, Math.floor(t/5)) : t < 1 ? 0 : Math.min(4, 1+Math.floor(t/5))) + verflucht('elite'); R.eliteBei = R.elite;
+  R.rest = R.gesamt = Math.round((SCHWER.anzahl + Math.min(12, t)*SCHWER.anzahlJeTiefe)*(e ? .5 : 1)*m*sanft('menge')*Math.max(.4, 1-.18*(d.pech || 0))); R.max = Math.min(130, SCHWER.gleichzeitig + t*SCHWER.gleichzeitigJeTiefe);
+  R.elite = !e && L.ebene === 1 && (L.geschafft ?? 9) < ANFANG.elite && modus === 'spiel' ? verflucht('elite') : (e ? 3+Math.min(3, Math.floor(t/5)) : t < 1 ? 0 : Math.min(4, 1+Math.floor(t/5))) + verflucht('elite'); R.eliteBei = R.elite;
   if(los('ueberfall')){ R.gesamt = R.rest = Math.round(R.rest*.7); R.max = 130; } if(los('riesen')) R.gesamt = R.rest = Math.round(R.rest*.5); if(los('schatz')) for(let i=0;i<3;i++) R.marken.push({ ...punktFern(200, 420), typ:'dieb', t:.6+i*.2 }); R.uhr = 0; R.fels = 2;
   for(let i=0;i<(los('ueberfall') ? 14 : 3);i++) if(R.rest > 0) rudel();
   if(d.pech) sag('Ein Teil der Monster ist geflohen. Diesmal wird es leichter.', 4); else if(EREIGNIS[d.ereignis] && modus === 'spiel') sag(`${EREIGNIS[d.ereignis].n}: ${EREIGNIS[d.ereignis].t}`, 4.5); else sag(R.elite ? `${R.gesamt} Monster, ${R.elite} Elite` : `${R.gesamt} Monster`, 2.5);
@@ -253,7 +254,7 @@ const klemm = (v, a, b) => Math.max(a, Math.min(b, v));
 const wuerfleBoni = t => mische(Object.keys(ELITEN)).slice(0, Math.min(t > 17 ? 4 : 3, 1 + Math.floor(t/3)));
 const kann = (e, k) => e.bonus === k || !!e.elite && e.elite.includes(k);
 function macheGegner(typ, x, y, elite, bonus, wuchs=1){
-  const g = GEGNER[typ], t = R.d.tiefe, e = { typ, x, y, r:g.r, v:g.v*zf(1.12,.9), hp:g.hp*SCHWER.leben*wachs(SCHWER.lebenJeTiefe, t)*mehrDurch('zaeh'), d:g.d*SCHWER.schaden*wachs(SCHWER.schadenJeTiefe, t)*mehrDurch('wucht'), xp:g.xp*SCHWER.xp*(1+.16*t), cd:zf(2,.5), slow:0, brenn:0, schock:0, zahl:0, zt:0, weiss:0, ph:zf(6), dir:1, da:0, takt:{} }, k = wuchs*zf(1.1,.92);
+  const g = GEGNER[typ], t = R.d.tiefe, e = { typ, x, y, r:g.r, v:g.v*zf(1.12,.9), hp:g.hp*SCHWER.leben*wachs(SCHWER.lebenJeTiefe, t)*mehrDurch('zaeh')*sanft('leben'), d:g.d*SCHWER.schaden*wachs(SCHWER.schadenJeTiefe, t)*mehrDurch('wucht'), xp:g.xp*SCHWER.xp*(1+.16*t), cd:zf(2,.5), slow:0, brenn:0, schock:0, zahl:0, zt:0, weiss:0, ph:zf(6), dir:1, da:0, takt:{} }, k = wuchs*zf(1.1,.92);
   e.r *= k; e.hp *= k**2.2; e.d *= k**.6; e.v /= k**.35; e.xp *= k**2; if(typ === 'wurm') e.unter = true, e.tief = 0;
   if(elite){ e.elite = elite; e.r *= 1.65; e.hp *= 11; e.d *= 1.35; e.xp *= 9+2*elite.length; e.v *= .95; }
   if(bonus){ e.bonus = bonus; e.r *= 1.12; e.xp *= 1.6; }
@@ -301,14 +302,19 @@ function naechsteEbene(){ nimmAlles(); const reich2 = reich();
 let schuettel = 0;
 function verletze(d, flaeche){
   if(!flaeche && P.unverwundbar > 0 || R.segen?.k === 'schild') return; if(P.schild){ P.schild--; P.unverwundbar = .5; if(!P.schild && zusatz('schild', 'dorn')) R.knalle.push([P.x, P.y, 170, 60*teamKraft('schild')/kraft()/Math.pow(1.14, R.d.tiefe), '#dfe8e0']); ring(P.x, P.y, 80, '#dfe8e0', .3); return klang.schlag(); }
-  P.unverwundbar = .38; d *= 1 - S.panzer; if(tal('mut') && P.hp < S.leben*.35) d *= .6; if(tal('wurzel') && !P.laeuft) d *= .6; P.rache = zeit+4; P.hp -= d; P.blitz = .2; schuettel = Math.min(9, 3+d*.15); klang.weh();
-  R.texte.push({ x:P.x, y:P.y-50, s:'−'+Math.round(d), f:'#ff8d7a', t:.8, g:22 });
+  P.unverwundbar = .38; d *= (1 - S.panzer)*sanft('schaden')*(L.ebene === 1 ? Math.max(.4, 1-.15*(R.d.pech || 0)) : 1); if(tal('mut') && P.hp < S.leben*.35) d *= .6; if(tal('wurzel') && !P.laeuft) d *= .6; P.rache = zeit+4; P.hp -= d; P.blitz = .2; schuettel = Math.min(9, 3+d*.15); klang.weh();
+  if(!R.gewarnt && P.hp < S.leben*.6 && sanft('schaden') < 1){ R.gewarnt = true; sag('Die Monster tun weh, wenn sie dich berühren. Lauf im Kreis um sie herum, deine Skills treffen trotzdem.', 5); }
+  R.texte.push({ x:P.x, y:P.y-50, s:'−'+Math.max(1, Math.round(d)), f:'#ff8d7a', t:.8, g:22 });
   if(hat('ableiter') && aktiv('blitz') && !T.rueck){ T.rueck = .4; blitzschlag(wert('blitz')); }
   if(tal('stachel') && !T.stachel){ T.stachel = .8; R.knalle.push([P.x, P.y, 140, 70, '#ffb27a']); }
   if(hat('dornen') && !T.dornen){ T.dornen = .6; R.knalle.push([P.x, P.y, 190, 110, '#8fe3a8']); }
   pruefeTod();
 }
-function pruefeTod(){ if(P.hp > 0) return; if(R.chance){ R.chance = false; P.hp = S.leben*.4; P.unverwundbar = 1.5; sag('Zweite Chance!', 2); } else P.stirbt = true; }
+function pruefeTod(){ if(P.hp > 0) return;
+  if(R.retter){ // Anfangshilfe: Die Monster fliegen zurück und frieren kurz ein, dann geht es weiter
+    R.retter = false; P.hp = S.leben*.6; P.unverwundbar = 2.5; ring(P.x, P.y, 320, '#8af4dc', .6); for(const e of R.gegner) if(e !== R.boss){ const w = Math.atan2(e.y-P.y, e.x-P.x), l = Math.max(0, 300-abst(e, P)); e.x = klemm(e.x+Math.cos(w)*l, 30, R.w-30); e.y = klemm(e.y+Math.sin(w)*l, 30, R.h-30); e.kalt = Math.max(e.kalt || 0, 3); e.starr = Math.max(e.starr || 0, 1.5); }
+    return sag('Das war knapp! Bleib nicht stehen: Lauf weg von den Monstern und weich ihnen aus.', 6); }
+  if(R.chance){ R.chance = false; P.hp = S.leben*.4; P.unverwundbar = 1.5; sag('Zweite Chance!', 2); } else P.stirbt = true; }
 function treffe(e, d){
   if(e.tot || e.unter || e.weg > 0) return; if(kann(e, 'zaeh')) d *= .65; if(e.typ === 'schild' && winkelAb(e.blick, Math.atan2(P.y-e.y, P.x-e.x)) < 1){ d *= .25; e.block = .12; } if(Math.random() < S.krit) d *= tal('alles') ? 3.5 : 2; else if(tal('alles')) d *= .6; if(tal('richter') && e.hp < e.max*.25) d *= 1.5; if(e.schock > 0) d *= tal('ueberspannt') ? 1.6 : 1.25; if(R.boss !== e && !e.elite ? 0 : hat('jaegerring')) d *= 1.6; if(e.elite || e === R.boss) d *= 1+.1*tal('vollstrecker'); if(e.hp < e.max*.3 && hat('henker')) d *= 2;
   if(e === R.boss){ if(e.wandel > 0) return; if(e.schutz > 0) d *= .08; if(e.matt > 0) d *= 1.5; if(e.ei){ e.ei.s += d; e.zahl += d; e.weiss = .07; return; } }
@@ -699,11 +705,11 @@ function gibXp(n){ if(modus !== 'spiel') return; klang.xp(); L.xp += n*mehrDurch
 function gibGold(n){ if(modus === 'spiel'){ L.gold += Math.round(n*mehrDurch('gold')*(mitDabei('sammeln') ? 1+.08*teamK(L.hs.sammeln.st)+(zusatz('sammeln', 'gold') ? .15 : 0) : 1)); klang.gold(); } }
 
 /* ---------- Items ---------- */
-// Ein Fund ist ein Item, das man noch nicht kennt. slot: Art, ab: Farbe zu Beginn, mal: wie oft man es aufwerten darf.
+// Ein Fund ist ein Item, das man noch nicht kennt. slot: Art, ab: Farbe zu Beginn, mal: Versuche zum Aufwerten, mal0: wie viele es am Anfang waren.
 function neuerFund(slot, ab, mal){
   const alle = SLOTEIGEN[slot], erst = slot === 'ring' ? aus(HAUPT) : alle[0], tiefe = L?.best || 0;
   const wurf = [erst, ...mische(alle.filter(k => k !== erst))].slice(0, 4).map((k, i) => [k, EIGEN[k].w*(1+EIGEN[k].z*tiefe)*(i ? .85 : 1.15)*zf(1.12, .9)]);
-  return { slot, ab, mal, tiefe, wurf, kennt:false, rang:ab, guete:1, name:`${aus(SLOTS[slot][1])} ${aus(EIGEN[wurf[0][0]].n)}` };
+  return { slot, ab, mal, mal0:mal, tiefe, wurf, kennt:false, rang:ab, guete:1, name:`${aus(SLOTS[slot][1])} ${aus(EIGEN[wurf[0][0]].n)}` };
 }
 // Rechnet die Werte eines Items aus Wurf, Farbe und Güte neu aus
 function forme(i){
@@ -720,8 +726,8 @@ const chance = (i, vor=0) => Math.min(1, serienBonus(vor)+CHANCE[i.rang+1]+MEHR*
 const kannAufwerten = i => i.rang < 4 && i.mal > 0 && !i.aus;
 // Ergebnis einer Antwort beim Untersuchen. Gibt zurück, was passiert ist.
 function werteAuf(i, ok, glueck=Math.random()){
-  if(!i.kennt){ i.kennt = true; if(!ok) i.aus = true; forme(i); return ok ? 'erkannt' : 'erkanntAus'; }
-  i.mal--; if(!ok && tal('risiko')){ i.weg = true; return 'zerstoert'; } if(!ok){ i.aus = true; i.guete *= PATZER; forme(i); return 'aus'; }
+  if(!i.kennt){ i.kennt = true; if(!ok) i.mal--; forme(i); return ok ? 'erkannt' : 'erkanntAus'; }
+  i.mal--; if(!ok && tal('risiko')){ i.weg = true; return 'zerstoert'; } if(!ok) return 'aus';
   if(glueck < chance(i)){ i.rang++; i.plus = 0; if(i.rang === 4) L.funken = 0; forme(i); return 'hoch'; }
   // Ohne neue Farbe wächst die Chance: bei diesem Item stark, auf orange ein wenig auch bei allen anderen
   i.plus = (i.plus || 0)+1; if(i.rang === 3) L.funken = (L.funken || 0)+1; i.guete *= TROST; forme(i); return 'trost';
