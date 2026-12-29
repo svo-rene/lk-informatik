@@ -22,9 +22,10 @@ const SCHULE = [
   { k:'dash', wann:() => R.aktiv, ok:() => P.dash > 0, t:() => `Wird es eng? ${HANDY ? 'Tippe auf den Pfeilknopf' : 'Drück die Leertaste'}: Beim Dash trifft dich nichts.` },
   { k:'xp', wann:() => R.aktiv, ok:() => L.level > 1, t:() => 'Lauf über die leuchtenden Splitter. Sie bringen Erfahrung, damit steigst du im Level auf.' },
   { k:'fund', wann:() => ruhig() && !imLager() && unbekannt(), ok:() => L.geschafft > 0 && imLager(), t:() => 'Der Raum ist leer. Tippe oben auf den gelben Knopf: Im Lager untersuchst du deinen Fund.' },
-  { k:'karte', wann:() => ruhig() && !imLager(), ok:() => L.schule.gesehen, t:() => 'Tippe auf die kleine Karte. Sie zeigt alle Räume und wo der Boss ist.' },
+  { k:'karte', wann:() => ruhig() && L.geschafft > 0, ok:() => sprungGenutzt || L.geschafft > 4, t:() => `${HANDY ? 'Tippe oben rechts auf die Karte' : 'Klick oben rechts auf die Karte oder drück M'}. Damit springst du sofort in jeden Raum, in dem du schon warst.` },
   { k:'weiter', wann:() => ruhig() && !imLager(), ok:() => R.aktiv && L.schule.karte, t:() => 'Weiter durch die nächste Tür! Räum erst ein paar Räume, dann schaffst du den Boss.' }
 ];
+let sprungGenutzt = speicher.hol('tw-sprung', 0);    // solange das niemand ausprobiert hat, leuchtet die Karte
 const schuleJetzt = () => SCHULE.find(s => !L.schule[s.k] && s.wann());
 function schuleText(){
   for(const s of SCHULE) if(!L.schule[s.k] && s.ok()) L.schule[s.k] = 1;
@@ -35,6 +36,7 @@ function schuleText(){
 /* ---------- Leisten ---------- */
 let hudT = 0;
 // Was der gelbe Knopf tut: ins Lager gehen, Funde zeigen oder zurück in den letzten Raum
+const kannSpringen = () => ruhig() && L.karte.some(r => r.besucht && r.id !== L.ort);
 const fundZiel = () => !ruhig() ? '' : !imLager() && (neueLeute().length || L.funde.some(offenF)) ? 'lager' : L.funde.length ? 'funde' : imLager() && L.her ? 'zurueck' : '';
 function hud(alles){
   if(modus !== 'spiel') return; $('hud').hidden = false;
@@ -43,6 +45,7 @@ function hud(alles){
   $('boss').hidden = !R.boss; if(R.boss){ $('bossN').textContent = R.boss.name; $('bossB').style.transform = `scaleX(${Math.max(0, R.boss.hp/R.boss.max)})`; }
   const n = (kennt('anselm') ? L.punkte : 0) + (kannKaufen() && kennt('kaja') ? 1 : 0), neu = imLager() ? [] : neueLeute(), offen = L.funde.some(offenF), ziel = fundZiel(), fb = $('fundB'); const pk = $('paktB'); pk.hidden = !fluchZahl(); if(+pk.dataset.n !== fluchZahl()){ pk.dataset.n = fluchZahl(); pk.innerHTML = `${zeichen('fluch')}<b>${fluchZahl()}</b>`; } fb.hidden = !ziel; if(ziel) fb.textContent = ziel === 'zurueck' ? 'Zurück in den Dungeon' : neu.length ? `Neu im Lager: ${LEUTE[neu[0]].name}` : `${L.funde.length} ${L.funde.length === 1 ? 'Fund' : 'Funde'} ${!offen ? 'ansehen' : imLager() ? 'untersuchen' : 'ins Lager bringen'}`; $('punkt').hidden = !n; $('punkt').textContent = n;
   if(R.aktiv && !R.boss) $('ort').textContent = `Noch ${R.rest + R.gegner.length + R.marken.length} Monster${los('eile') && R.uhr < 60 ? `, ${Math.ceil(60-R.uhr)} s` : ''}`; else $('ort').textContent = R.boss ? '' : R.d.typ === 'lager' ? 'Lager' : `Ebene ${L.ebene}: ${thema().name}`;
+  $('miniB').className = kannSpringen() ? sprungGenutzt ? 'bereit' : 'bereit lockt' : '';
   $('dashB').lastElementChild.style.transform = `scaleY(${Math.max(0, P.dashPause||0)/(P.dashVoll||DASH.pause)})`;
   if(alles){ kleineKarte(); $('skills').innerHTML = L.plaetze.filter(Boolean).map(p => `<div title="${SKILLS[p.skill].name}" style="opacity:${p.an?1:.35}">${zeichen(p.skill)}<b>${p.stufe}</b></div>`).join(''); }
 }
@@ -97,6 +100,7 @@ const LBTEXT = 'LB ist die Nummer des Lernbereichs im sächsischen Lehrplan.';
 const hilfe = () => `<ol class="hilfe">${[
   ['wirbel', 'Lauf und weich aus', `Deine Skills treffen von allein. Du musst nur in Bewegung bleiben. ${HANDY ? 'Zieh mit einem Finger, um zu laufen. Der Pfeilknopf oder ein zweiter Finger löst einen Dash aus.' : 'Laufen: WASD, Pfeiltasten oder Maus gedrückt halten. Die Leertaste löst einen Dash aus.'} Dabei trifft dich nichts.`],
   ['fund', 'Sammle Funde', 'Ist ein Raum leer geräumt, bekommst du einen Fund: ein Item, von dem du noch nicht weißt, was es kann.'],
+  ['sprung', 'Spring über die Karte', 'Ist der Raum leer, tippe oben rechts auf die Karte. Mit einem Tipp bist du in jedem Raum, in dem du schon warst, auch im Lager.'],
   ['frage', 'Beantworte Fragen', 'Deine Funde untersuchst du im Lager. Die erste richtige Antwort zeigt dir, was im Fund steckt. Jede weitere macht ihn besser. Bei einer falschen Antwort ist Schluss mit Verbessern.'],
   ['gold', 'Werde stärker', 'Leg gute Items an. Mit Gold und Erfahrung bekommst du neue Skills und Talente. Im Lager triffst du nach und nach Leute, die dir dabei helfen.'],
   ['boss', 'Besiege den Boss', 'Auf jeder Ebene wartet einer, danach geht es tiefer. Wirst du besiegt, wachst du im Lager auf und behältst deine Ausrüstung.']
@@ -269,7 +273,7 @@ function malePuppe(){ for(const k of tafel.querySelectorAll('[data-team]')){ con
 function zeigeHeld(r){
   B = null; reiter = r || (L.funde.length && imLager() ? 'funde' : L.punkte && kennt('anselm') ? 'talente' : kannKaufen() && kennt('kaja') ? 'skills' : 'karte'); const T4 = { funde:`Funde${L.funde.length ? ` (${L.funde.length})` : ''}`, karte:'Karte', skills:`Skills${L.frei || REIHEN.some((lv, r) => L.level >= lv && (!L.plaetze[r] || offeneWahl(L.plaetze[r]) > 0)) ? ' (!)' : ''}`, talente:`Talente${L.punkte ? ` (${L.punkte})` : ''}`, items:'Ausrüstung', team:'Team', pause:'Pause' }; if(!kennt('kaja')) delete T4.skills; if(!kennt('anselm')) delete T4.talente; if(!kennt('rosa')) delete T4.team;
   const oben = huelle.scrollTop, gleich = art === 'held';
-  if(L.schule && reiter === 'karte') L.schule.gesehen = 1; zeige(`<div class="kopf"><div class="reiter" role="tablist">${Object.entries(T4).map(([k, t]) => kn('reiter', k, t, '', `role="tab" aria-selected="${k === reiter}"`)).join('')}</div><b class="g geld">${Math.floor(L.gold)}</b>${kn('zu','','Weiter','haupt')}</div>${SEITE[reiter]()}`, 'held'); if(gleich) huelle.scrollTop = oben; malePuppe();
+  zeige(`<div class="kopf"><div class="reiter" role="tablist">${Object.entries(T4).map(([k, t]) => kn('reiter', k, t, '', `role="tab" aria-selected="${k === reiter}"`)).join('')}</div><b class="g geld">${Math.floor(L.gold)}</b>${kn('zu','','Weiter','haupt')}</div>${SEITE[reiter]()}`, 'held'); if(gleich) huelle.scrollTop = oben; malePuppe();
 }
 const TBILD = { schwert:'M19 3l2 2-9 11-3 1-2 3-3-3 3-2 1-3z', ziel:'M12 3a9 9 0 100 18 9 9 0 000-18zm0 3a6 6 0 110 12 6 6 0 010-12zm0 3.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5z', kreis:'M12 2l3 4h-2v4h4V8l4 4-4 4v-2h-4v4h2l-3 4-3-4h2v-4H7v2l-4-4 4-4v2h4V6H9z', krone:'M3 7l5 4 4-7 4 7 5-4-2 12H5z', hammer:'M4 5h12l4 4v3h-6V9l-1 1v11H9V10H4z', blitz:'M14 2L5 13h5l-2 9 10-12h-6z', bombe:'M10 8a7 7 0 107 7c0-2-1-4-2-5l2-2 2 1 1-2-4-3-3 3c-1 0-2 1-3 1z', totenkopf:'M12 3c-5 0-8 3-8 7 0 3 1 4 3 5v4h10v-4c2-1 3-2 3-5 0-4-3-7-8-7zM8.500 9a2 2 0 110 4 2 2 0 010-4zm7 0a2 2 0 110 4 2 2 0 010-4z', wuerfel:'M5 4h14v16H5zM9 7a1.500 1.500 0 100 3 1.500 1.500 0 000-3zm6 7a1.500 1.500 0 100 3 1.500 1.500 0 000-3zm-3-3.500a1.500 1.500 0 100 3 1.500 1.500 0 000-3z', flamme:'M13 2c1 4 6 6 6 12a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3 2-2 1-6 3-9z', flocke:'M11 2h2v5l3-2 1 2-4 2v2l2-1 .5-4 2 .3-.3 2.700L21 8l1 2-3 1 2 2-1 2-4-2-2 1 2 1 4-2 1 2-2 2 1 2-2 1-3-3-2-1v7h-2v-7l-5 4-2-1 1-2-2-2 1-2 4 2 2-1-2-1-4 2-1-2 2-2-3-1 1-2 4 1.500 2 1.500V9L7 7l1-2 3 2z', uhr:'M12 2a10 10 0 100 20 10 10 0 000-20zm-1 4h2v6l4 2-1 2-5-3z', kette:'M8 7a5 5 0 000 10h3v-3H8a2 2 0 010-4h3V7zm5 0v3h3a2 2 0 010 4h-3v3h3a5 5 0 000-10zm-4 4h6v2H9z', schild:'M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5z', faust:'M5 9V6h3v3h1V4h3v5h1V5h3v5h1V7h3v8c0 4-3 6-7 6s-8-2-8-7z', stiefel:'M7 3h7v9l7 4v4H5v-5l2-2z', magnet:'M4 3h5v9a3 3 0 006 0V3h5v9a8 8 0 01-16 0zm0 3h5v2H4zm11 0h5v2h-5z', pfeil:'M3 9h9V4l9 8-9 8v-5H3z', fluegel:'M2 5c8 0 15 1 20 3-2 2-4 3-7 3 1 1 2 1 3 1-2 3-5 4-8 3v3C5 17 2 12 2 5z', berg:'M2 20L9 6l4 7 2-3 7 10z', herz:'M12 21C5 15 2 12 2 8a5 5 0 0110-2 5 5 0 0110 2c0 4-3 7-10 13z', tropfen:'M12 2c4 6 7 9 7 13a7 7 0 01-14 0c0-4 3-7 7-13z', muenze:'M12 2a10 10 0 100 20 10 10 0 000-20zm0 4l2 4 4 .5-3 3 1 4.500-4-2-4 2 1-4.500-3-3 4-.5z', buch:'M3 4c4 0 7 1 9 3 2-2 5-3 9-3v14c-4 0-7 1-9 3-2-2-5-3-9-3z', stern:'M12 2l3 7 7 .5-5.500 5L18 22l-6-4-6 4 1.500-7.500L2 9.500 9 9z', lupe:'M10 2a8 8 0 105 14l5 6 2-2-6-5a8 8 0 00-6-13zm0 3a5 5 0 110 10 5 5 0 010-10z', beutel:'M8 2h8l-2 5c5 3 7 7 7 10 0 3-3 5-9 5s-9-2-9-5c0-3 2-7 7-10z', unendlich:'M7 7a5 5 0 100 10c2 0 4-2 5-3 1 1 3 3 5 3a5 5 0 100-10c-2 0-4 2-5 3-1-1-3-3-5-3zm0 3c1 0 2 1 3 2-1 1-2 2-3 2a2 2 0 010-4zm10 0a2 2 0 010 4c-1 0-2-1-3-2 1-1 2-2 3-2z' };
 const talentBild = b => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${TBILD[b]}"/></svg>`;
@@ -316,13 +320,13 @@ function skillDetail(k, p, offen, r){
   else if(!hier){ const g = p ? preisWechsel(r) : 0; e = `${p ? skillTausch(k, r) : ''}<div class="reihe">${kn('nimmSkill', k, p ? `Wechseln <span class="g">${g}</span>` : 'Kostenlos wählen', L.gold >= g ? 'haupt' : '', L.gold >= g ? '' : 'disabled')}${p ? `<span class="klein">${SKILLS[k].name} übernimmt Stufe ${p.stufe}. Die Verbesserungen wählst du ${w.length ? 'dort weiter, wo du warst' : 'neu'}.</span>` : ''}</div>`; }
   else {
     const x = wert(k), offenW = offeneWahl(p), g = L.frei ? 0 : preisStufe(p.stufe, r);
-    if(offenW > 0) e += `<p><b>Wähle eine Verbesserung für Stufe ${w.length+2}${offenW > 1 ? ` (noch ${offenW} offen)` : ''}</b></p><div class="wahl3">${angebot(k).map(o => { const [n, m] = verbesserung(k, o); return kn('verbessere', o, `<b>${n}</b><small>${modText(k, m)}</small><ul class="v">${skillVergleich(k, () => { (L.wahl[k] ||= []).push(o); })}</ul>`, 'kann'); }).join('')}</div>`;
-    else e += `<div class="reihe">${kn('steigere', r, `Auf Stufe ${p.stufe+1} ${g ? `<span class="g">${g}</span>` : '(gratis)'}`, L.gold >= g ? 'haupt' : '', L.gold >= g ? '' : 'disabled')}<span class="klein">+${p.stufe < 10 ? 17 : 10} % Schaden und eine Verbesserung deiner Wahl${[3,6,13].includes(p.stufe) ? ', diesmal eine besondere' : ''}</span></div><ul class="v">${skillVergleich(k, () => { L.plaetze[r].stufe++; })}</ul>`;
+    if(offenW > 0) e += `<p><b>Wähle eine Verbesserung für Stufe ${w.length+2}${offenW > 1 ? ` (noch ${offenW} offen)` : ''}</b></p>${L.wahl[k]?.length ? '' : '<p class="klein">Die goldenen gibt es nur bei diesem Skill. Mit jeder Stufe kommen neue zur Auswahl.</p>'}<div class="wahl3">${angebot(k).map(o => { const eigen = o[0] === 's' && SKILLS[k].spezial[o.slice(1)]; return kn('verbessere', o, `<em>${eigen ? 'Nur '+d.name : 'Werte'}</em><b>${verbesserung(k, o)[0]}</b><small>${vText(k, o)}</small><ul class="v">${skillVergleich(k, () => { (L.wahl[k] ||= []).push(o); })}</ul>`, eigen ? 'kann eigen' : 'kann'); }).join('')}</div>`;
+    else e += `<div class="reihe">${kn('steigere', r, `Auf Stufe ${p.stufe+1} ${g ? `<span class="g">${g}</span>` : '(gratis)'}`, L.gold >= g ? 'haupt' : '', L.gold >= g ? '' : 'disabled')}<span class="klein">+${p.stufe < 10 ? 17 : 10} % Schaden und eine Verbesserung deiner Wahl${[3,6,9].includes(p.stufe) ? ', diesmal nur besondere' : ''}</span></div><ul class="v">${skillVergleich(k, () => { L.plaetze[r].stufe++; })}</ul>`;
     e += `<p class="klein" style="margin-top:12px">Schaden ${Math.round(x.d)} ${einheit(k)}${d.takt ? `, alle ${komma(x.takt)} s` : ''}, Reichweite ${Math.round(x.r)}${d.was ? `, ${d.was}: ${x.n}` : ''}</p>`;
-    const fest = L.wahl[k] || []; if(fest.length) e += `<ul class="gewaehlt">${fest.map((o, i) => { const [n, m] = verbesserung(k, o); return `<li><b>${i+2}</b> ${n}: ${modText(k, m)}</li>`; }).join('')}</ul>`;
+    const fest = L.wahl[k] || []; if(fest.length) e += `<ul class="gewaehlt">${fest.map((o, i) => { return `<li><b>${i+2}</b> ${verbesserung(k, o)[0]}: ${vText(k, o)}</li>`; }).join('')}</ul>`;
     e += `<div class="reihe">${kn('schalte', r, p.an ? 'Ausschalten' : 'Einschalten')}${fest.length ? kn('neuwahl', k, `Verbesserungen neu wählen <span class="g">${preisWechsel(r)}</span>`, '', L.gold >= preisWechsel(r) ? '' : 'disabled') : ''}</div>`;
   }
-  return `<div class="detail"><h3>${d.name}</h3><p>${d.text}</p>${e}${hier ? '' : `<p class="klein">Besondere Verbesserungen: ${d.spezial.map(([n, m]) => `${n} (${modText(k, m)})`).join('; ')}</p>`}${kombiVon(k).map(x => { const o = x.a === k ? x.b : x.a; return `<p class="klein"><b class="${KN.has(x.name) ? 'plus' : ''}">Kombi mit ${SKILLS[o].name} (Reihe ${SKILLS[o].reihe+1}), ${x.name}:</b> ${x.text}</p>`; }).join('')}</div>`;
+  return `<div class="detail"><h3>${d.name}</h3><p>${d.text}</p>${e}${hier ? '' : `<details class="uebertrag"><summary>${d.spezial.length} besondere Verbesserungen ansehen</summary><ul class="gewaehlt">${d.spezial.map(([n], i) => `<li><b>${n}</b> ${vText(k, 's'+i)}</li>`).join('')}</ul></details>`}${kombiVon(k).map(x => { const o = x.a === k ? x.b : x.a; return `<p class="klein"><b class="${KN.has(x.name) ? 'plus' : ''}">Kombi mit ${SKILLS[o].name} (Reihe ${SKILLS[o].reihe+1}), ${x.name}:</b> ${x.text}</p>`; }).join('')}</div>`;
 }
 // Schmiede: getragene Items mit Gold und einer richtigen Antwort verstärken
 const kannSchmieden = i => (i.schmied || 0) < schmiedGrenze();
@@ -343,10 +347,12 @@ const SEITE = {
   },
   flueche(){ return `<h2>Flüche und Boni</h2><p style="margin:8px 0 12px">${fluchZahl() ? 'Das gilt gerade in jedem Raum. Wirst du besiegt, ist alles weg, was du selbst angenommen hast.' : 'Gerade liegt kein Fluch auf dir. Vor manchen Räumen kannst du einen annehmen, einmal je Raum.'}</p>${paktZeilen()}${L.pakte?.length && imLager() ? `<div class="reihe">${kn('ablegen','','Alles ablegen')}<span class="klein">Auch die Boni sind dann weg.</span></div>` : ''}`; },
   karte(){
-    const xs = L.karte.map(r => r.x), ys = L.karte.map(r => r.y), x0 = Math.min(...xs), y0 = Math.min(...ys), nx = Math.max(...xs)-x0+1, frei = !R.aktiv && !R.gegner.length;
-    return `<p style="margin-bottom:16px">Ebene ${L.ebene}: ${EBENEN[reich()].name}. ${frei ? 'Tippe auf einen besuchten Raum, um dorthin zu reisen.' : 'Reisen geht erst, wenn der Raum geräumt ist.'} In geräumten Räumen ruft der Gong neue Monster.</p><div class="karte" style="grid-template-columns:repeat(${nx},minmax(0,1fr))">${L.karte.filter(bekannt).map(r => {
-      const g = d => r.links[d] !== undefined && (r.besucht || L.karte[r.links[d]].besucht) ? `<u class="${d}"></u>` : '';
-      return kn('reise', r.id, `${zeichen(r.typ)}${TYPNAME[r.typ]}${r.frei || r.typ === 'lager' ? '' : `<small>${lohnText(r)}</small>`}${g('o')}${g('s')}`, r.id === L.ort ? 'hier' : '', `style="grid-area:${r.y-y0+1}/${r.x-x0+1}" aria-label="${TYPNAME[r.typ]}${r.id === L.ort ? ', du bist hier' : ''}" ${r.besucht && frei && r.id !== L.ort ? '' : 'disabled'}`); }).join('')}</div>`;
+    const kn0 = L.karte.filter(bekannt), xs = kn0.map(r => r.x), ys = kn0.map(r => r.y), x0 = Math.min(...xs), y0 = Math.min(...ys), nx = Math.max(...xs)-x0+1, ny = Math.max(...ys)-y0+1, frei = ruhig(), geht = kannSpringen();
+    const kopf = !frei ? ['Hier wird noch gekämpft', 'Besiege erst alle Monster. Danach springst du von hier aus sofort in jeden Raum, in dem du schon warst.'] : geht ? ['Wohin willst du springen?', 'Tippe auf einen Raum mit Portal, und du bist sofort dort. So sparst du dir den Weg zurück.'] : ['Karte', 'Sobald du mehr Räume gesehen hast, springst du von hier aus sofort dorthin.'];
+    return `<h2>${kopf[0]}</h2><p id="kartenText" role="status">${kopf[1]}</p><p class="legende"><span class="hier">Du bist hier</span>${geht ? `<span class="ziel">${zeichen('sprung')}Hierhin springen</span>` : ''}<span class="neu">Noch nicht besucht</span></p><div class="karte" style="--nx:${nx};--ny:${ny}">${kn0.map(r => {
+      const g = d => r.links[d] !== undefined && (r.besucht || L.karte[r.links[d]].besucht) ? `<u class="${d}"></u>` : '', hier = r.id === L.ort, art = hier ? 'hier' : !r.besucht ? 'neu' : geht ? 'ziel' : 'war', name = r.typ === 'lager' ? 'Lager' : TYPNAME[r.typ];
+      return `<div class="feld" style="grid-area:${r.y-y0+1}/${r.x-x0+1}">${kn('reise', r.id, `<span>${zeichen(hier ? 'hier' : r.typ)}<b>${hier ? 'Du bist hier' : name}</b>${art === 'neu' ? `<small>${lohnText(r)}</small>` : ''}</span>${art === 'ziel' ? `<em>${zeichen('sprung')}</em>` : art === 'neu' ? `<em>${slotBild(r.art)}</em>` : ''}`, art, `aria-label="${name}: ${{ hier:'Du bist hier', ziel:'hierhin springen', war:'schon besucht' }[art] || `noch nicht besucht, ${lohnText(r)}`}"`)}${g('o')}${g('s')}</div>`; }).join('')}</div>
+    <p class="klein" style="margin-top:14px">Ebene ${L.ebene}: ${EBENEN[reich()].name}. Willst du mehr Beute, spring in einen geräumten Raum und schlag den Gong. Dann kommen neue Monster.</p>`;
   },
   skills(){
     if(!SKILLS[schau]) schau = (L.plaetze.find(p => offeneWahl(p) > 0) || L.plaetze[0]).skill; const auf = SKILLS[schau].reihe;
@@ -427,7 +433,15 @@ const tu = {
   ordne(v){ v = +v; const p = B.folge.indexOf(v); p < 0 ? B.folge.push(v) : B.folge.splice(p); maleFrage(); },
   nimm(v){ const [n, p] = v.split('|'), i = L.funde[+n]; if(!i || !plaetzeFuer(i).includes(p)) return; const g = legeAn(i, p); B = null; berechne(); klang.stufe(); if(L.funde.length) zeigeHeld('funde'); else zu(); sag(`${i.name} angelegt${g ? `, altes Item für ${g} Gold verkauft` : ''}`, 3); },
   reiter(v){ if(v === 'talente') talentWahl = ''; zeigeHeld(v); if(v === 'talente') zurEbene(); },
-  reise(v){ betrete(+v); zu(); },
+  reise(v){
+    const r = L.karte[+v], t = $('kartenText'), sagen = x => { if(!t) return; t.textContent = x; t.className = 'wink'; };
+    if(+v === L.ort) return sagen('Hier bist du gerade.');
+    if(!ruhig()) return sagen('Springen geht erst, wenn alle Monster in diesem Raum besiegt sind.');
+    if(!r.besucht) return sagen('Dort warst du noch nicht. Spring in den Raum daneben und geh durch die Tür.');
+    if(!sprungGenutzt) speicher.setz('tw-sprung', sprungGenutzt = 1);
+    betrete(+v); zu(); klang.sprung(); ring(P.x, P.y, 130, '#7fe8d4', .55); ring(P.x, P.y, 70, '#edf0df', .4); funken(P.x, P.y, '#7fe8d4', 26);
+    if(r.typ !== 'lager') sag(r.frei ? 'Hier ist es leer. Schlag den Gong, wenn du neue Monster willst.' : TYPNAME[r.typ], 3);
+  },
   schau(v){ schau = v; zeigeHeld('skills'); },
   nimmSkill(k){ const r = SKILLS[k].reihe, p = L.plaetze[r], g = p ? preisWechsel(r) : 0; if(L.gold < g || L.level < REIHEN[r]) return; L.gold -= g; L.plaetze[r] = { skill:k, stufe:p ? p.stufe : 1, an:true }; for(let i=0;i<r;i++) L.plaetze[i] ??= null; for(const x of ['felder','geschosse','fallend','minen','woelfe']) R[x] = []; kauf(); },
   steigere(r){ const p = L.plaetze[+r], g = L.frei ? 0 : preisStufe(p.stufe, +r); if(L.gold < g || offeneWahl(p) > 0) return; if(L.frei) L.frei--; L.gold -= g; p.stufe++; kauf(); },
@@ -481,7 +495,7 @@ function merkeName(n){ n = n.replace(/\s+/g, ' ').slice(0, 16); wahl.name = n; i
 huelle.addEventListener('input', e => { if(e.target.id === 'name') merkeName(e.target.value); });
 function tonAn(){ try{ audio ||= new AudioContext(); audio.resume(); }catch{} }
 huelle.addEventListener('click', e => { const k = e.target.closest('[data-a]'); if(k && !k.disabled) tu[k.dataset.a](k.dataset.v); });
-$('fundB').onclick = () => { tonAn(); const z = fundZiel(); if(z === 'zurueck') tu.zurueck(); else if(z === 'lager') neueLeute().length ? betrete(0) : tu.insLager('funde'); else if(z) zeigeHeld('funde'); }; $('paktB').onclick = () => zeigeHeld('flueche'); $('heldB').onclick = () => { tonAn(); zeigeHeld(); }; $('mini').style.pointerEvents = 'auto'; $('mini').onclick = () => zeigeHeld('karte');
+$('fundB').onclick = () => { tonAn(); const z = fundZiel(); if(z === 'zurueck') tu.zurueck(); else if(z === 'lager') neueLeute().length ? betrete(0) : tu.insLager('funde'); else if(z) zeigeHeld('funde'); }; $('paktB').onclick = () => zeigeHeld('flueche'); $('heldB').onclick = () => { tonAn(); zeigeHeld(); }; $('miniI').innerHTML = zeichen('sprung'); $('miniB').onclick = () => { tonAn(); zeigeHeld('karte'); };
 function taste(e){
   if(e.repeat || modus !== 'spiel' || e.ctrlKey || e.metaKey) return;
   if(art === 'buch'){ if(/^[1-9]$/.test(e.key) && B && !B.fertig){ const k = tafel.querySelectorAll('.antw button')[e.key-1]; k && !k.disabled && k.click(); } if(e.key === 'Escape' && (!B || B.fertig)) zeigeHeld('funde'); return; }

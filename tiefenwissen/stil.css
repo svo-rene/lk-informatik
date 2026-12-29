@@ -26,7 +26,9 @@ button:disabled{cursor:default;opacity:.5}
 .balken span{position:absolute;inset:0;padding:0 8px;font-size:14px;font-weight:700;line-height:20px;white-space:nowrap}
 .balken.xp{margin-top:4px}.balken.xp i{background:#4d8f86}
 #ort{position:absolute;top:12px;left:50%;transform:translateX(-50%);font:700 23px "Grenze Gotisch",serif;white-space:nowrap;text-shadow:0 2px 0 #000}
-#mini{position:absolute;inset:66px 16px auto auto;width:150px;height:110px;background:#0a0f0eb0;border-radius:7px;touch-action:auto}
+#miniB{position:absolute;inset:66px 16px auto auto;width:150px;height:134px;background:#0a0f0eb0;border-radius:9px;touch-action:auto;pointer-events:auto;padding:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
+#mini{display:block;width:100%;flex:1;min-height:0}#miniB>b{display:flex;gap:4px;align-items:center;justify-content:center;width:100%;height:26px;font-size:16px;line-height:1;background:#1d2825;color:var(--matt)}#miniB svg{width:18px;height:18px;display:block}#miniI{display:none}#miniB.bereit>b{background:#1f5b52;color:#fff}#miniB.bereit #miniI{display:block}
+#miniB.lockt{animation:lockt 1.4s ease-in-out infinite}@keyframes lockt{50%{box-shadow:0 0 0 4px #7fe8d4,0 0 26px #7fe8d4aa}}@media(prefers-reduced-motion:reduce){#miniB.lockt{animation:none;box-shadow:0 0 0 4px #7fe8d4}}
 #rechts{position:absolute;right:16px;top:12px;display:flex;gap:12px;align-items:center}
 #gold{font-weight:800;color:var(--gold);font-size:19px;white-space:nowrap}
 #gold::before,.g::before{content:"";display:inline-block;width:.75em;height:.75em;border-radius:50%;background:var(--gold);box-shadow:inset -2px -2px 0 #b9812a;margin-right:.35em;vertical-align:-.03em}
@@ -134,21 +136,22 @@ button:disabled{cursor:default;opacity:.5}
 .zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:18px 0}
 .zahlen b{display:block;font:700 42px/1 "Grenze Gotisch",serif}
 @media(max-width:720px){
- h2{font-size:30px}#ort{top:70px;left:16px;transform:none;font-size:20px}#boss{top:186px}#boss{top:72px;left:16px;transform:none;width:calc(100vw - 168px)}#boss b{font-size:20px}#fundB{top:104px;left:16px;transform:none}#mini{width:120px;height:88px}#gold{font-size:17px}
+ h2{font-size:30px}#ort{top:70px;left:16px;transform:none;font-size:20px}#boss{top:186px}#boss{top:72px;left:16px;transform:none;width:calc(100vw - 168px)}#boss b{font-size:20px}#fundB{top:104px;left:16px;transform:none}#miniB{width:120px;height:112px}#gold{font-size:17px}
  .aeste{grid-template-columns:repeat(3,minmax(0,1fr))}
  #huelle{place-items:start center;padding:10px}#huelle.start{background:#0c1311cc;padding:24px 16px}
 }
-.karte{position:relative;margin:0 auto;display:grid;gap:14px;max-width:760px}
-.karte button,.karte span{aspect-ratio:3/2;border-radius:6px;padding:2px;display:grid;place-content:center;justify-items:center;line-height:1.1;font-size:15px;position:relative;min-height:0}
-.karte button{background:var(--stein3);opacity:1;font-weight:700}
-.karte button:disabled{color:var(--matt);background:var(--stein2);box-shadow:inset 0 0 0 2px var(--stein3)}
-.karte button.hier{background:#2f7f74;color:#fff;box-shadow:none}
-.karte svg{width:34px;height:34px}
-.karte u{position:absolute;background:var(--matt)}
-.karte u.o{left:100%;top:calc(50% - 3px);width:14px;height:6px}.karte u.s{top:100%;left:calc(50% - 3px);height:14px;width:6px}
+.karte{display:grid;gap:14px;grid-template-columns:repeat(var(--nx),minmax(0,1fr));margin:0 auto;max-width:min(800px,max(calc(var(--nx)*78px),calc((100dvh - 250px)/var(--ny)*1.5*var(--nx))))}
+.feld{position:relative;aspect-ratio:3/2;container-type:size}.feld button{position:relative;width:100%;height:100%;min-height:0;padding:2px;border-radius:8px;display:grid;place-content:center;line-height:1.1}
+.feld button>span{display:grid;justify-items:center;gap:2px}.feld svg{width:min(34px,60cqh);height:min(34px,60cqh)}.feld b{font-size:15px}.feld small{font-size:12px;font-weight:500;text-align:center}
+.feld em{position:absolute;right:4px;top:4px;line-height:0}.feld em svg{width:min(20px,34cqh);height:min(20px,34cqh);--f:#a9b8ad}.feld .ziel em svg{width:min(26px,42cqh);height:min(26px,42cqh)}
+@container(max-height:66px) or (max-width:84px){.feld b,.feld small{display:none}}@container(max-width:125px) or (max-height:84px){.feld small{display:none}}@container(max-width:112px){.feld b{font-size:13px}}
+.feld .ziel,.legende .ziel{background:#1f5b52;color:#fff;box-shadow:inset 0 0 0 2px #7fe8d4}.feld .hier,.legende .hier{background:var(--hell);color:var(--tinte)}.feld .war{background:var(--stein3)}.feld .neu,.legende .neu{background:none;color:var(--matt);box-shadow:none;border:2px dashed #5d7168}.feld .neu>span svg{opacity:.65}
+.feld u{position:absolute;background:var(--matt)}.feld u.o{left:100%;top:calc(50% - 3px);width:14px;height:6px}.feld u.s{top:100%;left:calc(50% - 3px);height:14px;width:6px}
+.legende{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}.legende span{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:15px;line-height:1.2;box-sizing:border-box;border:2px solid transparent}.legende svg{width:18px;height:18px}
+.wink{color:var(--gold);font-weight:700}
 .buch h3{font-family:inherit;font-weight:800;font-size:21px}
 @media(max-width:640px){.puppe{grid-template-columns:minmax(0,1fr);grid-template-areas:"m" "helm" "schultern" "brust" "arme" "beine" "fuesse" "waffe" "amulett" "ohrring" "ring1" "ring2"}.mitte canvas{display:none}}
-@media(max-width:560px){.skillwahl,.fuenf{grid-template-columns:repeat(3,minmax(0,1fr))}.karte{gap:8px}.karte button{font-size:0}.karte svg{width:26px;height:26px}.karte u.o{width:8px}.karte u.s{height:8px}}
+@media(max-width:560px){.skillwahl,.fuenf{grid-template-columns:repeat(3,minmax(0,1fr))}.karte{gap:8px}.feld u.o{width:8px}.feld u.s{height:8px}}
 .start>.reihe:last-child{position:sticky;bottom:-24px;border-radius:8px;background:#0c1311;margin-top:14px;padding:10px 0 24px;z-index:1}
 .einsatz{background:#14201c;color:var(--hell);border-radius:6px;padding:10px 14px;margin-bottom:14px!important;font-size:16px}
 .was{margin:16px 0 0!important;font-size:20px;font-weight:700}.was.gut{color:#14724a}.was.gut b{background:#14201c;color:var(--f);padding:0 8px;border-radius:4px}
@@ -162,9 +165,8 @@ button:disabled{cursor:default;opacity:.5}
 .uebertrag{margin-top:14px}.uebertrag summary{cursor:pointer;font-weight:700;padding:8px 0}.uebertrag .wahl{margin-top:8px}
 .schmied{justify-self:start;min-height:44px;padding:4px 12px;font-size:16px;margin-top:4px}
 .kombis{margin-bottom:12px}.kombis b{color:var(--gold)}
-.karte small{font-size:12px;font-weight:500;line-height:1.1;text-align:center}
 .wahl3 b.minus{color:#ff9c88}.wahl3 small.plus{color:#8fe3a8;margin-top:4px}
-@media(max-width:560px){.karte small{display:none}.leiter i{font-size:13px}}
+@media(max-width:560px){.leiter i{font-size:13px}}
 
 /* Handy: hochkant */
 html{-webkit-text-size-adjust:100%}#feld,#hud{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button{-webkit-tap-highlight-color:transparent}
@@ -184,7 +186,7 @@ html{-webkit-text-size-adjust:100%}#feld,#hud{-webkit-user-select:none;user-sele
  .kopf{position:sticky;top:-6px;z-index:2;background:var(--stein);margin:-10px -14px 10px;padding:8px 14px;flex-wrap:nowrap;gap:8px;border-bottom:2px solid var(--stein3)}.kopf .reiter{flex-wrap:nowrap;gap:4px}.kopf button{padding:4px 9px;font-size:15px;white-space:nowrap}.geld{font-size:16px;white-space:nowrap}
  .antw{grid-template-columns:repeat(2,minmax(0,1fr))}.antw button{padding:8px 12px}.buch .frage{font-size:19px;margin:4px 0 10px}.einsatz{padding:6px 12px;font-size:15px;margin-bottom:8px!important}.buch h3{font-size:16px}
  .buch>.reihe:last-child:has([data-a=pruefe]){position:sticky;bottom:-6px;background:var(--seite);margin:8px -14px -10px;padding:8px 14px}
- #leiste{width:32vw}#ort{font-size:19px}#fundB{top:42px}#boss{top:8px;width:34vw}#boss b{font-size:18px}#mini{width:110px;height:80px;top:62px}#hinweis{bottom:14px;padding:0 150px;font-size:18px}
+ #leiste{width:32vw}#ort{font-size:19px}#fundB{top:42px}#boss{top:8px;width:34vw}#boss b{font-size:18px}#miniB{width:110px;height:102px;top:62px}#hinweis{bottom:14px;padding:0 150px;font-size:18px}
  #huelle.start #tafel{padding:0 24px;width:min(620px,100%)}h1{font-size:40px}.start>.reihe:last-child{bottom:-6px;padding:6px 8px;margin-top:10px}.start>.reihe:last-child .klein{flex:1}.start .haupt{padding:8px 18px}
  .items.eins .item{display:grid;grid-template-columns:1fr 1.3fr;gap:0 20px}.items.eins .item>.klein,.items.eins .item>b,.items.eins .item>ul,.items.eins .item>.kraft{grid-column:1}.items.eins .item>.vgl{grid-column:2;grid-row:1/6;border:0;margin:0;padding:0}.items.eins .item>button{grid-column:2}
 }
@@ -240,3 +242,4 @@ button .g{white-space:nowrap}
 .namen{display:flex;gap:8px;margin-bottom:6px}.namen input{flex:1;min-width:0;max-width:320px;min-height:48px;font-size:20px;font-weight:700;padding:8px 14px;border:2px solid var(--stein3);border-radius:8px;background:var(--hell);color:var(--tinte)}
 .besten{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px}.besten li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--stein2);border-radius:8px;padding:8px 14px}.besten i{font-style:normal;font-weight:800;font-size:20px;color:var(--matt)}.besten b{display:block;font-size:19px;line-height:1.2;overflow-wrap:anywhere}.besten span{font-size:15px;line-height:1.25;display:block;color:var(--matt)}.besten strong{font-size:22px;color:var(--gold)}.besten li:nth-child(1) i{color:var(--gold)}.besten .ich{outline:3px solid var(--glut)}
 #xpT{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wahl3 em{display:block;margin-bottom:3px;font-style:normal;font-size:13px;line-height:1.1;color:var(--matt)}.wahl3 .eigen{box-shadow:inset 0 0 0 2px var(--gold)}.wahl3 .eigen em{color:var(--gold)}

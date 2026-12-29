@@ -18,7 +18,7 @@ function ton(f, d=.1, art='sine', laut=.08, ziel=f){
   g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(.0001, t+d); o.connect(g).connect(audio.destination); o.start(t); o.stop(t+d);
 }
 const klang = { dash:()=>ton(260, .12, 'triangle', .08), xp:()=>ton(700+zf(200), .05, 'sine', .025), stufe:()=>[523,659,784].forEach((f,i)=>setTimeout(()=>ton(f,.2,'triangle',.1), i*90)), gut:()=>[660,880].forEach((f,i)=>setTimeout(()=>ton(f,.16,'triangle',.12), i*90)),
-  falsch:()=>ton(200,.3,'triangle',.13,120), weh:()=>ton(150,.14,'square',.05,70), schlag:()=>ton(90,.3,'sawtooth',.07,35), gold:()=>ton(1100,.12,'triangle',.06,1500), tuer:()=>ton(180,.25,'triangle',.1,260) };
+  falsch:()=>ton(200,.3,'triangle',.13,120), weh:()=>ton(150,.14,'square',.05,70), schlag:()=>ton(90,.3,'sawtooth',.07,35), gold:()=>ton(1100,.12,'triangle',.06,1500), tuer:()=>ton(180,.25,'triangle',.1,260), sprung:()=>{ ton(240,.35,'sine',.09,900); setTimeout(()=>ton(900,.3,'triangle',.06,1300), 160); } };
 
 /* ---------- Werte aus Talenten und Items ---------- */
 let KA = new Set();                               // krasse Talente, die gerade einen Platz haben
@@ -207,7 +207,7 @@ function betrete(id, her){
   const d = L.karte[id], segen = R?.segen; let [w, h] = GROESSE[d.typ]; if(d.typ === 'lager' && innerHeight > innerWidth*1.2) [w, h] = [640, 880];
   if(MASSE[d.typ]){ w = 1450 + (id*137%5)*110; h = 1050 + (id*89%4)*110; }
   L.ort = id; d.besucht = true;
-  R = { d, w, h, her, frei:d.typ === 'lager' || d.frei, aktiv:false, rest:0, elite:0, siege:0, gegner:[], marken:[], schuesse:[], zonen:[], felder:[], geschosse:[], fallend:[], minen:[], woelfe:[], netze:[], sterne:[], strahlen:[], schatten:[], pfad:[], schritte:0, riss:0, kugeln:[], teilchen:[], texte:[], blitze:[], knalle:[], plan:[], pfeiler:[], dinge:[], blende:1, boss:null, dot:0, spawn:0, chance:tal('chance') > 0 };
+  R = { d, w, h, her, frei:d.typ === 'lager' || d.frei, aktiv:false, rest:0, elite:0, siege:0, gegner:[], marken:[], schuesse:[], zonen:[], felder:[], geschosse:[], spaeter:[], fallend:[], minen:[], woelfe:[], netze:[], sterne:[], strahlen:[], schatten:[], pfad:[], schritte:0, riss:0, kugeln:[], teilchen:[], texte:[], blitze:[], knalle:[], plan:[], pfeiler:[], dinge:[], blende:1, boss:null, dot:0, spawn:0, chance:tal('chance') > 0 };
   if(segen) berechne();
   if(MASSE[d.typ]) for(const [x, y] of [[[.25,.3],[.75,.3],[.25,.7],[.75,.7]],[[.3,.5],[.7,.5]],[[.2,.25],[.5,.32],[.8,.25],[.35,.72],[.65,.72]],[[.5,.25],[.5,.75],[.22,.5],[.78,.5]]][id%4]) R.pfeiler.push({ x:x*w, y:y*h, r:38 });
   const start = { n:[w/2,64], s:[w/2,h-64], w:[64,h/2], o:[w-64,h/2] }[her] || [w/2, h*.62]; [P.x, P.y] = start;
@@ -283,7 +283,7 @@ function raumFrei(){
   if(R.segen){ R.segen = null; berechne(); } R.dinge = R.dinge.filter(d => d.art !== 'schrein');
   richteEin(d, true); raumRuhig(); sag(neueLeute().length ? `Geschafft! Im Lager wartet ${neueLeute().map(k => LEUTE[k].name).join(' und ')} auf dich.` : d.typ === 'boss' ? 'Geschafft! Die Treppe ist frei.' : 'Geschafft! Die Türen sind offen.', 4); klang.stufe(); hud(true); sichere();
 }
-const TODTIPP = ['Tipp: Lauf im Kreis um die Monster, statt stehen zu bleiben.', 'Tipp: Beim Dash trifft dich nichts. Nutz ihn, wenn du umzingelt bist.', 'Tipp: Mit Gold steigerst du deinen Skill. Das hilft am schnellsten.', 'Tipp: Werte deine Funde mit Fragen auf.', 'Tipp: Schreine im Raum geben dir kurz einen starken Bonus.'];
+const TODTIPP = ['Tipp: Über die Karte springst du sofort in jeden Raum, in dem du schon warst.', 'Tipp: Lauf im Kreis um die Monster, statt stehen zu bleiben.', 'Tipp: Beim Dash trifft dich nichts. Nutz ihn, wenn du umzingelt bist.', 'Tipp: Mit Gold steigerst du deinen Skill. Das hilft am schnellsten.', 'Tipp: Werte deine Funde mit Fragen auf.', 'Tipp: Schreine im Raum geben dir kurz einen starken Bonus.'];
 function tod(){
   if(modus === 'start'){ P.hp = S.leben; return; }
   const leer = !L.funde.length; if(leer) L.funde.push(neuerFund(zufallsArt(), 0, 3));
@@ -533,7 +533,7 @@ function schritt(dt){
 // Kurzer Satz in Laufrichtung. Solange er dauert, trifft dich nichts.
 function dash(){
   if(P.dashPause > 0 || P.dash > 0) return; let x = P.dx, y = P.dy; if(!x && !y){ x = P.dir < 0 ? -1 : 1; y = 0; }
-  P.dashX = x; P.dashY = y; P.dash = DASH.weg*(tal('satz') ? 2 : tal('haken') ? .7 : 1); P.dashPause = P.dashVoll = DASH.pause*(1+.35*verflucht('traege'))*(1-.15*tal('feder'))*(tal('satz') ? 1.4 : tal('haken') ? .5 : 1); P.nachhall = zeit+2; if(tal('sturmdash')) for(let i=0;i<3;i++) R.knalle.push([P.x+x*i*75, P.y+y*i*75, 85, 90, '#7fd0c0']); P.unverwundbar = Math.max(P.unverwundbar, P.dash+.12+tal('nebel')); if(tal('tanz')) for(const id in LOS) T[id] = 0; P.lahm = 0; klang.dash?.();
+  P.dashX = x; P.dashY = y; P.dash = DASH.weg*(tal('satz') ? 2 : tal('haken') ? .7 : 1); P.dashPause = P.dashVoll = DASH.pause*(1+.35*verflucht('traege'))*(1-.15*tal('feder'))*(tal('satz') ? 1.4 : tal('haken') ? .5 : 1); P.nachhall = zeit+2; if(tal('sturmdash')) for(let i=0;i<3;i++) R.knalle.push([P.x+x*i*75, P.y+y*i*75, 85, 90, '#7fd0c0']); P.unverwundbar = Math.max(P.unverwundbar, P.dash+.12+tal('nebel')); if(tal('tanz')) for(const id in LOS) T[id] = 0; P.lahm = 0; if(modus === 'spiel' && R.aktiv) dashSkills(); klang.dash?.();
 }
 function schiebe(a, p, r){ const d = Math.hypot(a.x-p.x, a.y-p.y), m = p.r+r; if(d < m && d > 0){ a.x = p.x+(a.x-p.x)/d*m; a.y = p.y+(a.y-p.y)/d*m; } }
 const tuerOffen = d => R.frei || d === R.her;

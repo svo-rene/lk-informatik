@@ -267,6 +267,8 @@ function maleHeld(c, x, y, zeit, laeuft, dir, aus = {}, stil = HELDSTIL){
 
 // Kleine Zeichen für Karte und Leisten
 const ZEICHEN = {
+  hier:'<path d="M24 45C12 30 9 25 9 18a15 15 0 0 1 30 0c0 7-3 12-15 27z" fill="#ff6a3d"/><circle cx="24" cy="18" r="6" fill="#edf0df"/>',
+  sprung:'<g fill="none" stroke-linecap="round"><ellipse cx="24" cy="24" rx="14" ry="19" stroke="#7fe8d4" stroke-width="5"/><path d="M24 14c6 2 7 10 2 14-4 3-8 0-7-4 1-3 5-3 6 0" stroke="#edf0df" stroke-width="4"/></g>',
   wirbel:'<path d="M24 6a18 18 0 0 1 17 13l-9-2A12 12 0 0 0 20 12zM42 27a18 18 0 0 1-20 15l6-7a12 12 0 0 0 9-10zM9 36A18 18 0 0 1 11 11l3 9a12 12 0 0 0 3 13z" fill="#edf0df"/><circle cx="24" cy="24" r="4" fill="#7fd0c0"/>',
   feuer:'<path d="M25 3c3 9 14 13 14 26a15 15 0 0 1-30 0c0-7 4-10 6-16 3 2 4 5 4 8 4-4 7-10 6-18z" fill="#ff6a3d"/><path d="M24 23c2 5 7 7 7 13a7 7 0 0 1-14 0c0-5 5-7 7-13z" fill="#ffd97a"/>',
   frost:'<g stroke="#8fdcf0" stroke-width="4" stroke-linecap="round" fill="none"><path d="M24 5v38M7.500 14.500l33 19M40.500 14.500l-33 19"/><path d="M18 8l6 6 6-6M18 40l6-6 6 6"/></g>',
