@@ -147,7 +147,7 @@ const imLager = () => R.d.typ === 'lager';
 const fluchDa = r => r.fluch && kennt('morla');
 const wachs = (b, t) => Math.pow(b, Math.min(t, 17))*Math.pow(1+(b-1)*.5, Math.max(0, t-17)); // im Endlosmodus flacher
 function neuerLauf(themen, skill){
-  L = { v:5, pakte:[], leute:speicher.hol('tw-rekord', 0) > 1 ? Object.fromEntries(Object.keys(LEUTE).map(k => [k, 1])) : {}, weg:null, team:{}, teamAn:[], hs:{}, ebene:1, karte:baueEbene(1), ort:0, funde:[], frei:0, joker:0, last:[], hp:100, gold:0, xp:0, level:1, punkte:0, talente:{}, plaetze:[{ skill, stufe:1, an:true }], wahl:{}, items:{}, serie:0, best:0, geschafft:0, themen, tode:0, siege:0, richtig:0, falsch:0, zeit:0, gewonnen:false };
+  L = { v:5, pakte:[], leute:{}, weg:null, team:{}, teamAn:[], hs:{}, ebene:1, karte:baueEbene(1), ort:0, funde:[], frei:0, joker:0, last:[], hp:100, gold:0, xp:0, level:1, punkte:0, talente:{}, plaetze:[{ skill, stufe:1, an:true }], wahl:{}, items:{}, serie:0, best:0, geschafft:0, themen, tode:0, siege:0, richtig:0, falsch:0, zeit:0, gewonnen:false };
   L.funde.push(neuerFund('waffe', 0, 3)); S = null; P.hp = 100; berechne(); modus = 'spiel'; betrete(0); sichere();
 }
 const stand = () => { L.hp = P.hp; return L; };
@@ -185,7 +185,16 @@ const TWIRKT = {
   ruf(o, m, hz){ P.trommel = zeit+(hz('lang') ? 8 : 4); P.trommelK = Math.min(.8, .2*m); ring(o.x, o.y, 90, '#ffd84a', .4); if(hz('mut')) P.hp = Math.min(S.leben, P.hp+S.leben*.05); },
   sammeln(){ for(const q of R.kugeln) if(!(q.warte > 0)) q.zu = true; }
 };
-function sichere(){ if(modus === 'spiel' && L) speicher.setz('tw-lauf', stand()); }
+function sichere(){ if(modus === 'spiel' && L){ speicher.setz('tw-lauf', stand()); trageEin(); } }
+// Bestenliste in diesem Browser: jeder Lauf hat einen Eintrag, der mitwächst
+const PUNKTE = { ebene:1000, richtig:50, falsch:-20, monster:1 };
+const punkteStand = l => Math.max(0, (l.ebene-1)*PUNKTE.ebene+l.richtig*PUNKTE.richtig+l.falsch*PUNKTE.falsch+l.siege*PUNKTE.monster);
+const bestenliste = () => { const l = speicher.hol('tw-liste', []); return Array.isArray(l) ? l : []; };
+function trageEin(){
+  if(!L.id) return; const p = punkteStand(L), l = bestenliste().filter(x => x.id !== L.id);
+  if(p > 0) l.push({ id:L.id, name:L.name, p, ebene:L.ebene, level:L.level, richtig:L.richtig, falsch:L.falsch, fach:L.fach, klasse:L.klasse, schulart:L.schulart });
+  speicher.setz('tw-liste', l.sort((a, b) => b.p-a.p).slice(0, 50));
+}
 
 /* ---------- Raum betreten ---------- */
 const GROESSE = { kampf:[1700,1250], elite:[1700,1250], mini:[1300,1000], boss:[1380,1080], lager:[900,660] };
@@ -194,6 +203,7 @@ function nimmAlles(){ if(R && modus === 'spiel') for(const k of R.kugeln) if(!k.
 function betrete(id, her){
   sagT = 0; $('hinweis').textContent = '';
   nimmAlles();
+  if(id === 0 && R && R.d.id && R.d === L.karte[R.d.id]) L.her = R.d.id;   // dorthin führt der Knopf „Zurück in den Dungeon“
   const d = L.karte[id], segen = R?.segen; let [w, h] = GROESSE[d.typ]; if(d.typ === 'lager' && innerHeight > innerWidth*1.2) [w, h] = [640, 880];
   if(MASSE[d.typ]){ w = 1450 + (id*137%5)*110; h = 1050 + (id*89%4)*110; }
   L.ort = id; d.besucht = true;
@@ -273,15 +283,15 @@ function raumFrei(){
   if(R.segen){ R.segen = null; berechne(); } R.dinge = R.dinge.filter(d => d.art !== 'schrein');
   richteEin(d, true); raumRuhig(); sag(neueLeute().length ? `Geschafft! Im Lager wartet ${neueLeute().map(k => LEUTE[k].name).join(' und ')} auf dich.` : d.typ === 'boss' ? 'Geschafft! Die Treppe ist frei.' : 'Geschafft! Die Türen sind offen.', 4); klang.stufe(); hud(true); sichere();
 }
-const TODTIPP = ['Tipp: Lauf im Kreis um die Monster, statt stehen zu bleiben.', 'Tipp: Beim Dash trifft dich nichts. Nutz ihn, wenn du umzingelt bist.', 'Tipp: Mit Gold steigerst du deinen Skill. Das hilft am schnellsten.', 'Tipp: Werte deine Funde mit Fragen auf.', 'Tipp: Ein Mitheld im Team kämpft mit und kann dich heilen.'];
+const TODTIPP = ['Tipp: Lauf im Kreis um die Monster, statt stehen zu bleiben.', 'Tipp: Beim Dash trifft dich nichts. Nutz ihn, wenn du umzingelt bist.', 'Tipp: Mit Gold steigerst du deinen Skill. Das hilft am schnellsten.', 'Tipp: Werte deine Funde mit Fragen auf.', 'Tipp: Schreine im Raum geben dir kurz einen starken Bonus.'];
 function tod(){
   if(modus === 'start'){ P.hp = S.leben; return; }
   const leer = !L.funde.length; if(leer) L.funde.push(neuerFund(zufallsArt(), 0, 3));
-  L.tode++; R.d.pech = (R.d.pech || 0)+1; const wo = R.d.typ, weg = L.pakte?.length; L.pakte = []; berechne(); betrete(0); klang.falsch();
+  L.tode++; R.d.pech = (R.d.pech || 0)+1; const wo = R.d.typ, weg = L.pakte?.length; L.pakte = []; berechne(); betrete(0); L.her = null; klang.falsch();
   sag(`Besiegt! Du bist wieder im Lager. ${weg ? `Deine ${weg > 1 ? weg+' Flüche und Boni sind' : 'Fluch und dein Bonus sind'} weg.` : leer ? 'Dort liegt ein Fund für dich.' : L.punkte && kennt('anselm') ? 'Du hast noch Talentpunkte frei.' : wo === 'boss' || wo === 'mini' ? 'Rote Flächen am Boden schlagen gleich ein. Lauf vorher hinaus.' : TODTIPP[(L.tode-1)%TODTIPP.length]}`, 7); schuettel = 0;
 }
 function naechsteEbene(){ nimmAlles(); const reich2 = reich();
-  L.ebene++; L.reich = L.ebene > 3 ? aus(EBENEN.map((_, i) => i).filter(i => i !== reich2)) : L.ebene-1; L.last = L.ebene > 3 ? mische(['eile','wucht','zaeh','traege']).slice(0, Math.min(4, L.ebene-3)).flatMap(f => [f, f]) : []; L.karte = baueEbene(L.ebene); betrete(0);
+  L.ebene++; L.reich = L.ebene > 3 ? aus(EBENEN.map((_, i) => i).filter(i => i !== reich2)) : L.ebene-1; L.last = L.ebene > 3 ? mische(['eile','wucht','zaeh','traege']).slice(0, Math.min(4, L.ebene-3)).flatMap(f => [f, f]) : []; L.karte = baueEbene(L.ebene); L.her = null; betrete(0);
   speicher.setz('tw-rekord', Math.max(L.ebene, speicher.hol('tw-rekord', 0)));
   sag(`Ebene ${L.ebene}: ${EBENEN[reich()].name}${L.last.length ? `. ${[...new Set(L.last)].map(f => FLUCH[f](2)).join(', ')}` : ''}`, 6);
 }
