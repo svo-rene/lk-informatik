@@ -144,6 +144,8 @@ function teamBild(o){
   c.save(); c.globalAlpha = R.aktiv ? .6 : 1; c.translate(o.x, o.y+8); c.scale(o.dir, 1); c.drawImage(teamLeinwand(o.id, n), -g*.517, -g*.833-h*.3, g, g); c.restore();
 }
 function held(){
+  if(P.puffer > 0){ const k = P.puffer/(P.puffer0 || 1), a = Math.min(1, P.pufferT*2); glanz(P.x, P.y-16, 74, '#8fc8ff', .35*a*k+.15); c.save(); c.globalAlpha = (.18+.22*k)*a; ellipse(P.x, P.y-16, 42, 50, '#8fc8ff'); c.globalAlpha = a; c.lineWidth = 2+4*k; c.strokeStyle = '#d8ecff'; c.beginPath(); c.ellipse(P.x, P.y-16, 42, 50, 0, -1.571-3.1416*k, -1.571+3.1416*k); c.stroke(); c.restore(); }
+  if(SW.igel) igelBild(SW.igel); if(SW.geist) for(let i=0;i<=(SW.geist.m.geister || 0);i++) geistBild(i);
   if(P.schild){ c.strokeStyle = '#dfe8e0'; c.lineWidth = 3; c.globalAlpha = .6; c.beginPath(); c.ellipse(P.x, P.y-16, 36, 44, 0, 0, 7); c.stroke(); if(P.schild > 1){ c.beginPath(); c.ellipse(P.x, P.y-16, 42, 50, 0, 0, 7); c.stroke(); } c.globalAlpha = 1; } if(P.trommel > zeit) glanz(P.x, P.y-10, 80, '#8fe36a', .6);
   for(const [x, y, t, d] of P.spur||[]){ c.globalAlpha = t*1.6; schattenHeld(x, y+12); c.globalAlpha = 1; } if(P.dash > 0) glanz(P.x, P.y-14, 80, '#7fd0c0', .9);
   glanz(P.x, P.y-10, 120, '#ffb26b', .3); if(P.lahm > 0) glanz(P.x, P.y-6, 60, '#7fd8ff', .8);

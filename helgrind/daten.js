@@ -14,7 +14,7 @@ const SCHWER = {
 // Danach läuft die Hilfe aus: Bis Raum halb rettet sie noch, aber mit weniger Leben. boss: Leben des ersten Bosses.
 const ANFANG = { menge:[.35,.45,.55,.65,.75,.82,.88,.94], schaden:[.18,.24,.32,.42,.5,.58,.66,.74,.82,.9], leben:[1,1,1,.75,.8,.85,.9,.95], retter:6, halb:10, elite:4, boss:.8 };
 // Ebene 2 und 3 beginnen wie gehabt. Ab dem vierten Raum wird jeder weitere etwas schwerer. Es zählt, wie viele Räume der Ebene schon geschafft sind. Bei Bossen gilt nur der Anteil boss. start -1: Der allererste Raum ist noch leichter.
-const ANSTIEG = { ab:2, leben:{ 2:.11, 3:.08 }, schaden:{ 2:.14, 3:.1 }, boss:{ 2:.4, 3:.2 }, start:{ 2:-1, 3:0 } };
+const ANSTIEG = { ab:2, leben:{ 2:.15, 3:.13 }, schaden:{ 2:.175, 3:.15 }, boss:{ 2:.4, 3:.2 }, start:{ 2:-1, 3:0 } };
 // Bosse und Minibosse: Was über anteil ihres Lebens pro Sekunde hinausgeht, wirkt immer schwächer. So zeigen sie ihre Angriffe auch bei starken Helden.
 const DECKEL = { boss:1/30, mini:1/14, rest:.25 };
 // Ab dem fünften Fluch werden alle Monster zusätzlich stärker, je weiterem Fluch um so viel
@@ -266,7 +266,18 @@ const LEGENDEN = {
   klee:{ slot:'ohrring', name:'Glücksklee-Ohrringe', text:'+8 % Chance auf die nächste Farbe beim Aufwerten. 20 % weniger Gold.' },
   taschen:{ slot:'beine', name:'Hose mit tausend Taschen', text:'Räume geben oft einen Fund mehr. Du läufst 10 % langsamer.' },
   magnetumhang:{ slot:'schultern', name:'Magnetumhang', text:'XP, Gold und Leben fliegen aus dem ganzen Raum zu dir. Dazu +15 % XP.' },
-  abenteuer:{ slot:'ohrring', name:'Ohrringe des Abenteurers', text:'Alle Gegner haben 50 % mehr Leben, geben dir aber 70 % mehr XP und Gold.' }
+  abenteuer:{ slot:'ohrring', name:'Ohrringe des Abenteurers', text:'Alle Gegner haben 50 % mehr Leben, geben dir aber 70 % mehr XP und Gold.' },
+  ritterschild:{ slot:'arme', skill:'schild', name:'Schild des Königs', text:'Das Schutzschild schluckt 80 % mehr Schaden. Du läufst 10 % langsamer.', m:{ sx:1.8, lauf:-.1 } },
+  igelweste:{ slot:'brust', skill:'igel', name:'Igelweste', text:'Die Stacheln machen dreifachen Schaden und reichen weiter. Du hast 10 % weniger Leben.', m:{ dx:3, rx:1.3, leben:-.1 } },
+  blumenkrone:{ slot:'helm', skill:'heilkreis', name:'Blumenkrone', text:'Heilkreise entstehen doppelt so oft. Deine Heilung pro Sekunde fällt dafür aus.', m:{ tx:.5, wenigheil:1 } },
+  schleichschuhe:{ slot:'fuesse', skill:'rauch', name:'Schleichschuhe', text:'Rauchwolken sind viel größer und halten 60 % länger. Du hast 10 % weniger Leben.', m:{ rx:1.4, l:.6, leben:-.1 } },
+  windhose:{ slot:'beine', skill:'wind', name:'Windhose', text:'Der Windstoß weht doppelt so oft. Du bekommst 10 % mehr Schaden ab.', m:{ tx:.5, mehrweh:.1 } },
+  laterne:{ slot:'amulett', skill:'geist', name:'Geisterlaterne', text:'Zwei Schutzgeister mehr. Du hast 10 % weniger Leben.', m:{ geister:2, leben:-.1 } },
+  steinherz:{ slot:'brust', name:'Rüstung des Riesen', text:'Skills, die mit Leben stärker werden, wachsen doppelt so schnell. Du läufst 10 % langsamer.' },
+  rennschuhe:{ slot:'fuesse', name:'Rennschuhe', text:'Skills, die mit Lauftempo stärker werden, wachsen doppelt so schnell. Du hast 15 % weniger Leben.' },
+  ritter:{ slot:'arme', name:'Ritterhandschuhe', text:'Skills, die mit Schutz stärker werden, wachsen doppelt so schnell. Du läufst 10 % langsamer.' },
+  quellamulett:{ slot:'amulett', name:'Amulett der Quelle', text:'Skills, die mit Heilung stärker werden, wachsen doppelt so schnell. Du hast 15 % weniger Leben.' },
+  vielfalt:{ slot:'ohrring', name:'Ohrringe des Riesen', text:'Alle Skills werden zusätzlich mit Leben stärker, halb so schnell wie Heiliges Feuer.' }
 };
 
 // Frühere Namen, damit Items aus alten Spielständen den neuen bekommen

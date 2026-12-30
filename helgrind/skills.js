@@ -1,10 +1,11 @@
 'use strict';
-// Skills: vier Reihen mit je sechs Skills. Pro Reihe ist einer aktiv.
-const REIHEN = [1, 5, 11, 18];                    // Heldenlevel, ab dem eine Reihe offen ist
+// Skills: vier Angriffsreihen und eine Schutz-Reihe mit je sechs Skills. Pro Reihe ist einer aktiv.
+const REIHEN = [1, 5, 11, 18, 8];                 // Heldenlevel, ab dem eine Reihe offen ist. Die letzte ist die Schutz-Reihe
+const rangVon = r => r === 4 ? 1 : +r;            // Preise der Schutz-Reihe wie in Reihe 2
 const EIGEN_D = .15;                              // so viel Schaden gibt jede eigene Verbesserung nebenbei, damit sie auch gegen einzelne Bosse hilft
 const JE_STUFE = 1.17, JE_SPAET = 1.1;            // Schaden wächst je Skillstufe um 17 %, ab Stufe 11 um 10 %. Eine Obergrenze gibt es nicht.
-const preisStufe = (n, reihe) => Math.round(45*Math.pow(1.53, Math.min(n, 10)-1)*Math.pow(1.14, Math.max(0, n-10))*(1+.35*reihe)*(tal('rausch') ? 1.2 : 1)/5)*5;
-const preisWechsel = reihe => Math.round((reihe+1)*(25+12*L.level)/5)*5;
+const preisStufe = (n, reihe) => Math.round(45*Math.pow(1.53, Math.min(n, 10)-1)*Math.pow(1.14, Math.max(0, n-10))*(1+.35*rangVon(reihe))*(tal('rausch') ? 1.2 : 1)/5)*5;
+const preisWechsel = reihe => Math.round((rangVon(reihe)+1)*(25+12*L.level)/5)*5;
 
 /* Wirkungen (m) einer Verbesserung. Der Text entsteht daraus von selbst.
    d Schaden, f Reichweite, t Angriffstempo, leben und lauf: Leben und Tempo des Helden, n Anzahl, l Dauer, krit, elite: Anteile (0.3 = +30 %)
@@ -110,7 +111,33 @@ const SKILLS = {
   tornado:{ reihe:3, name:'Tornado', text:'Ein Tornado zieht quer durch den Raum und wirbelt Gegner herum.', schaden:330, radius:98, takt:5, dauer:5, n:1, was:'Tornado',
     spezial:[['Zweiter Tornado',{n:1}],['Breiter Tornado',{f:.32}],['Langer Atem',{l:.5, d:.15}],
       ['Feuerspur',{glutspur:1}, 'Der Tornado zieht eine Spur aus Feuer hinter sich her'],['Hagel',{hagel:4}, 'Jede Sekunde fliegen vier Hagelkörner heraus'],['Durchgewirbelt',{harmlos:1}, 'Wer im Tornado steckt, kann dir nicht wehtun'],['Am Rand der Bö',{schub:.35}, 'In der Nähe eines Tornados läufst du 35 % schneller'],['Zerfall',{teilung:2}, 'Am Ende zerfällt der Tornado in zwei kleine'],['Starker Gegenwind',{jagt:1, elite:.4}, 'Zieht zuerst zu Elite und Bossen und trifft sie 40 % härter'],
-      ['Ungezähmt',{risiko:1, dx:2.2, streunt:1, haken:-1}, 'Mehr als doppelter Schaden, aber der Tornado zieht, wohin er will']] }
+      ['Ungezähmt',{risiko:1, dx:2.2, streunt:1, haken:-1}, 'Mehr als doppelter Schaden, aber der Tornado zieht, wohin er will']] },
+
+  /* Schutz-Reihe: s ist die Stärke der Schutzwirkung, sx vervielfacht sie. Schaden machen diese Skills nur nebenbei. */
+  schild:{ reihe:4, schutz:1, name:'Schutzschild', text:'Immer wieder umgibt dich ein Schild, das Schaden schluckt.', schaden:40, radius:0, takt:9, dauer:6,
+    spezial:[['Dickes Schild',{s:.35}],['Schnell wieder da',{t:.35}],['Hält lange durch',{l:.5, s:.15}],
+      ['Scherben',{scherben:8}, 'Zerbricht das Schild, fliegen acht Scherben in alle Richtungen'],['Spiegelschild',{zurueck:1}, 'Solange das Schild hält, prallen Geschosse ab und fliegen zurück'],['Mutprobe',{mutig:.25}, 'Solange das Schild hält, machst du 25 % mehr Schaden'],['Nichts verschwendet',{rest:.5}, 'Löst sich das Schild auf, heilt dich die Hälfte von dem, was übrig ist'],
+      ['Riesenschild',{risiko:1, sx:2.3, tx:2, haken:-1}, 'Mehr als doppelt so stark, kommt aber nur halb so oft']] },
+  igel:{ reihe:4, schutz:1, name:'Igelpanzer', text:'Du bekommst weniger Schaden ab. Wirst du getroffen, schießen Stacheln heraus.', schaden:120, radius:135,
+    spezial:[['Dicke Haut',{s:.35}],['Lange Stacheln',{f:.4}],['Harte Stacheln',{d:.7}],
+      ['Stachelregen',{wurf:5}, 'Alle 2 Sekunden fliegen fünf Stacheln nach außen'],['Einrollen',{einrollen:.3}, 'Stehst du still, bekommst du noch einmal 30 % weniger Schaden'],['Finger weg',{abwehr:1}, 'Wer dich trifft, wird weggeschleudert. Bosse nicht'],['Stachelkugel',{dash:1}, 'Dein Dash löst die Stacheln aus'],
+      ['Kaktus',{risiko:1, dx:3, lauf:-.15, haken:-1}, 'Die Stacheln machen dreifachen Schaden, aber du läufst 15 % langsamer']] },
+  heilkreis:{ reihe:4, schutz:1, name:'Heilkreis', text:'Unter dir entsteht ein Kreis. Solange du darin bleibst, heilt er dich.', schaden:45, radius:105, takt:10, dauer:5,
+    spezial:[['Mehr Heilung',{s:.35}],['Großer Kreis',{f:.35}],['Kreis um Kreis',{t:.35}],
+      ['Treuer Kreis',{mitgehen:1}, 'Der Heilkreis läuft dir langsam hinterher'],['Kraftquelle',{mutig:.25}, 'Im Kreis machst du 25 % mehr Schaden'],['Blütenknall',{bersten:1}, 'Am Ende explodiert der Kreis in tausend Blüten'],['Erste Hilfe',{notruf:1}, 'Fällst du unter 35 % Leben, entsteht sofort ein Heilkreis. Höchstens alle 15 Sekunden'],
+      ['Kurz und kräftig',{risiko:1, sx:2.3, l:-.5, haken:-1}, 'Heilt mehr als doppelt so stark, hält aber nur halb so lange']] },
+  rauch:{ reihe:4, schutz:1, name:'Rauchwolke', text:'Eine Wolke versteckt dich. Darin bekommst du viel weniger Schaden, und Gegner werden langsam.', schaden:35, radius:135, takt:10, dauer:4,
+    spezial:[['Dichter Rauch',{s:.3}],['Große Wolke',{f:.35}],['Langer Rauch',{l:.45}],
+      ['Versteckspiel',{mutig:.3}, 'In der Wolke machst du 30 % mehr Schaden'],['Hustenreiz',{schock:1}, 'Gegner in der Wolke erleiden 25 % mehr Schaden'],['Rauchbombe',{dash:1}, 'Dein Dash hinterlässt eine kleine Rauchwolke'],['Leise Sohlen',{schub:.3}, 'In der Wolke läufst du 30 % schneller'],
+      ['Dicke Luft',{risiko:1, sx:1.6, lauf:-.15, haken:-1}, 'Schützt 60 % stärker, aber du läufst 15 % langsamer']] },
+  wind:{ reihe:4, schutz:1, name:'Windstoß', text:'Kommen dir Gegner zu nahe, bläst der Wind sie weg. Geschosse auch.', schaden:75, radius:165, takt:4,
+    spezial:[['Kräftiger Wind',{s:.4}],['Weiter Wind',{f:.3}],['Oft windig',{t:.4}],
+      ['Eiswind',{kalt:1}, 'Der Windstoß bremst alle, die er trifft'],['Schwung nach vorn',{anschub:.4}, 'Nach jedem Windstoß läufst du 2 Sekunden lang 40 % schneller'],['Autsch, die Wand',{wand:1.5}, 'Wer gegen eine Wand fliegt, bekommt noch einmal kräftig Schaden'],['Windsprung',{dash:1}, 'Dein Dash löst sofort einen Windstoß aus'],
+      ['Orkan',{risiko:1, dx:2.5, sx:1.5, tx:2, haken:-1}, 'Viel stärker, weht aber nur halb so oft']] },
+  geist:{ reihe:4, schutz:1, name:'Schutzgeist', text:'Ein kleiner Geist fängt Geschosse ab, trifft Gegner und heilt dich, wenn du wenig Leben hast.', schaden:60, radius:0, takt:1.3,
+    spezial:[['Heilender Geist',{s:.4}],['Flinker Geist',{t:.35}],['Starker Geist',{d:.7}],
+      ['Zweiter Geist',{geister:1}, 'Ein zweiter Geist hilft mit'],['Zurück zum Absender',{zurueck:1}, 'Abgefangene Geschosse fliegen auf Gegner zurück'],['Letzte Rettung',{rettung:1}, 'Einmal je Raum rettet dich der Geist, wenn du sonst besiegt wärst'],['Fleißiger Geist',{sammel:1}, 'Der Geist holt XP, Gold und Leben aus der Umgebung zu dir'],
+      ['Frecher Geist',{risiko:1, dx:3, sx:.4, haken:-1}, 'Trifft dreimal so hart, heilt aber kaum noch']] }
 };
 // Kombis: sind beide Skills aktiv, kommt eine Wirkung dazu. Jeder Skill hat genau eine Kombi mit jeder anderen Reihe, damit keiner im Nachteil ist.
 // m: Verbesserungen je Skill. knall: b lässt Gegner explodieren, die a kurz vorher getroffen hat. mehr: b macht an solchen Gegnern mehr Schaden.
@@ -150,18 +177,46 @@ const KOMBI = [
   { a:'strahl', b:'flut', name:'Regenbogen', text:'Ein Lichtstrahl mehr, und die Flutwelle macht +25 % Schaden.', m:{ strahl:{ n:1 }, flut:{ d:.25 } } },
   { a:'wolf', b:'schatten', name:'Nachtrudel', text:'Ein Wolf mehr, und der Schatten macht +25 % Schaden.', m:{ wolf:{ n:1 }, schatten:{ d:.25 } } },
   { a:'minen', b:'atem', name:'Zündfunke', text:'Drachenatem zündet Minen aus der Ferne, und sie machen +40 % Schaden.', m:{ minen:{ d:.4 } } },
-  { a:'turm', b:'tornado', name:'Sturmturm', text:'Ein Turm mehr, und jeder neue Tornado startet bei einem Turm und hält 30 % länger.', m:{ turm:{ n:1 }, tornado:{ l:.3 } } }
+  { a:'turm', b:'tornado', name:'Sturmturm', text:'Ein Turm mehr, und jeder neue Tornado startet bei einem Turm und hält 30 % länger.', m:{ turm:{ n:1 }, tornado:{ l:.3 } } },
+  // Schutz-Reihe. ruf: Wirkt der Schutz-Skill a, löst b sofort aus, mit dieser Stärke
+  { a:'schild', b:'frost', name:'Eisschild', text:'Jedes neue Schild lässt unter dir einen Frostwirbel entstehen.', ruf:1 },
+  { a:'schild', b:'hammer', name:'Ritterschlag', text:'Jedes neue Schild löst einen Hammerschlag aus.', ruf:1 },
+  { a:'schild', b:'turm', name:'Ritterburg', text:'Ein Turm mehr, und das Schild ist 20 % stärker.', m:{ turm:{ n:1 }, schild:{ s:.2 } } },
+  { a:'schild', b:'gewitter', name:'Donnerschild', text:'Das Gewitter macht +25 % Schaden, und das Schild kommt 25 % öfter.', m:{ gewitter:{ d:.25 }, schild:{ t:.25 } } },
+  { a:'igel', b:'wirbel', name:'Stachelkreisel', text:'Wirbelsturm macht +25 % Schaden, und die Stacheln reichen weiter.', m:{ wirbel:{ d:.25 }, igel:{ f:.25 } } },
+  { a:'igel', b:'donner', name:'Trampeligel', text:'Wirst du getroffen, bebt sofort der Boden.', ruf:1 },
+  { a:'igel', b:'loch', name:'Nadelkissen', text:'Das Schwarze Loch macht +25 % Schaden, die Stacheln +60 %.', m:{ loch:{ d:.25 }, igel:{ d:.6 } } },
+  { a:'igel', b:'atem', name:'Drachenhaut', text:'Drachenatem macht +20 % Schaden, und der Igelpanzer schützt 20 % stärker.', m:{ atem:{ d:.2 }, igel:{ s:.2 } } },
+  { a:'heilkreis', b:'ranken', name:'Zaubergarten', text:'Mit jedem Heilkreis wachsen sofort Dornenranken.', ruf:1.3 },
+  { a:'heilkreis', b:'nova', name:'Kalte Quelle', text:'Jeder neue Heilkreis löst sofort eine Eisnova aus.', ruf:1 },
+  { a:'heilkreis', b:'strahl', name:'Sonnenkreis', text:'Der Lichtstrahl macht +25 % Schaden, und der Heilkreis ist größer.', m:{ strahl:{ d:.25 }, heilkreis:{ f:.25 } } },
+  { a:'heilkreis', b:'flut', name:'Heilwasser', text:'Die Flutwelle heilt dich, wenn sie trifft, und der Heilkreis kommt 20 % öfter.', m:{ flut:{ heil:1 }, heilkreis:{ t:.2 } } },
+  { a:'rauch', b:'gift', name:'Giftwolke', text:'Unter jeder Rauchwolke breitet sich Gift aus.', ruf:1.3 },
+  { a:'rauch', b:'pfeile', name:'Aus dem Versteck', text:'Zauberpfeile machen +25 % Schaden, und der Rauch hält 20 % länger.', m:{ pfeile:{ d:.25 }, rauch:{ l:.2 } } },
+  { a:'rauch', b:'minen', name:'Nebelminen', text:'Jede Rauchwolke versteckt drei Minen.', ruf:1 },
+  { a:'rauch', b:'schatten', name:'Schattennebel', text:'Der Schatten macht +20 % Schaden, und die Rauchwolke ist größer.', m:{ schatten:{ d:.2 }, rauch:{ f:.25 } } },
+  { a:'wind', b:'feuer', name:'Heißer Wind', text:'Heiliges Feuer macht +20 % Schaden, und der Wind weht 25 % öfter.', m:{ feuer:{ d:.2 }, wind:{ t:.25 } } },
+  { a:'wind', b:'bumerang', name:'Aufwind', text:'Jeder Windstoß wirft sofort einen Bumerang.', ruf:1 },
+  { a:'wind', b:'meteor', name:'Sternenwind', text:'Jeder Windstoß ruft einen kleinen Meteor herab.', ruf:.7 },
+  { a:'wind', b:'tornado', name:'Wirbelwind', text:'Der Tornado macht +25 % Schaden, und der Windstoß reicht weiter.', m:{ tornado:{ d:.25 }, wind:{ f:.25 } } },
+  { a:'geist', b:'blitz', name:'Blitzgeist', text:'Fängt der Geist ein Geschoss ab oder heilt er dich, schlägt ein Kettenblitz ein.', ruf:1 },
+  { a:'geist', b:'sterne', name:'Sternengeist', text:'Ein Stern mehr, und der Geist ist 25 % schneller.', m:{ sterne:{ n:1 }, geist:{ t:.25 } } },
+  { a:'geist', b:'wolf', name:'Geisterfreunde', text:'Der Geisterwolf macht +25 % Schaden, der Schutzgeist +60 %.', m:{ wolf:{ d:.25 }, geist:{ d:.6 } } },
+  { a:'geist', b:'zeit', name:'Zeitgeist', text:'Der Zeitriss kommt 20 % schneller, und der Geist heilt 30 % mehr.', m:{ zeit:{ t:.2 }, geist:{ s:.3 } } }
 ];
 let KB = {}, KV = new Set(), KN = new Set();      // laufende Kombis: nach zweitem Skill, erste Skills, Namen
 // Verbesserungen mit reinen Werten, für alle Skills. Manche haben einen Nachteil und sind dafür stärker.
 const STATTE = { kraft:['Kraft',{d:.28}], weite:['Mehr Reichweite',{f:.16}], tempo:['Schnelle Hände',{t:.18}], leben:['Lebenskraft',{leben:.1, d:.08}], lauf:['Flinke Füße',{lauf:.05, d:.08}], auge:['Scharfes Auge',{krit:.12, d:.08}], jaeger:['Riesenbezwinger',{elite:.4, d:.08}], saft:['Lebenssaft',{heil:.4, d:.1}], m0:['Meister der Kraft',{d:.45}], m1:['Meister der Weite',{f:.35, d:.1}], m2:['Meister des Tempos',{t:.35}],
   brand:['Rune des Feuers',{brenn:1, d:.2}], eis:['Rune des Eises',{kalt:1, d:.2}], blitz:['Rune des Blitzes',{schock:1, d:.2}], knall:['Rune der Explosion',{knall:1, d:.2}], stoss:['Rune des Windes',{stoss:1, f:.15}], dauer:['Hält länger',{l:.35, d:.1}], mehr:['Eins mehr',{n:1}], bund:['Starkes Herz',{leben:.15, heil:.3}], eile:['Sturmschritt',{lauf:.08, t:.1}], toedlich:['Volltreffer',{krit:.2, elite:.2}],
-  wuchtig:['Wuchtig',{d:.95, t:-.3}], hastig:['Hastig',{t:.65, d:-.35}], riesig:['Riesig',{f:.6, d:-.3}], dicht:['Klein, aber stark',{d:.85, f:-.3}], opfer:['Riskante Kraft',{d:1, leben:-.2}], schwer:['Schwere Last',{d:.85, lauf:-.14}], angriff:['Voller Angriff',{d:.9, mehrweh:.15}], schutz:['Vorsichtig',{leben:.3, d:-.2}] };
+  wuchtig:['Wuchtig',{d:.95, t:-.3}], hastig:['Hastig',{t:.65, d:-.35}], riesig:['Riesig',{f:.6, d:-.3}], dicht:['Klein, aber stark',{d:.85, f:-.3}], opfer:['Riskante Kraft',{d:1, leben:-.2}], schwer:['Schwere Last',{d:.85, lauf:-.14}], angriff:['Voller Angriff',{d:.9, mehrweh:.15}], schutz:['Vorsichtig',{leben:.3, d:-.2}], skal:['Starke Verbindung',{skal:.6, d:.1}],
+  // nur für Schutz-Skills
+  s1:['Mehr Schutz',{s:.22}], s2:['Doppelt hält besser',{s:.55, t:-.25}], s3:['Abgehärtet',{hart:.04}], s4:['Frische Kraft',{frisch2:.12}], s5:['Stacheliger',{d:.4}], s6:['Feste Verbindung',{skal:.6, s:.1}] };
+const WERTE_SCHUTZ = { stark:['s1','s2'], tempo:['tempo'], weite:['weite'], dauer:['dauer'], zaeh:['leben'], lauf:['lauf'], hart:['s3'], heil:['s4'], wucht:['s5'], wert:['s6'] };
 // Jede Karte einer Auswahl geht in eine andere Richtung. Darum stehen zum Beispiel „Kraft“ und „Riskante Kraft“ nie nebeneinander, und keine Karte ist einfach nur besser als eine andere.
-const WERTE = { wucht:['kraft','wuchtig','dicht','opfer','schwer','angriff'], weite:['weite','riesig'], tempo:['tempo','hastig'], zaeh:['leben','saft','schutz'], lauf:['lauf'], gross:['jaeger','auge'] };
-const WERTE_SPAET = { wucht:['m0','wuchtig','dicht','opfer','schwer','angriff'], weite:['m1','riesig'], tempo:['m2','hastig'], zaeh:['bund','saft','schutz'], lauf:['eile'], gross:['jaeger','toedlich'], rune:['brand','eis','blitz','knall','stoss'], dauer:['dauer'], zahl:['mehr'] };
+const WERTE = { wucht:['kraft','wuchtig','dicht','opfer','schwer','angriff'], weite:['weite','riesig'], tempo:['tempo','hastig'], zaeh:['leben','saft','schutz'], lauf:['lauf'], gross:['jaeger','auge'], wert:['skal'] };
+const WERTE_SPAET = { wucht:['m0','wuchtig','dicht','opfer','schwer','angriff'], weite:['m1','riesig'], tempo:['m2','hastig'], zaeh:['bund','saft','schutz'], lauf:['eile'], gross:['jaeger','toedlich'], wert:['skal'], rune:['brand','eis','blitz','knall','stoss'], dauer:['dauer'], zahl:['mehr'] };
 // Richtung einer eigenen Verbesserung, nach ihrer wichtigsten Wirkung
-const RICHTUNG = { zahl:'n aussen kopf gabel seiten welpen runde nochmal nach durch salve', weite:'f wind breit wachs pendel', risiko:'risiko', lauf:'schub', tempo:'t dreh auge hetze', dauer:'l nahrung', zaeh:'heil orb innen schutz schwach panzer fang huet hut harmlos', gross:'elite ziel lupe einsam bogen staerkst krit jagt', rune:'brenn kalt schock knall frier betaeub',
+const RICHTUNG = { stark:'s', mut:'mutig', hilfe:'notruf rettung rest', zurueck:'zurueck scherben abwehr', zahl:'geister n aussen kopf gabel seiten welpen runde nochmal nach durch salve', weite:'f wind breit wachs pendel', risiko:'risiko', lauf:'schub anschub mitgehen sammel', tempo:'t dreh auge hetze', dauer:'l nahrung', zaeh:'heil orb innen schutz schwach panzer fang huet hut harmlos einrollen', gross:'elite ziel lupe einsam bogen staerkst krit jagt', rune:'brenn kalt schock knall frier betaeub',
   uhr:'wurf puls baelle blasen kugel voll stein zapfen dornring hwurf hagel', tod:'split pfuetze rausch seelen saat muenz etage', treffer:'stapel frisch masse not kern fern henk unberuehrt gedraenge reift anstieg jede griff nagel anlauf', boden:'glut spur glutspur eisfeld', folge:'welle bersten ende rueck truemmer ketten ebbe wand zuender riss stachel teilung', zug:'zug zieh saug mitzieh folgt verweil rollt stoss', dash:'dash dashlad' };
 const ZU = {}; for(const r in RICHTUNG) for(const k of RICHTUNG[r].split(' ')) ZU[k] = r;
 const kern = m => Object.keys(m).find(k => k !== 'd') || 'd', richtungVon = m => ZU[kern(m)] || 'wucht';
@@ -171,11 +226,11 @@ const AUSBAU = { wurf:[4,'Vier Geschosse mehr'], baelle:[2,'Zwei Feuerbälle meh
   reift:[1,'Reift jetzt weitere +100 %'], gedraenge:[.06,'Im Gedränge bis zu +60 % Schaden mehr'], anstieg:[.06,'Jeder Schritt steigert den Schaden noch stärker'], jede:[-1,'Kommt einen Schlag früher'], seelen:[-6,'Braucht sechs Besiegte weniger'], welpen:[-4,'Braucht vier Besiegte weniger'], voll:[-10,'Schon nach zehn Treffern weniger'], panzer:[-3,'Das Schild kommt drei Sekunden früher'], kugel:[-1.5,'Kommt anderthalb Sekunden früher'],
   schutz:[.15,'Weitere 15 % weniger Schaden'], schwach:[.15,'Weitere 15 % weniger Schaden'], auge:[.15,'Weitere +15 % Angriffstempo für alle Skills'], nochmal:[.25,'Die Chance steigt um 25 Prozentpunkte'], runde:[.4,'Der zweite Flug trifft mit vollem Schaden'], bogen:[.12,'Jeder übrige Sprung entlädt sich stärker'], einsam:[1,'Der Treffer macht sogar dreifachen Schaden'], ebbe:[.5,'Die Welle kommt mit voller Kraft zurück'], wand:[.7,'Der Aufprall macht fast doppelt so viel Schaden'], wind:[.35,'Weitere +35 % Reichweite beim Laufen'], wachs:[.5,'Wächst weiter, noch einmal bis +50 %'], breit:[.4,'Der Kegel wird weitere 40 % breiter'], dreh:[.3,'Dreht sich noch schneller'], orb:[.04,'Leben fällt fast doppelt so oft'],
   griff:[.2,'Weitere +20 % Schaden an Gefangenen'], dornring:[3,'Drei Ranken mehr im Kreis'], saat:[.2,'Neue Triebe wachsen deutlich öfter'], stachel:[4,'Vier Stacheln mehr'], riss:[3,'Der Riss trifft dreimal öfter'], betaeub:[.8,'Die Betäubung hält noch länger'], nagel:[.6,'In der Mitte noch einmal +60 % Schaden'], anlauf:[.6,'Mit vollem Anlauf noch einmal +60 % Schaden'], hwurf:[.8,'Der geworfene Hammer macht 80 % mehr Schaden'], muenz:[.04,'Gold fällt fast doppelt so oft'],
-  salve:[2,'Trifft noch zwei Gegner mehr'], hut:[.15,'Weitere 15 % weniger Schaden'], etage:[.06,'Der Turm wächst schneller, bis zu +210 %'], hagel:[3,'Drei Hagelkörner mehr'], schub:[.2,'Weitere +20 % Lauftempo'], teilung:[1,'Zerfällt in einen Tornado mehr'] };
+  salve:[2,'Trifft noch zwei Gegner mehr'], hut:[.15,'Weitere 15 % weniger Schaden'], etage:[.06,'Der Turm wächst schneller, bis zu +210 %'], hagel:[3,'Drei Hagelkörner mehr'], schub:[.2,'Weitere +20 % Lauftempo'], teilung:[1,'Zerfällt in einen Tornado mehr'], mutig:[.15,'Noch einmal 15 % mehr Schaden'], einrollen:[.15,'Noch einmal 15 % weniger Schaden'], scherben:[6,'Sechs Scherben mehr'], geister:[1,'Noch ein Geist hilft mit'], anschub:[.2,'Noch 20 % schneller'], rest:[.4,'Fast der ganze Rest heilt dich'] };
 const pr = plus;
 function modText(id, m){
   const k = SKILLS[id], a = [];
-  if(m.n) a.push(`+${m.n} ${m.n > 1 || k.was !== 'Blitz' ? k.was : 'Blitz je Schlag'}`); if(m.d) a.push(pr(m.d)+' Schaden'); if(m.f) a.push(pr(m.f)+' Reichweite'); if(m.t) a.push(pr(m.t)+' Angriffstempo'); if(m.l) a.push(pr(m.l)+' Dauer');
+  if(m.n) a.push(`+${m.n} ${m.n > 1 || k.was !== 'Blitz' ? k.was : 'Blitz je Schlag'}`); if(m.s) a.push(pr(m.s)+' Schutzwirkung'); if(m.d) a.push(pr(m.d)+' Schaden'); if(m.skal) a.push(`wächst ${prozent(m.skal)} stärker mit ${SKAL[WAECHST[id]].n}`); if(m.hart) a.push(pr(m.hart)+' Schutz gegen allen Schaden'); if(m.frisch2) a.push(pr(m.frisch2)+' Heilung pro Sekunde'); if(m.f) a.push(pr(m.f)+' Reichweite'); if(m.t) a.push(pr(m.t)+' Angriffstempo'); if(m.l) a.push(pr(m.l)+' Dauer');
   if(m.leben) a.push(pr(m.leben)+' Leben'); if(m.mehrweh) a.push('du bekommst '+pr(m.mehrweh).slice(1)+' mehr Schaden ab'); if(m.lauf) a.push(pr(m.lauf)+' Lauftempo');
   if(m.krit) a.push(pr(m.krit)+' Krit-Chance'); if(m.elite) a.push(pr(m.elite)+' Schaden an Elite und Bossen'); if(m.innen) a.push('verletzt dich nicht mehr'); if(m.brenn) a.push('Getroffene brennen nach'); if(m.kalt) a.push('Getroffene werden gebremst');
   if(m.schock) a.push('Getroffene erleiden 25 % mehr Schaden'); if(m.knall) a.push('Besiegte Gegner explodieren'); if(m.stoss) a.push('stößt Gegner zurück'); if(m.heil) a.push(m.heil < 1 ? 'Treffer heilen dich etwas' : 'Treffer heilen dich');
@@ -192,12 +247,13 @@ function mischFest(l, text){ let h = 9; for(const z of text) h = Math.imul(h ^ z
 // Passt ein Wert zu diesem Skill? Ohne Takt wirkt Angriffstempo nur wie Schaden, und was ein Skill schon kann, braucht er nicht noch einmal.
 function passt(id, w){
   const k = SKILLS[id], m = STATTE[w][1], hat1 = {}; for(const q of [{ kalt:k.kalt }, ...(L.wahl[id] || []).map(x => verbesserung(id, x)[1])]) for(const z in q) if(q[z]) hat1[z] = 1;
+  if(k.schutz && m.f && !k.radius || k.schutz && id !== 'igel' && id !== 'wind' && id !== 'geist' && w === 's5') return false;
   if(m.t && !k.takt && !m.lauf || m.n && !k.was || m.l && !k.dauer || m.f && id === 'zeit') return false;
   return !['brenn','kalt','schock','knall','stoss'].some(z => m[z] && hat1[z]) && !(m.heil && hat1.heil);
 }
 // Kann Karte a alles, was Karte b kann, mindestens genauso gut? Dann wäre es keine echte Wahl.
 function schlaegt(id, a, b){
-  const v = o => { const m = { ...verbesserung(id, o)[1] }; if(/^s([3-9]|\d\d)$/.test(o)) m.d = (m.d || 0)+EIGEN_D; if(m.t && !SKILLS[id].takt){ m.d = (m.d || 0)+m.t*.8; delete m.t; } for(const [x, y] of [['dx','d'],['rx','f']]) if(m[x]){ m[y] = (m[y] || 0)+m[x]-1; delete m[x]; } if(m.mehrweh) m.mehrweh *= -1; if(m.tx){ m.t = (m.t || 0)+1/m.tx-1; delete m.tx; } if(m.nx){ m.n = (m.n || 0)+m.nx-1; delete m.nx; } if(/^e/.test(o) && !STATTE[o]) for(const k in m) m[k] = Math.abs(m[k]); return m; }, A = v(a), B = v(b);
+  const v = o => { const m = { ...verbesserung(id, o)[1] }; if(/^s([3-9]|\d\d)$/.test(o)) m[SKILLS[id].schutz ? 's' : 'd'] = (m[SKILLS[id].schutz ? 's' : 'd'] || 0)+EIGEN_D; if(m.sx){ m.s = (m.s || 0)+m.sx-1; delete m.sx; } if(m.t && !SKILLS[id].takt){ m.d = (m.d || 0)+m.t*.8; delete m.t; } for(const [x, y] of [['dx','d'],['rx','f']]) if(m[x]){ m[y] = (m[y] || 0)+m[x]-1; delete m[x]; } if(m.mehrweh) m.mehrweh *= -1; if(m.tx){ m.t = (m.t || 0)+1/m.tx-1; delete m.tx; } if(m.nx){ m.n = (m.n || 0)+m.nx-1; delete m.nx; } if(/^e/.test(o) && !STATTE[o]) for(const k in m) m[k] = Math.abs(m[k]); return m; }, A = v(a), B = v(b);
   return Object.keys({ ...A, ...B }).every(k => (A[k] || 0) >= (B[k] || 0)-1e-9);
 }
 // Drei Verbesserungen für die nächste offene Wahl, jede in eine andere Richtung. Eigene des Skills gehen vor, auf Stufe 4, 7 und 10 möglichst nur solche.
@@ -209,14 +265,15 @@ function angebot(id){
   const alle = mischFest(k.spezial.map((_, i) => 's'+i).filter(x => !w.includes(x)), z).map(x => [x, richtungVon(verbesserung(id, x)[1]), fremd.has(kern(verbesserung(id, x)[1]))]), eigene = [...alle.filter(x => !x[2]), ...alle.filter(x => x[2])], nur = [4,7,10].includes(st) ? 3 : 2;
   nimm(eigene, nur);
   if(st > 10) nimm(mischFest(w.filter(x => /^s([3-9]|\d\d)$/.test(x) && !w.includes('e'+x.slice(1)) && AUSBAU[kern(verbesserung(id, x)[1])]), z).map(x => ['e'+x.slice(1), 'ausbau']), Math.max(1, out.length)+(out.length ? 1 : 0));
-  const T = st > 10 ? WERTE_SPAET : WERTE; nimm(mischFest(Object.keys(T).filter(r => r !== 'zahl' || st%4 === 0), z+'w').flatMap(r => mischFest(T[r].filter(x => passt(id, x) && (st > 10 || !w.includes(x))), z).map(x => [x, r])), 3);
+  const T = k.schutz ? WERTE_SCHUTZ : st > 10 ? WERTE_SPAET : WERTE; nimm(mischFest(Object.keys(T).filter(r => r !== 'zahl' || st%4 === 0), z+'w').flatMap(r => mischFest(T[r].filter(x => passt(id, x) && (st > 10 || !w.includes(x))), z).map(x => [x, r])), 3);
   nimm(eigene, 3, true); return out;
 }
 const platzVon = id => L.plaetze.find(p => p?.skill === id);
 const aktiv = id => { const p = platzVon(id); return wirkt(p); };
 // „Einzelkämpfer“ legt alle Skills bis auf den mit der höchsten Stufe still
-const einziger = () => L.plaetze.filter(p => p?.an).reduce((a, p) => !a || p.stufe > a.stufe ? p : a, null);
-const wirkt = p => !!p?.an && (!tal('einzel') || p === einziger());
+const greift = p => p?.an && !SKILLS[p.skill].schutz;
+const einziger = () => L.plaetze.filter(greift).reduce((a, p) => !a || p.stufe > a.stufe ? p : a, null);
+const wirkt = p => !!p?.an && (!tal('einzel') || !greift(p) || p === einziger());
 const offeneWahl = p => p ? p.stufe-1 - (L.wahl[p.skill]?.length || 0) : 0;
 
 let SM = {};                                      // Summe aller Verbesserungen je aktivem Skill
@@ -224,9 +281,9 @@ function berechneSkills(){
   SM = {}; KB = {}; KV = new Set(); KN = new Set();
   for(const k of KOMBI) if(aktiv(k.a) && aktiv(k.b)){ KN.add(k.name); if(k.knall || k.mehr){ (KB[k.b] ||= []).push(k); KV.add(k.a); } }
   for(const p of L.plaetze) if(p){
-    const m = SM[p.skill] = { d:0, f:0, t:0, n:0, l:0, krit:0, elite:0, heil:0, leben:0, lauf:0, nx:1, rx:1, dx:1, tx:1, kalt:SKILLS[p.skill].kalt || 0 };
-    const dazu = q => { for(const k in q) if(k === 'nx' || k === 'rx' || k === 'dx' || k === 'tx') m[k] *= q[k]; else m[k] = (m[k] || 0)+q[k]; };
-    for(const w of (L.wahl[p.skill] || []).slice(0, p.stufe-1)) { dazu(verbesserung(p.skill, w)[1]); if(/^s([3-9]|\d\d)$/.test(w)) m.d += EIGEN_D; }
+    const m = SM[p.skill] = { d:0, f:0, t:0, n:0, l:0, krit:0, elite:0, heil:0, leben:0, lauf:0, nx:1, rx:1, dx:1, tx:1, s:0, sx:1, kalt:SKILLS[p.skill].kalt || 0 };
+    const dazu = q => { for(const k in q) if(k === 'nx' || k === 'rx' || k === 'dx' || k === 'tx' || k === 'sx') m[k] *= q[k]; else m[k] = (m[k] || 0)+q[k]; };
+    for(const w of (L.wahl[p.skill] || []).slice(0, p.stufe-1)) { dazu(verbesserung(p.skill, w)[1]); if(/^s([3-9]|\d\d)$/.test(w) && SKILLS[p.skill].spezial[w.slice(1)]) m[SKILLS[p.skill].schutz ? 's' : 'd'] += EIGEN_D; }
     for(const i of Object.values(L.items)) if(i) for(const l of [i.leg, i.leg2]) if(LEGENDEN[l]?.skill === p.skill && LEGENDEN[l].m) dazu(LEGENDEN[l].m);
     for(const k of KOMBI) if(k.m?.[p.skill] && KN.has(k.name)) dazu(k.m[p.skill]);
   }
@@ -235,9 +292,19 @@ function berechneSkills(){
 // Aus +30 % werden +25 %, aus +100 % werden +62 %, aus +300 % werden +117 %.
 const WEIT_K = .7, weitung = b => b > 0 ? WEIT_K*Math.log(1+b/WEIT_K) : Math.max(-.6, b);
 const aussenRing = w => w.r+65;                   // zweiter Klingenring: fester Abstand, damit er nicht noch einmal mitwächst
+/* Jeder Skill wächst mit einem Wert des Helden. In jeder Angriffsreihe gibt es einen für Leben, Lauftempo, Schutz und Heilung, damit man auf einen Wert ein ganzes Set bauen kann. */
+const WAECHST = { feuer:'leben', gift:'tempo', frost:'panzer', ranken:'regen', wirbel:'flaeche', blitz:'krit', hammer:'leben', donner:'tempo', nova:'panzer', sterne:'regen', bumerang:'takt', pfeile:'krit', wolf:'leben', minen:'tempo', turm:'panzer', strahl:'regen', meteor:'flaeche', loch:'takt', atem:'leben', tornado:'tempo', zeit:'panzer', flut:'regen', gewitter:'flaeche', schatten:'krit', schild:'leben', igel:'panzer', heilkreis:'regen', rauch:'tempo', wind:'flaeche', geist:'takt' };
+const SKAL = { leben:{ n:'Leben', t:['je 10 zusätzliche Leben', .01], f:s => (s.leben-95-5*L.level)*.001 }, tempo:{ n:'Lauftempo', t:['je 10 % Lauftempo', .08], f:s => s.tempo*.8 }, panzer:{ n:'Schutz', t:['je 10 % Schutz', .15], f:s => s.panzer*1.5 }, regen:{ n:'Heilung', t:['je 1 Heilung pro Sekunde', .08], f:s => s.regen*.08 },
+  krit:{ n:'Krit-Chance', t:['je 10 % Krit-Chance', .08], f:s => s.krit*.8 }, flaeche:{ n:'Reichweite', t:['je 10 % Reichweite', .05], f:s => weitung(s.flaeche)*.5 }, takt:{ n:'Angriffstempo', t:['je 10 % Angriffstempo', .05], f:s => s.takt*.5 } };
+const DOPPELT = { leben:'steinherz', tempo:'rennschuhe', panzer:'ritter', regen:'quellamulett' };   // legendäre Items, die eine Verbindung verdoppeln
+const skalMal = id => (1+(SM[id]?.skal || 0))*(hat(DOPPELT[WAECHST[id]]) ? 2 : 1);
+// So viel stärker ist ein Skill gerade durch seinen Wert. Bei Schutz-Skills zählt für die Schutzwirkung die Hälfte. Über +100 % zählt jeder weitere Punkt halb.
+function skal(id){ const w = WAECHST[id], x = Math.max(0, SKAL[w].f(S))*skalMal(id)+(hat('vielfalt') && w !== 'leben' ? Math.max(0, SKAL.leben.f(S))*.5 : 0); return x > 1 ? 1+(x-1)/2 : x; }
+const staerke = st => 1+.07*(Math.min(st, 10)-1)+.03*Math.max(0, st-10);   // Schutzwirkung je Stufe
 function wert(id){
   const k = SKILLS[id], m = SM[id], st = platzVon(id).stufe, rausch = m.rausch && R.rausch?.[id]?.bis > zeit ? m.rausch*R.rausch[id].n : 0, rate = Math.max(-.6, S.takt+m.t+rausch+(R.auge || 0)), roh = S.flaeche+m.f+(m.wind || 0)*(R.wind || 0);
-  return { m, d:k.schaden*Math.pow(JE_STUFE, Math.min(st, 10)-1)*Math.pow(JE_SPAET, Math.max(0, st-10))*Math.max(.25, 1+m.d)*m.dx*(tal('einzel') ? 1+.9*(L.plaetze.filter(p => p?.an).length-1) : 1)*kraft()*(k.takt ? 1 : 1+rate*.8), roh, r:k.radius*(1+weitung(roh))*m.rx, takt:(k.takt || 0)/(1+rate)*m.tx, n:k.n ? Math.max(1, Math.round((k.n+m.n)*m.nx)) : 0, dauer:(k.dauer || 0)*(1+m.l+.15*tal('ausdauer')+.6*tal('felder')) };
+  const mehr = skal(id);
+  return { m, s:k.schutz ? staerke(st)*(1+m.s)*m.sx*(1+mehr*.5) : 1, d:(1+mehr)*k.schaden*Math.pow(JE_STUFE, Math.min(st, 10)-1)*Math.pow(JE_SPAET, Math.max(0, st-10))*Math.max(.25, 1+m.d)*m.dx*(tal('einzel') ? 1+.9*(greift(platzVon(id)) ? L.plaetze.filter(greift).length-1 : 0) : 1)*kraft()*(k.takt ? 1 : 1+rate*.8), roh, r:k.radius*(1+weitung(roh))*m.rx, takt:(k.takt || 0)/(1+rate)*m.tx, n:k.n ? Math.max(1, Math.round((k.n+m.n)*m.nx)) : 0, dauer:(k.dauer || 0)*(1+m.l+.15*tal('ausdauer')+.6*tal('felder')) };
 }
 
 /* ---------- Treffer mit den Eigenschaften des Skills ---------- */
@@ -271,7 +338,7 @@ function triff(e, d, id, stark=1){
 }
 /* ---------- Eigene Verbesserungen ---------- */
 let KIND = 0, SW = {};                            // KIND: gerade läuft eine Folgewirkung, die selbst keine weiteren auslöst. SW: Werte der aktiven Skills
-const SF = { wirbel:'#7ad8ff', feuer:'#ff8a3a', frost:'#8fdcf0', blitz:'#ffd23a', gift:'#b4dc58', sterne:'#ffe27a', pfeile:'#c9a6ff', donner:'#d9a441', nova:'#8fdcf0', bumerang:'#ffb04a', meteor:'#ff8a4a', loch:'#c08aff', strahl:'#ffe97a', wolf:'#9af0d8', minen:'#ffb640', atem:'#ff7a2a', gewitter:'#ffe97a', zeit:'#e6c8ff', schatten:'#a45aff', flut:'#5fd0f0', ranken:'#7fd45a', hammer:'#ffd08a', turm:'#ff9ae0', tornado:'#b8e6e0' };
+const SF = { wirbel:'#7ad8ff', feuer:'#ff8a3a', frost:'#8fdcf0', blitz:'#ffd23a', gift:'#b4dc58', sterne:'#ffe27a', pfeile:'#c9a6ff', donner:'#d9a441', nova:'#8fdcf0', bumerang:'#ffb04a', meteor:'#ff8a4a', loch:'#c08aff', strahl:'#ffe97a', wolf:'#9af0d8', minen:'#ffb640', atem:'#ff7a2a', gewitter:'#ffe97a', zeit:'#e6c8ff', schatten:'#a45aff', flut:'#5fd0f0', ranken:'#7fd45a', hammer:'#ffd08a', turm:'#ff9ae0', tornado:'#b8e6e0', schild:'#8fc8ff', igel:'#e0b070', heilkreis:'#8ff0a0', rauch:'#b8b0c8', wind:'#d8f0ff', geist:'#c0f0ff' };
 function knallen(x, y, r, d, id, t=.3){ ring(x, y, r, SF[id], t); KIND++; schlag(x, y, r, d, id); KIND--; }
 function kranz(id, x, y, n, d, r=16){ const a = zf(6.283); for(let i=0;i<n && R.geschosse.length < 120;i++) R.geschosse.push({ art:'klinge', id, f:SF[id], x, y, a:a+i*6.283/n, v:440, r, d, t:.75, hat:new Set() }); }
 // Ein Gegner fiel durch diesen Skill
@@ -288,11 +355,11 @@ function gefallen(e, id, m){
 }
 // Einen Skill sofort auslösen, ohne auf seinen Takt zu warten: beim Dash oder nach genug besiegten Gegnern
 function sofort(id, k){
-  const w = SW[id]; if(!w || !R.gegner.length) return; const v = { ...w, d:w.d*k };
+  const w = SW[id]; if(!w || !R.gegner.length) return; if(id === 'rauch') return feldNeu('rauch', P.x, P.y, { ...w, r:w.r*.65, dauer:1.6 }); const v = { ...w, d:w.d*k };
   if(LOS[id]) return LOS[id](v);
   if(id === 'donner') return beben(v); if(id === 'gift') return feldNeu('gift', P.x, P.y, { r:120, dauer:3.5, d:w.d*k });
   if(id === 'minen'){ for(let i=0;i<3;i++) R.minen.push({ x:P.x+Math.cos(i*2.1)*44, y:P.y+Math.sin(i*2.1)*44, r:w.r, d:v.d, t:w.dauer, scharf:.2 }); return; }
-  if(id === 'schatten') for(const s of R.schatten) knallen(s[0], s[1], w.r*1.3, v.d, id); else knallen(P.x, P.y, Math.min(260, w.r*1.35), v.d*(id === 'wolf' ? 1.4 : id === 'atem' ? .28 : 1), id);
+  if(id === 'schatten') for(const s of R.schatten) knallen(s[0], s[1], w.r*1.3, v.d, id); else if(id === 'igel') knallen(P.x, P.y, w.r, w.d, 'igel'); else knallen(P.x, P.y, Math.min(260, w.r*1.35), v.d*(id === 'wolf' ? 1.4 : id === 'atem' ? .28 : 1), id);
   if(id === 'wolf') for(const o of R.woelfe){ o.x = P.x+zf(50,-50); o.y = P.y+zf(50,-50); }
 }
 function dashSkills(){ for(const id in SW) if(SW[id].m.dash) for(let i=0;i<(id === 'gewitter' ? SW[id].m.dash : 1);i++) sofort(id, SW[id].takt ? klemm(1/SW[id].takt, .25, 1) : 1); }
@@ -311,6 +378,7 @@ function eigene(dt){
   if(R.sog && (R.sog.t -= dt) > 0) for(const e of R.gegner){ const d = abst(e, P); if(e !== R.boss && d < R.sog.r+e.r && d > 150){ const s = 460*(e.elite ? .3 : 1)*dt/d; e.x += (P.x-e.x)*s; e.y += (P.y-e.y)*s; } }
   for(const z of R.spaeter) if((z.t -= dt) <= 0) z.tu(); R.spaeter = R.spaeter.filter(z => z.t > 0);
   const da = R.gegner.length > 0, U = R.uhren ||= {}, jetzt = (k, s) => { if((U[k] ??= s) > 0) U[k] -= dt; if(U[k] > 0 || !da) return false; U[k] = s; return true; };
+  schutzSchritt(dt);
   for(const id in SW){ const w = SW[id], m = w.m, orte = id === 'schatten' ? R.schatten : id === 'wolf' ? R.woelfe.map(o => [o.x, o.y]) : [[P.x, P.y]], teil = Math.sqrt(Math.max(1, orte.length));
     if(m.wurf && jetzt(id+'w', 2)) for(const o of orte) kranz(id, o[0], o[1], m.wurf, w.d*.55/teil);
     if(m.puls && jetzt(id+'p', 3)) for(const o of orte) knallen(o[0], o[1], klemm(w.r*1.5, 130, 270), w.d*(id === 'wolf' ? 1.6 : .9)*m.puls/teil, id, .4);
@@ -343,6 +411,21 @@ const LOS = {
   ranken(w){ const weg = new Set(); for(let i=0;i<w.n;i++){ const e = i ? naechster(P.x, P.y, 430, weg) : dichtester(430); if(!e) break; weg.add(e); feldNeu('ranken', e.x, e.y, w); } ton(190,.18,'triangle',.03,320); },
   hammer(w){ const weg = new Set(), k = w.m.anlauf ? 1+w.m.anlauf*(R.anlauf || 0) : 1; R.anlauf = 0; for(let i=0;i<w.n;i++){ const e = naechster(P.x, P.y, 330, weg); if(i && !e) break; if(e) for(const o of R.gegner) if(Math.hypot(o.x-e.x, o.y-e.y) < w.r*.7) weg.add(o); const a = e ? Math.atan2(e.y-P.y, e.x-P.x) : blick(), l = e ? klemm(abst(e, P), 30, 170) : 95; R.haemmer.push({ x:P.x+Math.cos(a)*l, y:P.y+Math.sin(a)*l, a, t:.3+i*.12, t0:.3+i*.12, w:{ ...w, d:w.d*k } }); } if(w.m.traege) P.lahm = Math.max(P.lahm || 0, w.m.traege); },
   turm(w){ const hoechst = w.m.einer ? 1 : 12; for(let i=0;i<(w.m.einer ? 1 : w.n);i++){ if(R.tuerme.length >= hoechst) R.tuerme.shift(); const a = zf(6.283), l = i ? 70 : 24, t = { x:klemm(P.x+Math.cos(a)*l, 40, R.w-40), y:klemm(P.y+Math.sin(a)*l, 50, R.h-40), t:w.dauer, t0:w.dauer, cd:.25, k:0, s:0, w }; R.tuerme.push(t); ring(t.x, t.y, 50, SF.turm, .3); if(KN.has('Wurfturm')){ const b = SW.bumerang; if(b) for(const u of [0, Math.PI]) R.geschosse.push({ art:'bumerang', id:'bumerang', x:t.x, y:t.y, a:a+u, v:520, r:b.r, d:b.d*.8, t:3, zurueck:false, m:b.m, n:0, hat:new Set() }); } } ton(240,.2,'triangle',.04,480); },
+  schild(w){ P.puffer = Math.max(P.puffer || 0, S.leben*.14*w.s); P.puffer0 = P.puffer; P.pufferT = w.dauer; ring(P.x, P.y-14, 62, SF.schild, .4); ton(520,.16,'sine',.03,780); schutzTat('schild'); },
+  heilkreis(w){ feldNeu('heilkreis', P.x, P.y, w); ring(P.x, P.y, w.r, SF.heilkreis, .5); ton(440,.3,'sine',.03,660); schutzTat('heilkreis'); },
+  rauch(w){ feldNeu('rauch', P.x, P.y, w); ton(200,.3,'triangle',.03,90); schutzTat('rauch'); },
+  wind(w){
+    ring(P.x, P.y, w.r, SF.wind, .35); ring(P.x, P.y, w.r*.6, '#ffffff', .25); ton(300,.25,'triangle',.04,700); for(const q of R.schuesse) if(abst(q, P) < w.r) q.t = 0; if(w.m.anschub) P.schub = [zeit+2, w.m.anschub];
+    for(const e of [...R.gegner]){ const l = abst(e, P); if(e.tot || l > w.r+e.r) continue; triff(e, w.d, 'wind'); if(e.tot || e === R.boss) continue; const weg = 120*Math.min(3, w.s)*(e.elite ? .35 : 1), x = e.x+(e.x-P.x)/(l || 1)*weg, y = e.y+(e.y-P.y)/(l || 1)*weg; e.x = klemm(x, e.r, R.w-e.r); e.y = klemm(y, e.r, R.h-e.r); if(w.m.wand && (e.x !== x || e.y !== y)){ KIND++; triff(e, w.d*w.m.wand, 'wind'); KIND--; ring(e.x, e.y, 46, SF.wind, .2); } }
+    schutzTat('wind');
+  },
+  geist(w){
+    for(let i=0;i<=(w.m.geister || 0);i++){ let tat = false; const q = R.schuesse.filter(q => q.t > 0 && abst(q, P) < 240).sort((a, b) => abst(a, P)-abst(b, P))[0], e = naechster(P.x, P.y, 340);
+      if(q){ q.t = 0; tat = true; ring(q.x, q.y, 26, SF.geist, .25); if(w.m.zurueck) schiessZurueck(q, w.d*2, 'geist'); }
+      if(P.hp < S.leben*.5){ P.hp = Math.min(S.leben, P.hp+S.leben*.018*w.s); tat = true; R.teilchen.push({ x:P.x, y:P.y-20, ring:34, t:.25, f:'#8ff0a0' }); }
+      if(e) R.geschosse.push({ art:'splitter', id:'geist', f:SF.geist, x:P.x+zf(24,-24), y:P.y-46, a:Math.atan2(e.y-e.r*.4-P.y+46, e.x-P.x), v:560, r:11, d:w.d, t:.8, hat:new Set() });
+      if(tat) schutzTat('geist'); }
+  },
   tornado(w){ for(let i=0;i<w.n;i++){ const t = KN.has('Sturmturm') && R.tuerme.length ? aus(R.tuerme) : null, a = zf(6.283); feldNeu('tornado', t ? t.x : P.x+Math.cos(a)*60, t ? t.y : P.y+Math.sin(a)*60, w); } ton(160,.6,'sawtooth',.025,420); },
   pfeile(w){ for(let i=0;i<w.n;i++) R.geschosse.push({ art:'pfeil', id:'pfeile', x:P.x, y:P.y-24, a:blick()+(i-(w.n-1)/2)*.8+Math.PI*(i%2), v:430, r:w.r, d:w.d, t:2.2, ziel:w.m.ziel, durch:w.m.durch || 0, hat:new Set() }); if(KN.has('Schattenpfeile')) for(const s of R.schatten) for(const u of [-.5, .5]) R.geschosse.push({ art:'pfeil', id:'pfeile', x:s[0], y:s[1]-24, a:blick()+u, v:430, r:w.r, d:w.d*.8, t:2.2, ziel:w.m.ziel, durch:w.m.durch || 0, hat:new Set() }); ton(760,.07,'triangle',.02,1100); },
   nova(w){ if(w.m.panzer && !P.schild && (P.panzerZ || 0) < zeit){ P.schild = 1; P.panzerZ = zeit+w.m.panzer; ring(P.x, P.y, 60, '#dfe8e0', .35); } if(w.m.saug) R.sog = { t:.5, r:w.r }; schlag(P.x, P.y, w.r, w.d, 'nova'); ring(P.x, P.y, w.r, '#8fdcf0', .4); ring(P.x, P.y, w.r*.7, '#e4fbff', .35); folgeWelle(P.x, P.y, w, 'nova'); if(w.m.zapfen) kranz('nova', P.x, P.y, w.m.zapfen, w.d*.45); if(w.m.eisfeld) feldNeu('frost', P.x, P.y, { r:w.r*.75, dauer:2.4, d:w.d*.22 }); ton(300,.3,'triangle',.05,900); },
@@ -373,7 +456,7 @@ function skillSchritt(dt){
   for(const p of L.plaetze) if(wirkt(p)) W[p.skill] = wert(p.skill);
   SW = W; if(W.atem) dreheAtem(W.atem, dt); eigene(dt);
   // mit Takt
-  for(const id in W) if(LOS[id] && !T[id] && da && (id !== 'blitz' || naechster(P.x, P.y, W[id].r)) && (!W[id].m.nurlauf || P.laeuft || P.dash > 0) && (id !== 'hammer' || naechster(P.x, P.y, 330))){ loese(id, W[id]); if(hat('echo')) T['e_'+id] = .25; T[id] = W[id].takt; }
+  for(const id in W) if(LOS[id] && !T[id] && da && (id !== 'blitz' || naechster(P.x, P.y, W[id].r)) && (!W[id].m.nurlauf || P.laeuft || P.dash > 0) && (id !== 'hammer' || naechster(P.x, P.y, 330)) && (id !== 'wind' || naechster(P.x, P.y, W[id].r*.8) || R.schuesse.some(q => abst(q, P) < W[id].r*.7))){ loese(id, W[id]); if(hat('echo')) T['e_'+id] = .25; T[id] = W[id].takt; }
   if(hat('echo')) for(const id in W) if(T['e_'+id] === 0){ delete T['e_'+id]; if(da) LOS[id](W[id]); }
   // beim Laufen
   if(W.gift && P.laeuft && da && !T.gift){ feldNeu('gift', P.x, P.y, W.gift); T.gift = Math.max(.12, .14*W.gift.r/42); }
@@ -417,7 +500,7 @@ function skillSchritt(dt){
     for(const f of gift) if(Math.abs(e.x-f.x) < f.r+e.r && Math.hypot(e.x-f.x, e.y-f.y) < f.r+e.r*.7){ triff(e, f.d*q, 'gift', q); break; }
     for(const f of feuer) if(Math.hypot(e.x-f.x, e.y-f.y) < f.r+e.r*.7){ treffe(e, f.d*q); break; }
     for(const f of rest) if(Math.hypot(e.x-f.x, e.y-f.y) < f.r+e.r){
-      f.neu = (f.neu || 0)+1; triff(e, f.d*q*(1+(f.m.gedraenge || 0)*Math.min(10, f.drin)), f.id, q); if(f.id === 'frost') e.kalt = Math.max(e.kalt, .6); if(f.id === 'ranken'){ if(f.m.griff) e.griff = [zeit+.45, f.m.griff]; if(e !== R.boss){ e.kalt = Math.max(e.kalt, .45); if(!e.elite) e.starr = .45; } }
+      f.neu = (f.neu || 0)+1; triff(e, f.d*q*(1+(f.m.gedraenge || 0)*Math.min(10, f.drin)), f.id, q); if(f.id === 'frost' || f.id === 'rauch') e.kalt = Math.max(e.kalt, .6); if(f.id === 'ranken'){ if(f.m.griff) e.griff = [zeit+.45, f.m.griff]; if(e !== R.boss){ e.kalt = Math.max(e.kalt, .45); if(!e.elite) e.starr = .45; } }
       if(f.id === 'tornado'){ if(f.m.harmlos) e.schwach = [zeit+.45, 1]; if(e !== R.boss){ const s = e.elite ? .25 : 1, dx = f.x-e.x, dy = f.y-e.y; e.x += (dx*.22-dy*.5)*s; e.y += (dy*.22+dx*.5)*s; } }
       if(e !== R.boss && (f.id === 'loch' || hat('nullpunkt'))){ const z = (e.elite ? .06 : .17)*(f.id === 'loch' ? 1.4 : 1); e.x += (f.x-e.x)*z; e.y += (f.y-e.y)*z; } }
   }
@@ -458,3 +541,29 @@ function zieheTornado(f, dt){
   f.x = klemm(f.x+(Math.cos(a)*v+Math.cos(zeit*3+f.s)*60)*dt, 50, R.w-50); f.y = klemm(f.y+(Math.sin(a)*v+Math.sin(zeit*3+f.s)*60)*dt, 60, R.h-50);
   if(f.m.glutspur && (f.gz = (f.gz || 0)-dt) <= 0){ f.gz = .16; glut(f.x, f.y, f.r*.6, 1.8, f.d*.22); }
 }
+/* ---------- Schutz-Skills ---------- */
+// Ein Schutz-Skill hat gewirkt: Kombis mit „ruf“ lösen den anderen Skill aus
+function schutzTat(id){ for(const k of KOMBI) if(k.ruf && k.a === id && KN.has(k.name) && !T['r_'+k.b]){ T['r_'+k.b] = 1; sofort(k.b, k.ruf); } }
+function schiessZurueck(q, d, id){ const e = naechster(q.x, q.y, 520); R.geschosse.push({ art:'splitter', id, f:SF[id], x:q.x, y:q.y, a:e ? Math.atan2(e.y-q.y, e.x-q.x) : Math.atan2(-q.vy, -q.vx), v:560, r:12, d, t:.9, hat:new Set() }); }
+const inFeld = id => R.felder.find(f => f.id === id && Math.hypot(P.x-f.x, P.y-f.y) < f.r);
+// Läuft jeden Zeitschritt: Schild, Heilkreis, Rauch und was sonst dauerhaft wirkt
+function schutzSchritt(dt){
+  const s = SW.schild, h = SW.heilkreis, r = SW.rauch, im = h && inFeld('heilkreis'), nebel = r && inFeld('rauch'); let mut = 0, schub = P.schub?.[0] > zeit ? P.schub[1] : 0;
+  if(P.puffer > 0){ if(!s){ P.puffer = 0; } else if((P.pufferT -= dt) <= 0){ if(s.m.rest) P.hp = Math.min(S.leben, P.hp+P.puffer*Math.min(.9, s.m.rest)); P.puffer = 0; } else { mut += s.m.mutig || 0; if(s.m.zurueck) for(const q of R.schuesse) if(q.t > 0 && Math.hypot(q.x-P.x, q.y-P.y+14) < 46){ q.t = 0; schiessZurueck(q, s.d*2, 'schild'); ring(q.x, q.y, 24, SF.schild, .2); } } }
+  if(im){ P.hp = Math.min(S.leben, P.hp+S.leben*.024*h.s*dt); mut += h.m.mutig || 0; }
+  if(h?.m.mitgehen) for(const f of R.felder) if(f.id === 'heilkreis'){ const l = Math.hypot(P.x-f.x, P.y-f.y); if(l > 8){ const v = Math.min(l, 125*dt)/l; f.x += (P.x-f.x)*v; f.y += (P.y-f.y)*v; } }
+  if(h?.m.notruf && P.hp < S.leben*.35 && !T.notruf && R.gegner.length){ T.notruf = 15; LOS.heilkreis(h); }
+  if(nebel){ mut += r.m.mutig || 0; schub += r.m.schub || 0; }
+  if(SW.geist?.m.sammel) for(const k of R.kugeln) if(!k.warte && abst(k, P) < 420) k.zu = true;
+  R.mut = mut; R.schubS = schub;
+}
+// Welcher Teil eines Treffers kommt durch? Auch hier flacht die Wirkung ab, damit niemand unverwundbar wird.
+const daempf = (x, max) => max*(1-Math.exp(-x/max));
+function schutzWirkt(d, flaeche){
+  const g = SW.igel, r = SW.rauch, s = SW.schild; if(g) d *= 1-daempf(.13*g.s, .5); if(g?.m.einrollen && !P.laeuft) d *= 1-Math.min(.6, g.m.einrollen); if(r && inFeld('rauch')) d *= 1-daempf(.6*r.s, .8);
+  if(g && !T.igel){ T.igel = .5; R.spaeter.push({ t:0, tu:() => { if(!SW.igel) return; knallen(P.x, P.y, g.r, g.d, 'igel'); if(g.m.abwehr) for(const e of R.gegner) if(e !== R.boss && !e.tot && abst(e, P) < g.r+e.r){ const l = abst(e, P) || 1, w = e.elite ? 50 : 130; e.x = klemm(e.x+(e.x-P.x)/l*w, e.r, R.w-e.r); e.y = klemm(e.y+(e.y-P.y)/l*w, e.r, R.h-e.r); } schutzTat('igel'); } }); }
+  if(P.puffer > 0){ const a = Math.min(P.puffer, d); P.puffer -= a; d -= a; if(P.puffer <= 0){ ring(P.x, P.y-14, 80, SF.schild, .3); if(s?.m.scherben) kranz('schild', P.x, P.y, s.m.scherben, s.d*1.6, 14); } }
+  return d;
+}
+// Was ein Schutz-Skill gerade genau bringt
+function schutzText(id, w){ const p = x => prozent(x), z = x => Math.round(x); return { schild:() => `Schluckt ${z(S.leben*.14*w.s)} Schaden`, igel:() => `${p(daempf(.13*w.s, .5))} weniger Schaden`, heilkreis:() => `Heilt ${(S.leben*.024*w.s).toFixed(1).replace('.', ',')} Leben je Sekunde`, rauch:() => `${p(daempf(.6*w.s, .8))} weniger Schaden in der Wolke`, wind:() => `Bläst Gegner ${z(120*Math.min(3, w.s))} weit weg`, geist:() => `Heilt jedes Mal ${(S.leben*.018*w.s).toFixed(1).replace('.', ',')} Leben` }[id](); }

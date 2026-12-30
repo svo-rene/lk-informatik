@@ -45,10 +45,11 @@ function werteJetzt(){
   for(const id of teamAn()){ for(const [k, v] of Object.entries(TEAM[id].gabe[1])) s[k] += v; const a = L.team[id].aura; if(a) for(const [k, v] of Object.entries(auraWerte(a))) s[k] += v; }
   const trag = tal('traeger') ? 1.6 : 1; for(const i of Object.values(L.items)) if(i) for(const [k, v] of i.werte) s[k] += v*trag;
   if(tal('asket')){ const leer = Object.keys(PLAETZE).filter(p => !L.items[p]).length; M.schaden *= 1+.12*leer; M.erlitten *= 1-.03*leer; }
-  let mal = 1, keineHeilung = !!tal('raub'); for(const p of L.plaetze) if(wirkt(p)){ mal += SM[p.skill].leben; s.tempo += SM[p.skill].lauf; M.erlitten *= 1+(SM[p.skill].mehrweh || 0); if(SM[p.skill].wenigheil) keineHeilung = true; } mal = Math.max(.3, mal);
+  let mal = 1, keineHeilung = !!tal('raub'); for(const p of L.plaetze) if(wirkt(p)){ mal += SM[p.skill].leben; s.tempo += SM[p.skill].lauf; s.panzer += SM[p.skill].hart || 0; s.regen *= 1+(SM[p.skill].frisch2 || 0); M.erlitten *= 1+(SM[p.skill].mehrweh || 0); if(SM[p.skill].wenigheil) keineHeilung = true; } mal = Math.max(.3, mal);
   if(hat('sturmstiefel') && aktiv('wirbel')) s.tempo += .5;
   if(hat('overclock')) s.tempo += .1*Math.min(5, L.serie);
   if(hat('schnecke')) s.tempo -= .1; if(hat('taschen')) s.tempo -= .1; if(hat('schildkroete')){ s.tempo -= .2; M.erlitten *= .6; } if(hat('wildaxt')) M.erlitten *= 1.6;
+  if(hat('steinherz')) s.tempo -= .1; if(hat('ritter')) s.tempo -= .1; if(hat('rennschuhe')) M.leben *= .85; if(hat('quellamulett')) M.leben *= .85;
   if(hat('baerenfell')){ M.leben *= 1.6; keineHeilung = true; } if(hat('sprung')) M.leben *= .85; if(hat('goldhand')) M.leben *= .85; if(hat('herzring')) s.regen *= .5;
   if(R?.segen) for(const k in SCHREIN[R.segen.k].w) s[k] += SCHREIN[R.segen.k].w[k];
   s.leben = Math.max(20, Math.round(s.leben*mal*M.leben)); if(tal('koloss')) M.schaden *= 1+Math.min(1.2, s.leben*.002); if(keineHeilung) s.regen = 0;
@@ -69,7 +70,7 @@ function vorherNachher(tue){
 }
 const plaetzeFuer = i => i.slot === 'ring' ? ['ring1','ring2'] : [i.slot];
 function kraft(){                                // alles, was den Schaden gerade verändert
-  let m = 1 + S.schaden;
+  let m = (1 + S.schaden);
   if(P.laufzeit > .8) m += tal('schwung')*.07;
   if(tal('wind')) m += Math.max(0, S.tempo);
   if(hat('stapel')) m += Math.min(1, R.siege*.02);
@@ -79,7 +80,7 @@ function kraft(){                                // alles, was den Schaden gerad
   if(hat('atlas')) m += klemm((S.leben-100)*.002, 0, .8);
   if(hat('perpetuum')) m += Math.min(.8, P.laufzeit*.1);
   // Faktoren der Entweder-oder-Talente
-  if(hat('wildaxt')) m *= 2; if(hat('engel')) m *= .85; if(hat('schatzhelm')) m *= .85;
+  m *= 1+(R?.mut || 0); if(hat('wildaxt')) m *= 2; if(hat('engel')) m *= .85; if(hat('schatzhelm')) m *= .85;
   if(tal('nachhall')) m *= P.nachhall > zeit ? 1.6 : .9;
   if(P.trommel > zeit) m *= 1+P.trommelK;
   if(tal('sturm')) m *= P.laeuft || P.dash > 0 ? 1.6 : .4;
@@ -312,7 +313,7 @@ const leichter = () => L.ebene > 3 ? 1 : Math.max(L.ebene === 1 ? .4 : .7, 1-(L.
 let schuettel = 0;
 function verletze(d, flaeche){
   if(!flaeche && P.unverwundbar > 0 || R.segen?.k === 'schild') return; if(P.schild){ P.schild--; P.unverwundbar = .5; if(!P.schild && zusatz('schild', 'dorn')) R.knalle.push([P.x, P.y, 170, 60*teamKraft('schild')/kraft()/Math.pow(1.14, R.d.tiefe), '#dfe8e0']); ring(P.x, P.y, 80, '#dfe8e0', .3); return klang.schlag(); }
-  P.unverwundbar = .38; R.getroffen = zeit; d *= (1 - S.panzer)*(1-(R.schutz || 0))*sanft('schaden')*leichter(); if(L.ebene < 3 && modus === 'spiel') d = Math.min(d, S.leben*(L.ebene === 1 ? .38 : .5)); if(tal('mut') && P.hp < S.leben*.35) d *= .6; if(tal('wurzel') && !P.laeuft) d *= .6; P.rache = zeit+4; P.hp -= d; P.blitz = .2; schuettel = Math.min(9, 3+d*.15); klang.weh();
+  P.unverwundbar = .38; R.getroffen = zeit; d *= (1 - S.panzer)*(1-(R.schutz || 0))*sanft('schaden')*leichter(); if(L.ebene < 3 && modus === 'spiel') d = Math.min(d, S.leben*(L.ebene === 1 ? .38 : .5)); if(tal('mut') && P.hp < S.leben*.35) d *= .6; if(tal('wurzel') && !P.laeuft) d *= .6; d = schutzWirkt(d, flaeche); if(d <= 0){ ring(P.x, P.y-14, 54, '#8fc8ff', .2); return klang.schlag(); } P.rache = zeit+4; P.hp -= d; P.blitz = .2; schuettel = Math.min(9, 3+d*.15); klang.weh();
   if(!R.gewarnt && P.hp < S.leben*.6 && sanft('schaden') < 1){ R.gewarnt = true; sag('Die Monster tun weh, wenn sie dich berühren. Lauf im Kreis um sie herum, deine Skills treffen trotzdem.', 5); }
   R.texte.push({ x:P.x, y:P.y-50, s:'−'+Math.max(1, Math.round(d)), f:'#ff8d7a', t:.8, g:22 });
   if(hat('ableiter') && aktiv('blitz') && !T.rueck){ T.rueck = .4; blitzschlag(wert('blitz')); }
@@ -325,6 +326,7 @@ function pruefeTod(){ if(P.hp > 0) return;
   if(R.retter){ // Anfangshilfe: Die Monster fliegen zurück und frieren kurz ein, dann geht es weiter
     P.hp = S.leben*R.retter; R.retter = 0; P.unverwundbar = 2.5; ring(P.x, P.y, 320, '#8af4dc', .6); for(const e of R.gegner) if(e !== R.boss){ const w = Math.atan2(e.y-P.y, e.x-P.x), l = Math.max(0, 300-abst(e, P)); e.x = klemm(e.x+Math.cos(w)*l, 30, R.w-30); e.y = klemm(e.y+Math.sin(w)*l, 30, R.h-30); e.kalt = Math.max(e.kalt || 0, 3); e.starr = Math.max(e.starr || 0, 1.5); }
     return sag('Fast besiegt! Am Anfang rettet dich das Spiel einmal je Raum. Lauf weg von den Monstern und weich ihnen aus.', 6); }
+  if(SW.geist?.m.rettung && !R.gerettet){ R.gerettet = true; P.hp = S.leben*.3; P.unverwundbar = 1.5; ring(P.x, P.y, 180, '#c0f0ff', .6); return sag('Dein Schutzgeist hat dich gerettet!', 2.5); }
   if(hat('engel') && !R.engel){ R.engel = true; P.hp = S.leben*.5; P.unverwundbar = 1.5; ring(P.x, P.y, 200, '#fff3c4', .6); return sag('Dein Schutzengel hat dich gerettet!', 2.5); }
   if(R.chance){ R.chance = false; P.hp = S.leben*.4; P.unverwundbar = 1.5; sag('Zweite Chance!', 2); } else P.stirbt = true; }
 // Treffer der letzten Sekunde gegen das, was ein Boss je Sekunde voll abbekommt
@@ -621,7 +623,7 @@ function bot(){
 /* ---------- Ein Zeitschritt ---------- */
 function schritt(dt){
   zeit += dt; if(modus === 'spiel') L.zeit += dt; R.blende = Math.max(0, R.blende-dt*3.2);
-  const [mx, my] = richtung(), v = 215*(1+S.tempo+(R.schub || 0))*(P.lahm > 0 ? .65 : 1);
+  const [mx, my] = richtung(), v = 215*(1+S.tempo+(R.schub || 0)+(R.schubS || 0))*(P.lahm > 0 ? .65 : 1);
   P.laeuft = !!(mx || my); P.laufzeit = P.laeuft ? P.laufzeit+dt : 0; P.dx = mx; P.dy = my; if(Math.abs(mx) > .2) P.dir = mx;
   if(P.dash > 0){ P.dash -= dt; P.x += P.dashX*DASH.tempo*dt; P.y += P.dashY*DASH.tempo*dt; (P.spur ||= []).push([P.x, P.y, .25, P.dir]); }
   else { P.x += mx*v*dt; P.y += my*v*dt; }
@@ -718,7 +720,7 @@ function kleinkram(dt){
   }
   R.dinge = R.dinge.filter(d => !d.weg);
 }
-function gibXp(n){ if(modus !== 'spiel') return; klang.xp(); L.xp += n*mehrDurch('xp')*(hat('weise') ? 1.5 : 1)*(hat('abenteuer') ? 1.7 : 1)*(hat('magnetumhang') ? 1.15 : 1)*(1+.06*tal('lehre'))*(1+(teamAn().includes('samir') ? .1 : 0)+(mitDabei('aklug') ? .08*teamK(L.hs.aklug.st)*(zusatz('aklug', 'stark') ? 1.5 : 1) : 0)+(mitDabei('sammeln') && zusatz('sammeln', 'xp') ? .1 : 0)); while(L.xp >= xpBedarf(L.level)){ L.xp -= xpBedarf(L.level); L.level++; L.punkte++; berechne(); P.hp = Math.min(S.leben, P.hp+S.leben*.3); klang.stufe(); sag(REIHEN.includes(L.level) ? `Level ${L.level}: neue Skill-Reihe frei! Öffne „Held“.` : `Level ${L.level}: +5 Leben und ein Talentpunkt`, REIHEN.includes(L.level) ? 6 : 2.5); R.teilchen.push({ x:P.x, y:P.y, ring:130, t:.5, f:'#fff3c4' }); } }
+function gibXp(n){ if(modus !== 'spiel') return; klang.xp(); L.xp += n*mehrDurch('xp')*(hat('weise') ? 1.5 : 1)*(hat('abenteuer') ? 1.7 : 1)*(hat('magnetumhang') ? 1.15 : 1)*(1+.06*tal('lehre'))*(1+(teamAn().includes('samir') ? .1 : 0)+(mitDabei('aklug') ? .08*teamK(L.hs.aklug.st)*(zusatz('aklug', 'stark') ? 1.5 : 1) : 0)+(mitDabei('sammeln') && zusatz('sammeln', 'xp') ? .1 : 0)); while(L.xp >= xpBedarf(L.level)){ L.xp -= xpBedarf(L.level); L.level++; L.punkte++; berechne(); P.hp = Math.min(S.leben, P.hp+S.leben*.3); klang.stufe(); sag(L.level === REIHEN[4] ? `Level ${L.level}: Schutz-Skills frei! Öffne „Held“.` : REIHEN.includes(L.level) ? `Level ${L.level}: neue Skill-Reihe frei! Öffne „Held“.` : `Level ${L.level}: +5 Leben und ein Talentpunkt`, REIHEN.includes(L.level) ? 6 : 2.5); R.teilchen.push({ x:P.x, y:P.y, ring:130, t:.5, f:'#fff3c4' }); } }
 const goldMal = () => (hat('schatzhelm') ? 2 : 1)*(hat('weise') ? .75 : 1)*(hat('klee') ? .8 : 1)*(hat('abenteuer') ? 1.7 : 1);
 function gibGold(n){ if(modus === 'spiel'){ L.gold += Math.round(n*goldMal()*mehrDurch('gold')*(mitDabei('sammeln') ? 1+.08*teamK(L.hs.sammeln.st)+(zusatz('sammeln', 'gold') ? .15 : 0) : 1)); klang.gold(); } }
 

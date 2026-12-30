@@ -148,7 +148,7 @@ function zeigeStart(){
     () => `${kopf(2, 'Welche Klasse?', `${esc(w.fach)} nach dem sächsischen Lehrplan`)}${klassenKnoepfe(w, '')}<div class="reihe">${zurueck}</div>`,
     () => `${kopf(3, 'Welche Lernbereiche?', `${kurzWahl(w)}. Tippe weg, was du nicht üben willst. ${LBTEXT}`)}${bereichKnoepfe(w, '')}${w.themen.length ? linkKnopf('') : ''}<div class="reihe">${kn('seite', 4, 'Weiter', 'haupt', w.themen.length ? '' : 'disabled')}${zurueck}</div>`,
     () => `${kopf(4, 'Dein Held', 'Unter diesem Namen stehst du in der Bestenliste.')}${nameFeld(w.name ||= wuerfle())}<h3>Dein erster Skill</h3><div class="skillwahl">${Object.keys(SKILLS).filter(k => !SKILLS[k].reihe).map(k => kn('skill', k, zeichen(k)+SKILLS[k].name, '', `aria-pressed="${w.skill === k}"`)).join('')}</div>
-    <p class="klein" style="margin-top:8px">${SKILLS[w.skill].text} Er greift von allein an. Später kommen mehr Skills dazu.</p>
+    <p class="klein" style="margin-top:8px">${SKILLS[w.skill].text} Er greift von allein an und wird stärker mit ${SKAL[WAECHST[w.skill]].n}. Später kommen mehr Skills dazu.</p>
     <p class="zusammen"><b>${kurzWahl(w)}</b><span>${themenText(w)}</span>${vomLink ? kn('seite', 1, 'Ändern', 'schlicht') : ''}</p>
     <div class="reihe">${kn('neu', '', 'In den Dungeon', 'haupt')}${vomLink ? kn('seite', 0, 'Zurück') : zurueck}${alt?.v ? '<span class="klein">Dein alter Lauf wird dabei ersetzt.</span>' : ''}</div>`,
     () => `<h2>Bestenliste</h2>${listeBild(alt?.id)}<div class="reihe">${kn('seite', 0, 'Zurück', 'haupt')}${bestenliste().length ? kn('leeren', '', leeren ? 'Wirklich alles löschen?' : 'Liste leeren') : ''}</div>`
@@ -305,12 +305,14 @@ const itemBild = i => `<div class="item" style="--f:${RANG[i.rang].f}">${itemKop
 const zeileV = (gut, name, a, b) => `<li class="${gut ? 'plus' : 'minus'}"><i>${gut ? '▲' : '▼'}</i><span>${name}</span><b>${a} → ${b}</b></li>`;
 const vergleich = v => v.map(z => zeileV(z.gut, EIGEN[z.k].name, EIGEN[z.k].f(z.a), EIGEN[z.k].f(z.b))).join('');
 function itemVergleich(i, platz){
-  const alt = L.items[platz], v = vorherNachher(() => { L.items[platz] = i; });
-  return `<div class="vgl"><span class="klein">${alt ? `Statt ${esc(alt.name)}` : `Platz noch frei: ${PLATZNAME(platz)}`}</span><ul>${vergleich(v)}${[alt?.leg, alt?.leg2].filter(l => l && l !== i.leg && l !== i.leg2).map(l => `<li class="minus weg"><i>▼</i><span>Du verlierst: ${LEGENDEN[l].text}</span></li>`).join('')}${v.length || alt?.leg ? '' : '<li>Kein Unterschied bei den Werten</li>'}</ul></div>`;
+  const alt = L.items[platz], S0 = S, staerkeJetzt = () => { const o = {}; for(const p of L.plaetze) if(wirkt(p)){ const w = wert(p.skill); o[p.skill] = SKILLS[p.skill].schutz ? w.s : w.d*Math.max(1, w.n)/(w.takt || 1); } return o; }; S = werteJetzt(); const sv = staerkeJetzt(); let sn; const v = vorherNachher(() => { L.items[platz] = i; S = werteJetzt(); sn = staerkeJetzt(); }); S = S0;
+  const wie = Object.keys(sv).map(k => [k, sn[k]/sv[k]-1]).filter(([, x]) => Math.abs(x) >= .01).map(([k, x]) => `<li class="${x > 0 ? 'plus' : 'minus'}"><i>${x > 0 ? '▲' : '▼'}</i><span>${SKILLS[k].name}</span><b>${plus(x)}</b></li>`).join('');
+  return `<div class="vgl"><span class="klein">${alt ? `Statt ${esc(alt.name)}` : `Platz noch frei: ${PLATZNAME(platz)}`}</span><ul>${vergleich(v)}${[alt?.leg, alt?.leg2].filter(l => l && l !== i.leg && l !== i.leg2).map(l => `<li class="minus weg"><i>▼</i><span>Du verlierst: ${LEGENDEN[l].text}</span></li>`).join('')}${v.length || alt?.leg ? '' : '<li>Kein Unterschied bei den Werten</li>'}</ul>${wie ? `<span class="klein">So stark werden deine Skills</span><ul>${wie}</ul>` : ''}</div>`;
 }
 const itemKopf = i => `<span class="klein">${RANG[i.rang].name}, ${SLOTS[i.slot][0]}</span><b>${i.name}</b>${werteListe(i)}`;
 // Grobe Punktzahl eines Items, nur damit der Knopf bei schwächeren Items nicht leuchtet
-const itemPunkte = i => i ? i.werte.reduce((s, [k, v]) => s+v/EIGEN[k].w, 0)+4*[i.leg, i.leg2].filter(Boolean).length : 0;
+const passend = k => L.plaetze.filter(p => p && wirkt(p) && WAECHST[p.skill] === k).length;   // so viele eigene Skills wachsen mit diesem Wert
+const itemPunkte = i => i ? i.werte.reduce((s, [k, v]) => s+v/EIGEN[k].w*(1+.25*passend(k)), 0)+4*[i.leg, i.leg2].filter(Boolean).length : 0;
 const besser = (i, platz) => itemPunkte(i) > itemPunkte(L.items[platz]);
 // Fertige Funde, die schwächer sind als das Getragene, und solche, die besser sind. Legendäres entscheidet man selbst.
 const fertigF = i => i.kennt && !kannAufwerten(i) && !i.leg;
@@ -359,6 +361,7 @@ const einheit = k => SKILLS[k].takt ? 'je Treffer' : ['sterne','strahl','wolf'].
 function skillVergleich(k, tue){
   const a = wert(k); let b; const held = vorherNachher(() => { tue(); berechneSkills(); b = wert(k); }), z = [];
   const dazu = (n, x, y, f, kleiner) => { if(f(x) !== f(y)) z.push(zeileV(kleiner ? y < x : y > x, n, f(x), f(y))); }, ganz = v => ''+Math.round(v);
+  if(SKILLS[k].schutz && schutzText(k, a) !== schutzText(k, b)) z.push(`<li class="${b.s > a.s ? 'plus' : 'minus'}"><i>${b.s > a.s ? '▲' : '▼'}</i><span>${schutzText(k, b)}</span></li>`);
   dazu('Schaden', a.d, b.d, ganz); dazu('Reichweite', a.r, b.r, ganz); dazu('Abstand in s', a.takt, b.takt, v => v.toFixed(2).replace('.', ','), true); dazu(SKILLS[k].was || 'Anzahl', a.n, b.n, ganz); dazu('Dauer in s', a.dauer, b.dauer, komma);
   return z.join('')+vergleich(held);
 }
@@ -368,6 +371,8 @@ function skillTausch(neu, r){
   const t = (k, w) => [`${Math.round(w.d)} ${einheit(k)}`, w.takt ? `alle ${komma(w.takt)} s` : 'ununterbrochen', Math.round(w.r), SKILLS[k].was ? `${w.n} ${SKILLS[k].was}` : '–'], x = t(alt, a), y = t(neu, b);
   return `<table class="tausch"><tr><th></th><th>${SKILLS[alt].name}</th><th>${SKILLS[neu].name}</th></tr>${['Schaden','Takt','Reichweite','Anzahl'].map((n, i) => `<tr><td>${n}</td><td>${x[i]}</td><td>${y[i]}</td></tr>`).join('')}</table>${held.length ? `<ul class="v">${vergleich(held)}</ul>` : ''}`;
 }
+// Womit wächst dieser Skill, und wie viel bringt das gerade?
+function skalZeile(k){ const q = SKAL[WAECHST[k]], h = SKILLS[k].schutz ? .5 : 1; return `<p class="klein waechst">Wird stärker mit <b>${q.n}</b>: ${q.t[0]} ${prozent(q.t[1]*h*skalMal(k))} mehr ${SKILLS[k].schutz ? 'Wirkung' : 'Schaden'}. Gerade <b>+${prozent(skal(k)*h)}</b>.${skal(k) > 1 ? ' Weil es schon so viel ist, zählt mehr davon nur noch halb.' : ''}</p>`; }
 function skillDetail(k, p, offen, r){
   const d = SKILLS[k], hier = p?.skill === k, w = L.wahl[k] || []; let e = '';
   if(!offen) e = `<p class="klein">Diese Reihe öffnet sich mit Level ${REIHEN[r]}.</p>`;
@@ -375,12 +380,12 @@ function skillDetail(k, p, offen, r){
   else {
     const x = wert(k), offenW = offeneWahl(p), g = L.frei ? 0 : preisStufe(p.stufe, r);
     if(offenW > 0) e += `<p><b>Wähle eine Verbesserung für Stufe ${w.length+2}${offenW > 1 ? ` (noch ${offenW} offen)` : ''}</b></p>${L.wahl[k]?.length ? '' : '<p class="klein">Die goldenen gibt es nur bei diesem Skill. Mit jeder Stufe kommen neue zur Auswahl.</p>'}<div class="wahl3">${angebot(k).map(o => { const ausbau = /^e\d/.test(o), eigen = ausbau || /^s\d/.test(o); return kn('verbessere', o, `<em>${ausbau ? 'Ausbau' : eigen ? 'Nur '+d.name : 'Werte'}</em><b>${verbesserung(k, o)[0]}</b><small>${vText(k, o)}</small><ul class="v">${skillVergleich(k, () => { (L.wahl[k] ||= []).push(o); })}</ul>`, eigen ? 'kann eigen' : 'kann'); }).join('')}</div>`;
-    else e += `<div class="reihe">${kn('steigere', r, `Auf Stufe ${p.stufe+1} ${g ? `<span class="g">${g}</span>` : '(gratis)'}`, L.gold >= g ? 'haupt' : '', L.gold >= g ? '' : 'disabled')}<span class="klein">+${p.stufe < 10 ? 17 : 10} % Schaden und eine Verbesserung deiner Wahl</span></div><ul class="v">${skillVergleich(k, () => { L.plaetze[r].stufe++; })}</ul>`;
-    e += `<p class="klein" style="margin-top:12px">Schaden ${Math.round(x.d)} ${einheit(k)}${d.takt ? `, alle ${komma(x.takt)} s` : ''}, Reichweite ${Math.round(x.r)}${d.was ? `, ${d.was}: ${x.n}` : ''}</p>`;
+    else e += `<div class="reihe">${kn('steigere', r, `Auf Stufe ${p.stufe+1} ${g ? `<span class="g">${g}</span>` : '(gratis)'}`, L.gold >= g ? 'haupt' : '', L.gold >= g ? '' : 'disabled')}<span class="klein">${d.schutz ? 'Stärker' : `+${p.stufe < 10 ? 17 : 10} % Schaden`} und eine Verbesserung deiner Wahl</span></div><ul class="v">${skillVergleich(k, () => { L.plaetze[r].stufe++; })}</ul>`;
+    e += `<p class="klein" style="margin-top:12px">${d.schutz ? schutzText(k, x)+'. ' : ''}Schaden ${Math.round(x.d)} ${einheit(k)}${d.takt ? `, alle ${komma(x.takt)} s` : ''}${x.r ? `, Reichweite ${Math.round(x.r)}` : ''}${d.was ? `, ${d.was}: ${x.n}` : ''}</p>`;
     const fest = L.wahl[k] || []; if(fest.length) e += `<ul class="gewaehlt">${fest.map((o, i) => { return `<li><b>${i+2}</b> ${verbesserung(k, o)[0]}: ${vText(k, o)}</li>`; }).join('')}</ul>`;
-    e += `<div class="reihe">${kn('schalte', r, p.an ? 'Ausschalten' : 'Einschalten', '', p.an && L.plaetze.filter(x => x?.an).length < 2 ? 'disabled title="Ein Skill muss an bleiben"' : '')}${fest.length ? kn('neuwahl', k, `Verbesserungen neu wählen <span class="g">${preisWechsel(r)}</span>`, '', L.gold >= preisWechsel(r) ? '' : 'disabled') : ''}</div>`;
+    e += `<div class="reihe">${kn('schalte', r, p.an ? 'Ausschalten' : 'Einschalten', '', p.an && greift(p) && L.plaetze.filter(greift).length < 2 ? 'disabled title="Ein Skill muss an bleiben"' : '')}${fest.length ? kn('neuwahl', k, `Verbesserungen neu wählen <span class="g">${preisWechsel(r)}</span>`, '', L.gold >= preisWechsel(r) ? '' : 'disabled') : ''}</div>`;
   }
-  return `<div class="detail"><h3>${d.name}</h3><p>${d.text}</p>${e}${hier ? '' : `<details class="uebertrag"><summary>${d.spezial.length} besondere Verbesserungen ansehen</summary><ul class="gewaehlt">${d.spezial.map(([n], i) => `<li><b>${n}</b> ${vText(k, 's'+i)}</li>`).join('')}</ul></details>`}${kombiVon(k).map(x => { const o = x.a === k ? x.b : x.a; return `<p class="klein"><b class="${KN.has(x.name) ? 'plus' : ''}">Kombi mit ${SKILLS[o].name} (Reihe ${SKILLS[o].reihe+1}), ${x.name}:</b> ${x.text}</p>`; }).join('')}</div>`;
+  return `<div class="detail"><h3>${d.name}</h3><p>${d.text}</p>${skalZeile(k, p)}${e}${hier ? '' : `<details class="uebertrag"><summary>${d.spezial.length} besondere Verbesserungen ansehen</summary><ul class="gewaehlt">${d.spezial.map(([n], i) => `<li><b>${n}</b> ${vText(k, 's'+i)}</li>`).join('')}</ul></details>`}${kombiVon(k).map(x => { const o = x.a === k ? x.b : x.a; return `<p class="klein"><b class="${KN.has(x.name) ? 'plus' : ''}">Kombi mit ${SKILLS[o].name} (${SKILLS[o].reihe === 4 ? 'Schutz' : `Reihe ${SKILLS[o].reihe+1}`}), ${x.name}:</b> ${x.text}</p>`; }).join('')}</div>`;
 }
 // Schmiede: getragene Items mit Gold und einer richtigen Antwort verstärken
 const kannSchmieden = i => (i.schmied || 0) < schmiedGrenze();
@@ -415,8 +420,8 @@ const SEITE = {
   },
   skills(){
     if(!SKILLS[schau]) schau = (L.plaetze.find(p => offeneWahl(p) > 0) || L.plaetze[0]).skill; const auf = SKILLS[schau].reihe;
-    return REIHEN.map((lv, r) => { const p = L.plaetze[r], offen = L.level >= lv; return `${r ? '' : `<p class="kombis">${KN.size ? KOMBI.filter(k => KN.has(k.name)).map(k => `<b>Kombi ${k.name}:</b> ${k.text}`).join('<br>') : 'Bestimmte Skills aus verschiedenen Reihen ergeben zusammen eine Kombi. Bei jedem Skill steht, zu wem er passt.'}</p>`}<section class="reihe5"><h3>Reihe ${r+1}<small>${offen ? p ? `${SKILLS[p.skill].name}, Stufe ${p.stufe}` : 'Wähle einen Skill, der erste ist kostenlos' : `ab Level ${lv}`}</small></h3>
-      <div class="fuenf">${Object.keys(SKILLS).filter(k => SKILLS[k].reihe === r).map(k => kn('schau', k, `${zeichen(k)}<span>${SKILLS[k].name}</span>`, (p?.skill === k ? 'aktiv ' : '')+(offen ? '' : 'zu'), `aria-pressed="${k === schau}"`)).join('')}</div>${r === auf ? skillDetail(schau, p, offen, r) : ''}</section>`; }).join('');
+    return REIHEN.map((lv, r) => { const p = L.plaetze[r], offen = L.level >= lv; return `${r ? '' : `<p class="kombis">${KN.size ? KOMBI.filter(k => KN.has(k.name)).map(k => `<b>Kombi ${k.name}:</b> ${k.text}`).join('<br>') : 'Bestimmte Skills aus verschiedenen Reihen ergeben zusammen eine Kombi. Bei jedem Skill steht, zu wem er passt.'}</p>`}<section class="reihe5"><h3>${r === 4 ? 'Schutz' : `Reihe ${r+1}`}<small>${offen ? p ? `${SKILLS[p.skill].name}, Stufe ${p.stufe}` : 'Wähle einen Skill, der erste ist kostenlos' : `ab Level ${lv}`}</small></h3>
+      <div class="fuenf">${Object.keys(SKILLS).filter(k => SKILLS[k].reihe === r).map(k => kn('schau', k, `${zeichen(k)}<span>${SKILLS[k].name}</span><small>${SKAL[WAECHST[k]].n}</small>`, (p?.skill === k ? 'aktiv ' : '')+(offen ? '' : 'zu'), `aria-pressed="${k === schau}"`)).join('')}</div>${r === auf ? skillDetail(schau, p, offen, r) : ''}</section>`; }).join('');
   },
   talente(){
     const alle = Object.values(TALENT), offen = TALENTE.findLastIndex((_, i) => ebeneAuf(i)), t = TALENT[talentWahl] || TALENTE[offen].k.find(t => !sperre(t)) || alle.find(t => !sperre(t)) || TALENTE[offen].k[0], pl = krassPlaetze(), kr = krasse().length, bis = ganzerBaum ? TALENTE.length : offen+3;
@@ -430,7 +435,8 @@ const SEITE = {
   },
   items(){
     const p = x => { const i = L.items[x]; return `<div class="item platz${i ? '' : ' leer'}" style="grid-area:${x};${i ? `--f:${RANG[i.rang].f}` : ''}">${slotBild(PLAETZE[x])}<div>${i ? `<span class="klein">${PLATZNAME(x)}${i.schmied ? `, ${i.schmied}-mal geschmiedet` : ''}${i.verschmolzen ? ', verschmolzen' : ''}</span><b>${esc(i.name)}</b>${werteListe(i)}` : `<span>${PLATZNAME(x)}</span><span class="klein">noch leer</span>`}</div></div>`; };
-    return `<div class="puppe">${Object.keys(PLAETZE).map(p).join('')}<div class="mitte"><canvas id="puppe" width="360" height="400" aria-hidden="true"></canvas><ul class="summe">${Object.keys(EIGEN).map(k => `<li><span>${EIGEN[k].name}</span><b>${EIGEN[k].f(k === 'flaeche' ? weitung(S[k]) : S[k])}</b></li>`).join('')}</ul></div></div>${S.flaeche > .3 ? `<p class="klein">Reichweite: Je mehr du schon hast, desto weniger bringt jeder weitere Punkt. Zusammen sind es ${prozent(S.flaeche)}, davon wirken ${prozent(weitung(S.flaeche))}.</p>` : ''}${kennt('oskar') ? `<p class="wegzu"><span>Oskar macht deine Ausrüstung stärker.</span>${ruhig() ? kn(imLager() ? 'reiter' : 'insLager', 'schmiede', 'Zur Schmiede') : ''}</p>` : ''}`;
+    const wachs1 = {}; for(const x of L.plaetze) if(x && wirkt(x)) (wachs1[WAECHST[x.skill]] ||= []).push(SKILLS[x.skill].name);
+    return `<p class="klein waechst" style="margin-bottom:12px">Deine Skills werden stärker mit ${Object.entries(wachs1).map(([k, l]) => `<b>${SKAL[k].n}</b> (${l.join(', ')})`).join(', ')}. Items mit diesen Werten lohnen sich doppelt.</p><div class="puppe">${Object.keys(PLAETZE).map(p).join('')}<div class="mitte"><canvas id="puppe" width="360" height="400" aria-hidden="true"></canvas><ul class="summe">${Object.keys(EIGEN).map(k => `<li><span>${EIGEN[k].name}</span><b>${EIGEN[k].f(k === 'flaeche' ? weitung(S[k]) : S[k])}</b></li>`).join('')}</ul></div></div>${S.flaeche > .3 ? `<p class="klein">Reichweite: Je mehr du schon hast, desto weniger bringt jeder weitere Punkt. Zusammen sind es ${prozent(S.flaeche)}, davon wirken ${prozent(weitung(S.flaeche))}.</p>` : ''}${kennt('oskar') ? `<p class="wegzu"><span>Oskar macht deine Ausrüstung stärker.</span>${ruhig() ? kn(imLager() ? 'reiter' : 'insLager', 'schmiede', 'Zur Schmiede') : ''}</p>` : ''}`;
   },
   team(){
     const pl = teamPlaetze(), an = teamAn(), next = PLATZ_PREIS[pl], id = TEAM[teamWahl.id] ? teamWahl.id : an[0] || 'mira', h = TEAM[id], da = L.team[id], mit = an.includes(id);
@@ -530,7 +536,7 @@ const tu = {
   steigere(r){ const p = L.plaetze[+r], g = L.frei ? 0 : preisStufe(p.stufe, +r); if(L.gold < g || offeneWahl(p) > 0) return; if(L.frei) L.frei--; L.gold -= g; p.stufe++; kauf(); },
   verbessere(o){ if(!angebot(schau)?.includes(o) || !(offeneWahl(platzVon(schau)) > 0)) return; (L.wahl[schau] ||= []).push(o); kauf(); },
   neuwahl(k){ const g = preisWechsel(SKILLS[k].reihe); if(L.gold < g) return; L.gold -= g; L.wahl[k] = []; kauf(); },
-  schalte(r){ const p = L.plaetze[+r]; if(p.an && L.plaetze.filter(x => x?.an).length < 2) return; p.an = !p.an; berechne(); zeigeHeld('skills'); },
+  schalte(r){ const p = L.plaetze[+r]; if(greift(p) && L.plaetze.filter(greift).length < 2) return; p.an = !p.an; berechne(); zeigeHeld('skills'); },
 talent(v){ const t = TALENT[v]; if(sperre(t)) return; L.punkte--; L.talente[v] = (L.talente[v] || 0)+1; if(v === 'joker') L.joker++; talentWahl = L.talente[v] < t.max ? v : ''; berechne(); t.nimm ? klang.stufe() : klang.gold(); neuTalente(); },
 tausche(v){ const [n, a] = v.split('|'), t = TALENT[n]; if(sperre(t) !== 'tausch' || !L.talente[a] || TALENT[a].ebene !== t.ebene || L.gold < preisTausch()) return; L.gold -= preisTausch(); delete L.talente[a]; L.talente[n] = 1; talentWahl = n; berechne(); klang.stufe(); neuTalente(); },
   ganz(){ ganzerBaum = true; neuTalente(); },
