@@ -174,7 +174,7 @@ function waehleFrage(themen, stufe){
   zuletzt.push(b.id); if(zuletzt.length > 40) zuletzt.shift(); return b;
 }
 const tName = id => FRAGEN.themen.find(t => t.id === id)?.name || id;
-const goldFuer = s => Math.round(SCHWER.gold*[0,1,1.5,2.1][s]*(1+.32*L.best)*(1+.05*Math.min(10, L.serie))*(1+.1*tal('nase'))*(tal('haendler') ? 2 : tal('gruendlich') ? .6 : 1));
+const goldFuer = s => Math.round(goldMal()*SCHWER.gold*[0,1,1.5,2.1][s]*(1+.32*L.best)*(1+.05*Math.min(10, L.serie))*(1+.1*tal('nase'))*(tal('haendler') ? 2 : tal('gruendlich') ? .6 : 1));
 const stufeFuer = i => FRAGE_FUER[i.kennt ? i.rang+1 : i.ab > 1 ? 2 : 1], offenF = i => !i.kennt || kannAufwerten(i);
 const mitListe = () => L.funde.filter(i => offenF(i) && !nichtMit.has(i)).slice(0, STAPEL_MAX);
 let nichtMit = new Set();   // beim gemeinsamen Untersuchen abgewählte Funde

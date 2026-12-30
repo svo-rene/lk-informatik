@@ -28,16 +28,18 @@ function skillsUnten(){
   for(const f of R.felder){
     if(f.id === 'gift'){ const a = Math.min(1, f.t), g = f.r*2.15*Math.min(1, (f.t0-f.t)*6+.3); druck(pfuetze(), f.x, f.y, g, g, f.s, a*Math.min(.42, 9/Math.sqrt(R.felder.length*14)), false); const k = (zeit*.8+f.s)%1; c.globalAlpha = a*(1-k); c.strokeStyle = '#d8ff7a'; c.lineWidth = 2; c.beginPath(); c.arc(f.x+Math.cos(f.s*5)*f.r*.4, f.y+Math.sin(f.s*3)*f.r*.3-k*16, 2+k*7, 0, 7); c.stroke(); c.globalAlpha = 1; continue; }
     if(f.id === 'glut'){ const a = Math.min(1, f.t*1.6)*Math.min(1, (f.t0-f.t)*8+.2), l = flamme(), n = ruhigeBilder ? 1 : 2; druck(brand('#e09a1a'), f.x, f.y, f.r*2.2, f.r*2, f.s, a*.6); for(let i=0;i<n;i++){ const k = .5+.5*Math.sin(zeit*8+f.s*3+i*2); druck(l, f.x+Math.cos(f.s*5+i*3)*f.r*.45, f.y+Math.sin(f.s*7+i*3)*f.r*.35-10, 24+k*10, 34+k*18, 0, a*.75); } continue; }
+    if(f.id === 'ranken'){ rankenBild(f); continue; } if(f.id === 'tornado'){ glanz(f.x, f.y, f.r*1.1, '#b8e6e0', .3); druck(wirbelbild('#9ad0c8','#ffffff'), f.x, f.y, f.r*2, f.r*1.5, zeit*7, .5*Math.min(1, f.t*2)); continue; }
     const loch = f.id === 'loch', k = Math.min(1, f.t*2.5, (f.t0-f.t)*5+.2), r = f.r*k;
     if(!loch){ glanz(f.x, f.y, r*1.25, '#2f8fb8', .45); druck(eisblume(), f.x, f.y, r*2.1, r*2.1, zeit*.35+f.s, .8); druck(wirbelbild('#8fdcf0','#ffffff'), f.x, f.y, r*2, r*2, zeit*2.6, .4); continue; }
     c.globalAlpha = .75*fxa; ellipse(f.x, f.y, r*.92, r*.92, '#0d0518'); c.globalAlpha = 1; glanz(f.x, f.y, r*1.5, '#7a3fe0', .7); druck(wirbelbild('#8a4aff','#ffd0ff'), f.x, f.y, r*2.15, r*2.15, zeit*5, .95); druck(wirbelbild('#ff6ad0','#ffffff'), f.x, f.y, r*1.4, r*1.4, zeit*8, .6);
     for(let i=0;i<9;i++){ const q = 1-(zeit*1.3+i*.111)%1, a = i*2.4+zeit*3+(1-q)*4; glanz(f.x+Math.cos(a)*r*q*1.2, f.y+Math.sin(a)*r*q*1.2, 9, '#e0b0ff', 1-q*.6); }
     c.globalAlpha = Math.min(1, fxa*1.6); ellipse(f.x, f.y, Math.min(46, r*.24), Math.min(46, r*.24), '#ffe8ff'); ellipse(f.x, f.y, Math.min(39, r*.2), Math.min(39, r*.2), '#050209'); c.globalAlpha = 1;
   }
+  for(const h of R.haemmer) if(h.t > 0){ const k = 1-h.t/h.t0, r = h.w.r; druck(rune('#ffd08a', 4), h.x, h.y, r*2.1, r*2.1, .4, .25+k*.6); c.globalAlpha = .35*k; ellipse(h.x, h.y, r*.55*k, r*.45*k, '#0a0604'); c.globalAlpha = 1; }
   for(const m of R.minen){ const an = Math.sin(zeit*9+m.x) > 0; if(m.riesig){ glanz(m.x, m.y, 70, '#ff5a1f', an ? .8 : .4); ellipse(m.x, m.y, 18, 14, '#5a4a44'); } glanz(m.x, m.y, 34, '#ff5a1f', an ? .8 : .35); druck(rune('#ff9a4a', 4), m.x, m.y, 44, 34, 0, an ? .9 : .5); ellipse(m.x, m.y+1, 10, 8, '#1c1412'); ellipse(m.x-1, m.y-1, 8, 6, '#5a4a44'); ellipse(m.x, m.y-2, 4, 4, an ? '#fff0c0' : '#d8501a'); }
   for(const f of R.fallend){ const k = 1-f.t/f.t0; glanz(f.x, f.y, f.r*1.4, '#ff4a0f', .25+k*.7); druck(rune('#ffa05a', 5), f.x, f.y, f.r*2.1, f.r*2.1, zeit*2, .4+k*.6); c.globalAlpha = .4; ellipse(f.x, f.y, f.r*k*.9, f.r*k*.9, '#1a0604'); c.globalAlpha = 1; }
   if(aktiv('feuer')) aura(wert('feuer').r);
-  if(aktiv('atem')){ const w = wert('atem'), rund = w.m.rund, a = atemBlick(), o = rund ? 3.1416 : .55*(1+(w.m.breit || 0)), n = ruhigeBilder ? 14 : rund ? 44 : 32, l0 = flamme(); const zwei = w.m.kopf && !rund; for(let i=0;i<n;i++){ const k = (zeit*1.7+i*.137)%1, b = (zwei && i%3 === 2 ? a+3.1416 : a)+Math.sin(i*12.9)*o*(.5+k*.5), l = 18+k*(w.r-22), g = 34+k*88; druck(l0, P.x+Math.cos(b)*l, P.y-10+Math.sin(b)*l, g, g*1.3, b+1.571, (1-k*k)*Math.min(1, k*6)); } }
+  if(aktiv('atem') && !luftholen(wert('atem'))){ const w = wert('atem'), rund = w.m.rund, a = atemBlick(), o = rund ? 3.1416 : .55*(1+(w.m.breit || 0)), n = ruhigeBilder ? 14 : rund ? 44 : 32, l0 = flamme(); const zwei = w.m.kopf && !rund; for(let i=0;i<n;i++){ const k = (zeit*1.7+i*.137)%1, b = (zwei && i%3 === 2 ? a+3.1416 : a)+Math.sin(i*12.9)*o*(.5+k*.5), l = 18+k*(w.r-22), g = 34+k*88; druck(l0, P.x+Math.cos(b)*l, P.y-10+Math.sin(b)*l, g, g*1.3, b+1.571, (1-k*k)*Math.min(1, k*6)); } }
   if(R.schatten.length){ const r = wert('schatten').r; for(const [i, s] of R.schatten.entries()){ const z = zeit-.8*(i+1), p = R.pfad.find(p => p[2] >= z) || s; c.globalAlpha = .35*fxa; ellipse(p[0], p[1], r*.95, r*.85, '#2a0f45'); c.globalAlpha = 1; klingen(p[0], p[1], r, '#a45aff', -7); schattenHeld(p[0], p[1]+12); } }
   if(R.riss > 0){ const k = 1-R.riss/.5, g = 1180*(.5+k*.5), a = R.riss*2*fxa; druck(rune('#d8b0ff', 12), P.x, P.y, g, g, -k*1.2, a); glanz(P.x, P.y, g*.55, '#8a4ad8', a*.6); c.save(); c.translate(P.x, P.y); c.globalAlpha = a; c.strokeStyle = '#f4e4ff'; c.lineCap = 'round'; for(const [v, l, b] of [[-k*9,.2,14],[-k*2.4,.13,20]]){ c.lineWidth = b; c.beginPath(); c.moveTo(0,0); c.lineTo(Math.sin(v)*g*l, -Math.cos(v)*g*l); c.stroke(); } c.restore(); }
 }
@@ -59,10 +61,42 @@ function skillsOben(){
   if(R.strahlen.length){ const l0 = lichtband('#ffc02a'); glanz(P.x, P.y-14, 70, '#ffe97a', .4); for(const [a, l] of R.strahlen){ const u = Math.cos(a), v = Math.sin(a), d = 54+Math.sin(zeit*31)*9; druck(l0, P.x+u*(l/2+24), P.y-14+v*(l/2+24), l, d, a, .95); druck(l0, P.x+u*(l/2+24), P.y-14+v*(l/2+24), l, d*.42, a, .8); const x = P.x+u*(l+12), y = P.y-14+v*(l+12); druck(knall('#ffb02a'), x, y, 116, 116, zeit*7, .95); for(let i=0;i<4;i++){ const k = (zeit*2+i/4)%1; glanz(P.x+u*l*k+Math.sin(i*9+zeit*9)*12, P.y-14+v*l*k+Math.cos(i*7+zeit*9)*12, 10, '#fff0b0', 1-k*.5); } } }
   if(R.sterne.length){ const w = wert('sterne').r, g = 22*w/155; for(const [x, y, w, u] of R.sterne){ const a = Math.atan2((y-P.y)/.92, x-P.x); for(let i=5;i;i--){ const b = a-i*.11*u; glanz(P.x+Math.cos(b)*w, P.y+Math.sin(b)*w*.92-6, g*(1.9-i*.24), '#ff9a2a', .42-i*.055); } glanz(x, y-6, g*2.8, '#ffb52a', .8); ellipse(x+3, y+16, g*.8, g*.35, '#0006'); stern(x, y-6, g*1.65, '#ff9a1f'); stern(x, y-6, g*1.25, '#ffe27a', -5); stern(x, y-6, g*.7, '#ffffff'); } }
   for(const o of R.woelfe){ glanz(o.x, o.y-18, 70, '#2fd8c0', .7); if(o.rennt) druck(schweif('#4ff0d0'), o.x-o.dir*34, o.y-18, 90, 60, o.dir < 0 ? 3.1416 : 0, .8); wolfBild(o); }
+  for(const t of R.tuerme) turmBild(t);
+  for(const f of R.felder) if(f.id === 'tornado') tornadoBild(f);
   for(const g of R.geschosse) geschossBild(g);
+  for(const h of R.haemmer) hammerBild(h.x, h.y, h.w.r, h.t > 0 ? h.t/h.t0 : 0, h.t > 0 ? 1 : 1+h.t*4);
   for(const f of R.fallend){ const k = f.t/f.t0, x = f.x+k*200, y = f.y-k*560, r = f.r*.34, l = flamme(); for(let i=6;i;i--) druck(l, x+i*r*.42, y-i*r*1.18, r*(3.6-i*.34), r*(4.6-i*.34), .35, 1-i*.13); glanz(x, y, r*3.6, '#ff7a1f', .9); ellipse(x, y, r, r, '#1e0c08'); ellipse(x-r*.12, y+r*.12, r*.86, r*.84, '#7a2c12'); ellipse(x-r*.25, y+r*.28, r*.6, r*.55, '#ff7a2a'); ellipse(x-r*.3, y+r*.36, r*.3, r*.26, '#fff0b0'); }
 }
+// Dornenranken: gebogene Triebe mit Stacheln, die aus dem Boden kommen und am Ende wieder verschwinden
+function rankenBild(f){
+  const auf = Math.min(1, (f.t0-f.t)*5, f.t*4), r = f.r, n = ruhigeBilder ? 5 : 7; c.save(); c.globalAlpha = .4*auf*fxa; ellipse(f.x, f.y, r*.95, r*.8, '#1c3a14'); c.globalAlpha = Math.min(1, fxa*1.5); c.lineCap = 'round';
+  for(let i=0;i<n;i++){ const a = f.s+i/n*6.283, bx = f.x+Math.cos(a)*r*.82, by = f.y+Math.sin(a)*r*.66, w = Math.sin(zeit*3+i*2)*5, h = (38+(i%3)*12)*auf, tx = bx-Math.cos(a)*r*.42+w, ty = by-h;
+    for(const [g, b] of [['#16290f',9],['#4f9a3a',6],['#a4e87a',2]]){ c.strokeStyle = g; c.lineWidth = b*(.5+auf*.5); c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx+Math.cos(a)*14, by-h*.75, tx, ty); c.stroke(); }
+    c.fillStyle = '#eaffd8'; for(const q of [.35,.65]){ const px = bx+(tx-bx)*q*q+Math.cos(a)*14*q*(1-q)*2, py = by-h*(1.5*q*(1-q)+q*q); c.beginPath(); c.moveTo(px-3, py-3); c.lineTo(px+Math.cos(a)*11, py-7); c.lineTo(px+3, py+3); c.fill(); }
+    if(i%3 === 0 && auf > .8){ ellipse(tx, ty, 5, 5, '#ff8ab0'); ellipse(tx, ty, 2, 2, '#fff0b0'); } }
+  c.restore();
+}
+function hammerBild(x, y, r, k, a){ // k 1: hoch in der Luft, 0: aufgeschlagen
+  const g = r*.62, h = k*k*230; glanz(x, y-h-g*.4, g*1.8, '#ffd08a', .5*a); c.save(); c.globalAlpha = Math.max(0, Math.min(1, a)); c.translate(x, y-h); c.rotate(-k*.9);
+  for(const [f, b] of [['#24140a', g*.34],['#a8683a', g*.22]]){ c.strokeStyle = f; c.lineWidth = b; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -g*.5); c.lineTo(g*.35, -g*2.1); c.stroke(); }
+  c.fillStyle = '#1a2022'; c.fillRect(-g*.98, -g*.86, g*1.96, g*.98); c.fillStyle = '#8c989c'; c.fillRect(-g*.9, -g*.78, g*1.8, g*.82); c.fillStyle = '#e8f2f0'; c.fillRect(-g*.9, -g*.78, g*1.8, g*.2); c.fillStyle = '#ffd08a'; c.fillRect(-g*.62, -g*.78, g*.2, g*.82); c.fillRect(g*.42, -g*.78, g*.2, g*.82); c.restore();
+}
+function turmBild(t){
+  const auf = Math.min(1, (t.t0-t.t)*5, t.t*3), g = 1+Math.min(.35, t.k*.02), an = t.blitz > 0; c.save(); c.translate(t.x, t.y); c.scale(g*(t.w.m.einer ? 1.4 : 1), g*auf*(t.w.m.einer ? 1.4 : 1)); ellipse(5, 3, 27, 10, '#0007');
+  if(t.w.m.hut) druck(rune('#c8b8ff', 6), 0, 0, 300, 230, zeit*.4, .3);
+  c.fillStyle = '#191428'; c.beginPath(); c.moveTo(-22,4); c.lineTo(-16,-40); c.lineTo(-21,-56); c.lineTo(21,-56); c.lineTo(16,-40); c.lineTo(22,4); c.fill(); c.fillStyle = '#8a7fa8'; c.beginPath(); c.moveTo(-18,1); c.lineTo(-13,-40); c.lineTo(3,-40); c.lineTo(3,1); c.fill(); c.fillStyle = '#5f5580'; c.beginPath(); c.moveTo(3,1); c.lineTo(3,-40); c.lineTo(13,-40); c.lineTo(18,1); c.fill();
+  c.fillStyle = '#b8aed6'; for(const x of [-18,-5,8]) c.fillRect(x, -54, 10, 13); c.fillRect(-18, -45, 36, 6); c.fillStyle = '#241c38'; c.fillRect(-5, -16, 10, 17); c.fillStyle = '#ffd08a'; c.fillRect(-3, -31, 6, 8);
+  const y = -72+Math.sin(zeit*4+t.x)*3; glanz(0, y, an ? 52 : 32, '#ff9ae0', an ? 1 : .7); c.fillStyle = an ? '#ffffff' : '#ff9ae0'; c.beginPath(); c.moveTo(0, y-13); c.lineTo(8, y); c.lineTo(0, y+13); c.lineTo(-8, y); c.fill(); c.fillStyle = '#ffffffcc'; c.beginPath(); c.moveTo(0, y-13); c.lineTo(0, y+3); c.lineTo(-8, y); c.fill(); c.restore();
+}
+function tornadoBild(f){
+  const a = Math.min(1, (f.t0-f.t)*4, f.t*2), n = ruhigeBilder ? 8 : 13, r = f.r, brennt = f.m.brenn || f.m.glutspur; c.save(); c.lineCap = 'round';
+  for(let i=0;i<n;i++){ const k = i/(n-1), b = r*(.16+.86*k**1.25), y = f.y+6-k*r*1.75, x = f.x+Math.sin(zeit*4+k*3.2+f.s)*r*.13*(.3+k), w = zeit*(11-k*4)+i*1.3; c.globalAlpha = a*(.5+.2*k)*Math.min(1, fxa*1.6); ellipse(x, y, b, b*.3, brennt ? (i%2 ? '#e0602a55' : '#ffb04a44') : (i%2 ? '#7fb8b255' : '#d8f4ee3a'));
+    for(const [u, g, l] of [[0, brennt ? '#ffd07a' : '#ffffff', 3.5],[2.5, brennt ? '#ff7a2a' : '#8accc4', 6]]){ c.strokeStyle = g; c.lineWidth = l*(.6+k*.7); c.beginPath(); c.ellipse(x, y, b, b*.3, 0, w+u, w+u+1.5); c.stroke(); } }
+  c.fillStyle = '#5a4a3a'; c.globalAlpha = a; for(let i=0;i<7;i++){ const k = (zeit*.7+i*.143)%1, w = zeit*7+i*2; c.fillRect(f.x+Math.cos(w)*r*(.3+k*.85)-3, f.y-k*r*1.6+Math.sin(w)*r*.25-3, 6, 6); } c.restore();
+}
 function geschossBild(g){
+  if(g.art === 'hammer'){ c.save(); c.translate(g.x, g.y-10); c.rotate(zeit*16); hammerBild(0, g.r*.9, g.r*1.15, 0, 1); c.restore(); return; }
+  if(g.art === 'schuss'){ druck(schweif(g.f), g.x-Math.cos(g.a)*20, g.y-Math.sin(g.a)*20, 84, 40, g.a, 1); glanz(g.x, g.y, 24, g.f, 1); ellipse(g.x, g.y, 6, 6, '#ffffff'); return; }
   if(g.art === 'splitter'){ druck(schweif(g.f), g.x-Math.cos(g.a)*16, g.y-Math.sin(g.a)*16, 66, 30, g.a, 1); glanz(g.x, g.y, 16, g.f, .9); ellipse(g.x, g.y, 4, 4, '#ffffff'); return; }
   if(g.art === 'klinge'){ const a = Math.min(1, g.t*4); glanz(g.x, g.y, g.r*1.8, g.f, .5*a); druck(sichel(g.f), g.x, g.y, g.r*3, g.r*3, zeit*22, a); druck(sichel(g.f), g.x, g.y, g.r*3, g.r*3, zeit*22+3.14, a); return; }
   if(g.art === 'pfeil'){ druck(schweif('#9a4aff'), g.x-Math.cos(g.a)*26, g.y-Math.sin(g.a)*26, 104, 62, g.a, 1); glanz(g.x, g.y, 30, '#b06aff', .9); c.save(); c.translate(g.x, g.y); c.rotate(g.a); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(17,0); c.lineTo(-7,-7); c.lineTo(-2,0); c.lineTo(-7,7); c.fill(); c.restore(); return; }

@@ -14,7 +14,7 @@ const SCHWER = {
 // Danach läuft die Hilfe aus: Bis Raum halb rettet sie noch, aber mit weniger Leben. boss: Leben des ersten Bosses.
 const ANFANG = { menge:[.35,.45,.55,.65,.75,.82,.88,.94], schaden:[.18,.24,.32,.42,.5,.58,.66,.74,.82,.9], leben:[1,1,1,.75,.8,.85,.9,.95], retter:6, halb:10, elite:4, boss:.8 };
 // Ebene 2 und 3 beginnen wie gehabt. Ab dem vierten Raum wird jeder weitere etwas schwerer. Es zählt, wie viele Räume der Ebene schon geschafft sind. Bei Bossen gilt nur der Anteil boss. start -1: Der allererste Raum ist noch leichter.
-const ANSTIEG = { ab:2, leben:{ 2:.11, 3:.08 }, schaden:{ 2:.14, 3:.1 }, boss:{ 2:.4, 3:.1 }, start:{ 2:-1, 3:0 } };
+const ANSTIEG = { ab:2, leben:{ 2:.11, 3:.08 }, schaden:{ 2:.14, 3:.1 }, boss:{ 2:.4, 3:.2 }, start:{ 2:-1, 3:0 } };
 // Bosse und Minibosse: Was über anteil ihres Lebens pro Sekunde hinausgeht, wirkt immer schwächer. So zeigen sie ihre Angriffe auch bei starken Helden.
 const DECKEL = { boss:1/30, mini:1/14, rest:.25 };
 // Ab dem fünften Fluch werden alle Monster zusätzlich stärker, je weiterem Fluch um so viel
@@ -228,7 +228,7 @@ const LEGENDEN = {
   koecher:{ slot:'schultern', skill:'pfeile', name:'Endloser Köcher', text:'Zauberpfeile fliegen doppelt so oft.', m:{ t:1 } },
   beben:{ slot:'fuesse', skill:'donner', name:'Bebenstiefel', text:'Donnerschritt bebt doppelt so oft und hat +25 % Reichweite.', m:{ t:1, rx:1.25 } },
   meteorkern:{ slot:'amulett', skill:'meteor', name:'Meteorkern', text:'Zwei zusätzliche Meteore bei jedem Einschlag.', m:{ n:2 } },
-  prisma:{ slot:'waffe', skill:'strahl', name:'Regenbogenklinge', text:'Drei zusätzliche Lichtstrahlen.', m:{ n:3 } },
+  prisma:{ slot:'waffe', skill:'strahl', name:'Regenbogenklinge', text:'Zwei zusätzliche Lichtstrahlen.', m:{ n:2 } },
   leitwolf:{ slot:'ring', skill:'wolf', name:'Ring des Leitwolfs', text:'Zwei zusätzliche Geisterwölfe.', m:{ n:2 } },
   drache:{ slot:'brust', skill:'atem', name:'Drachenschuppe', text:'Drachenatem trifft ringsum statt nur nach vorn, dort mit 60 % Schaden.', m:{ rund:1 } },
   overclock:{ slot:'helm', name:'Turbohelm', text:'Jede richtige Antwort in Folge gibt +10 % Tempo, höchstens 50 %. Ein Fehler setzt den Bonus zurück.' },
@@ -239,7 +239,34 @@ const LEGENDEN = {
   henker:{ slot:'arme', name:'Eisenfäuste', text:'Gegner unter 30 % Leben erleiden doppelten Schaden.' },
   jaegerring:{ slot:'ring', name:'Ring der Riesenjagd', text:'+60 % Schaden an Elitegegnern, Minibossen und Bossen.' },
   dornen:{ slot:'brust', name:'Dornenpanzer', text:'Wirst du getroffen, explodieren Dornen rings um dich.' },
-  perpetuum:{ slot:'beine', name:'Hose des Dauerläufers', text:'Solange du läufst, wächst dein Schaden um bis zu 80 %. Stehenbleiben setzt ihn zurück.' }
+  perpetuum:{ slot:'beine', name:'Hose des Dauerläufers', text:'Solange du läufst, wächst dein Schaden um bis zu 80 %. Stehenbleiben setzt ihn zurück.' },
+  winterkrone:{ slot:'schultern', skill:'nova', name:'Mantel der Eiskönigin', text:'Eisnova löst mehr als doppelt so oft aus, reicht aber 30 % weniger weit.', m:{ tx:.45, rx:.7 } },
+  faenger:{ slot:'arme', skill:'bumerang', name:'Fängerhandschuhe', text:'Zwei Bumerangs mehr, aber jeder macht 25 % weniger Schaden.', m:{ n:2, dx:.75 } },
+  leere:{ slot:'ohrring', skill:'loch', name:'Ohrringe der Leere', text:'Das Schwarze Loch reicht 70 % weiter und hält länger, öffnet sich aber seltener.', m:{ rx:1.7, l:.5, tx:1.5 } },
+  knallhose:{ slot:'beine', skill:'minen', name:'Knallhose', text:'Minen machen zweieinhalbfachen Schaden. Stehst du zu nah an der Explosion, tut es dir auch weh.', m:{ dx:2.5 } },
+  donnergott:{ slot:'schultern', skill:'gewitter', name:'Schultern des Donnergottes', text:'Jeder Blitz ist riesig und trifft mehr als dreimal so hart, aber es blitzt nur halb so oft.', m:{ dx:3.6, rx:1.4, tx:2 } },
+  sanduhr:{ slot:'amulett', skill:'zeit', name:'Goldene Sanduhr', text:'Der Zeitriss kommt doppelt so oft. Dafür hast du 15 % weniger Leben.', m:{ tx:.5, leben:-.15 } },
+  schattentanz:{ slot:'beine', skill:'schatten', name:'Hose des Schattentänzers', text:'Zwei Schatten mehr, aber du bekommst 25 % mehr Schaden ab.', m:{ n:2, mehrweh:.25 } },
+  dreizack:{ slot:'waffe', skill:'flut', name:'Dreizack des Meeres', text:'Die Flutwelle rollt in alle vier Richtungen, macht aber 30 % weniger Schaden.', m:{ n:3, dx:.7 } },
+  waldring:{ slot:'ring', skill:'ranken', name:'Ring des Waldes', text:'Drei Ranken mehr, und sie halten doppelt so lange. Du läufst 10 % langsamer.', m:{ n:3, l:1, lauf:-.1 } },
+  riesenhammer:{ slot:'waffe', skill:'hammer', name:'Hammer der Riesen', text:'Der Riesenhammer macht dreifachen Schaden und ist viel größer, schlägt aber 40 % seltener zu.', m:{ dx:3, rx:1.35, tx:1.67 } },
+  baumeister:{ slot:'helm', skill:'turm', name:'Helm des Baumeisters', text:'Zwei Zaubertürme mehr, aber sie schießen 30 % weniger weit.', m:{ n:2, rx:.7 } },
+  flatterhose:{ slot:'beine', skill:'tornado', name:'Flatterhose', text:'Ein Tornado mehr, und alle halten 30 % länger. Du bekommst 15 % mehr Schaden ab.', m:{ n:1, l:.3, mehrweh:.15 } },
+  engel:{ slot:'amulett', name:'Schutzengel', text:'Einmal je Raum rettet er dich mit halbem Leben. Du machst 15 % weniger Schaden.' },
+  schildkroete:{ slot:'brust', name:'Schildkrötenpanzer', text:'Du bekommst 40 % weniger Schaden ab, läufst aber 20 % langsamer.' },
+  frosthelm:{ slot:'helm', name:'Eiskalter Helm', text:'Wirst du getroffen, frieren alle Gegner ringsum für 2 Sekunden ein. Höchstens alle 5 Sekunden.' },
+  blase:{ slot:'ring', name:'Seifenblasenring', text:'Alle 10 Sekunden umhüllt dich eine Blase, die einen Treffer abhält.' },
+  herzring:{ slot:'ring', name:'Ring der Herzen', text:'Leben fällt dreimal so oft und heilt doppelt so viel. Deine Heilung pro Sekunde halbiert sich.' },
+  wildaxt:{ slot:'waffe', name:'Wilde Axt', text:'Doppelter Schaden mit allen Skills. Du bekommst selbst 60 % mehr ab.' },
+  baerenfell:{ slot:'schultern', name:'Bärenfell', text:'+60 % Leben, aber deine Heilung pro Sekunde fällt aus.' },
+  sprung:{ slot:'fuesse', name:'Känguru-Stiefel', text:'Dein Dash lädt doppelt so schnell. Dafür hast du 15 % weniger Leben.' },
+  schatzhelm:{ slot:'helm', name:'Helm des Schatzsuchers', text:'Du bekommst doppelt so viel Gold, machst aber 15 % weniger Schaden.' },
+  weise:{ slot:'ohrring', name:'Ohrringe der Weisheit', text:'+50 % XP, aber 25 % weniger Gold.' },
+  goldhand:{ slot:'arme', name:'Goldene Handschuhe', text:'Manche besiegte Gegner lassen Gold fallen. Dafür hast du 15 % weniger Leben.' },
+  klee:{ slot:'ohrring', name:'Glücksklee-Ohrringe', text:'+8 % Chance auf die nächste Farbe beim Aufwerten. 20 % weniger Gold.' },
+  taschen:{ slot:'beine', name:'Hose mit tausend Taschen', text:'Räume geben oft einen Fund mehr. Du läufst 10 % langsamer.' },
+  magnetumhang:{ slot:'schultern', name:'Magnetumhang', text:'XP, Gold und Leben fliegen aus dem ganzen Raum zu dir. Dazu +15 % XP.' },
+  abenteuer:{ slot:'ohrring', name:'Ohrringe des Abenteurers', text:'Alle Gegner haben 50 % mehr Leben, geben dir aber 70 % mehr XP und Gold.' }
 };
 
 // Frühere Namen, damit Items aus alten Spielständen den neuen bekommen
