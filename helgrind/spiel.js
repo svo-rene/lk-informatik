@@ -15,7 +15,7 @@ function ton(f, d=.1, art='sine', laut=.08, ziel=f){
   if(stumm || !audio || modus !== 'spiel') return;
   const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
   o.type = art; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, ziel), t+d);
-  g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(.0001, t+d); o.connect(g).connect(audio.destination); o.start(t); o.stop(t+d);
+  g.gain.setValueAtTime(laut*1.5, t); g.gain.exponentialRampToValueAtTime(.0001, t+d); o.connect(g).connect(audio.destination); o.start(t); o.stop(t+d);
 }
 const klang = { dash:()=>ton(260, .12, 'triangle', .08), xp:()=>ton(700+zf(200), .05, 'sine', .025), stufe:()=>[523,659,784].forEach((f,i)=>setTimeout(()=>ton(f,.2,'triangle',.1), i*90)), gut:()=>[660,880].forEach((f,i)=>setTimeout(()=>ton(f,.16,'triangle',.12), i*90)),
   falsch:()=>ton(200,.3,'triangle',.13,120), weh:()=>ton(150,.14,'square',.05,70), schlag:()=>ton(90,.3,'sawtooth',.07,35), gold:()=>ton(1100,.12,'triangle',.06,1500), tuer:()=>ton(180,.25,'triangle',.1,260), sprung:()=>{ ton(240,.35,'sine',.09,900); setTimeout(()=>ton(900,.3,'triangle',.06,1300), 160); } };

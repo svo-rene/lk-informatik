@@ -449,7 +449,7 @@ const SEITE = {
   liste(){ trageEin(); return `<h2>Bestenliste</h2><p style="margin:6px 0 12px">${esc(L.name)}, du hast gerade <b>${zahl(punkteStand(L))} Punkte</b>.</p>${listeBild(L.id)}<h3 style="margin-top:18px">Dein Name</h3>${nameFeld(L.name)}`; },
   hilfe(){ return `<h2>So geht’s</h2>${hilfe()}<h2 style="margin-top:26px">Items aufwerten</h2>${aufwertHilfe()}`; },
   aufwerten(){ return `<h2>Items aufwerten</h2>${aufwertHilfe()}<div class="reihe">${kn('reiter','funde','Zu den Funden','haupt')}</div>`; },
-  pause(){ return `<div class="reihe">${kn('reiter','liste','Bestenliste')}${kn('reiter','fragen','Fragen auswählen')}${kn('reiter','hilfe','So geht’s')}${L.schule ? kn('ohneSchule','','Hinweise ausschalten') : ''}${kn('ton','', stumm ? 'Ton einschalten' : 'Ton ausschalten')}${kn('effekte','', effekte < 1 ? 'Skill-Effekte kräftiger' : 'Skill-Effekte schwächer')}${document.fullscreenEnabled ? kn('vollbild','', document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild') : ''}${kn('ende','','Zum Startbild')}</div><p class="klein" style="margin-top:14px">${HANDY ? 'Zieh mit einem Finger, um zu laufen. Ein zweiter Finger oder der Pfeilknopf löst den Dash aus.' : 'Tasten: WASD oder Pfeile laufen, Leertaste macht einen Dash, F zeigt deine Funde, E öffnet diese Tafel, M die Karte, Esc schließt.'} Der Lauf wird in diesem Browser gespeichert.</p>${lernstand()}${bilanz()}`; }
+  pause(){ return `<div class="reihe">${kn('reiter','liste','Bestenliste')}${kn('reiter','fragen','Fragen auswählen')}${kn('reiter','hilfe','So geht’s')}${L.schule ? kn('ohneSchule','','Hinweise ausschalten') : ''}${kn('ton','', stumm ? 'Ton einschalten' : 'Ton ausschalten')}${stumm ? '' : kn('musik','', `Musik: ${(MUSIKSTUFEN.find(x => x[0] === musikLaut) || MUSIKSTUFEN[0])[1]}`)}${kn('effekte','', effekte < 1 ? 'Skill-Effekte kräftiger' : 'Skill-Effekte schwächer')}${document.fullscreenEnabled ? kn('vollbild','', document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild') : ''}${kn('ende','','Zum Startbild')}</div><p class="klein" style="margin-top:14px">${HANDY ? 'Zieh mit einem Finger, um zu laufen. Ein zweiter Finger oder der Pfeilknopf löst den Dash aus.' : 'Tasten: WASD oder Pfeile laufen, Leertaste macht einen Dash, F zeigt deine Funde, E öffnet diese Tafel, M die Karte, Esc schließt.'} Der Lauf wird in diesem Browser gespeichert.</p>${lernstand()}${bilanz()}`; }
 };
 // Lernstand je Thema: r richtige von n Antworten, offen sind Fragen, deren letzte Antwort falsch war. Zählt alles, was in diesem Browser beantwortet wurde.
 function themaStand(id){
@@ -553,7 +553,8 @@ tausche(v){ const [n, a] = v.split('|'), t = TALENT[n]; if(sperre(t) !== 'tausch
   vergiss(){ if(L.gold < 50) return; L.gold -= 50; for(const k in L.talente) L.punkte += L.talente[k]; L.talente = {}; talentWahl = ''; berechne(); zeigeHeld('talente'); },
   vollbild(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); setTimeout(() => zeigeHeld('pause'), 300); },
   effekte(){ effekte = effekte < 1 ? 1 : .45; speicher.setz('tw-effekte', effekte); zeigeHeld('pause'); },
-  ton(){ stumm = !stumm; speicher.setz('tw-stumm', stumm); zeigeHeld('pause'); },
+  musik(){ tonAn(); const i = MUSIKSTUFEN.findIndex(x => x[0] === musikLaut); musikLaut = MUSIKSTUFEN[(i+1)%MUSIKSTUFEN.length][0]; speicher.setz('tw-musik', musikLaut); musikTakt(); zeigeHeld('pause'); },
+  ton(){ tonAn(); stumm = !stumm; speicher.setz('tw-stumm', stumm); zeigeHeld('pause'); },
   ende(){ sichere(); modus = 'start'; startSeite = 0; vorfuehrung(); zeigeStart(); },
   tiefer(){ zu(); naechsteEbene(); }
 };
@@ -606,7 +607,7 @@ let alt = 0, traege = 0;
 function lauf(t){ requestAnimationFrame(lauf); const dt = Math.min(.045, (t-alt)/1000||0); alt = t;
   if(dt > .001 && !document.hidden){ traege = traege*.98 + (dt > .026 ? .02 : 0); if(traege > .6 && DPR > 1){ DPRMAX = Math.max(1, DPR-.5); groesse(); traege = 0; } }
   if(!pause && !(modus === 'start' && ruhigeBilder && zeit > 4)){ if(R.sieg) R.sieg.t += dt; schritt(R.sieg?.t < .9 ? dt*.3 : dt); if((sagT -= dt) < 0){ const t = L.schule ? schuleText(dt) : ''; if($('hinweis').textContent !== t) $('hinweis').textContent = t; } }
-  if((hudT -= dt) < 0){ hudT = .1; hud(); } male(); }
+  if((hudT -= dt) < 0){ hudT = .1; hud(); musikTakt(); } male(); }
 async function start(d){
   FRAGEN = await (await fetch('fragen.json')).json(); // Vorauswahl aus der Adresse (#klasse9-sql-ki), sonst die letzte Auswahl, sonst die erste Klasse
   const teile = location.hash.slice(1).split('-'), hk = +(teile[0].match(/^klasse(\d+)$/)?.[1] || 0), ht = teile.filter(id => FRAGEN.themen.some(t => t.id === id)), alt = speicher.hol('tw-wahl', null); linkFehler = teile.filter(id => id && !/^klasse\d+$/.test(id) && !ht.includes(id)).slice(0, 5).map(x => x.slice(0, 30));
