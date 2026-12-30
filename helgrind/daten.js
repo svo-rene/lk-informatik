@@ -219,8 +219,8 @@ const SCHMELZ = { gut:.8, halb:.5 };
 const LEGENDEN = {
   sturmstiefel:{ slot:'fuesse', skill:'wirbel', name:'Sturmstiefel', text:'+50 % Tempo mit Wirbelsturm. Stehenbleiben kostet Leben.' },
   sonne:{ slot:'amulett', skill:'feuer', name:'Herz der Sonne', text:'Heiliges Feuer reicht 50 % weiter, verbrennt dich aber doppelt so schnell.', m:{ rx:1.5 } },
-  nullpunkt:{ slot:'ring', skill:'frost', name:'Nullpunkt', text:'Frostwirbel saugen Gegner ein. Gebremste Gegner explodieren beim Tod.' },
-  rekursion:{ slot:'waffe', skill:'frost', name:'Rekursion', text:'Jeder Frostwirbel hinterlässt einen kleineren, der wieder einen kleineren hinterlässt.' },
+  nullpunkt:{ slot:'ring', skill:'frost', name:'Ring des Frostkönigs', text:'Frostwirbel saugen Gegner ein. Gebremste Gegner explodieren beim Tod.' },
+  rekursion:{ slot:'waffe', skill:'frost', name:'Stab der tausend Wirbel', text:'Jeder Frostwirbel hinterlässt einen kleineren, der wieder einen kleineren hinterlässt.' },
   ableiter:{ slot:'arme', skill:'blitz', name:'Blitzableiter', text:'Kettenblitz springt doppelt so oft. Wirst du getroffen, schlägt sofort ein Blitz zurück.', m:{ nx:2 } },
   schnecke:{ slot:'fuesse', skill:'gift', name:'Schneckenkönig', text:'Giftspur hat +40 % Reichweite und hält dreimal so lange. 10 % weniger Tempo.', m:{ rx:1.4, l:2 } },
   phoenix:{ slot:'brust', skill:'feuer', name:'Phönixmantel', text:'Stirbt ein Gegner im Heiligen Feuer, heilt dich das um 2 % deines Lebens.' },
@@ -228,19 +228,22 @@ const LEGENDEN = {
   koecher:{ slot:'schultern', skill:'pfeile', name:'Endloser Köcher', text:'Zauberpfeile fliegen doppelt so oft.', m:{ t:1 } },
   beben:{ slot:'fuesse', skill:'donner', name:'Bebenstiefel', text:'Donnerschritt bebt doppelt so oft und hat +25 % Reichweite.', m:{ t:1, rx:1.25 } },
   meteorkern:{ slot:'amulett', skill:'meteor', name:'Meteorkern', text:'Zwei zusätzliche Meteore bei jedem Einschlag.', m:{ n:2 } },
-  prisma:{ slot:'waffe', skill:'strahl', name:'Prisma', text:'Drei zusätzliche Lichtstrahlen.', m:{ n:3 } },
+  prisma:{ slot:'waffe', skill:'strahl', name:'Regenbogenklinge', text:'Drei zusätzliche Lichtstrahlen.', m:{ n:3 } },
   leitwolf:{ slot:'ring', skill:'wolf', name:'Ring des Leitwolfs', text:'Zwei zusätzliche Geisterwölfe.', m:{ n:2 } },
   drache:{ slot:'brust', skill:'atem', name:'Drachenschuppe', text:'Drachenatem trifft ringsum statt nur nach vorn, dort mit 60 % Schaden.', m:{ rund:1 } },
-  overclock:{ slot:'helm', name:'Overclock', text:'Jede richtige Antwort in Folge gibt +10 % Tempo, höchstens 50 %. Ein Fehler setzt den Bonus zurück.' },
-  stapel:{ slot:'waffe', name:'Stapelüberlauf', text:'Jeder besiegte Gegner gibt +2 % Schaden bis zum Ende des Raums, höchstens 100 %.' },
-  rechner:{ slot:'amulett', name:'Goldener Taschenrechner', text:'+1 % Schaden je 10 Gold, die du besitzt, höchstens 100 %.' },
+  overclock:{ slot:'helm', name:'Turbohelm', text:'Jede richtige Antwort in Folge gibt +10 % Tempo, höchstens 50 %. Ein Fehler setzt den Bonus zurück.' },
+  stapel:{ slot:'waffe', name:'Hungrige Klinge', text:'Jeder besiegte Gegner gibt +2 % Schaden bis zum Ende des Raums, höchstens 100 %.' },
+  rechner:{ slot:'amulett', name:'Amulett des Goldkönigs', text:'+1 % Schaden je 10 Gold, die du besitzt, höchstens 100 %.' },
   echo:{ slot:'ohrring', name:'Echo-Ohrringe', text:'Skills, die in festem Takt auslösen, lösen jedes Mal doppelt aus.' },
-  atlas:{ slot:'schultern', name:'Schultern des Atlas', text:'Je 10 Leben über 100 machst du +2 % Schaden, höchstens 80 %.' },
-  henker:{ slot:'arme', name:'Henkershände', text:'Gegner unter 30 % Leben erleiden doppelten Schaden.' },
-  jaegerring:{ slot:'ring', name:'Ring des Großwildjägers', text:'+60 % Schaden an Elitegegnern, Minibossen und Bossen.' },
+  atlas:{ slot:'schultern', name:'Schultern des Riesen', text:'Je 10 Leben über 100 machst du +2 % Schaden, höchstens 80 %.' },
+  henker:{ slot:'arme', name:'Eisenfäuste', text:'Gegner unter 30 % Leben erleiden doppelten Schaden.' },
+  jaegerring:{ slot:'ring', name:'Ring der Riesenjagd', text:'+60 % Schaden an Elitegegnern, Minibossen und Bossen.' },
   dornen:{ slot:'brust', name:'Dornenpanzer', text:'Wirst du getroffen, explodieren Dornen rings um dich.' },
-  perpetuum:{ slot:'beine', name:'Perpetuum mobile', text:'Solange du läufst, wächst dein Schaden um bis zu 80 %. Stehenbleiben setzt ihn zurück.' }
+  perpetuum:{ slot:'beine', name:'Hose des Dauerläufers', text:'Solange du läufst, wächst dein Schaden um bis zu 80 %. Stehenbleiben setzt ihn zurück.' }
 };
+
+// Frühere Namen, damit Items aus alten Spielständen den neuen bekommen
+const LEG_ALT = { 'Nullpunkt':'nullpunkt', 'Rekursion':'rekursion', 'Prisma':'prisma', 'Overclock':'overclock', 'Stapelüberlauf':'stapel', 'Goldener Taschenrechner':'rechner', 'Schultern des Atlas':'atlas', 'Henkershände':'henker', 'Ring des Großwildjägers':'jaegerring', 'Perpetuum mobile':'perpetuum' };
 
 const EBENEN = [
   { name:'Katakomben', boss:'Der Knochenkönig', boss2:'Der Knochendrache', boss3:'Der Totengeist', boden:['#2b3833','#25312d','#303e38'], fuge:'#19221f', wand:'#4d5f56', wandO:'#6d8276', wandS:'#2f3d37', licht:'#ffb26b' },

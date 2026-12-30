@@ -560,6 +560,7 @@ function kauf(){ berechne(); klang.gold(); zeigeHeld('skills'); }
 function setzeFort(l){ if(!l?.v) return; L = hebeAn(l); pruefeThemen(); L.id ||= neueKennung(); L.name ||= wahl.name || wuerfle(); S = null; P.hp = l.hp; berechne(); modus = 'spiel'; betrete(L.ort, L.durch); if(!R.wartet) zu(); if(L.offen) holeFrage(); }
 // Spielstände der ersten Fassung: der beste alte Skill bleibt, für die anderen gibt es Gold zurück
 function hebeAn(l){
+  for(const i of [...Object.values(l.items || {}), ...(l.funde || []), ...(l.truhe || [])]) if(LEG_ALT[i?.name]) i.name = LEGENDEN[LEG_ALT[i.name]].name;
   if(l.v === 1){ const a = Object.entries(l.skills).filter(([k]) => SKILLS[k]).sort((x, y) => y[1].stufe-x[1].stufe); l.plaetze = [{ skill:a[0]?.[0] || 'wirbel', stufe:a[0]?.[1].stufe || 1, an:true }]; l.wahl = {}; for(const [, s] of a.slice(1)){ l.gold += 150; for(let i=1;i<s.stufe;i++) l.gold += preisStufe(i, 0); } delete l.skills; l.v = 2; }
   // Fassung 2 kannte nur sechs Plätze
   if(l.v === 2){ const n = { ruestung:'brust', stiefel:'fuesse', ring:'ring1' }, neu = {}; for(const [k, i] of Object.entries(l.items)) if(i){ if(i.slot !== 'ring') i.slot = n[i.slot] || i.slot; neu[n[k] || k] = i; } l.items = neu; l.v = 3; }
