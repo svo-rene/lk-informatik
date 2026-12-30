@@ -310,7 +310,7 @@ const leichter = () => L.ebene > 3 ? 1 : Math.max(L.ebene === 1 ? .4 : .7, 1-(L.
 let schuettel = 0;
 function verletze(d, flaeche){
   if(!flaeche && P.unverwundbar > 0 || R.segen?.k === 'schild') return; if(P.schild){ P.schild--; P.unverwundbar = .5; if(!P.schild && zusatz('schild', 'dorn')) R.knalle.push([P.x, P.y, 170, 60*teamKraft('schild')/kraft()/Math.pow(1.14, R.d.tiefe), '#dfe8e0']); ring(P.x, P.y, 80, '#dfe8e0', .3); return klang.schlag(); }
-  P.unverwundbar = .38; d *= (1 - S.panzer)*sanft('schaden')*leichter(); if(L.ebene < 3 && modus === 'spiel') d = Math.min(d, S.leben*(L.ebene === 1 ? .38 : .5)); if(tal('mut') && P.hp < S.leben*.35) d *= .6; if(tal('wurzel') && !P.laeuft) d *= .6; P.rache = zeit+4; P.hp -= d; P.blitz = .2; schuettel = Math.min(9, 3+d*.15); klang.weh();
+  P.unverwundbar = .38; R.getroffen = zeit; d *= (1 - S.panzer)*(1-(R.schutz || 0))*sanft('schaden')*leichter(); if(L.ebene < 3 && modus === 'spiel') d = Math.min(d, S.leben*(L.ebene === 1 ? .38 : .5)); if(tal('mut') && P.hp < S.leben*.35) d *= .6; if(tal('wurzel') && !P.laeuft) d *= .6; P.rache = zeit+4; P.hp -= d; P.blitz = .2; schuettel = Math.min(9, 3+d*.15); klang.weh();
   if(!R.gewarnt && P.hp < S.leben*.6 && sanft('schaden') < 1){ R.gewarnt = true; sag('Die Monster tun weh, wenn sie dich berühren. Lauf im Kreis um sie herum, deine Skills treffen trotzdem.', 5); }
   R.texte.push({ x:P.x, y:P.y-50, s:'−'+Math.max(1, Math.round(d)), f:'#ff8d7a', t:.8, g:22 });
   if(hat('ableiter') && aktiv('blitz') && !T.rueck){ T.rueck = .4; blitzschlag(wert('blitz')); }
@@ -684,7 +684,7 @@ function gegnerSchritt(dt){
     for(let j=i+1;j<G.length;j++){ const o = G[j], x = o.x-e.x, y = o.y-e.y, m = (e.r+o.r)*.86; if(Math.abs(x) < m && Math.abs(y) < m){ const q = Math.hypot(x, y)||.1; if(q < m){ const s = (m-q)/q*.25, ge = e === R.boss || e.elite ? .1 : 1, go = o === R.boss || o.elite ? .1 : 1; e.x -= x*s*ge; e.y -= y*s*ge; o.x += x*s*go; o.y += y*s*go; } } }
     for(const p of R.pfeiler) schiebe(e, p, e.r*.7);
     e.x = klemm(e.x, e.r*.6, R.w-e.r*.6); e.y = klemm(e.y, e.r*.6, R.h-e.r*.6);
-    if(d < e.r+P.r-3 && !(e.hoch > 25) && !e.unter && !(e.weg > 0) && e.typ !== 'dieb'){ if(kann(e, 'vampir') && P.unverwundbar <= 0) { e.hp = Math.min(e.max, e.hp + e.max*.06); R.texte.push({ x:e.x, y:e.y-e.r*2, s:'saugt Leben', f:'#ff8da6', t:.8, g:17 }); } verletze(e.d); if(tal('frosthaut') && e !== R.boss) e.kalt = e.starr = 1.2; }
+    if(d < e.r+P.r-3 && !(e.hoch > 25) && !e.unter && !(e.weg > 0) && e.typ !== 'dieb'){ if(kann(e, 'vampir') && P.unverwundbar <= 0) { e.hp = Math.min(e.max, e.hp + e.max*.06); R.texte.push({ x:e.x, y:e.y-e.r*2, s:'saugt Leben', f:'#ff8da6', t:.8, g:17 }); } verletze(e.d*(e.schwach?.[0] > zeit ? 1-e.schwach[1] : 1)); if(tal('frosthaut') && e !== R.boss) e.kalt = e.starr = 1.2; }
     if(e.zahl > 0 && (e.zt -= dt) <= 0){ if(R.texte.length < 50) R.texte.push({ x:e.x+zf(10,-10), y:e.y-e.r*1.9, s:Math.max(1, Math.round(e.zahl)), f:'#fbf7dc', t:.55, g:15+Math.min(9, e.zahl/60) }); e.zahl = 0; e.zt = .45; }
   }
   for(const s of R.schuesse){ s.x += s.vx*dt; s.y += s.vy*dt; s.t -= dt; if(Math.hypot(s.x-P.x, s.y-P.y+14) < 19){ s.t = 0; verletze(s.d); } if(s.x<0||s.y<0||s.x>R.w||s.y>R.h) s.t = 0; } R.schuesse = R.schuesse.filter(s => s.t > 0);

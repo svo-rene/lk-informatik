@@ -14,7 +14,7 @@ const SCHWER = {
 // Danach läuft die Hilfe aus: Bis Raum halb rettet sie noch, aber mit weniger Leben. boss: Leben des ersten Bosses.
 const ANFANG = { menge:[.35,.45,.55,.65,.75,.82,.88,.94], schaden:[.18,.24,.32,.42,.5,.58,.66,.74,.82,.9], leben:[1,1,1,.75,.8,.85,.9,.95], retter:6, halb:10, elite:4, boss:.8 };
 // Ebene 2 und 3 beginnen wie gehabt. Ab dem vierten Raum wird jeder weitere etwas schwerer. Es zählt, wie viele Räume der Ebene schon geschafft sind. Bei Bossen gilt nur der Anteil boss. start -1: Der allererste Raum ist noch leichter.
-const ANSTIEG = { ab:2, leben:{ 2:.11, 3:.08 }, schaden:{ 2:.14, 3:.1 }, boss:{ 2:.5, 3:.1 }, start:{ 2:-1, 3:0 } };
+const ANSTIEG = { ab:2, leben:{ 2:.11, 3:.08 }, schaden:{ 2:.14, 3:.1 }, boss:{ 2:.4, 3:.1 }, start:{ 2:-1, 3:0 } };
 // Bosse und Minibosse: Was über anteil ihres Lebens pro Sekunde hinausgeht, wirkt immer schwächer. So zeigen sie ihre Angriffe auch bei starken Helden.
 const DECKEL = { boss:1/30, mini:1/14, rest:.25 };
 // Ab dem fünften Fluch werden alle Monster zusätzlich stärker, je weiterem Fluch um so viel
