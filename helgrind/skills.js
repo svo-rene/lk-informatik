@@ -60,7 +60,7 @@ const SKILLS = {
     spezial:[['Minenfeld',{t:.45}],['Sprengladung',{f:.3}],['Splitterminen',{d:.15, schock:1, stoss:1}],
       ['Streuminen',{truemmer:3}, 'Jede Mine wirft drei kleine Minen aus'],['Brandsatz',{glut:1}, 'Jede Explosion lässt Feuer zurück'],['Magnetminen',{zieh:1}, 'Minen ziehen Gegner an'],['Kettenzünder',{zuender:1}, 'Eine Mine zündet die Minen daneben, und die treffen härter'],['Eilige Fracht',{dash:1}, 'Dein Dash wirft drei Minen aus'],['Große Bombe',{jede:4}, 'Jede vierte Mine ist riesig und trifft mehr als doppelt so hart']] },
 
-  atem:{ reihe:3, name:'Drachenatem', text:'Du speist Feuer in deine Laufrichtung.', schaden:170, radius:275,
+  atem:{ reihe:3, name:'Drachenatem', text:'Du speist Feuer auf den nächsten Gegner, auch wenn du wegläufst.', schaden:170, radius:275,
     spezial:[['Nachglühen',{d:.15, brenn:1}],['Breites Maul',{f:.3}],['Drachenblut',{heil:1, d:.15}],
       ['Zweiter Kopf',{kopf:1}, 'Du speist auch nach hinten Feuer'],['Feuerbälle',{baelle:2}, 'Jede Sekunde fliegen zwei Feuerbälle mit'],['Verbrannte Erde',{glutspur:1}, 'Der Boden vor dir brennt weiter'],['Drachenblick',{stapel:.2}, 'Je länger ein Gegner im Feuer steht, desto mehr Schaden, bis zu +100 %'],['Flügelschlag',{dash:1}, 'Dein Dash löst eine Feuerwelle aus'],['Drachenzorn',{not:.9}, 'Unter halbem Leben machst du 90 % mehr Schaden']] },
   gewitter:{ reihe:3, name:'Gewittersturm', text:'Ununterbrochen schlagen Blitze in Gegner ringsum ein.', schaden:130, radius:62, takt:.4, n:1, was:'Blitz',
@@ -86,7 +86,7 @@ const KOMBI = [
   { a:'pfeile', b:'wolf', name:'Jagdtrieb', text:'Der Geisterwolf macht an Gegnern, die ein Pfeil traf, +80 % Schaden.', mehr:.8 },
   { a:'nova', b:'zeit', name:'Stillstand', text:'Der Zeitriss trifft Gegner, die von der Eisnova gebremst sind, doppelt so hart.', mehr:1, zeit:3.5 },
   { a:'feuer', b:'meteor', name:'Weltenfeuer', text:'Ein Meteor mehr, und Getroffene brennen nach.', m:{ meteor:{ n:1, brenn:1 } } },
-  { a:'feuer', b:'atem', name:'Drachenherz', text:'Heiliges Feuer reicht 25 % weiter, Drachenatem macht +30 % Schaden.', m:{ feuer:{ f:.25 }, atem:{ d:.3 } } },
+  { a:'feuer', b:'atem', name:'Drachenherz', text:'Heiliges Feuer reicht 15 % weiter, Drachenatem macht +30 % Schaden.', m:{ feuer:{ rx:1.15 }, atem:{ d:.3 } } },
   { a:'blitz', b:'gewitter', name:'Überspannung', text:'Kettenblitz springt viermal öfter, und das Gewitter schlägt 30 % schneller ein.', m:{ blitz:{ n:4 }, gewitter:{ t:.3 } } },
   { a:'blitz', b:'donner', name:'Donnerwetter', text:'Jeder Donnerschritt löst einen Kettenblitz aus.' },
   { a:'wirbel', b:'schatten', name:'Klingentanz', text:'Ein zweiter Schatten tanzt mit.', m:{ schatten:{ n:1 } } },
@@ -136,8 +136,8 @@ function berechneSkills(){
   SM = {}; KB = {}; KV = new Set(); KN = new Set();
   for(const k of KOMBI) if(aktiv(k.a) && aktiv(k.b)){ KN.add(k.name); if(k.knall || k.mehr){ (KB[k.b] ||= []).push(k); KV.add(k.a); } }
   for(const p of L.plaetze) if(p){
-    const m = SM[p.skill] = { d:0, f:0, t:0, n:0, l:0, krit:0, elite:0, heil:0, leben:0, lauf:0, nx:1, kalt:SKILLS[p.skill].kalt || 0 };
-    const dazu = q => { for(const k in q) if(k === 'nx') m.nx *= q.nx; else m[k] = (m[k] || 0)+q[k]; };
+    const m = SM[p.skill] = { d:0, f:0, t:0, n:0, l:0, krit:0, elite:0, heil:0, leben:0, lauf:0, nx:1, rx:1, kalt:SKILLS[p.skill].kalt || 0 };
+    const dazu = q => { for(const k in q) if(k === 'nx' || k === 'rx') m[k] *= q[k]; else m[k] = (m[k] || 0)+q[k]; };
     for(const w of (L.wahl[p.skill] || []).slice(0, p.stufe-1)) { dazu(verbesserung(p.skill, w)[1]); if(/^s([3-9]|\d\d)$/.test(w)) m.d += EIGEN_D; }
     for(const i of Object.values(L.items)) if(i) for(const l of [i.leg, i.leg2]) if(LEGENDEN[l]?.skill === p.skill && LEGENDEN[l].m) dazu(LEGENDEN[l].m);
     for(const k of KOMBI) if(k.m?.[p.skill] && KN.has(k.name)) dazu(k.m[p.skill]);
@@ -149,7 +149,7 @@ const WEIT_K = .7, weitung = b => b > 0 ? WEIT_K*Math.log(1+b/WEIT_K) : Math.max
 const aussenRing = w => w.r+65;                   // zweiter Klingenring: fester Abstand, damit er nicht noch einmal mitwächst
 function wert(id){
   const k = SKILLS[id], m = SM[id], st = platzVon(id).stufe, rausch = m.rausch && R.rausch?.[id]?.bis > zeit ? m.rausch*R.rausch[id].n : 0, rate = S.takt+m.t+rausch, roh = S.flaeche+m.f+(m.wind || 0)*(R.wind || 0);
-  return { m, d:k.schaden*Math.pow(JE_STUFE, Math.min(st, 10)-1)*Math.pow(JE_SPAET, Math.max(0, st-10))*(1+m.d)*(tal('einzel') ? 1+.9*(L.plaetze.filter(p => p?.an).length-1) : 1)*kraft()*(k.takt ? 1 : 1+rate*.8), roh, r:k.radius*(1+weitung(roh)), takt:(k.takt || 0)/(1+rate), n:((k.n || 0)+m.n)*m.nx, dauer:(k.dauer || 0)*(1+m.l+.15*tal('ausdauer')+.6*tal('felder')) };
+  return { m, d:k.schaden*Math.pow(JE_STUFE, Math.min(st, 10)-1)*Math.pow(JE_SPAET, Math.max(0, st-10))*(1+m.d)*(tal('einzel') ? 1+.9*(L.plaetze.filter(p => p?.an).length-1) : 1)*kraft()*(k.takt ? 1 : 1+rate*.8), roh, r:k.radius*(1+weitung(roh))*m.rx, takt:(k.takt || 0)/(1+rate), n:((k.n || 0)+m.n)*m.nx, dauer:(k.dauer || 0)*(1+m.l+.15*tal('ausdauer')+.6*tal('felder')) };
 }
 
 /* ---------- Treffer mit den Eigenschaften des Skills ---------- */
@@ -220,7 +220,7 @@ function eigene(dt){
     if(m.baelle && jetzt(id+'b', 1)) for(let i=0;i<m.baelle;i++){ const nah = R.gegner.filter(e => abst(e, P) < 420), e = nah.length && aus(nah); if(e) R.geschosse.push({ art:'feuerball', id, x:P.x, y:P.y-20, a:Math.atan2(e.y-e.r*.5-P.y+20, e.x-P.x), v:460, r:14, d:w.d*(id === 'atem' ? .16 : id === 'strahl' ? .9 : .5), t:1, hat:new Set() }); }
     if(m.blasen && jetzt(id+'g', 1.5)) for(let i=0;i<m.blasen;i++){ const e = dichtester(480); if(e){ feldNeu('gift', e.x+zf(30,-30), e.y+zf(30,-30), { r:78, dauer:2.2, d:w.d*.7 }); ring(e.x, e.y, 78, SF.gift, .25); } }
     if(m.spur && P.laeuft && jetzt(id+'s', .22)) glut(P.x, P.y, 46, 2, w.d*.75);
-    if(m.glutspur && id === 'atem' && jetzt(id+'s', .35)) for(const k of [.45, .85]) glut(P.x+Math.cos(blick())*w.r*k, P.y+Math.sin(blick())*w.r*k, 34+58*k, 1.6, w.d*.18);
+    if(m.glutspur && id === 'atem' && jetzt(id+'s', .35)) for(const k of [.45, .85]) glut(P.x+Math.cos(atemBlick())*w.r*k, P.y+Math.sin(atemBlick())*w.r*k, 34+58*k, 1.6, w.d*.18);
     if(m.glutspur && id === 'strahl' && jetzt(id+'s', .1)) for(const [a, l] of R.strahlen) glut(P.x+Math.cos(a)*l*.55, P.y+Math.sin(a)*l*.55, 44, .9, w.d);
     if(m.zug) zieheZu(P.x, P.y, w.r*2.1, 80, dt);
     if(m.seelen){ const s = R.seelen ||= {}; if(R.siege-(s[id] || 0) >= m.seelen){ s[id] = R.siege; if(da) sofort(id, 1.2); } }
@@ -230,6 +230,9 @@ function schlag(x, y, r, d, id){ for(const e of [...R.gegner]) if(!e.tot && Math
 const ring = (x, y, r, f, t=.3) => R.teilchen.push({ x, y, ring:r, t, f });
 function dichtester(max=600){ let b = null, m = -1; for(let i=0;i<9;i++){ const e = aus(R.gegner); if(!e || abst(e, P) > max) continue; let n = e.elite || e === R.boss ? 5 : 0; for(const o of R.gegner) if(Math.abs(o.x-e.x) < 110 && Math.abs(o.y-e.y) < 110) n++; if(n > m){ m = n; b = e; } } return b; }
 const blick = () => Math.atan2(P.zy ?? 0, P.zx ?? 1);
+// Drachenatem dreht sich zum nächsten Gegner
+const atemBlick = () => R.atemA ?? blick();
+function dreheAtem(w, dt){ const e = naechster(P.x, P.y, w.r+160), z = e ? Math.atan2(e.y-P.y, e.x-P.x) : blick(), a = atemBlick(); R.atemA = a+klemm(Math.atan2(Math.sin(z-a), Math.cos(z-a)), -7*dt, 7*dt); }
 
 /* ---------- Skills mit Takt: was passiert beim Auslösen ---------- */
 const LOS = {
@@ -248,7 +251,7 @@ const feldNeu = (id, x, y, w, gen=0) => { if(R.felder.length < 190) R.felder.pus
 function blitzschlag(w){ const weg = new Set(); blitzKette(w, w.n, weg); if(w.m.gabel) blitzKette(w, Math.ceil(w.n/2), weg); }
 function blitzKette(w, n, weg){
   const m = w.m, zuletzt = []; let x = P.x, y = P.y-24, r = w.r; const pf = [[x, y]];
-  while(n-- > 0){ const e = naechster(x, y, r, weg); if(!e) break; weg.add(e); x = e.x; y = e.y-e.r*.6; pf.push([x, y]); triff(e, w.d*(1+(m.anstieg || 0)*zuletzt.length), 'blitz'); zuletzt.push(e); r = 190; }
+  while(n-- > 0){ const e = naechster(x, y, r, weg); if(!e) break; weg.add(e); x = e.x; y = e.y-e.r*.6; pf.push([x, y]); triff(e, w.d*(1+(m.anstieg || 0)*zuletzt.length), 'blitz'); zuletzt.push(e); r = 190*(1+weitung(w.roh)); }
   if(!zuletzt.length) return; R.blitze.push({ pf, t:.16 }); ton(900,.06,'sawtooth',.015,300);
   if(m.ende) knallen(x, y, 85, w.d*.2, 'blitz');
   if(m.rueck) R.spaeter.push({ t:.22, tu:() => { R.blitze.push({ pf:[...pf].reverse(), t:.14, f:'#8fdcff' }); KIND++; for(const e of zuletzt) if(!e.tot) triff(e, w.d*.45, 'blitz'); KIND--; } });
@@ -262,7 +265,7 @@ function skillSchritt(dt){
   R.pfad.push([P.x, P.y, zeit]); while(R.pfad.length > 400 || R.pfad[0] && zeit-R.pfad[0][2] > 5) R.pfad.shift();
   if(R.riss > 0) R.riss -= dt;
   for(const p of L.plaetze) if(wirkt(p)) W[p.skill] = wert(p.skill);
-  SW = W; eigene(dt);
+  SW = W; if(W.atem) dreheAtem(W.atem, dt); eigene(dt);
   // mit Takt
   for(const id in W) if(LOS[id] && !T[id] && da && (id !== 'blitz' || naechster(P.x, P.y, W[id].r))){ loese(id, W[id]); if(hat('echo')) T['e_'+id] = .25; T[id] = W[id].takt; }
   if(hat('echo')) for(const id in W) if(T['e_'+id] === 0){ delete T['e_'+id]; if(da) LOS[id](W[id]); }
@@ -293,7 +296,7 @@ function skillSchritt(dt){
   // Flächenschaden fünfmal je Sekunde
   if((R.dot -= dt) > 0) return; R.dot = .2; const q = .2, gift = R.felder.filter(f => f.id === 'gift'), feuer = R.felder.filter(f => f.id === 'glut'), rest = R.felder.filter(f => f.id !== 'gift' && f.id !== 'glut');
   R.schatten = W.schatten ? Array.from({ length:W.schatten.n }, (_, i) => { const z = zeit-.8*(i+1); return R.pfad.find(p => p[2] >= z) || [P.x, P.y]; }) : [];
-  const atem = W.atem, ba = blick(), rund = atem?.m.rund;
+  const atem = W.atem, ba = atemBlick(), rund = atem?.m.rund;
   for(const e of [...R.gegner]){
     const d = abst(e, P)-e.r; e.kalt = tal('eiszeit') ? Math.max(.3, e.kalt || 0) : Math.max(0, (e.kalt || 0)-q); e.starr = Math.max(0, (e.starr || 0)-q); e.schock -= q;
     if(e.brenn > 0){ e.brenn -= q; treffe(e, (e.brennD || 0)*q); if(e.brenn <= 0) e.brennD = 0; }

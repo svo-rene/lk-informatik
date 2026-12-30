@@ -11,7 +11,16 @@ const SCHWER = {
 };
 // Sanfter Einstieg auf Ebene 1: Anteil der Monster, ihres Schadens und Lebens im ersten, zweiten, dritten … Raum.
 // In den ersten retter Räumen übersteht man außerdem einmal je Raum einen tödlichen Treffer, vor Raum elite+1 kommen in normalen Räumen keine Elitegegner. Jede Niederlage in einem Raum macht seine Monster dort 15 % schwächer.
-const ANFANG = { menge:[.35,.45,.55,.65,.75,.85,.95], schaden:[.18,.24,.32,.42,.52,.64,.8], leben:[1,1,1,.75,.8,.85,.9], retter:6, elite:4 };
+// Danach läuft die Hilfe aus: Bis Raum halb rettet sie noch, aber mit weniger Leben. boss: Leben des ersten Bosses.
+const ANFANG = { menge:[.35,.45,.55,.65,.75,.82,.88,.94], schaden:[.18,.24,.32,.42,.5,.58,.66,.74,.82,.9], leben:[1,1,1,.75,.8,.85,.9,.95], retter:6, halb:10, elite:4, boss:.8 };
+// Ebene 2 und 3 beginnen wie gehabt. Ab dem vierten Raum wird jeder weitere etwas schwerer. Es zählt, wie viele Räume der Ebene schon geschafft sind. Bei Bossen gilt nur der Anteil boss. start -1: Der allererste Raum ist noch leichter.
+const ANSTIEG = { ab:2, leben:{ 2:.11, 3:.08 }, schaden:{ 2:.14, 3:.1 }, boss:{ 2:.5, 3:.1 }, start:{ 2:-1, 3:0 } };
+// Bosse und Minibosse: Was über anteil ihres Lebens pro Sekunde hinausgeht, wirkt immer schwächer. So zeigen sie ihre Angriffe auch bei starken Helden.
+const DECKEL = { boss:1/30, mini:1/14, rest:.25 };
+// Ab dem fünften Fluch werden alle Monster zusätzlich stärker, je weiterem Fluch um so viel
+const FLUCHLAST = { ab:4, je:.08 };
+// So viele Funde nimmt Frieda auf einmal
+const STAPEL_MAX = 6;
 
 // Ein Baum für alle, von oben nach unten: Auf eine Ebene mit einfachen Talenten folgt eine mit starken.
 // Die nächste Ebene öffnet sich, wenn in jeder einfachen Ebene darüber EBENE_AB Punkte stecken. nimm: so viele starke Talente darf man hier höchstens haben.
@@ -200,7 +209,7 @@ const SLOTEIGEN = { waffe:['schaden','takt','krit','flaeche'], helm:['leben','fl
 const RANG = [ {name:'Normal',f:'#b9c4bb',m:1,n:1}, {name:'Magisch',f:'#86b8ff',m:1.1,n:2}, {name:'Selten',f:'#f4e06a',m:1.25,n:3}, {name:'Episch',f:'#cf8dff',m:1.35,n:4}, {name:'Legendär',f:'#ff8d5c',m:1.45,n:4} ];
 const FARBE = ['grau','blau','gelb','lila','orange'];
 // Aufwerten: Stufe der Frage und Chance, mit einer richtigen Antwort diese Farbe zu erreichen. Jede Frage kostet einen Versuch, auch bei einer falschen Antwort.
-const FRAGE_FUER = [1, 1, 2, 2, 3], CHANCE = [1, 1, .8, .5, .2], MEHR = .1, FUNKE = .03, SERIE = .02, SERIE_MAX = 10, TROST = 1.08;
+const FRAGE_FUER = [1, 1, 2, 2, 3], CHANCE = [1, 1, .75, .42, .08], MEHR = .1, FUNKE = .02, SERIE = .02, SERIE_MAX = 10, TROST = 1.08;
 // Schmiede: so oft lässt sich ein Item verstärken, um so viel je Erfolg und Fehlschlag
 const SCHMIED = { mal:5, gut:1.15, schlecht:.95, stufe:[1,2,2,3,3], gold:55 };
 // Verschmelzen: Chance nach richtiger Antwort, sonst zerbricht das schwächere Item. Nach einer falschen sind beide weg. Haben beide denselben Wert, zählt der kleinere zur Hälfte.
@@ -209,15 +218,15 @@ const SCHMELZ = { gut:.8, halb:.5 };
 // m wirkt wie eine Skillverbesserung (siehe skills.js) auf den genannten Skill
 const LEGENDEN = {
   sturmstiefel:{ slot:'fuesse', skill:'wirbel', name:'Sturmstiefel', text:'+50 % Tempo mit Wirbelsturm. Stehenbleiben kostet Leben.' },
-  sonne:{ slot:'amulett', skill:'feuer', name:'Herz der Sonne', text:'Heiliges Feuer reicht doppelt so weit, verbrennt dich aber doppelt so schnell.', m:{ f:1 } },
+  sonne:{ slot:'amulett', skill:'feuer', name:'Herz der Sonne', text:'Heiliges Feuer reicht 50 % weiter, verbrennt dich aber doppelt so schnell.', m:{ rx:1.5 } },
   nullpunkt:{ slot:'ring', skill:'frost', name:'Nullpunkt', text:'Frostwirbel saugen Gegner ein. Gebremste Gegner explodieren beim Tod.' },
   rekursion:{ slot:'waffe', skill:'frost', name:'Rekursion', text:'Jeder Frostwirbel hinterlässt einen kleineren, der wieder einen kleineren hinterlässt.' },
   ableiter:{ slot:'arme', skill:'blitz', name:'Blitzableiter', text:'Kettenblitz springt doppelt so oft. Wirst du getroffen, schlägt sofort ein Blitz zurück.', m:{ nx:2 } },
-  schnecke:{ slot:'fuesse', skill:'gift', name:'Schneckenkönig', text:'Giftspur hat +60 % Reichweite und hält dreimal so lange. 10 % weniger Tempo.', m:{ f:.6, l:2 } },
+  schnecke:{ slot:'fuesse', skill:'gift', name:'Schneckenkönig', text:'Giftspur hat +40 % Reichweite und hält dreimal so lange. 10 % weniger Tempo.', m:{ rx:1.4, l:2 } },
   phoenix:{ slot:'brust', skill:'feuer', name:'Phönixmantel', text:'Stirbt ein Gegner im Heiligen Feuer, heilt dich das um 2 % deines Lebens.' },
   krone:{ slot:'helm', skill:'sterne', name:'Sternenkrone', text:'Doppelt so viele Sterne im Sternenkreis.', m:{ nx:2 } },
   koecher:{ slot:'schultern', skill:'pfeile', name:'Endloser Köcher', text:'Zauberpfeile fliegen doppelt so oft.', m:{ t:1 } },
-  beben:{ slot:'fuesse', skill:'donner', name:'Bebenstiefel', text:'Donnerschritt bebt doppelt so oft und hat +25 % Reichweite.', m:{ t:1, f:.25 } },
+  beben:{ slot:'fuesse', skill:'donner', name:'Bebenstiefel', text:'Donnerschritt bebt doppelt so oft und hat +25 % Reichweite.', m:{ t:1, rx:1.25 } },
   meteorkern:{ slot:'amulett', skill:'meteor', name:'Meteorkern', text:'Zwei zusätzliche Meteore bei jedem Einschlag.', m:{ n:2 } },
   prisma:{ slot:'waffe', skill:'strahl', name:'Prisma', text:'Drei zusätzliche Lichtstrahlen.', m:{ n:3 } },
   leitwolf:{ slot:'ring', skill:'wolf', name:'Ring des Leitwolfs', text:'Zwei zusätzliche Geisterwölfe.', m:{ n:2 } },
@@ -284,7 +293,7 @@ const GEGNER = {
   gallert:{ name:'Gallertwürfel', hp:210, v:50, d:12, r:36, xp:5, ab:5, n:2, f:'#3fb8a8' },
   stachler:{ name:'Stachler', hp:58, v:92, d:9, r:20, xp:2.5, ab:5, n:4, f:'#a87a50' },
   rufer:{ name:'Totenrufer', hp:80, v:70, d:8, r:21, xp:6, ab:5, n:1, allein:1, f:'#6d3f8a' },
-  oger:{ name:'Oger', hp:460, v:54, d:24, r:46, xp:11, ab:6, n:1, f:'#7f9c5c' },
+  oger:{ name:'Oger', hp:460, v:54, d:24, r:46, xp:11, ab:8, n:1, f:'#7f9c5c' },
   moerser:{ name:'Mörserkobold', hp:42, v:92, d:9, r:18, xp:3, ab:6, n:3, f:'#8abc4c' },
   trommler:{ name:'Kriegstrommler', hp:95, v:78, d:10, r:23, xp:6, ab:7, n:1, allein:1, f:'#a82e24' },
   spaeher:{ name:'Allauge', hp:78, v:84, d:10, r:23, xp:4, ab:7, n:2, f:'#b03a62' },
@@ -326,7 +335,7 @@ const weitGenug = (l, ebene, n) => l.ebene > ebene || l.ebene === ebene && l.kar
 const LEUTE = {
   kaja:{ name:'Kaja', art:'Fechtmeisterin', seite:'skills', ab:l => l.geschafft >= 1, wo:[.16,.3], f:'#ff8a6a', text:'Dein Skill gefällt mir. Mit Gold bringe ich ihn auf die nächste Stufe, und bei jeder Stufe suchst du dir eine Verbesserung aus.', geschenk:'Die erste Stufe schenke ich dir.', stil:{ u:'#7a2a3a', k:'#b04a3a', s:'#ffd86a', kopf:'zopf', h:'#5a2a1a', haut:'#f0c8a4', waffe:'schwert' } },
   anselm:{ name:'Anselm', art:'Einsiedler', seite:'talente', ab:l => l.geschafft >= 3, wo:[.84,.3], f:'#8fe3a8', text:'Mit jedem Level bekommst du einen Talentpunkt. Verteile ihn im Baum. Manche Ebenen verlangen eine echte Entscheidung.', stil:{ u:'#3a5a34', k:'#5a7a44', s:'#d8c88a', kopf:'hut', h:'#e8e4d8', haut:'#e8bc94', waffe:'stab', f:'#8fe36a' } },
-  frieda:{ name:'Frieda', art:'Gelehrte', seite:'funde', ab:l => l.geschafft >= 2, wo:[.32,.2], f:'#8fb8ff', text:'Bring mir deine Funde! Du musst sie nicht mehr einzeln untersuchen. Such dir aus, welche ich zusammen nehmen soll. Jede Antwort zählt dann für alle auf einmal, im Guten wie im Schlechten.', stil:{ u:'#2a4a8a', k:'#4a6ab0', s:'#f0e4c0', kopf:'lang', h:'#c8853a', haut:'#f4d0b0', waffe:'buch', f:'#6ab0ff' } },
+  frieda:{ name:'Frieda', art:'Gelehrte', seite:'funde', ab:l => l.geschafft >= 2, wo:[.32,.2], f:'#8fb8ff', text:'Bring mir deine Funde! Du musst sie nicht mehr einzeln untersuchen. Such dir aus, welche ich zusammen nehmen soll, bis zu sechs auf einmal. Jede Antwort zählt dann für alle auf einmal, im Guten wie im Schlechten.', stil:{ u:'#2a4a8a', k:'#4a6ab0', s:'#f0e4c0', kopf:'lang', h:'#c8853a', haut:'#f4d0b0', waffe:'buch', f:'#6ab0ff' } },
   rosa:{ name:'Rosa', art:'Wirtin', seite:'team', ab:l => weitGenug(l, 3, 3), wo:[.68,.2], f:'#ff9ac0', text:'Bei mir sitzen Helden, die Arbeit suchen. Heuere sie an, gib ihnen einen Skill und eine Aura, dann kämpfen sie neben dir.', geschenk:'Den ersten bezahle ich: 80 Gold für dich.', stil:{ u:'#8a3a5a', k:'#c85a7a', s:'#f4ecd8', kopf:'zopf', h:'#a83a1a', haut:'#d8a07a', waffe:'krug' } },
   oskar:{ name:'Oskar', art:'Schmied', seite:'schmiede', ab:l => weitGenug(l, 2, 4), wo:[.16,.78], f:'#ffb04a', text:'Bring mir deine Ausrüstung. Ich verstärke sie, verschmelze zwei Items zu einem oder setze eine legendäre Kraft um. Dafür brauche ich Gold und eine richtige Antwort.', stil:{ u:'#4a3a34', k:'#7a5a3a', s:'#a84a2a', kopf:'bart', h:'#3a2a24', haut:'#c88a5a', waffe:'hammer', f:'#ffb04a' } },
   morla:{ name:'Morla', art:'Hexe', seite:'flueche', ab:l => l.ebene >= 2, wo:[.84,.78], f:'#c98aff', text:'Vor manchen Räumen biete ich dir ab jetzt einen Fluch an. Er macht die Monster stärker, dafür bekommst du mehr Gold, mehr XP oder bessere Funde. Beides bleibt und wird immer mehr, bis dich etwas besiegt. Dann ist alles weg.', stil:{ u:'#3a1a5a', k:'#5a2a8a', s:'#8fe36a', kopf:'hut', h:'#e8e4f4', haut:'#a8b88a', waffe:'stab', f:'#c86aff' } }

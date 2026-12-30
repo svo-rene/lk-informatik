@@ -6,15 +6,18 @@ const kn = (a, v, t, k='', mehr='') => `<button type="button" data-a="${a}" data
 const HANDY = matchMedia('(pointer:coarse)').matches;
 let art = '', reiter = 'karte', B = null, lern = speicher.hol('tw-lern', {});
 
-function zeige(html, k){ art = k; pause = k !== 'start'; tasten.clear(); zeiger.an = false; if(modus === 'spiel'){ sagT = 0; $('hinweis').textContent = ''; } tafel.className = k; huelle.className = k; tafel.innerHTML = html; huelle.hidden = false; huelle.scrollTop = 0; if(k !== 'start') tafel.focus({ preventScroll:true }); }
-function zu(){ if(R?.dinge) for(const d of R.dinge) if(d.art === 'gong' && abst(d, P) < d.r+P.r+14) d.nah = true; art = ''; huelle.hidden = true; pause = false; hud(true); sichere(); }
+let gemalt = 0, zurueckKauf = null;            // wann zuletzt neu gezeichnet wurde, was eben verkauft wurde
+function zeige(html, k){ gemalt = performance.now(); art = k; pause = k !== 'start'; tasten.clear(); zeiger.an = false; if(modus === 'spiel'){ sagT = 0; $('hinweis').textContent = ''; } tafel.className = k; huelle.className = k; tafel.innerHTML = html; huelle.hidden = false; huelle.scrollTop = 0; if(k !== 'start') tafel.focus({ preventScroll:true }); }
+function zu(){ if(R?.dinge) for(const d of R.dinge) if(d.art === 'gong' && abst(d, P) < d.r+P.r+14) d.nah = true; zurueckKauf = null; art = ''; huelle.hidden = true; pause = false; hud(true); sichere(); }
 $('dashB').addEventListener('pointerdown', e => { e.preventDefault(); if(modus === 'spiel' && !pause) dash(); });
-function sag(t, d=3){ if(modus !== 'spiel') return; $('hinweis').textContent = t; sagT = d; }
+// leise: überschreibt nichts, was noch dasteht
+function sag(t, d=3, leise){ if(modus !== 'spiel' || leise && sagT > .5) return; $('hinweis').textContent = t; sagT = d; }
 
 /* ---------- Einführung im ersten Lauf ---------- */
 // Jeder Hinweis bleibt stehen, bis man ihn befolgt hat. wann: passt er gerade, ok: ist er erledigt, ziel: Pfeil im Raum
 const unbekannt = () => L.funde.some(f => !f.kennt);
 const SCHULE = [
+  { k:'leute', wann:() => imLager() && neueLeute().length > 0, ok:() => Object.keys(L.leute || {}).length > 0, t:() => `${LEUTE[neueLeute()[0]].name} ist neu im Lager. Geh hin oder tippe auf den gelben Knopf.`, ziel:() => R.dinge.filter(d => d.art === 'mensch' && !kennt(d.id)).slice(0, 1).map(d => [d.x, d.y-90]) },
   { k:'lauf', wann:imLager, ok:() => Math.hypot(P.x-R.w/2, P.y-R.h*.62) > 80, t:() => HANDY ? 'Leg einen Finger auf den Bildschirm und zieh, um zu laufen.' : 'Lauf mit WASD oder den Pfeiltasten. Du kannst auch die Maus gedrückt halten.' },
   { k:'buch', wann:() => imLager() && unbekannt(), ok:() => L.richtig+L.falsch > 0, t:() => 'Du hast einen unbekannten Fund. Lauf zum Buch, dort findest du heraus, was er kann.', ziel:() => R.dinge.filter(d => d.art === 'pult').map(d => [d.x, d.y-120]) },
   { k:'anlegen', wann:() => imLager() && L.funde.some(f => f.kennt), ok:() => Object.values(L.items).some(Boolean) || !L.funde.length && L.richtig+L.falsch > 0, t:() => 'Dein Item liegt noch beim Buch. Leg es an, erst dann macht es dich stärker.', ziel:() => R.dinge.filter(d => d.art === 'pult').map(d => [d.x, d.y-120]) },
@@ -38,13 +41,15 @@ function schuleText(){
 let hudT = 0;
 // Was der gelbe Knopf tut: ins Lager gehen, Funde zeigen oder zurück in den letzten Raum
 const kannSpringen = () => ruhig() && L.karte.some(r => r.besucht && r.id !== L.ort);
-const fundZiel = () => !ruhig() ? '' : !imLager() && (neueLeute().length || L.funde.some(offenF)) ? 'lager' : L.funde.length ? 'funde' : imLager() && L.her ? 'zurueck' : '';
+const fundZiel = () => !ruhig() ? '' : imLager() && neueLeute().length ? 'leute' : !imLager() && (neueLeute().length || L.funde.some(offenF)) ? 'lager' : L.funde.length ? 'funde' : imLager() && L.her ? 'zurueck' : '';
+// Nach einer Niederlage führt der Weg zurück in denselben Raum, dort ist es dann leichter
+const heimText = () => { const r = L.karte[L.her]; return !r?.pech || r.frei ? 'Zurück in den Dungeon' : `Nochmal versuchen${L.ebene < 4 || r.typ === 'kampf' || r.typ === 'elite' ? ' (jetzt leichter)' : ''}`; };
 function hud(alles){
   if(modus !== 'spiel') return; $('hud').hidden = false;
   $('hpB').style.transform = `scaleX(${klemm(P.hp/S.leben, 0, 1)})`; $('hpT').textContent = `${Math.ceil(P.hp)} / ${S.leben}`;
   $('xpB').style.transform = `scaleX(${L.xp/xpBedarf(L.level)})`; $('xpT').textContent = `Level ${L.level}${L.name ? ', '+L.name : ''}`; $('gold').textContent = L.gold;
   $('boss').hidden = !R.boss; if(R.boss){ $('bossN').textContent = R.boss.name; const b = R.boss, q = b.hp/b.max, voll = b.mini ? q : b.wandel > 0 ? b.wandel > WANDEL_DA ? 0 : 1-b.wandel/WANDEL_DA : q*3-2+(b.form || 0); $('boss').dataset.form = b.mini ? 0 : (b.form || 0)+1; $('bossB').style.transform = `scaleX(${klemm(voll, 0, 1)})`; }
-  const n = (kennt('anselm') ? L.punkte : 0) + (kannKaufen() && kennt('kaja') ? 1 : 0), neu = imLager() ? [] : neueLeute(), offen = L.funde.some(offenF), ziel = fundZiel(), fb = $('fundB'); const pk = $('paktB'); pk.hidden = !fluchZahl(); if(+pk.dataset.n !== fluchZahl()){ pk.dataset.n = fluchZahl(); pk.innerHTML = `${zeichen('fluch')}<b>${fluchZahl()}</b>`; } fb.hidden = !ziel; if(ziel) fb.textContent = ziel === 'zurueck' ? 'Zurück in den Dungeon' : neu.length ? `Neu im Lager: ${LEUTE[neu[0]].name}` : `${L.funde.length} ${L.funde.length === 1 ? 'Fund' : 'Funde'} ${!offen ? 'ansehen' : imLager() ? 'untersuchen' : 'ins Lager bringen'}`; $('punkt').hidden = !n; $('punkt').textContent = n;
+  const n = (kennt('anselm') ? L.punkte : 0) + (kannKaufen() && kennt('kaja') ? 1 : 0), neu = imLager() ? [] : neueLeute(), offen = L.funde.some(offenF), ziel = fundZiel(), fb = $('fundB'); const pk = $('paktB'); pk.hidden = !fluchZahl(); if(+pk.dataset.n !== fluchZahl()){ pk.dataset.n = fluchZahl(); pk.innerHTML = `${zeichen('fluch')}<b>${fluchZahl()}</b>`; } fb.hidden = !ziel; if(ziel) fb.textContent = ziel === 'leute' ? `Sprich mit ${LEUTE[neueLeute()[0]].name}` : ziel === 'zurueck' ? heimText() : neu.length ? `Neu im Lager: ${LEUTE[neu[0]].name}` : `${L.funde.length} ${L.funde.length === 1 ? 'Fund' : 'Funde'} ${!offen ? 'ansehen' : imLager() ? 'untersuchen' : 'ins Lager bringen'}`; $('punkt').hidden = !n; $('punkt').textContent = n;
   if(R.aktiv && !R.boss) $('ort').textContent = `Noch ${R.rest + R.gegner.length + R.marken.length} Monster${los('eile') && R.uhr < 60 ? `, ${Math.ceil(60-R.uhr)} s` : ''}`; else $('ort').textContent = R.boss ? '' : R.d.typ === 'lager' ? 'Lager' : `Ebene ${L.ebene}: ${thema().name}`;
   $('miniB').className = kannSpringen() ? sprungGenutzt ? 'bereit' : 'bereit lockt' : '';
   $('dashB').lastElementChild.style.transform = `scaleY(${Math.max(0, P.dashPause||0)/(P.dashVoll||DASH.pause)})`;
@@ -54,7 +59,7 @@ function kannKaufen(){ return REIHEN.some((lv, r) => { const p = L.plaetze[r]; r
 
 /* ---------- Start ---------- */
 let wahl = { schulart:'', klasse:0, fach:'', themen:[], skill:'wirbel', name:'' };
-let leeren = false, startSeite = 0, vomLink = false;                // 0 Startbild, dann Fach, Klasse, Lernbereiche, Name und Skill, 5 ist die Bestenliste
+let leeren = false, startSeite = 0, vomLink = false, linkFehler = [];                // 0 Startbild, dann Fach, Klasse, Lernbereiche, Name und Skill, 5 ist die Bestenliste
 const eindeutig = l => [...new Set(l)], artVon = t => t.schulart || 'Gymnasium';   // Themen ohne Angabe gehören zum Gymnasium
 const faecher = () => eindeutig(FRAGEN.themen.map(t => t.fach));
 // Alle Klassen eines Fachs nach Schulart, das Gymnasium zuerst
@@ -121,19 +126,27 @@ const aufwertHilfe = () => `<ul class="farben">${FARBE.map((f, r) => `<li style=
   ['fund', 'Wie oft geht das?', `Das zeigen die Punkte: ${versuche({ mal:3, mal0:4 })} heißt, du hast noch 3 von 4 Versuchen. Jede Frage beim Aufwerten kostet einen, auch eine falsche Antwort.`],
   ['boss', 'Wo gibt es bessere Items?', 'Funde von Elitegegnern starten schon blau, Funde von Bossen und Minibossen gelb. Von dort ist es nicht mehr weit bis orange.']
 ].map(([z, t, x]) => `<li>${zeichen(z)}<div><b>${t}</b><span>${x}</span></div></li>`).join('')}</ol>`;
+// Link mit der Auswahl, zum Weitergeben an eine Klasse
+const anker = w => '#'+['klasse'+w.klasse, ...w.themen].join('-');
+const linkKnopf = a => `<p class="wegzu" id="linkP"><span>Schick deiner Klasse genau diese Auswahl.</span>${kn(a+'link','','Link kopieren')}</p>`;
+function kopiereLink(w){
+  const link = location.href.split('#')[0]+anker(w), p = $('linkP'), zeig = () => { p.innerHTML = `<input readonly aria-label="Link zu dieser Auswahl" value="${esc(link)}">`; p.firstChild.select(); };
+  if(!navigator.clipboard) return zeig(); navigator.clipboard.writeText(link).then(() => { p.firstChild.textContent = 'Kopiert! Wer den Link öffnet, bekommt genau diese Lernbereiche.'; p.firstChild.setAttribute('role', 'status'); }, zeig);
+}
 const wechsle = (ids, v) => ids.includes(v) ? ids.filter(x => x !== v) : [...ids, v];
-function merkeWahl(){ speicher.setz('tw-wahl', { klasse:wahl.klasse, themen:wahl.themen }); try{ history.replaceState(null, '', '#'+['klasse'+wahl.klasse, ...wahl.themen].join('-')); }catch{} zeigeStart(); }
+function merkeWahl(){ speicher.setz('tw-wahl', { klasse:wahl.klasse, themen:wahl.themen }); try{ history.replaceState(null, '', anker(wahl)); }catch{} zeigeStart(); }
 function zeigeStart(){
   const gleich = art === 'start' && +tafel.dataset.seite === startSeite, oben = gleich ? huelle.scrollTop : 0, fokus = document.activeElement?.dataset; modus = 'start'; $('hud').hidden = true; const alt = speicher.hol('tw-lauf', null), w = wahl;
   const kopf = (n, t, text) => `<div class="weg"><span class="klein">Schritt ${n} von 4</span><i style="--n:${n/4}"></i></div><h2>${t}</h2><p>${text}</p>`, zurueck = kn('seite', startSeite-1, 'Zurück');
   zeige([
     () => `<h1 class="logo">Helgrind</h1><p class="ruf">Wie tief kommst du?</p>
-    ${alt?.v ? `<div class="reihe">${kn('weiter','','Weiterspielen','haupt')}<span class="klein">Ebene ${+alt.ebene}, Level ${+alt.level}</span></div>` : ''}${speicher.hol('tw-rekord', 0) > 3 ? `<p class="klein" style="margin-top:8px">Dein Rekord: Ebene ${+speicher.hol('tw-rekord', 0)}</p>` : ''}
+    ${linkFehler.length ? `<p class="warnung" role="alert">Im Link steht etwas, das es hier nicht gibt: ${linkFehler.map(esc).join(', ')}. ${vomLink ? 'Alles andere ist ausgewählt.' : 'Wähle deine Lernbereiche selbst aus.'}</p>` : ''}
+    ${alt?.v ? vomLink && String([...w.themen].sort()) !== String([...(alt.themen || [])].sort()) ? `<div class="reihe">${kn('weiterMit','',`Weiterspielen mit: ${themenText(w)}`,'haupt')}${kn('weiter','','Weiterspielen wie bisher')}<span class="klein">Ebene ${+alt.ebene}, Level ${+alt.level}. Dein Held bleibt, nur die Fragen ändern sich.</span></div>` : `<div class="reihe">${kn('weiter','','Weiterspielen','haupt')}<span class="klein">Ebene ${+alt.ebene}, Level ${+alt.level}</span></div>` : ''}${speicher.hol('tw-rekord', 0) > 3 ? `<p class="klein" style="margin-top:8px">Dein Rekord: Ebene ${+speicher.hol('tw-rekord', 0)}</p>` : ''}
     <h3>So geht’s</h3>${hilfe()}
     <div class="reihe">${kn('seite', vomLink ? 4 : 1, alt ? 'Neuen Lauf beginnen' : 'Los geht’s', alt ? '' : 'haupt')}${bestenliste().length ? kn('seite', 5, 'Bestenliste') : ''}</div>`,
     () => `${kopf(1, 'Welches Fach?', 'Alle Fragen im Spiel kommen aus diesem Fach.')}${fachKnoepfe(w, '')}<div class="reihe">${zurueck}</div>`,
     () => `${kopf(2, 'Welche Klasse?', `${esc(w.fach)} nach dem sächsischen Lehrplan`)}${klassenKnoepfe(w, '')}<div class="reihe">${zurueck}</div>`,
-    () => `${kopf(3, 'Welche Lernbereiche?', `${kurzWahl(w)}. Tippe weg, was du nicht üben willst. ${LBTEXT}`)}${bereichKnoepfe(w, '')}<div class="reihe">${kn('seite', 4, 'Weiter', 'haupt', w.themen.length ? '' : 'disabled')}${zurueck}</div>`,
+    () => `${kopf(3, 'Welche Lernbereiche?', `${kurzWahl(w)}. Tippe weg, was du nicht üben willst. ${LBTEXT}`)}${bereichKnoepfe(w, '')}${w.themen.length ? linkKnopf('') : ''}<div class="reihe">${kn('seite', 4, 'Weiter', 'haupt', w.themen.length ? '' : 'disabled')}${zurueck}</div>`,
     () => `${kopf(4, 'Dein Held', 'Unter diesem Namen stehst du in der Bestenliste.')}${nameFeld(w.name ||= wuerfle())}<h3>Dein erster Skill</h3><div class="skillwahl">${Object.keys(SKILLS).filter(k => !SKILLS[k].reihe).map(k => kn('skill', k, zeichen(k)+SKILLS[k].name, '', `aria-pressed="${w.skill === k}"`)).join('')}</div>
     <p class="klein" style="margin-top:8px">${SKILLS[w.skill].text} Er greift von allein an. Später kommen mehr Skills dazu.</p>
     <p class="zusammen"><b>${kurzWahl(w)}</b><span>${themenText(w)}</span>${vomLink ? kn('seite', 1, 'Ändern', 'schlicht') : ''}</p>
@@ -151,7 +164,8 @@ function vorfuehrung(){ // Hintergrund des Startbilds: das Spiel spielt sich sel
 let zuletzt = [];                                  // damit eine eben falsch beantwortete Frage nicht sofort wiederkommt
 let themaZuletzt = [];
 function waehleFrage(themen, stufe){
-  const wert = f => { const l = lern[f.id], neu = zuletzt.indexOf(f.id); return (neu < 0 ? 0 : 10+neu) + (!l ? 1+Math.random() : l.offen ? Math.random() : 9 + l.z/1e13 + Math.random()*.0001) + Math.abs(f.stufe-stufe)*2; };
+  // Falsch beantwortete Fragen kommen nach etwa zehn anderen wieder, aber höchstens jedes zweite Mal
+  const nochmal = Math.random() < .5, wert = f => { const l = lern[f.id], neu = zuletzt.lastIndexOf(f.id), her = zuletzt.length-neu; if(l?.offen && neu >= 0 && her > 8) return (nochmal ? -3-her*.05 : 6)+Math.abs(f.stufe-stufe)*4; return (neu < 0 ? 0 : 10+neu) + (!l ? 1+Math.random() : l.offen ? Math.random() : 9 + l.z/1e13 + Math.random()*.0001) + Math.abs(f.stufe-stufe)*2; };
   // Themen reihum: das am längsten nicht gefragte Thema bekommt den Vorzug
   let b = null, m = 1e9; for(const f of FRAGEN.fragen) if(themen.includes(f.thema)){ const w = wert(f)+Math.max(0, themaZuletzt.indexOf(f.thema)+1)*1.5/Math.max(1, themaZuletzt.length); if(w < m){ m = w; b = f; } }
   // Etwa jede vierte Frage ist eine Aufgabe mit neuen Zahlen. War eine falsch, kommt sie bevorzugt wieder.
@@ -162,15 +176,23 @@ function waehleFrage(themen, stufe){
 const tName = id => FRAGEN.themen.find(t => t.id === id)?.name || id;
 const goldFuer = s => Math.round(SCHWER.gold*[0,1,1.5,2.1][s]*(1+.32*L.best)*(1+.05*Math.min(10, L.serie))*(1+.1*tal('nase'))*(tal('haendler') ? 2 : tal('gruendlich') ? .6 : 1));
 const stufeFuer = i => FRAGE_FUER[i.kennt ? i.rang+1 : i.ab > 1 ? 2 : 1], offenF = i => !i.kennt || kannAufwerten(i);
+const mitListe = () => L.funde.filter(i => offenF(i) && !nichtMit.has(i)).slice(0, STAPEL_MAX);
 let nichtMit = new Set();   // beim gemeinsamen Untersuchen abgewählte Funde
 const ruhig = () => !R.aktiv && !R.wartet && !R.gegner.length;
 // zweck: fund (untersuchen und aufwerten), schmied (Item verstärken) oder kraft (legendäre Kraft übertragen)
 function frage(zweck, item, stufe, mehr){
-  const f = zumTippen(waehleFrage(L.themen, stufe)); B = { zweck, item, stufe, f, an:new Set(), weg:new Set(), ord:(f.sortiert ? x => x : mische)((f.antworten || f.teile).map((_, i) => i)), folge:[], fertig:null, tipp:'', ...mehr }; maleFrage();
+  const f = zumTippen(waehleFrage(L.themen, stufe)); B = { zweck, item, stufe, f, an:new Set(), weg:new Set(), ord:(f.sortiert ? x => x : mische)((f.antworten || f.teile).map((_, i) => i)), folge:[], fertig:null, tipp:'', seit:performance.now(), ...mehr }; merkeFrage(); maleFrage();
+}
+// Die offene Frage steht im Spielstand: Neu laden bringt dieselbe Frage zurück
+function merkeFrage(){ const n = x => L.funde.indexOf(x); L.offen = { zweck:B.zweck, stufe:B.stufe, f:B.f, ord:B.ord, weg:[...B.weg], tipp:B.tipp, joker:B.joker, item:n(B.item), platz:B.platz, ziel:B.ziel, liste:B.liste?.map(n) }; sichere(); }
+function holeFrage(){
+  const o = L.offen, item = o.zweck === 'schmied' ? L.items[o.platz] : L.funde[o.item], liste = o.liste?.map(n => L.funde[n]);
+  if(!item || !imLager() || !o.f?.frage || liste?.some(x => !x) || o.zweck === 'schmelz' && !L.items[o.platz] || o.zweck === 'kraft' && !L.items[o.ziel]){ L.offen = null; return; }
+  B = { ...o, item, liste, an:new Set(), weg:new Set(o.weg), folge:[], fertig:null, seit:performance.now() }; maleFrage();
 }
 const schmelzChance = (vor=0) => Math.min(1, serienBonus(vor)+SCHMELZ.gut+.04*tal('glueck'));
 const farbname = r => `<b style="color:var(--r${r})">${FARBE[r]}</b>`;
-const serienText = () => (L.serie || 0) < 2 ? '' : `<p class="serie">${L.serie} richtig in Folge: +${Math.round(serienBonus()*100)} % Chance${L.serie >= SERIE_MAX ? ', mehr geht nicht' : ''}</p>`;
+const serienText = () => (L.serie || 0) < 2 ? '' : `<p class="serie">${L.serie} richtig in Folge: +${Math.round(serienBonus()*100)} % Chance${L.serie >= SERIE_MAX ? ', mehr geht nicht' : ''}. Auf Orange zählt das halb.</p>`;
 function einsatz(){ // worum es bei dieser Frage geht
   if(B.zweck === 'stapel'){ const n = B.liste.length, neu = B.liste.filter(i => !i.kennt).length; return `${n} Items auf einmal${neu && neu < n ? `, ${neu} davon unbekannt` : ''}. Richtig: ${neu ? 'Unbekannte werden erkannt' : ''}${neu && neu < n ? ', bekannte' : neu ? '' : 'Alle'}${neu < n ? ' haben die Chance auf die nächste Farbe' : ''}. Falsch: ${tal('risiko') ? 'Bekannte Items zerbrechen, die anderen verlieren' : 'Alle verlieren'} einen Versuch.`; }
   const i = B.item; if(B.zweck === 'schmied') return `${esc(i.name)} schmieden. Richtig: alle Werte +15 %. Falsch: Es geht schief, alle Werte −5 %.`;
@@ -180,7 +202,7 @@ function einsatz(){ // worum es bei dieser Frage geht
   return `${esc(i.name)}. Richtig: ${Math.round(chance(i, 1)*100)} % Chance auf ${farbname(i.rang+1)}${chance(i, 1) < 1 ? ', sonst Werte +8 %' : ''}. Falsch: ${tal('risiko') ? 'Das Item zerbricht' : 'Nur der Versuch ist weg'}. ${versuche(i)}`;
 }
 function maleFrage(){
-  const f = B.f, z = B.fertig, viele = f.richtig?.length > 1; let e = '';
+  const y = art === 'buch' && B.gemalt && !B.fertig ? huelle.scrollTop : 0; B.gemalt = 1; const f = B.f, z = B.fertig, viele = f.richtig?.length > 1; let e = '';
   if(f.typ === 'auswahl') e = `<div class="antw ${!(z && !z.ok) && f.antworten.every(a => a.length < 15 && !/\n/.test(a)) ? 'kurz' : ''}">${B.ord.map((o, n) => z && !f.richtig.includes(o) && !B.an.has(o) ? '' : kn('antw', o, `<b>${n+1}</b>${esc(f.antworten[o])}${z && !z.ok ? `<em>${f.richtig.includes(o) ? B.an.has(o) ? 'richtig, von dir' : 'richtig' : 'deine Antwort'}</em>` : ''}`, z ? f.richtig.includes(o) ? 'gut' : B.an.has(o) ? 'schlecht' : '' : B.weg.has(o) ? 'weg' : B.an.has(o) ? 'an' : '', z || B.weg.has(o) ? 'disabled' : `aria-pressed="${B.an.has(o)}"`)).join('')}</div>`;
   if(f.typ === 'reihenfolge') e = `${z && !z.ok ? '<p><b>So ist es richtig:</b></p>' : ''}<div class="antw">${(z ? f.teile.map((_, i) => i) : B.ord).map(o => { const p = B.folge.indexOf(o); return kn('ordne', o, `<b>${z ? o+1 : p < 0 ? '·' : p+1}</b>${esc(f.teile[o])}${z && p !== o ? `<em>bei dir auf ${p+1}</em>` : ''}`, z ? p === o ? 'gut' : '' : p < 0 ? '' : 'an', z ? 'disabled' : ''); }).join('')}</div>`;
   const hinweis = { auswahl:viele ? 'Mehrere Antworten sind richtig.' : '', reihenfolge:'Tippe die Teile in der richtigen Reihenfolge an.' }[f.typ] || '';
@@ -188,15 +210,21 @@ function maleFrage(){
   <p class="frage">${esc(f.frage)}</p>${f.code ? `<pre>${esc(f.code)}</pre>` : ''}${hinweis && !z ? `<p class="wie">${hinweis}</p>` : ''}${e}
   ${B.tipp && !z ? `<p class="wie" style="margin-top:10px">${esc(B.tipp)}</p>` : ''}
   ${z ? `<div class="urteil ${z.ok ? '' : 'nein'}" role="status"><b>${z.ok ? `Richtig${z.gold ? `, +${z.gold} Gold` : ''}.` : viele && [...B.an].every(o => f.richtig.includes(o)) ? 'Nur zum Teil richtig, es fehlt noch etwas.' : 'Leider falsch.'}</b> ${esc(f.erklaerung)}${z.ok ? '' : [...B.an].filter(o => f.irrtum?.[o]).map(o => ` <span class="irrtum">${esc(f.irrtum[o])}</span>`).join('')}</div>${z.ok ? serienText() : ''}${ergebnis()}`
-    : `<div class="reihe">${kn('pruefe','','Antworten','haupt')}${L.joker > 0 ? kn('joker','',`Joker (${L.joker})`) : ''}</div>`}`, 'buch');
-  if(z) tafel.querySelector('.haupt')?.focus({ preventScroll:true });
+    : `<div class="reihe">${kn('pruefe','','Antworten','haupt')}${L.joker > 0 && !B.joker ? kn('joker','',`Joker (${L.joker})`) : ''}</div>`}`, 'buch');
+  huelle.scrollTop = y; if(z?.lesen) lesePause(); else if(z) tafel.querySelector('.haupt')?.focus({ preventScroll:true });
 }
-function pruefe(){
+// Wer mehrmals hintereinander blitzschnell falsch tippt, soll erst die Erklärung lesen
+let geraten = 0;
+function lesePause(){
+  const k = [...tafel.querySelectorAll('button:not(:disabled)')], u = tafel.querySelector('.urteil'); for(const b of k) b.disabled = true; u.insertAdjacentHTML('beforeend', '<p class="lesen"><b>Lies kurz die Erklärung, gleich geht es weiter.</b></p>');
+  setTimeout(() => { for(const b of k) b.disabled = false; tafel.querySelector('.lesen')?.remove(); if(art === 'buch') tafel.querySelector('.haupt')?.focus({ preventScroll:true }); }, 4000);
+}
+function pruefe(){ if(!B || B.fertig) return;
   const f = B.f, i = B.item; let ok;
   if(f.typ === 'auswahl'){ if(!B.an.size) return; ok = B.an.size === f.richtig.length && f.richtig.every(r => B.an.has(r)); }
   if(f.typ === 'reihenfolge'){ if(B.folge.length < f.teile.length) return; ok = B.folge.every((o, i) => o === i); }
   const viele = B.zweck === 'stapel' ? B.liste : null, fund = B.zweck === 'fund' || viele;
-  if(!ok && fund && tal('meister') && !(viele || [i]).some(x => x.zweit)){ for(const x of viele || [i]) x.zweit = true; B.tipp = 'Das stimmt noch nicht. Als Meisterschüler hast du einen zweiten Versuch.'; if(f.typ === 'auswahl') for(const o of B.an) if(!f.richtig.includes(o)) B.weg.add(o); B.an.clear(); B.folge = []; klang.falsch(); return maleFrage(); }
+  if(!ok && fund && tal('meister') && !(viele || [i]).some(x => x.zweit)){ for(const x of viele || [i]) x.zweit = true; B.tipp = 'Das stimmt noch nicht. Als Meisterschüler hast du einen zweiten Versuch.'; if(f.typ === 'auswahl') for(const o of B.an) if(!f.richtig.includes(o)) B.weg.add(o); B.an.clear(); B.folge = []; klang.falsch(); merkeFrage(); return maleFrage(); }
   const l = lern[f.id] ||= { r:0, f:0, z:0 }, wieder = l.offen; ok ? l.r++ : l.f++; l.offen = !ok; l.z = Date.now(); speicher.setz('tw-lern', lern);
   const gold = ok && fund ? Math.round(goldFuer(f.stufe)*(wieder ? 1.5 : 1)*(viele ? Math.min(3, 1+.25*(viele.length-1)) : 1)) : 0; L.gold += gold; ok ? (L.richtig++, L.serie++) : (L.falsch++, L.serie = 0);
   let was = '';
@@ -206,13 +234,13 @@ function pruefe(){
   if(B.zweck === 'kraft'){ if(ok){ const z = L.items[B.ziel]; z.leg = i.leg; z.rang = 4; L.funde = L.funde.filter(x => x !== i); } was = ok ? 'kraft' : 'kraftAus'; }
   if(B.zweck === 'schmelz'){ const p = B.platz; L.funde = L.funde.filter(x => x !== i); const a = L.items[p], besser = i.rang > a.rang ? i : a; if(!ok){ delete L.items[p]; was = 'weg'; } else if(Math.random() < schmelzChance()){ B.item = L.items[p] = verschmilz(a, i); was = 'eins'; } else { B.item = L.items[p] = besser; was = 'halb'; } }
   was === 'hoch' || was === 'kraft' || was === 'eins' || B.folgen?.some(x => x[2] === 'hoch') ? klang.stufe() : ok ? klang.gut() : klang.falsch();
-  B.fertig = { ok, gold, was }; berechne(); sichere(); maleFrage();
+  geraten = !ok && performance.now()-B.seit < 3500 ? geraten+1 : 0; L.offen = null; B.fertig = { ok, gold, was, lesen:geraten > 2 }; berechne(); sichere(); maleFrage();
 }
 function joker(){
-  const f = B.f; L.joker--;
-  if(f.typ === 'auswahl') mische(B.ord.filter(o => !f.richtig.includes(o) && !B.weg.has(o))).slice(0, 2).forEach(o => { B.weg.add(o); B.an.delete(o); });
+  if(B.joker || !(L.joker > 0)) return; const f = B.f, falsch = f.typ === 'auswahl' ? B.ord.filter(o => !f.richtig.includes(o) && !B.weg.has(o)) : []; L.joker--; B.joker = 1;   // einer je Frage, eine falsche Antwort bleibt immer stehen
+  if(f.typ === 'auswahl') mische(falsch).slice(0, Math.min(2, falsch.length-1)).forEach(o => { B.weg.add(o); B.an.delete(o); });
   if(f.typ === 'reihenfolge') B.tipp = `Es beginnt mit: ${f.teile[0]}, dann ${f.teile[1]}`;
-  maleFrage();
+  merkeFrage(); maleFrage();
 }
 
 /* ---------- Truhe ---------- */
@@ -256,13 +284,13 @@ function fundTafel(i){
   <div class="reihe">${kn('reiter','funde','Später entscheiden')}${kn('inTruhe', n, truheFrei() > 0 ? 'In die Truhe' : 'Truhe ist voll', '', truheFrei() > 0 ? '' : 'disabled')}${kn('verkaufe', n, `Verkaufen <span class="g">${preisItem(i)}</span>`)}</div>`;
 }
 const fundName = f => `Unbekannt: ${SLOTS[f.slot][0]}`;
-const paktZeilen = () => { const z = (art, alle) => Object.keys(alle).map(k => [k, (art ? bonus : verflucht)(k)]).filter(x => x[1]).map(([k, n]) => `<li class="${art ? 'plus' : 'minus'}">${alle[k](n)}</li>`).join(''); return `<div class="pakte"><ul>${z(0, FLUCH)}</ul><ul>${z(1, LOHN)}</ul></div>`; };
+const paktZeilen = () => { const z = (art, alle) => Object.keys(alle).map(k => [k, (art ? bonus : verflucht)(k)]).filter(x => x[1]).map(([k, n]) => `<li class="${art ? 'plus' : 'minus'}">${alle[k](n)}</li>`).join(''); return `<div class="pakte"><ul>${z(0, FLUCH)}${fluchLast() > 1 ? `<li class="minus">Viele Flüche: ${Math.round((fluchLast()-1)*100)} % mehr Leben und Schaden</li>` : ''}</ul><ul>${z(1, LOHN)}</ul></div>`; };
 function zeigeFluch(){ // einmal je Raum: Fluch und Bonus bleiben, bis man besiegt wird
   const d = R.d; for(const f of d.fluch) if(f[1] === 'farbe' && bonus('farbe') > 1) f[1] = 'gold';   // höher als lila startet nichts
-  zeige(`<h2>${TYPNAME[d.typ]}: Nimmst du einen Fluch an?</h2><p style="margin:8px 0 14px">Fluch und Bonus gelten ab jetzt in jedem Raum. Beide bleiben, bis du besiegt wirst.</p>
+  zeige(`<h2>${TYPNAME[d.typ]}: Nimmst du einen Fluch an?</h2><p style="margin:8px 0 14px">Fluch und Bonus gelten ab jetzt in jedem Raum. Beide bleiben, bis du besiegt wirst.${(L.pakte?.length || 0) >= FLUCHLAST.ab ? ` Ab jetzt macht jeder weitere Fluch alle Monster zusätzlich ${Math.round(FLUCHLAST.je*100)} % stärker.` : ''}</p>
   <div class="wahl3">${d.fluch.map(([f, l], i) => { const alt = verflucht(f), ab = bonus(l); return kn('fluch', i, `<b class="minus">${FLUCH[f](alt+1)}</b><small class="plus">${LOHN[l](ab+1)}</small>`); }).join('')}</div><div class="reihe">${kn('fluch','x', fluchZahl() ? 'Keinen weiteren Fluch' : 'Ohne Fluch kämpfen','haupt')}</div>${fluchZahl() ? `<h3 style="margin-top:18px">Schon aktiv</h3>${paktZeilen()}` : ''}`, 'held');
 }
-function zeigeGong(){ const d = R.d, b = BEUTE[d.typ]; zeige(`<h2>Neue Monster rufen?</h2><p style="margin:8px 0 14px">Beute: 1 Fund (${SLOTS[d.art][0]}), startet ${FARBE[Math.max(0, b.ab-1)]}, ${b.mal} Versuche zum Aufwerten.${fluchZahl() ? ' Deine Flüche und Boni gelten auch hier.' : ''}</p><div class="reihe">${kn('fluch','x','Kämpfen','haupt')}${kn('zu','','Doch nicht')}</div>`, 'held'); }
+function zeigeGong(){ const d = R.d, b = BEUTE[d.typ]; zeige(`<h2>Neue Monster rufen?</h2><p style="margin:8px 0 14px">Beute: 1 Fund (${SLOTS[d.art][0]}), startet ${FARBE[Math.max(0, b.ab-1)]}, ${b.mal} Versuche zum Aufwerten.${fluchZahl() ? ' Deine Flüche gelten auch hier. Boni auf Farbe und Zahl der Funde gibt es nur beim ersten Mal.' : ''}</p><div class="reihe">${kn('fluch','x','Kämpfen','haupt')}${kn('zu','','Doch nicht')}</div>`, 'held'); }
 // Leute im Lager: beim ersten Mal stellen sie sich vor, danach geht es gleich los
 function sprich(id){
   const l = LEUTE[id]; if(kennt(id)) return zeigeHeld(l.seite);
@@ -291,7 +319,7 @@ const bessere = () => L.funde.filter(i => fertigF(i) && plaetzeFuer(i).some(p =>
 // Karte zum Auswählen. Sind beide Ringe belegt, wird mit beiden verglichen.
 function itemWahl(i, n){
   let p = plaetzeFuer(i); const leer = p.find(x => !L.items[x]); if(leer) p = [leer];
-  return `<div class="item" style="--f:${RANG[i.rang].f}">${itemKopf(i)}${p.map(x => `${itemVergleich(i, x)}${kannAufwerten(i) ? '<span class="klein">Nach dem Anlegen kannst du es nicht mehr aufwerten.</span>' : ''}${kn('nimm', n+'|'+x, p.length > 1 ? `${PLATZNAME(x).replace('r Ring', 'n Ring')} tauschen` : 'Anlegen', p.length < 2 && besser(i, x) && !kannAufwerten(i) ? 'haupt' : '')}`).join('')}</div>`;
+  return `<div class="item" style="--f:${RANG[i.rang].f}">${itemKopf(i)}${[i.leg, i.leg2].filter(l => l && Object.entries(L.items).some(([q, a]) => a && !p.includes(q) && (a.leg === l || a.leg2 === l)) || l && p.length > 1 && hat(l)).slice(0, 1).map(() => '<span class="contra">Diese Kraft trägst du schon. Sie wirkt nur einmal.</span>').join('')}${p.map(x => `${itemVergleich(i, x)}${kannAufwerten(i) ? '<span class="klein">Nach dem Anlegen kannst du es nicht mehr aufwerten.</span>' : ''}${kn('nimm', n+'|'+x, p.length > 1 ? `${PLATZNAME(x).replace('r Ring', 'n Ring')} tauschen` : 'Anlegen', p.length < 2 && besser(i, x) && !kannAufwerten(i) ? 'haupt' : '')}`).join('')}</div>`;
 }
 
 /* ---------- Heldentafel ---------- */
@@ -350,7 +378,7 @@ function skillDetail(k, p, offen, r){
     else e += `<div class="reihe">${kn('steigere', r, `Auf Stufe ${p.stufe+1} ${g ? `<span class="g">${g}</span>` : '(gratis)'}`, L.gold >= g ? 'haupt' : '', L.gold >= g ? '' : 'disabled')}<span class="klein">+${p.stufe < 10 ? 17 : 10} % Schaden und eine Verbesserung deiner Wahl${[3,6,9].includes(p.stufe) ? ', diesmal nur besondere' : ''}</span></div><ul class="v">${skillVergleich(k, () => { L.plaetze[r].stufe++; })}</ul>`;
     e += `<p class="klein" style="margin-top:12px">Schaden ${Math.round(x.d)} ${einheit(k)}${d.takt ? `, alle ${komma(x.takt)} s` : ''}, Reichweite ${Math.round(x.r)}${d.was ? `, ${d.was}: ${x.n}` : ''}</p>`;
     const fest = L.wahl[k] || []; if(fest.length) e += `<ul class="gewaehlt">${fest.map((o, i) => { return `<li><b>${i+2}</b> ${verbesserung(k, o)[0]}: ${vText(k, o)}</li>`; }).join('')}</ul>`;
-    e += `<div class="reihe">${kn('schalte', r, p.an ? 'Ausschalten' : 'Einschalten')}${fest.length ? kn('neuwahl', k, `Verbesserungen neu wählen <span class="g">${preisWechsel(r)}</span>`, '', L.gold >= preisWechsel(r) ? '' : 'disabled') : ''}</div>`;
+    e += `<div class="reihe">${kn('schalte', r, p.an ? 'Ausschalten' : 'Einschalten', '', p.an && L.plaetze.filter(x => x?.an).length < 2 ? 'disabled title="Ein Skill muss an bleiben"' : '')}${fest.length ? kn('neuwahl', k, `Verbesserungen neu wählen <span class="g">${preisWechsel(r)}</span>`, '', L.gold >= preisWechsel(r) ? '' : 'disabled') : ''}</div>`;
   }
   return `<div class="detail"><h3>${d.name}</h3><p>${d.text}</p>${e}${hier ? '' : `<details class="uebertrag"><summary>${d.spezial.length} besondere Verbesserungen ansehen</summary><ul class="gewaehlt">${d.spezial.map(([n], i) => `<li><b>${n}</b> ${vText(k, 's'+i)}</li>`).join('')}</ul></details>`}${kombiVon(k).map(x => { const o = x.a === k ? x.b : x.a; return `<p class="klein"><b class="${KN.has(x.name) ? 'plus' : ''}">Kombi mit ${SKILLS[o].name} (Reihe ${SKILLS[o].reihe+1}), ${x.name}:</b> ${x.text}</p>`; }).join('')}</div>`;
 }
@@ -360,11 +388,11 @@ function schmiedKnopf(p){ const i = L.items[p], g = preisSchmied(i); return kann
 const kombiVon = k => KOMBI.filter(x => x.a === k || x.b === k);
 const SEITE = {
   funde(){
-    const da = imLager(), heim = da && L.her ? `<div class="reihe">${kn('zurueck','','Zurück in den Dungeon')}</div>` : ''; if(!L.funde.length) return `<p>Hier landet alles, was Monster fallen lassen. Räume deinen nächsten Raum leer, dann gibt es etwas zu untersuchen.</p><div class="reihe">${truheKnopf()}</div>${heim}`;
-    const offen = L.funde.filter(offenF), mit = offen.filter(i => !nichtMit.has(i)), weg = schwache(), plus = bessere(), rest = fertigeFunde();
-    const box = offen.length > 1 && da && kennt('frieda') ? `<section class="sammel"><h3>Alle auf einmal untersuchen</h3><p>Jede Antwort zählt für alle, die leuchten. Tippe an, was nicht mit soll.</p><div class="mitwahl">${L.funde.map((f, n) => offenF(f) ? `<button data-a="stapelWahl" data-v="${n}" aria-pressed="${!nichtMit.has(f)}" aria-label="${f.kennt ? esc(f.name) : fundName(f)}" style="--f:${RANG[f.kennt ? f.rang : f.ab].f}">${slotBild(f.slot)}</button>` : '').join('')}</div><div class="reihe">${kn('stapel','', `${mit.length} Items untersuchen`, 'haupt', mit.length > 1 ? '' : 'disabled')}</div></section>` : '';
+    const da = imLager(), heim = da && L.her ? `<div class="reihe">${kn('zurueck','',heimText())}</div>` : '', doch = zurueckKauf ? `<p class="wegzu"><span>${zurueckKauf.w.length > 1 ? `${zurueckKauf.w.length} Items` : zurueckKauf.w[0].kennt ? esc(zurueckKauf.w[0].name) : fundName(zurueckKauf.w[0])} für ${zurueckKauf.g} Gold verkauft</span>${kn('dochNicht','','Rückgängig','',L.gold < zurueckKauf.g ? 'disabled' : '')}</p>` : ''; if(!L.funde.length) return `${doch}<p>Hier landet alles, was Monster fallen lassen. Räume deinen nächsten Raum leer, dann gibt es etwas zu untersuchen.</p><div class="reihe">${truheKnopf()}</div>${heim}`;
+    const offen = L.funde.filter(offenF), mit = mitListe(), weg = schwache(), plus = bessere(), rest = fertigeFunde();
+    const box = offen.length > 1 && da && kennt('frieda') ? `<section class="sammel"><h3>Alle auf einmal untersuchen</h3><p>Jede Antwort zählt für alle, die leuchten. Tippe an, was nicht mit soll.${offen.length > STAPEL_MAX ? ` Höchstens ${STAPEL_MAX} auf einmal.` : ''}</p><div class="mitwahl">${L.funde.map((f, n) => offenF(f) ? `<button data-a="stapelWahl" data-v="${n}" aria-pressed="${mit.includes(f)}" aria-label="${f.kennt ? esc(f.name) : fundName(f)}" style="--f:${RANG[f.kennt ? f.rang : f.ab].f}">${slotBild(f.slot)}</button>` : '').join('')}</div><div class="reihe">${kn('stapel','', `${mit.length} Items untersuchen`, 'haupt', mit.length > 1 ? '' : 'disabled')}</div></section>` : '';
     const auf = `<div class="reihe eng">${truheKnopf()}${plus.length ? kn('allesAn','', `Bessere anlegen (${plus.length})`) : ''}${weg.length ? kn('allesWeg','', `Schwächere verkaufen (${weg.length}) <span class="g">${weg.reduce((s, i) => s+preisItem(i), 0)}</span>`) : ''}${rest.length > 1 && truheFrei() > 0 ? kn('alleTruhe','', `Fertige in die Truhe (${Math.min(rest.length, truheFrei())})`) : ''}</div>`;
-    return `${box}${auf}${da ? `<p style="margin-bottom:14px">Mit richtigen Antworten wertest du Items auf. Die Punkte zeigen, wie viele Versuche ein Item noch hat. ${kn('reiter','aufwerten','Wie geht das?','schlicht')}</p>` : offen.length ? insLagerZeile('Untersuchen und aufwerten geht nur im Lager.') : ''}<div class="items">${L.funde.map((f, n) => `<div class="item fund" style="--f:${RANG[f.rang].f}">${slotBild(f.slot)}<span class="klein">${f.kennt ? `${RANG[f.rang].name}, ${SLOTS[f.slot][0]}` : `startet ${FARBE[f.ab]}`}</span><b>${f.kennt ? esc(f.name) : fundName(f)}</b><span class="klein">${f.kennt && !kannAufwerten(f) ? 'fertig aufgewertet' : versuche(f)}</span>${f.kennt ? kn('zeigeFund', n, 'Ansehen', 'haupt')+kn('inTruhe', n, 'In die Truhe', '', truheFrei() > 0 ? '' : 'disabled') : da ? kn('untersuche', n, 'Untersuchen', box ? '' : 'haupt') : ''}${kn('verkaufe', n, `Verkaufen <span class="g">${preisItem(f)}</span>`)}</div>`).join('')}</div>${heim}`;
+    return `${doch}${box}${auf}${da ? `<p style="margin-bottom:14px">Mit richtigen Antworten wertest du Items auf. Die Punkte zeigen, wie viele Versuche ein Item noch hat. ${kn('reiter','aufwerten','Wie geht das?','schlicht')}</p>` : offen.length ? insLagerZeile('Untersuchen und aufwerten geht nur im Lager.') : ''}<div class="items">${L.funde.map((f, n) => `<div class="item fund" style="--f:${RANG[f.rang].f}">${slotBild(f.slot)}<span class="klein">${f.kennt ? `${RANG[f.rang].name}, ${SLOTS[f.slot][0]}` : `startet ${FARBE[f.ab]}`}</span><b>${f.kennt ? esc(f.name) : fundName(f)}</b><span class="klein">${f.kennt && !kannAufwerten(f) ? 'fertig aufgewertet' : versuche(f)}</span>${f.kennt ? kn('zeigeFund', n, 'Ansehen', 'haupt')+kn('inTruhe', n, 'In die Truhe', '', truheFrei() > 0 ? '' : 'disabled') : da ? kn('untersuche', n, 'Untersuchen', box ? '' : 'haupt') : ''}${kn('verkaufe', n, `Verkaufen <span class="g">${preisItem(f)}</span>`)}</div>`).join('')}</div>${heim}`;
   },
   truhe(){
     const alle = inTruhe(), art = Object.keys(SLOTS), l = alle.map((i, n) => [i, n]).sort(([a], [b]) => art.indexOf(a.slot)-art.indexOf(b.slot) || itemPunkte(b)-itemPunkte(a)), g = preisTruhe();
@@ -411,20 +439,36 @@ const SEITE = {
     <section class="mitheld" style="--f:${h.f}"><div class="mkopf"><div><b>${h.name}</b><span class="pro">${h.gabe[0]}</span><span class="klein">${h.art}${da ? mit ? ', ist dabei' : ', ruht sich aus' : ''}</span></div>${da ? kn('teamRolle', id, mit ? 'Ausruhen' : 'Mitnehmen', mit ? '' : 'haupt', !mit && an.length >= pl ? 'disabled' : '') : kn('teamKauf', id, `Anheuern <span class="g">${preisHeld()}</span>`, 'haupt', teuer(preisHeld()) ? 'disabled' : '')}</div>
     ${da ? teamSkills(id, 'support')+(da.support ? teamSkills(id, 'aura') : '<p class="klein" style="margin-top:12px">Danach kannst du auch eine Aura vergeben.</p>') : `<p class="klein">Jeder Mitheld schießt von Anfang an mit. Dazu gibst du einen Support-Skill und eine Aura, beides wählst du frei.</p>`}</section>`;
   },
-  fragen(){ return `<p>Hier kannst du die Fragen auch mitten im Lauf ändern. Dein Fortschritt bleibt.</p><h3>Fach</h3>${fachKnoepfe(L, 'l')}${klassenKnoepfe(L, 'l')}<h3>Lernbereiche</h3><p class="klein" style="margin-bottom:8px">${LBTEXT}</p>${bereichKnoepfe(L, 'l')}${lernstand()}`; },
+  fragen(){ return `<p>Hier kannst du die Fragen auch mitten im Lauf ändern. Dein Fortschritt bleibt.</p><h3>Fach</h3>${fachKnoepfe(L, 'l')}${klassenKnoepfe(L, 'l')}<h3>Lernbereiche</h3><p class="klein" style="margin-bottom:8px">${LBTEXT}</p>${bereichKnoepfe(L, 'l')}${linkKnopf('l')}${lernstand()}`; },
   liste(){ trageEin(); return `<h2>Bestenliste</h2><p style="margin:6px 0 12px">${esc(L.name)}, du hast gerade <b>${zahl(punkteStand(L))} Punkte</b>.</p>${listeBild(L.id)}<h3 style="margin-top:18px">Dein Name</h3>${nameFeld(L.name)}`; },
   hilfe(){ return `<h2>So geht’s</h2>${hilfe()}<h2 style="margin-top:26px">Items aufwerten</h2>${aufwertHilfe()}`; },
   aufwerten(){ return `<h2>Items aufwerten</h2>${aufwertHilfe()}<div class="reihe">${kn('reiter','funde','Zu den Funden','haupt')}</div>`; },
   pause(){ return `<div class="reihe">${kn('reiter','liste','Bestenliste')}${kn('reiter','fragen','Fragen auswählen')}${kn('reiter','hilfe','So geht’s')}${L.schule ? kn('ohneSchule','','Hinweise ausschalten') : ''}${kn('ton','', stumm ? 'Ton einschalten' : 'Ton ausschalten')}${kn('effekte','', effekte < 1 ? 'Skill-Effekte kräftiger' : 'Skill-Effekte schwächer')}${document.fullscreenEnabled ? kn('vollbild','', document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild') : ''}${kn('ende','','Zum Startbild')}</div><p class="klein" style="margin-top:14px">${HANDY ? 'Zieh mit einem Finger, um zu laufen. Ein zweiter Finger oder der Pfeilknopf löst den Dash aus.' : 'Tasten: WASD oder Pfeile laufen, Leertaste macht einen Dash, F zeigt deine Funde, E öffnet diese Tafel, M die Karte, Esc schließt.'} Der Lauf wird in diesem Browser gespeichert.</p>${lernstand()}${bilanz()}`; }
 };
-// Sicher heißt: mindestens zweimal richtig und zuletzt nicht falsch
-function lernstand(){ return `<h3 style="margin-top:20px">Dein Lernstand</h3><ul class="stand">${L.themen.map(id => { const q = FRAGEN.fragen.filter(f => f.thema === id), da = q.map(f => lern[f.id]).filter(Boolean), offen = da.filter(l => l.offen).length, gut = da.filter(l => !l.offen && l.r > 1).length, eins = da.length-offen-gut; return `<li><span>${esc(tName(id))}</span><b>${gut} sicher, ${eins} einmal richtig${offen ? `, ${offen} zum Wiederholen` : ''}</b><i style="--k:${q.length ? (gut+eins/2)/q.length : 0}"></i></li>`; }).join('')}</ul><p class="klein">Sicher ist eine Frage nach zwei richtigen Antworten. Falsch beantwortete Fragen kommen wieder und bringen dann mehr Gold.</p>`; }
+// Lernstand je Thema: r richtige von n Antworten, offen sind Fragen, deren letzte Antwort falsch war. Zählt alles, was in diesem Browser beantwortet wurde.
+function themaStand(id){
+  const l = Object.entries(lern).filter(([k]) => k.startsWith('v-'+id+'-')).map(x => x[1]).concat(FRAGEN.fragen.filter(f => f.thema === id).map(f => lern[f.id]).filter(Boolean));
+  const r = l.reduce((s, x) => s+x.r, 0), n = r+l.reduce((s, x) => s+x.f, 0); return { id, r, n, offen:l.filter(x => x.offen).length };
+}
+const alleStaende = () => L.themen.map(themaStand).sort((a, b) => !a.n-!b.n || a.r/a.n-b.r/b.n || b.n-a.n);   // das Schwächste zuerst
+const standZeile = t => `<li><span>${esc(tName(t.id))}</span><b>${t.n ? `${t.r} von ${t.n} richtig${t.offen ? `, ${t.offen} zum Wiederholen` : ''}` : 'noch keine Frage'}</b><i style="--k:${t.n ? t.r/t.n : 0}"></i></li>`;
+function offeneFragen(){
+  const l = FRAGEN.fragen.filter(f => L.themen.includes(f.thema) && lern[f.id]?.offen).sort((a, b) => lern[b.id].z-lern[a.id].z); if(!l.length) return '';
+  const lsg = f => f.antworten ? f.richtig.map(i => f.antworten[i]).join(' / ') : f.teile ? f.teile.join(' → ') : `${String(f.loesung).replace('.', ',')} ${f.einheit || ''}`;
+  return `<details class="uebertrag"><summary>Zuletzt falsch beantwortet (${l.length})</summary><ul class="falsche">${l.slice(0, 20).map(f => `<li><span class="klein">${esc(tName(f.thema))}</span>${esc(f.frage)}${f.code ? `<pre>${esc(f.code)}</pre>` : ''}<b>${esc(lsg(f))}</b></li>`).join('')}</ul></details>`;
+}
+function lernstand(){ return `<h3 style="margin-top:20px">Dein Lernstand</h3><p class="klein">Was du noch üben solltest, steht oben. Falsch beantwortete Fragen kommen nach etwa zehn anderen wieder und bringen dann mehr Gold.</p><ul class="stand">${alleStaende().map(standZeile).join('')}</ul>${offeneFragen()}`; }
+// Kurzfassung für das Ende eines Laufs
+function lernBilanz(){
+  const l = alleStaende().filter(t => t.n), r = l.reduce((s, t) => s+t.r, 0), n = l.reduce((s, t) => s+t.n, 0), schwach = l.filter(t => t.r < t.n*.8).slice(0, 5), gut = l.filter(t => t.n > 2 && t.r >= t.n*.8).slice(-3).reverse(); if(!n) return '';
+  return `<h3 style="margin-top:20px">Was sitzt, was fehlt?</h3><p class="klein">${kurzWahl(L)}: ${r} von ${n} Antworten richtig (${Math.round(100*r/n)} %)</p>${schwach.length ? `<p><b>Das übst du am besten noch</b></p><ul class="stand">${schwach.map(standZeile).join('')}</ul>` : ''}${gut.length ? `<p><b>Das kannst du schon gut</b></p><ul class="stand">${gut.map(standZeile).join('')}</ul>` : ''}${offeneFragen()}`;
+}
 function bilanz(){ const m = Math.floor(L.zeit/60); return `<div class="zahlen">${[[L.siege,'Monster besiegt'],[L.richtig,'Fragen richtig'],[L.falsch,'Fragen falsch'],[L.tode,'Mal aufgewacht'],[m,'Minuten im Kampf']].map(([z, t]) => `<div><b>${z}</b>${t}</div>`).join('')}</div>`; }
-function zeigeSieg(){ zeige(`<h1>Bezwungen!</h1><p>Der Lavatitan ist gefallen. Du hast alle drei Ebenen geschafft. Jetzt beginnt der Endlosmodus: Es gibt neue Welten, die Bosse lernen Angriffe voneinander, und alle Funde starten eine Farbe höher. Dafür liegen auf jeder Ebene feste Flüche. Wie tief kommst du?</p><p style="margin:10px 0"><b>${esc(L.name)}: ${zahl(punkteStand(L))} Punkte</b></p>${bilanz()}<div class="reihe">${kn('tiefer','','In den Endlosmodus','haupt')}${kn('ende','','Zum Startbild')}</div>`, 'held'); }
+function zeigeSieg(){ zeige(`<h1>Bezwungen!</h1><p>Der Lavatitan ist gefallen. Du hast alle drei Ebenen geschafft. Jetzt beginnt der Endlosmodus: Es gibt neue Welten, die Bosse lernen Angriffe voneinander, und alle Funde starten eine Farbe höher. Dafür liegen auf jeder Ebene feste Flüche. Wie tief kommst du?</p><p style="margin:10px 0"><b>${esc(L.name)}: ${zahl(punkteStand(L))} Punkte</b></p>${bilanz()}${lernBilanz()}<div class="reihe">${kn('tiefer','','In den Endlosmodus','haupt')}${kn('ende','','Zum Startbild')}</div>`, 'held'); }
 
 /* ---------- Knöpfe ---------- */
-// Fund anlegen. Das alte Item wird verkauft oder kommt in die Truhe, Legendäres kommt immer dorthin, solange Platz ist.
-function legeAn(i, p){ const alt = L.items[p], bleibt = alt && truheFrei() > 0 && (L.altTruhe || alt.leg), g = alt && !bleibt ? preisItem(alt) : 0; if(bleibt) inTruhe().push(Object.assign(alt, { kennt:true, ab:alt.rang, mal:0, mal0:0 })); L.funde = L.funde.filter(x => x !== i); for(const k of ['wurf','ab','mal','mal0','aus','zweit','guete','kennt']) delete i[k]; L.items[p] = i; L.gold += g; return bleibt ? 'truhe' : g; }
+// Fund anlegen. Das alte Item wird verkauft oder kommt in die Truhe, Legendäres kommt immer dorthin. Ist sie voll, liegt es wieder bei den Funden.
+function legeAn(i, p){ const alt = L.items[p], bleibt = alt && (L.altTruhe || alt.leg), voll = truheFrei() < 1, g = alt && !bleibt ? preisItem(alt) : 0; L.funde = L.funde.filter(x => x !== i); if(bleibt) (voll ? L.funde : inTruhe()).push(Object.assign(alt, { kennt:true, ab:alt.rang, mal:0, mal0:0 })); for(const k of ['wurf','ab','mal','mal0','aus','zweit','guete','kennt']) delete i[k]; L.items[p] = i; L.gold += g; return bleibt ? voll ? 'voll' : 'truhe' : g; }
 const tu = {
   seite(v){ startSeite = +v; leeren = false; zeigeStart(); },
   wuerfeln(){ merkeName(wuerfle()); $('name').value = modus === 'spiel' ? L.name : wahl.name; },
@@ -441,18 +485,21 @@ const tu = {
   lgruppe(v){ const t = wechsleGruppe(L, v); if(t.length) L.themen = t; zeigeHeld('fragen'); },
   lalle(){ const t = bereiche(L).map(t => t.id); L.themen = L.themen.length === t.length ? t.slice(0, 1) : t; zeigeHeld('fragen'); },
   ohneSchule(){ delete L.schule; speicher.setz('tw-schule', 1); zeigeHeld('pause'); },
+  link(){ kopiereLink(wahl); }, llink(){ kopiereLink(L); },
   skill(v){ wahl.skill = v; zeigeStart(); },
   neu(){ tonAn(); neuerLauf([...wahl.themen], wahl.skill); for(const k of ['schulart', 'klasse', 'fach']) L[k] = wahl[k]; merkeName(wahl.name.trim() || wuerfle()); L.id = neueKennung(); L.name = wahl.name; if(!speicher.hol('tw-schule', 0)) L.schule = {}; sichere(); zu(); if(L.schule) sagT = 0; else sag('Lauf zum Buch und untersuche deinen ersten Fund', 5); },
   weiter(){ tonAn(); setzeFort(speicher.hol('tw-lauf', null)); },
+  weiterMit(){ const l = speicher.hol('tw-lauf', null); if(!l?.v) return; tonAn(); if(l.offen) l.offen = null; Object.assign(l, { schulart:wahl.schulart, klasse:wahl.klasse, fach:wahl.fach, themen:[...wahl.themen] }); setzeFort(l); sichere(); sag(`Ab jetzt kommen Fragen zu: ${themenText(L).replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n))}`, 5); },
   pruefe, joker, zu,
   untersuche(n){ const i = L.funde[+n]; if(!i || !imLager() || !ruhig() || i.kennt && !kannAufwerten(i)) return; if(nieAngelegt() && !L.erklaert){ L.erklaert = 1; return zeige(`<h2>So wird deine Ausrüstung stark</h2>${aufwertHilfe()}<div class="reihe">${kn('untersuche', n, 'Verstanden, erste Frage', 'haupt')}</div>`, 'held'); } frage('fund', i, FRAGE_FUER[i.kennt ? i.rang+1 : i.ab > 1 ? 2 : 1]); },
   zeigeFund(n){ const i = L.funde[+n]; if(i) zeige(`<h2>${esc(i.name)}</h2>${fundTafel(i)}`, 'held'); },
-  stapelWahl(n){ const i = L.funde[+n]; nichtMit.has(i) ? nichtMit.delete(i) : nichtMit.add(i); const y = huelle.scrollTop; zeigeHeld('funde'); huelle.scrollTop = y; },
-  stapel(){ if(!ruhig() || !imLager()) return; const liste = L.funde.filter(i => offenF(i) && !nichtMit.has(i)); if(liste.length < 2) return; frage('stapel', liste[0], Math.max(...liste.map(stufeFuer)), { liste }); },
+  stapelWahl(n){ const i = L.funde[+n], an = mitListe(); for(const x of L.funde) if(!an.includes(x)) nichtMit.add(x); if(an.includes(i)) nichtMit.add(i); else { if(an.length >= STAPEL_MAX) nichtMit.add(an.at(-1)); nichtMit.delete(i); } const y = huelle.scrollTop; zeigeHeld('funde'); huelle.scrollTop = y; },
+  stapel(){ if(!ruhig() || !imLager()) return; const liste = mitListe(); if(liste.length < 2) return; frage('stapel', liste[0], Math.max(...liste.map(stufeFuer)), { liste }); },
   stapelWeiter(){ const liste = B.liste.filter(i => !i.weg && kannAufwerten(i)); if(liste.length) frage('stapel', liste[0], Math.max(...liste.map(stufeFuer)), { liste }); },
-  allesWeg(){ const w = schwache(); if(!w.length) return; L.gold += w.reduce((s, i) => s+preisItem(i), 0); L.funde = L.funde.filter(i => !w.includes(i)); klang.gold(); zeigeHeld('funde'); },
+  allesWeg(){ const w = schwache(); if(!w.length) return; const g = w.reduce((s, i) => s+preisItem(i), 0); L.gold += g; zurueckKauf = { w, g }; L.funde = L.funde.filter(i => !w.includes(i)); klang.gold(); zeigeHeld('funde'); },
   allesAn(){ for(let i; i = bessere().sort((a, b) => itemPunkte(b)-itemPunkte(a))[0];){ const p = plaetzeFuer(i).filter(p => besser(i, p) && !L.items[p]?.leg).sort((a, b) => itemPunkte(L.items[a])-itemPunkte(L.items[b]))[0]; legeAn(i, p); } berechne(); klang.stufe(); zeigeHeld('funde'); },
-  verkaufe(n){ const i = L.funde[+n]; if(!i) return; L.gold += preisItem(i); L.funde.splice(+n, 1); klang.gold(); zeigeHeld('funde'); },
+  verkaufe(n){ const i = L.funde[+n]; if(!i) return; const g = preisItem(i); L.gold += g; zurueckKauf = { w:[i], g }; L.funde.splice(+n, 1); klang.gold(); zeigeHeld('funde'); },
+  dochNicht(){ const z = zurueckKauf; if(!z || L.gold < z.g) return; L.gold -= z.g; L.funde.push(...z.w); zurueckKauf = null; klang.stufe(); zeigeHeld('funde'); },
   schmiede(p){ const i = L.items[p]; if(!i || !imLager() || !ruhig() || !kannSchmieden(i)) return; const g = preisSchmied(i); if(L.gold < g) return; L.gold -= g; frage('schmied', i, SCHMIED.stufe[Math.min(4, i.schmied || 0)], { platz:p }); },
   schmelze(v){ const [n, p] = v.split('|'), i = L.funde[+n], g = preisKraft(); if(!i?.kennt || i.verschmolzen || !L.items[p] || L.items[p].verschmolzen || !plaetzeFuer(i).includes(p) || !ruhig() || !imLager() || L.gold < g) return; L.gold -= g; frage('schmelz', i, Math.max(i.rang, L.items[p].rang) > 2 ? 3 : 2, { platz:p }); },
   kraft(v){ const [n, p] = v.split('|'), i = L.funde[+n], g = preisKraft(); if(!i?.leg || !L.items[p] || !ruhig() || !imLager() || L.gold < g) return; L.gold -= g; frage('kraft', i, 3, { ziel:p }); },
@@ -462,7 +509,7 @@ const tu = {
   ablegen(){ L.pakte = []; berechne(); klang.gold(); zeigeHeld('flueche'); },
   antw(v){ v = +v; const viele = B.f.richtig.length > 1; if(!viele) B.an.clear(); B.an.has(v) ? B.an.delete(v) : B.an.add(v); maleFrage(); },
   ordne(v){ v = +v; const p = B.folge.indexOf(v); p < 0 ? B.folge.push(v) : B.folge.splice(p); const rest = B.ord.filter(o => !B.folge.includes(o)); if(p < 0 && rest.length === 1) B.folge.push(rest[0]); maleFrage(); },
-  nimm(v){ const [n, p] = v.split('|'), i = L.funde[+n]; if(!i || !plaetzeFuer(i).includes(p)) return; const g = legeAn(i, p); B = null; berechne(); klang.stufe(); if(L.funde.length) zeigeHeld('funde'); else zu(); sag(`${i.name} angelegt${g === 'truhe' ? ', altes Item liegt in der Truhe' : g ? `, altes Item für ${g} Gold verkauft` : ''}`, 3); },
+  nimm(v){ const [n, p] = v.split('|'), i = L.funde[+n]; if(!i || !plaetzeFuer(i).includes(p)) return; const g = legeAn(i, p); B = null; zurueckKauf = null; berechne(); klang.stufe(); if(L.funde.length) zeigeHeld('funde'); else zu(); sag(`${i.name} angelegt${g === 'truhe' ? ', altes Item liegt in der Truhe' : g === 'voll' ? '. Die Truhe ist voll, dein altes Item liegt bei den Funden' : g ? `, altes Item für ${g} Gold verkauft` : ''}`, 3); },
   altes(v){ L.altTruhe = !!v; const y = huelle.scrollTop; for(const k of tafel.querySelectorAll('[data-a=altes]')) k.setAttribute('aria-pressed', !!k.dataset.v === L.altTruhe); huelle.scrollTop = y; },
   inTruhe(n){ if(!legeWeg(L.funde[+n])) return; klang.stufe(); zeigeHeld('funde'); },
   alleTruhe(){ for(const i of fertigeFunde()) legeWeg(i); klang.stufe(); zeigeHeld('funde'); },
@@ -483,7 +530,7 @@ const tu = {
   steigere(r){ const p = L.plaetze[+r], g = L.frei ? 0 : preisStufe(p.stufe, +r); if(L.gold < g || offeneWahl(p) > 0) return; if(L.frei) L.frei--; L.gold -= g; p.stufe++; kauf(); },
   verbessere(o){ if(!angebot(schau)?.includes(o) || !(offeneWahl(platzVon(schau)) > 0)) return; (L.wahl[schau] ||= []).push(o); kauf(); },
   neuwahl(k){ const g = preisWechsel(SKILLS[k].reihe); if(L.gold < g) return; L.gold -= g; L.wahl[k] = []; kauf(); },
-  schalte(r){ const p = L.plaetze[+r]; p.an = !p.an; berechne(); zeigeHeld('skills'); },
+  schalte(r){ const p = L.plaetze[+r]; if(p.an && L.plaetze.filter(x => x?.an).length < 2) return; p.an = !p.an; berechne(); zeigeHeld('skills'); },
 talent(v){ const t = TALENT[v]; if(sperre(t)) return; L.punkte--; L.talente[v] = (L.talente[v] || 0)+1; if(v === 'joker') L.joker++; talentWahl = L.talente[v] < t.max ? v : ''; berechne(); t.nimm ? klang.stufe() : klang.gold(); neuTalente(); },
 tausche(v){ const [n, a] = v.split('|'), t = TALENT[n]; if(sperre(t) !== 'tausch' || !L.talente[a] || TALENT[a].ebene !== t.ebene || L.gold < preisTausch()) return; L.gold -= preisTausch(); delete L.talente[a]; L.talente[n] = 1; talentWahl = n; berechne(); klang.stufe(); neuTalente(); },
   ganz(){ ganzerBaum = true; neuTalente(); },
@@ -510,7 +557,7 @@ function neuTalente(){ const y = huelle.scrollTop; zeigeHeld('talente'); huelle.
 // beim Öffnen zur tiefsten offenen Ebene
 function zurEbene(){ const o = tafel.querySelectorAll('.treihe.auf'), z = o[o.length-1]; if(z && o.length > 1) huelle.scrollTop += z.getBoundingClientRect().top-Math.min(210, innerHeight*.3); }
 function kauf(){ berechne(); klang.gold(); zeigeHeld('skills'); }
-function setzeFort(l){ if(!l?.v) return; L = hebeAn(l); pruefeThemen(); L.id ||= neueKennung(); L.name ||= wahl.name || wuerfle(); S = null; P.hp = l.hp; berechne(); modus = 'spiel'; betrete(L.ort); zu(); }
+function setzeFort(l){ if(!l?.v) return; L = hebeAn(l); pruefeThemen(); L.id ||= neueKennung(); L.name ||= wahl.name || wuerfle(); S = null; P.hp = l.hp; berechne(); modus = 'spiel'; betrete(L.ort, L.durch); if(!R.wartet) zu(); if(L.offen) holeFrage(); }
 // Spielstände der ersten Fassung: der beste alte Skill bleibt, für die anderen gibt es Gold zurück
 function hebeAn(l){
   if(l.v === 1){ const a = Object.entries(l.skills).filter(([k]) => SKILLS[k]).sort((x, y) => y[1].stufe-x[1].stufe); l.plaetze = [{ skill:a[0]?.[0] || 'wirbel', stufe:a[0]?.[1].stufe || 1, an:true }]; l.wahl = {}; for(const [, s] of a.slice(1)){ l.gold += 150; for(let i=1;i<s.stufe;i++) l.gold += preisStufe(i, 0); } delete l.skills; l.v = 2; }
@@ -530,8 +577,13 @@ const neueKennung = () => Date.now().toString(36)+Math.random().toString(36).sli
 function merkeName(n){ n = n.replace(/\s+/g, ' ').slice(0, 16); wahl.name = n; if(n.trim()) speicher.setz('tw-name', n.trim()); if(modus === 'spiel' && n.trim()){ L.name = n.trim(); sichere(); } }
 huelle.addEventListener('input', e => { if(e.target.id === 'name') merkeName(e.target.value); });
 function tonAn(){ try{ audio ||= new AudioContext(); audio.resume(); }catch{} }
-huelle.addEventListener('click', e => { const k = e.target.closest('[data-a]'); if(k && !k.disabled) tu[k.dataset.a](k.dataset.v); });
-$('fundB').onclick = () => { tonAn(); const z = fundZiel(); if(z === 'zurueck') tu.zurueck(); else if(z === 'lager') neueLeute().length ? betrete(0) : tu.insLager('funde'); else if(z) zeigeHeld('funde'); }; $('paktB').onclick = () => zeigeHeld('flueche'); $('heldB').onclick = () => { tonAn(); zeigeHeld(); }; $('miniI').innerHTML = zeichen('sprung'); $('miniB').onclick = () => { tonAn(); zeigeHeld('karte'); };
+// Ein zweiter Tipp auf dieselbe Stelle, gleich nachdem sich das Bild geändert hat, war nicht so gemeint
+const OFT = ['antw','ordne','thema','lthema','gruppe','lgruppe','wuerfeln','stapelWahl','skill']; let tipp = { t:-1e9, x:0, y:0 };
+huelle.addEventListener('click', e => {
+  const k = e.target.closest('[data-a]'), t = performance.now(), doppelt = e.detail && t-tipp.t < 380 && gemalt >= tipp.t && Math.hypot(e.clientX-tipp.x, e.clientY-tipp.y) < 24; if(!k || k.disabled || doppelt && !OFT.includes(k.dataset.a)) return;
+  if(e.detail) tipp = { t, x:e.clientX, y:e.clientY }; tu[k.dataset.a](k.dataset.v);
+});
+$('fundB').onclick = () => { tonAn(); const z = fundZiel(); if(z === 'leute') sprich(neueLeute()[0]); else if(z === 'zurueck') tu.zurueck(); else if(z === 'lager') neueLeute().length ? betrete(0) : tu.insLager('funde'); else if(z) zeigeHeld('funde'); }; $('paktB').onclick = () => zeigeHeld('flueche'); $('heldB').onclick = () => { tonAn(); zeigeHeld(); }; $('miniI').innerHTML = zeichen('sprung'); $('miniB').onclick = () => { tonAn(); zeigeHeld('karte'); };
 function taste(e){
   if(e.repeat || modus !== 'spiel' || e.ctrlKey || e.metaKey) return;
   if(art === 'buch'){ if(/^[1-9]$/.test(e.key) && B && !B.fertig){ const k = tafel.querySelectorAll('.antw button')[e.key-1]; k && !k.disabled && k.click(); } if(e.key === 'Escape' && (!B || B.fertig)) zeigeHeld('funde'); return; }
@@ -550,7 +602,7 @@ function lauf(t){ requestAnimationFrame(lauf); const dt = Math.min(.045, (t-alt)
   if((hudT -= dt) < 0){ hudT = .1; hud(); } male(); }
 async function start(d){
   FRAGEN = await (await fetch('fragen.json')).json(); // Vorauswahl aus der Adresse (#klasse9-sql-ki), sonst die letzte Auswahl, sonst die erste Klasse
-  const teile = location.hash.slice(1).split('-'), hk = +(teile[0].match(/^klasse(\d+)$/)?.[1] || 0), ht = teile.filter(id => FRAGEN.themen.some(t => t.id === id)), alt = speicher.hol('tw-wahl', null);
+  const teile = location.hash.slice(1).split('-'), hk = +(teile[0].match(/^klasse(\d+)$/)?.[1] || 0), ht = teile.filter(id => FRAGEN.themen.some(t => t.id === id)), alt = speicher.hol('tw-wahl', null); linkFehler = teile.filter(id => id && !/^klasse\d+$/.test(id) && !ht.includes(id)).slice(0, 5).map(x => x.slice(0, 30));
   wahl.name = String(speicher.hol('tw-name', '') || '').slice(0, 16); if(hk || ht.length || alt?.themen?.length){ const link = hk || ht.length, w = link ? { klasse:hk, themen:ht } : alt; vomLink = !!ht.length && String(w.themen) !== String(alt?.themen); Object.assign(wahl, ordne(w.themen, w.klasse)); }
   modus = 'start'; vorfuehrung(); if(!window.TEST) for(let i=0;i<150;i++) schritt(.033); zeigeStart(); if(d?.L) setzeFort(d.L); requestAnimationFrame(lauf);
 }

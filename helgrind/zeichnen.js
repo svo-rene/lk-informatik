@@ -80,7 +80,7 @@ function male(){
   fxa = fxJetzt; skillsOben(); for(const b of R.blitze) blitzBild(b); for(const p of R.teilchen) if(p.ring) ringBild(p); fxa = 1;
   for(const z of R.zonen) warnungOben(z);
   if(fxJetzt < .75){ c.strokeStyle = '#0a0f0eaa'; c.lineWidth = 7; c.beginPath(); c.ellipse(P.x, P.y+10, 25, 13, 0, 0, 7); c.stroke(); c.strokeStyle = '#8af4dc'; c.lineWidth = 3; c.stroke(); }   // Wo stehe ich? Ring um die Füße, sobald viel los ist
-  for(const q of R.schuesse){ const f = q.f || '#4ad0ff'; ellipse(q.x, q.y+14, 7, 4, '#0006'); druck(schweif(f), q.x-q.vx*.09, q.y-q.vy*.09, 74, 40, Math.atan2(q.vy, q.vx), 1); glanz(q.x, q.y, 24, f, .9); ellipse(q.x, q.y, 6, 6, '#ffffff'); }
+  for(const q of R.schuesse){ const f = '#ff5a3c'; ellipse(q.x, q.y+14, 7, 4, '#0006'); druck(schweif(f), q.x-q.vx*.09, q.y-q.vy*.09, 74, 40, Math.atan2(q.vy, q.vx), 1); glanz(q.x, q.y, 26, f, .9); ellipse(q.x, q.y, 9, 9, '#5a0a04'); ellipse(q.x, q.y, 7, 7, '#ff7a4a'); ellipse(q.x, q.y, 3.5, 3.5, '#fff3d8'); }
   for(const p of R.teilchen) if(!p.ring) { const a = Math.min(1, p.t*4); glanz(p.x, p.y, p.r*2.4, p.f, a*.7); c.globalAlpha = a; c.strokeStyle = p.f; c.lineWidth = p.r*.7; c.lineCap = 'round'; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x-p.vx*.035, p.y-p.vy*.035); c.stroke(); c.globalAlpha = 1; }
   c.textAlign = 'center'; for(const t of R.texte){ c.globalAlpha = Math.min(1, t.t*3); c.font = `800 ${sz(t.g)}px "Alegreya Sans",sans-serif`; c.lineWidth = 4; c.strokeStyle = '#0a0f0e'; c.strokeText(t.s, t.x, t.y); c.fillStyle = t.f; c.fillText(t.s, t.x, t.y); } c.globalAlpha = 1;
   c.setTransform(DPR,0,0,DPR,0,0); const px = b*KAM.mx+(P.x-kx)*s, py = h/2+(P.y-ky)*s, g = Math.max(b, h)*2; c.drawImage(vignette, px-g/2, py-g/2, g, g);
@@ -141,7 +141,7 @@ function saeule(p){ if(p.eis){ const k = Math.min(1, (p.bis-zeit)*3); ellipse(p.
 const heldAus = () => { const a = {}; for(const p in L.items) if(L.items[p]) a[p] = L.items[p].rang; return a; };
 function teamBild(o){
   const g = 81*(1+o.wirkt*.12), n = o.rennt ? Math.floor(o.ph*1.75%1*6) : 6, h = o.rennt ? 0 : Math.sin(o.ph*2.5)*1; if(o.wirkt > 0) glanz(o.x, o.y-22, 70, TEAM[o.id].f, o.wirkt*1.6); glanz(o.x, o.y-20, 40, TEAM[o.id].f, .22);
-  c.save(); c.translate(o.x, o.y+8); c.scale(o.dir, 1); c.drawImage(teamLeinwand(o.id, n), -g*.517, -g*.833-h*.3, g, g); c.restore();
+  c.save(); c.globalAlpha = R.aktiv ? .6 : 1; c.translate(o.x, o.y+8); c.scale(o.dir, 1); c.drawImage(teamLeinwand(o.id, n), -g*.517, -g*.833-h*.3, g, g); c.restore();
 }
 function held(){
   if(P.schild){ c.strokeStyle = '#dfe8e0'; c.lineWidth = 3; c.globalAlpha = .6; c.beginPath(); c.ellipse(P.x, P.y-16, 36, 44, 0, 0, 7); c.stroke(); if(P.schild > 1){ c.beginPath(); c.ellipse(P.x, P.y-16, 42, 50, 0, 0, 7); c.stroke(); } c.globalAlpha = 1; } if(P.trommel > zeit) glanz(P.x, P.y-10, 80, '#8fe36a', .6);
