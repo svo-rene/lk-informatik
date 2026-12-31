@@ -8,8 +8,12 @@
             .dsim button { padding: 0.35em 0.9em; border: 1px solid #1d4ed8; border-radius: 6px; background: #fff; color: #1d4ed8; cursor: pointer; }
             .dsim button.haupt { background: #1d4ed8; color: #fff; }
             .dsim button:disabled { opacity: 0.4; cursor: default; }
-            .dsim-fehler { color: #b91c1c; font-size: 0.92rem; }
-            .dsim svg { display: block; width: 100%; height: auto; background: #fff; border: 1px solid #e2e2e2; border-radius: 6px; margin: 0.6em 0; touch-action: none; user-select: none; }
+            /* Rückmeldung unter „Graph übernehmen“: rot Fehler, braun Hinweis, grau Anleitung */
+            .dsim-fehler { display: block; color: #b91c1c; font-size: 0.92rem; white-space: pre-line; }
+            .dsim-fehler.offen { color: #8a4b08; }
+            .dsim-fehler.anleitung { color: #374151; }
+            .dsim textarea[aria-invalid="true"] { border-color: #b91c1c; background: #fdf2f2; }
+            #dsim-svg { display: block; width: 100%; height: auto; background: #fff; border: 1px solid #e2e2e2; border-radius: 6px; margin: 0.6em 0; touch-action: none; user-select: none; }
             .dsim-meldung { background: #eef2ff; border-left: 4px solid #1d4ed8; border-radius: 6px; padding: 0.6em 0.9em; min-height: 3.4em; }
             .dsim-meldung.warnung { background: #fdeceb; border-left-color: #d64545; }
             .dsim-meldung.dran { background: #fff7e6; border-left-color: #b45309; }
@@ -19,13 +23,26 @@
             .dsim table th, .dsim table td { padding: 0.35em 0.6em; text-align: center; white-space: nowrap; }
             .dsim td.neu { background: #fde68a; }
             .dsim tr.aktuell td { border-bottom: 2px solid #b45309; }
-            .dsim-code { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0.8em; }
-            .dsim-code pre { margin: 0.4em 0; font-size: 0.82em; }
-            .dsim-code pre span { display: block; padding: 0 0.3em; border-radius: 3px; }
-            .dsim-code pre span.aktiv { background: #fde68a; }
-            .dsim-code pre span .nr { color: #9ca3af; display: inline-block; width: 2em; }
+            /* Der Code bekommt die ganze Breite, die Variablen stehen nur daneben, wenn beides ohne Umbruch Platz hat */
+            .dsim-code { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 0.8em; }
+            .dsim-code pre { margin: 0.4em 0; font-size: 0.82em; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+            /* Höhe begrenzt: Das Skript rollt den Kasten so, dass die aktive Zeile zu sehen ist */
+            #dsim-code { flex: 999 1 54em; max-height: 60vh; overflow-y: auto; }
+            #dsim-variablen { flex: 1 1 18em; }
+            /* lange Zeilen brechen um und rücken dabei unter ihren eigenen Einzug, auf dem Handy höchstens ein Stück weit */
+            .dsim-code pre > span { --haengt: var(--einzug, 0ch); display: block; padding: 0 0.3em 0 calc(2.3em + var(--haengt)); text-indent: calc(-2em - var(--haengt)); border-radius: 3px; }
+            /* durchscheinend, weil der Codekasten dunkel ist (inhalt.css) und die Schrift hell bleibt */
+            .dsim-code pre span.aktiv { background: rgba(253, 230, 138, 0.24); box-shadow: inset 3px 0 0 #facc15; }
+            .dsim-code pre span .nr { color: #9ca3af; display: inline-block; width: 2em; text-indent: 0; }
             .dsim-ergebnis li { margin: 0.2em 0; }
-            @media (max-width: 760px) { .dsim-code { grid-template-columns: minmax(0, 1fr); } }
+            @media (max-width: 600px) {   /* Handy: weniger Rand und etwas kleinere Schrift, damit mehr vom Code in eine Zeile passt */
+                .dsim { padding: 0.7rem 0.55rem; }
+                .dsim .hinweis { padding: 0.7rem 0.5rem; }
+                .dsim-code pre { padding: 0.7em 0.5em; font-size: 0.74em; }
+                .dsim-code pre > span { --haengt: calc(var(--einzug, 0ch) / 2 + 1ch); }
+                .dsim-code pre .einr { letter-spacing: -0.5ch; }   /* Einrückung halb so breit */
+            }
+            @media print { #dsim-code { max-height: none; } }
         </style>
 <p>Auf Seite 3.9 hast du den Dijkstra-Algorithmus an einem Beispiel und im Code kennengelernt. Auf dieser Seite kannst du ihn selbst laufen lassen: Klick für Klick siehst du, welcher Knoten fertig wird, welche Kante gerade relaxiert wird und wie sich die Tabelle füllt. Gleichzeitig läuft der Python-Code von Seite 3.9 Zeile für Zeile mit. Du kannst auch eigene Graphen eingeben, zum Beispiel aus einer Aufgabe, und damit deine Tabelle kontrollieren.</p>
 
@@ -61,7 +78,7 @@
                 <label for="dsim-kanten">Kanten (ungerichtet: <code>A–B (4)</code>, gerichtet: <code>A→B (4)</code> oder <code>A&gt;B 4</code>):</label>
                 <textarea id="dsim-kanten" spellcheck="false"></textarea>
                 <button type="button" id="dsim-uebernehmen">Graph übernehmen</button>
-                <span class="dsim-fehler" id="dsim-fehler"></span>
+                <span class="dsim-fehler" id="dsim-fehler" aria-live="polite"></span>
             </div>
 
             <svg id="dsim-svg" viewBox="0 0 560 320" aria-label="Graph mit Distanzen"></svg>
@@ -79,7 +96,7 @@
             <div id="dsim-ergebnis" class="dsim-ergebnis"></div>
 
             <div class="hinweis">
-                <details open>
+                <details open id="dsim-mitlesen">
                     <summary>Python-Code von Seite 3.9 mitverfolgen</summary>
                     <div class="dsim-code">
                         <pre id="dsim-code"></pre>
@@ -235,42 +252,120 @@
 
             var el = function (id) { return document.getElementById(id); };
             var G = null;            // { knoten: [], adj: {k: [{v, w}]}, kanten: [{a, b, w, gerichtet}], pos: {}, negativ }
+            var geladen = "";        // Text, aus dem der gezeichnete Graph stammt
             var verlauf = [];        // Liste der Zustände, letzter = aktueller
             var wahl = { anzahl: 0, richtig: 0, fehlversuch: false };
 
             /* ---------- Graph einlesen ---------- */
 
+            // Warum ein Eintrag keine Kante ist: ein Satz, der zur Schreibweise passt
+            function warum(t) {
+                var kanten = t.match(/[A-Za-zÄÖÜäöüß0-9_]+\s*(?:->|→|>|–|—|-)\s*[A-Za-zÄÖÜäöüß0-9_]+/g) || [];
+                var komma = /\d[.,]\d/.test(t);
+                if (/<[\s=-]*>|↔|⇔/.test(t)) return "Für eine Kante in beide Richtungen reicht ein Strich: A-B (4).";
+                if (/<\s*[-=]|←/.test(t)) return "Pfeile zeigen hier nach rechts: Schreib B->A (4) statt A<-B (4).";
+                if (/=>|⇒/.test(t)) return "Ein Pfeil wird -> oder → geschrieben.";
+                if (/^\(\s*[−-]?\s*\d+\s*\)/.test(t)) return "Das Gewicht steht hinter der Kante: A-B (4).";
+                if (kanten.length > 1) return (komma ? "Gewichte nur als ganze Zahlen, und zwischen" : "Zwischen") + " zwei Kanten gehört ein Komma oder eine neue Zeile.";
+                if (/(?:->|→|>|–|—|-)\s*[A-Za-zÄÖÜäöüß_][A-Za-zÄÖÜäöüß0-9_]*\s*(?:->|→|>|–|—|-)\s*[A-Za-zÄÖÜäöüß_]/.test(t)) return "Eine Kante verbindet genau zwei Knoten: Schreib jede Kante einzeln, mit eigenem Gewicht.";
+                if (komma) return "Gewichte nur als ganze Zahlen.";
+                if (/[:=]/.test(t)) return "Das Gewicht steht in Klammern, nicht hinter „:“ oder „=“.";
+                if (/[\[\]]/.test(t)) return "Das Gewicht steht in runden Klammern.";
+                if (/\d(\s+|\s*\)\s*)[A-Za-zÄÖÜäöü€]+\.?\s*\)?$/.test(t) || /[\s(]\d+\s*(km|m|min|h|s|€)\.?\s*\)?$/i.test(t)) return "Nach dem Gewicht darf nichts mehr stehen, auch keine Einheit wie km.";
+                if (/[\d)]\s*[.!?]+$/.test(t)) return "Nach dem Gewicht steht noch ein Satzzeichen – lass es weg.";
+                if (/[\s(]\+\s*\d+\s*\)?$/.test(t)) return "Schreib das Gewicht ohne Pluszeichen.";
+                if (t.split("(").length > 2 && t.split("(").length === t.split(")").length) return "Jede Kante hat nur ein Gewicht.";
+                var m = /^(.*?)\s*(->|→|>|–|—|-)\s*(.*)$/.exec(t);
+                if (!m) return /^\(/.test(t) ? "Vor dem Gewicht fehlen die zwei Knoten." : "Zwischen den zwei Knoten fehlt ein Strich oder Pfeil.";
+                if (/^\S+\s*(?:\(\s*|\s)(null|eins|ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)\s*\)?$/i.test(m[3])) return "Schreib das Gewicht als Zahl, z. B. 4 statt „vier“.";
+                if (t.split("(").length !== t.split(")").length) return "Die Klammer um das Gewicht ist nicht vollständig.";
+                if (kanten.length && /(->|→|>|–|—|-)\s*$/.test(t)) return "Am Ende steht ein Strich zu viel, oder das Gewicht fehlt.";
+                // Namen vor und nach dem Strich, ohne das Gewicht
+                var links = m[1].trim(), rechts = m[3].split("(")[0].replace(/\s+[−-]?\s*\d+\s*$/, "").trim();
+                if (!links || !rechts) return "Links und rechts vom Strich steht je ein Knoten.";
+                var namen = [links, rechts];
+                for (var i = 0; i < 2; i++) {
+                    if (/^[A-Za-zÄÖÜäöüß0-9_]+$/.test(namen[i])) continue;
+                    if (/^[A-Za-zÄÖÜäöüß0-9_]+(\s+[A-Za-zÄÖÜäöüß0-9_]+)+$/.test(namen[i])) return "Knotennamen ohne Leerzeichen, z. B. " + namen[i].replace(/\s+/g, "") + " oder ein Kürzel.";
+                    return "Knotennamen bestehen nur aus Buchstaben, Ziffern und _.";
+                }
+                if (!/[(\d]/.test(m[3])) return "Hinter der Kante fehlt das Gewicht, z. B. " + t + " (3).";
+                return "Das Gewicht muss eine ganze Zahl sein.";
+            }
+
             function einlesen(text) {
-                var teile = text.split(/[,;\n]+/);
+                // Ein Komma direkt zwischen zwei Ziffern trennt nicht („2,5“), außer danach folgt eine Kante („1-2 5,2-3 4“)
+                var teile = text.replace(/(\d),(\d+)(?!\d|[A-Za-zÄÖÜäöüß0-9_]*[ \t]*(?:->|→|>|–|—|-))/g, "$1\u0001$2").split(/([,;\n])/);
                 var g = { knoten: [], adj: {}, kanten: [], pos: {}, negativ: false };
-                var fehler = [];
+                var fehler = [], zeile = 1, stelle = 0;
                 var muster = /^([A-Za-zÄÖÜäöüß0-9_]+)\s*(->|→|>|–|—|-)\s*([A-Za-zÄÖÜäöüß0-9_]+)\s*\(?\s*([−-]?\s*\d+)\s*\)?$/;
+                if (/[{}]/.test(text)) {
+                    var dict = /\{[^}]*:|["']\w+["']\s*:/.test(text);
+                    return { g: g, fehler: [{ grund: dict ? "Das ist ein Python-Dictionary. In dieses Feld kommen die Kanten selbst." : "Schreib die Kanten ohne geschweifte Klammern." }] };
+                }
                 function knoten(k) {
                     if (g.adj[k] === undefined) { g.knoten.push(k); g.adj[k] = []; }
                 }
-                function setze(a, b, w) {
-                    var liste = g.adj[a];
+                function gewicht(a, b) {
+                    var liste = g.adj[a] || [];
                     for (var i = 0; i < liste.length; i++) {
-                        if (liste[i].v === b) { liste[i].w = w; return; }
+                        if (liste[i].v === b) return liste[i].w;
                     }
-                    liste.push({ v: b, w: w });
+                    return null;
                 }
                 for (var i = 0; i < teile.length; i++) {
-                    var t = teile[i].trim();
+                    var roh = teile[i], von = stelle;
+                    stelle += roh.length;
+                    if (roh === "\n") zeile++;
+                    if (i % 2 === 1) continue;
+                    var t = roh.trim().replace(/\u0001/g, ",");
                     if (t === "") continue;
+                    von += roh.length - roh.replace(/^\s+/, "").length;
+                    var f = { eintrag: t, zeile: zeile, von: von, bis: von + t.length };
                     var m = muster.exec(t);
-                    if (!m) { fehler.push("„" + t + "“"); continue; }
+                    if (!m) { f.grund = warum(t); fehler.push(f); continue; }
                     var a = m[1], b = m[3];
                     var w = parseInt(m[4].replace("−", "-").replace(/\s/g, ""), 10);
                     var gerichtet = m[2] === "->" || m[2] === "→" || m[2] === ">";
-                    if (a === b) { fehler.push("„" + t + "“ (Schleife)"); continue; }
+                    if (a === b) { f.grund = "Eine Kante von " + a + " zu " + a + " selbst ist hier nicht möglich."; fehler.push(f); continue; }
+                    var hin = gewicht(a, b), rueck = gewicht(b, a);
+                    var anders = hin !== null && hin !== w ? hin : !gerichtet && rueck !== null && rueck !== w ? rueck : null;
+                    if (anders !== null) { f.grund = "Die Kante " + a + (gerichtet ? "→" : "–") + b + " steht schon mit Gewicht " + anders + " da. Hast du dich bei einem Buchstaben vertippt?"; fehler.push(f); continue; }
+                    // Dieselbe Angabe noch einmal (auch B-A nach A-B) ändert nichts
+                    if (hin === w && (gerichtet || rueck === w)) continue;
                     knoten(a); knoten(b);
-                    setze(a, b, w);
-                    if (!gerichtet) setze(b, a, w);
+                    // bisher gab es nur einen Pfeil in eine Richtung: daraus wird die Kante in beide
+                    if (!gerichtet) g.kanten = g.kanten.filter(function (k) { return !(k.a === a && k.b === b) && !(k.a === b && k.b === a); });
+                    if (hin === null) g.adj[a].push({ v: b, w: w });
+                    if (!gerichtet && rueck === null) g.adj[b].push({ v: a, w: w });
                     if (w < 0) g.negativ = true;
                     g.kanten.push({ a: a, b: b, w: w, gerichtet: gerichtet });
                 }
                 return { g: g, fehler: fehler };
+            }
+
+            // Meldung unter dem Knopf; art: "" Fehler, "offen" Hinweis, "anleitung" Anleitung
+            function sage(text, art) {
+                var f = el("dsim-fehler");
+                f.textContent = text;
+                f.className = "dsim-fehler" + (art ? " " + art : "");
+            }
+
+            function fehlerText(liste) {
+                var zeilen = liste.slice(0, 3).map(function (f) { return f.eintrag === undefined ? f.grund : "„" + f.eintrag + "“ (Zeile " + f.zeile + "): " + f.grund; });
+                if (liste.length > 3) zeilen.push(liste.length === 4 ? "Und ein weiterer Eintrag." : "Und " + (liste.length - 3) + " weitere Einträge.");
+                return "Nichts übernommen.\n" + zeilen.join("\n") + "\nSo geht es: A-B (4), B-C (2)";
+            }
+
+            // Knoten, die sich nur in Groß- und Kleinschreibung unterscheiden, sind fast immer vertippt
+            function schreibweise(knoten) {
+                var da = {};
+                for (var i = 0; i < knoten.length; i++) {
+                    var k = knoten[i].toLowerCase();
+                    if (da[k] !== undefined) return "Achtung: „" + da[k] + "“ und „" + knoten[i] + "“ sind hier zwei verschiedene Knoten. Vertippt?";
+                    da[k] = knoten[i];
+                }
+                return "";
             }
 
             function kreisLayout(g) {
@@ -282,16 +377,22 @@
             }
 
             function grafLaden(text, pos, start) {
-                var r = einlesen(text);
-                if (r.fehler.length > 0) {
-                    el("dsim-fehler").textContent = "Nicht verstanden: " + r.fehler.join(", ");
-                } else {
-                    el("dsim-fehler").textContent = "";
+                var r = einlesen(text), feld = el("dsim-kanten");
+                // bei einem Fehler wird nichts übernommen: Der alte Graph bleibt stehen
+                if (r.fehler.length > 0 || r.g.knoten.length === 0) {
+                    sage(r.fehler.length > 0 ? fehlerText(r.fehler) : "Das Feld ist leer. Gib mindestens eine Kante ein, z. B. A–B (3).", "");
+                    feld.setAttribute("aria-invalid", "true");
+                    if (G) anzeigen();
+                    if (r.fehler.length > 0 && r.fehler[0].eintrag !== undefined && feld.setSelectionRange) {   // fehlerhaften Eintrag markieren
+                        feld.focus();
+                        feld.setSelectionRange(r.fehler[0].von, r.fehler[0].bis);
+                    }
+                    return false;
                 }
-                if (r.g.knoten.length === 0) {
-                    el("dsim-fehler").textContent = "Bitte mindestens eine Kante eingeben, z. B. A–B (3).";
-                    return;
-                }
+                var hinweis = schreibweise(r.g.knoten);
+                sage(hinweis, "offen");
+                feld.setAttribute("aria-invalid", "false");
+                geladen = text;
                 G = r.g;
                 var allePos = pos !== null;
                 if (allePos) {
@@ -314,6 +415,7 @@
                 }
                 auswahl.value = (start && G.adj[start] !== undefined) ? start : G.knoten[0];
                 neuStarten();
+                return true;
             }
 
             /* ---------- Zustände ---------- */
@@ -465,8 +567,11 @@
             function endZustand(z) {
                 z.phase = "ende";
                 z.code = [9, 9];
-                z.meldung = "Alle Knoten sind fertig, die <code>while</code>-Bedingung ist falsch – der Algorithmus endet. Die grünen Kanten bilden die kürzesten Wege vom Start aus.";
-                if (G.negativ) z.art = "warnung";
+                z.meldung = "Alle Knoten sind fertig, die <code>while</code>-Bedingung ist falsch – der Algorithmus endet. ";
+                if (G.negativ) {
+                    z.meldung += "<strong>Achtung:</strong> Wegen des negativen Gewichts sind die Distanzen nicht unbedingt die kürzesten.";
+                    z.art = "warnung";
+                } else z.meldung += "Die grünen Kanten bilden die kürzesten Wege vom Start aus.";
                 return z;
             }
 
@@ -615,7 +720,13 @@
 
             function knotenGeklickt(name) {
                 var z = verlauf[verlauf.length - 1];
-                if (!el("dsim-selbst").checked || !brauchtWahl(z)) return;
+                if (!el("dsim-selbst").checked) return;
+                if (!brauchtWahl(z)) {
+                    if (z.phase === "ende") zeigeHinweis("Der Algorithmus ist fertig. Mit „Neu starten“ kannst du noch einmal selbst wählen.", "dran");
+                    else if (z.u && z.ni < G.adj[z.u].length) zeigeHinweis("Erst werden noch die Kanten von " + z.u + " betrachtet – klicke auf „Weiter ▶“. Danach wählst du wieder.", "dran");
+                    else zeigeHinweis("Alle Knoten sind schon fertig – klicke auf „Weiter ▶“.", "dran");
+                    return;
+                }
                 if (z.fertig.indexOf(name) >= 0) {
                     zeigeHinweis(name + " ist schon fertig. Wähle einen offenen Knoten.");
                     wahl.fehlversuch = true;
@@ -626,17 +737,18 @@
                     wahl.fehlversuch = true;
                     return;
                 }
+                var vorher = wahlStand();
                 wahl.anzahl += 1;
                 if (!wahl.fehlversuch) wahl.richtig += 1;
                 wahl.fehlversuch = false;
-                verlauf.push(schritt(z, name));
+                anfuegen(schritt(z, name), vorher);
                 anzeigen();
                 el("dsim-meldung").innerHTML = "<strong>Richtig!</strong> " + el("dsim-meldung").innerHTML;
             }
 
-            function zeigeHinweis(text) {
+            function zeigeHinweis(text, klasse) {
                 var m = el("dsim-meldung");
-                m.className = "dsim-meldung warnung";
+                m.className = "dsim-meldung " + (klasse || "warnung");
                 m.innerHTML = text;
             }
 
@@ -669,9 +781,28 @@
                     nr.className = "nr";
                     nr.textContent = String(i + 1);
                     s.appendChild(nr);
-                    s.appendChild(document.createTextNode(CODE[i] || " "));
+                    var rest = CODE[i].trimStart(), einzug = CODE[i].length - rest.length;
+                    var leer = document.createElement("span");   // eigener Span: auf dem Handy schmaler
+                    leer.className = "einr";
+                    leer.textContent = CODE[i].slice(0, einzug);
+                    s.appendChild(leer);
+                    s.appendChild(document.createTextNode(rest || " "));
+                    s.style.setProperty("--einzug", (einzug + 2) + "ch");
                     if (i + 1 >= z.code[0] && i + 1 <= z.code[1]) s.className = "aktiv";
                     pre.appendChild(s);
+                }
+                codeRollen();
+            }
+
+            // Nur den Codekasten rollen, nicht die Seite: Die aktiven Zeilen sollen darin zu sehen sein.
+            function codeRollen() {
+                var pre = el("dsim-code"), aktiv = pre.getElementsByClassName("aktiv");
+                if (!aktiv.length) return;
+                var erste = aktiv[0], letzte = aktiv[aktiv.length - 1];
+                var oben = erste.offsetTop, unten = letzte.offsetTop + letzte.offsetHeight;
+                if (oben < pre.scrollTop || unten > pre.scrollTop + pre.clientHeight) {
+                    // möglichst mit einer Zeile davor, aber so, dass auch die letzte aktive Zeile noch hineinpasst
+                    pre.scrollTop = Math.max(0, Math.min(oben, Math.max(oben - erste.offsetHeight, unten - pre.clientHeight)));
                 }
             }
 
@@ -745,7 +876,8 @@
                 var m = el("dsim-meldung");
                 var warten = el("dsim-selbst").checked && brauchtWahl(z);
                 m.className = "dsim-meldung" + (z.art === "warnung" ? " warnung" : (warten ? " dran" : ""));
-                m.innerHTML = z.meldung + (warten ? "<br><strong>Du bist dran:</strong> Klicke im Graphen auf den Knoten, der als Nächstes fertig wird. („Weiter“ zeigt die Lösung.)" : "");
+                m.innerHTML = z.meldung + (warten ? "<br><strong>Du bist dran:</strong> Klicke im Graphen auf den Knoten, der als Nächstes fertig wird. („Weiter“ zeigt die Lösung.)" : "")
+                    + (el("dsim-kanten").value !== geladen ? "<br><strong>Achtung:</strong> Deine Änderung im Kantenfeld ist noch nicht übernommen – hier läuft noch der alte Graph." : "");
                 el("dsim-tabelle").innerHTML = tabelle(z);
                 el("dsim-ergebnis").innerHTML = ergebnis(z);
                 codeAnzeigen(z);
@@ -766,12 +898,17 @@
                 anzeigen();
             }
 
+            // Jeder Zustand merkt sich die Wertung von davor, damit „Zurück“ sie wiederherstellt
+            function wahlStand() { return { anzahl: wahl.anzahl, richtig: wahl.richtig, fehlversuch: wahl.fehlversuch }; }
+            function anfuegen(z, vorher) { z.wahl = vorher; verlauf.push(z); }
+
             function weiter() {
                 var z = verlauf[verlauf.length - 1];
                 if (z.phase === "ende") return;
+                var vorher = wahlStand();
                 var loesung = el("dsim-selbst").checked && brauchtWahl(z);
                 if (loesung) { wahl.anzahl += 1; wahl.fehlversuch = false; }
-                verlauf.push(schritt(z, null));
+                anfuegen(schritt(z, null), vorher);
                 anzeigen();
                 if (loesung) el("dsim-meldung").innerHTML = "<strong>Lösung:</strong> " + el("dsim-meldung").innerHTML;
             }
@@ -781,9 +918,8 @@
             function beispielLaden() {
                 var wahlBsp = el("dsim-beispiel").value;
                 if (wahlBsp === "eigen") {
-                    el("dsim-kanten").value = "";
-                    el("dsim-kanten").focus();
-                    el("dsim-fehler").textContent = "Gib deine Kanten ein und klicke auf „Graph übernehmen“.";
+                    el("dsim-kanten").focus();   // der bisherige Text bleibt zum Abwandeln stehen
+                    sage("Ändere die Kanten im Feld oder schreib eigene und klicke auf „Graph übernehmen“.", "anleitung");
                     return;
                 }
                 var b = BEISPIELE[wahlBsp];
@@ -791,22 +927,31 @@
                 grafLaden(b.kanten, b.pos, b.start);
             }
 
+            el("dsim-mitlesen").addEventListener("toggle", codeRollen);   // zugeklappt lässt sich nicht rollen
             el("dsim-beispiel").addEventListener("change", beispielLaden);
             el("dsim-uebernehmen").addEventListener("click", function () {
                 var wahlBsp = el("dsim-beispiel").value;
                 var b = BEISPIELE[wahlBsp];
                 var text = el("dsim-kanten").value;
                 if (b && b.kanten === text) grafLaden(text, b.pos, b.start);
-                else {
-                    el("dsim-beispiel").value = "eigen";
-                    grafLaden(text, null, null);
-                }
+                else if (grafLaden(text, null, null)) el("dsim-beispiel").value = "eigen";
+            });
+            el("dsim-kanten").addEventListener("input", function () {
+                el("dsim-kanten").setAttribute("aria-invalid", "false");
+                sage(el("dsim-kanten").value !== geladen ? "Geändert, noch nicht übernommen – klicke auf „Graph übernehmen“." : "", "offen");
             });
             el("dsim-start").addEventListener("change", neuStarten);
-            el("dsim-selbst").addEventListener("change", function () { wahl = { anzahl: 0, richtig: 0, fehlversuch: false }; anzeigen(); });
+            el("dsim-selbst").addEventListener("change", function () {
+                wahl = { anzahl: 0, richtig: 0, fehlversuch: false };
+                verlauf.forEach(function (z) { delete z.wahl; });
+                anzeigen();
+            });
             el("dsim-neu").addEventListener("click", neuStarten);
             el("dsim-zurueck").addEventListener("click", function () {
-                if (verlauf.length > 1) { verlauf.pop(); anzeigen(); }
+                if (verlauf.length <= 1) return;
+                var weg = verlauf.pop();
+                if (weg.wahl) wahl = weg.wahl;
+                anzeigen();
             });
             el("dsim-weiter").addEventListener("click", weiter);
             el("dsim-ende").addEventListener("click", function () {
@@ -815,7 +960,7 @@
                 var z = verlauf[verlauf.length - 1];
                 while (z.phase !== "ende") {
                     z = schritt(z, null);
-                    verlauf.push(z);
+                    anfuegen(z, wahlStand());
                 }
                 el("dsim-selbst").checked = sicherung;
                 anzeigen();

@@ -18,6 +18,7 @@
     .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
     .klab svg { display: block; width: 100%; height: auto; background: var(--bg, #fff); border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; margin: 0.6em 0; }
     .klab svg text { fill: var(--text, #222); font-size: 13px; }
+    @media (max-width: 500px) { .klab #bl-strahl text { font-size: 15px; } }
     .klab-kaesten { display: flex; flex-wrap: wrap; gap: 0.8em; }
     .klab-kasten { flex: 1 1 13em; border: 1px solid var(--linie-stark, #c9ced8); border-radius: 8px; padding: 0.5em 0.8em; background: var(--bg, #fff); font-family: var(--schrift-code, Consolas, monospace); font-size: 0.92rem; white-space: pre; }
     .klab-kasten b { font-family: var(--schrift, sans-serif); }
@@ -97,7 +98,7 @@
         rad: { ziel: 'Fahrrad?', merkmale: ['Bodenfrost', 'Regen'], zeilen: [
             ['ja', 'ja', 'nein'], ['ja', 'nein', 'ja'], ['nein', 'nein', 'ja'], ['nein', 'ja', 'nein']] }
     };
-    var satz, wurzel, zaehler;
+    var satz, wurzel, zaehler, meldung;   // Rückmeldung {id, text}: steht in dem Knoten, in dem geklickt wurde
     function el(id) { return document.getElementById(id); }
     function klasse(i) { return satz.zeilen[i][satz.merkmale.length]; }
     function zaehle(nummern) {
@@ -119,7 +120,7 @@
     }
     function neuerKnoten(nummern, benutzt) { return { id: zaehler++, nummern: nummern, benutzt: benutzt, merkmal: -1, kinder: [], namen: [], gezeigt: [] }; }
     function start() {
-        satz = DATEN[el('bl-daten').value]; zaehler = 0;
+        satz = DATEN[el('bl-daten').value]; zaehler = 0; meldung = null;
         var alle = [], i; for (i = 0; i < satz.zeilen.length; i++) { alle.push(i); }
         wurzel = neuerKnoten(alle, []);
         var h = '<table><thead><tr><th>Nr.</th>';
@@ -127,7 +128,7 @@
         h += '<th>' + satz.ziel + '</th></tr></thead><tbody>';
         for (i = 0; i < satz.zeilen.length; i++) { h += '<tr><td>' + (i + 1) + '</td><td>' + satz.zeilen[i].join('</td><td>') + '</td></tr>'; }
         el('bl-tabelle').innerHTML = h + '</tbody></table>';
-        el('bl-meldung').textContent = 'Wähle im obersten Knoten ein Merkmal.';
+        el('bl-meldung').textContent = 'Wähle im obersten Knoten ein Merkmal. Die Rückmeldung steht dann in dem Knoten, in dem du klickst.';
         zeichne();
     }
     function finde(k, id) {
@@ -135,13 +136,14 @@
         for (var i = 0; i < k.kinder.length; i++) { var f = finde(k.kinder[i], id); if (f) { return f; } }
         return null;
     }
+    function meldungHtml(k) { return meldung && meldung.id === k.id ? '<div class="klab-meldung" role="status">' + meldung.text + '</div>' : ''; }
     function nummernText(nummern) { var t = [], i; for (i = 0; i < nummern.length; i++) { t.push(nummern[i] + 1); } return t.join(', '); }
     function knotenHtml(k) {
         var z = zaehle(k.nummern), frei = [], i, m, h;
         for (i = 0; i < satz.merkmale.length; i++) { if (k.benutzt.indexOf(i) < 0) { frei.push(i); } }
         var rein = z.fehler === 0;
         if (k.merkmal >= 0) {
-            h = '<div class="klab-knoten"><strong>Test: ' + satz.merkmale[k.merkmal] + '?</strong> <span class="klab-klein">Datensätze ' + nummernText(k.nummern) + ' | ja : nein = ' + z.ja + ' : ' + z.nein + '</span></div><div class="klab-kinder">';
+            h = '<div class="klab-knoten"><strong>Test: ' + satz.merkmale[k.merkmal] + '?</strong> <span class="klab-klein">Datensätze ' + nummernText(k.nummern) + ' | ja : nein = ' + z.ja + ' : ' + z.nein + '</span>' + meldungHtml(k) + '</div><div class="klab-kinder">';
             for (i = 0; i < k.kinder.length; i++) { h += '<div class="klab-zweig">' + satz.merkmale[k.merkmal] + ' = ' + k.namen[i] + '</div>' + knotenHtml(k.kinder[i]); }
             return h + '</div>';
         }
@@ -163,7 +165,7 @@
                 h += '<td>?</td><td>?</td><td><button type="button" data-probe="' + k.id + '-' + m + '">probeweise aufteilen</button></td></tr>';
             }
         }
-        return h + '</tbody></table></div>';
+        return h + '</tbody></table>' + meldungHtml(k) + '</div>';
     }
     function blattFehler(k) {
         if (k.merkmal < 0) { return zaehle(k.nummern).fehler; }
@@ -180,7 +182,7 @@
         if (b.dataset.probe) {
             teil = b.dataset.probe.split('-'); k = finde(wurzel, Number(teil[0])); m = Number(teil[1]);
             k.gezeigt.push(m);
-            el('bl-meldung').textContent = 'Jeder Zweig sagt seine Mehrheit vorher. Alle anderen Datensätze im Zweig sind Fehler.';
+            meldung = { id: k.id, text: 'Jeder Zweig sagt seine Mehrheit vorher. Alle anderen Datensätze im Zweig sind Fehler.' };
         } else if (b.dataset.wahl) {
             teil = b.dataset.wahl.split('-'); k = finde(wurzel, Number(teil[0])); m = Number(teil[1]);
             var t = teile(k.nummern, m), beste = t.fehler, name = '', i, t2;
@@ -188,14 +190,18 @@
                 if (k.benutzt.indexOf(i) < 0) { t2 = teile(k.nummern, i); if (t2.fehler < beste) { beste = t2.fehler; name = satz.merkmale[i]; } }
             }
             var vorher = zaehle(k.nummern).fehler;
-            if (name !== '') { el('bl-meldung').textContent = 'Gewählt: ' + satz.merkmale[m] + ' mit ' + t.fehler + ' Fehlern. ' + name + ' hätte nur ' + beste + ' Fehler. Der Algorithmus nimmt immer die kleinste Fehlerzahl. Baue trotzdem weiter und vergleiche am Ende.'; }
-            else if (t.fehler >= vorher) { el('bl-meldung').textContent = 'Gewählt: ' + satz.merkmale[m] + '. Die Fehlerzahl bleibt aber bei ' + t.fehler + ', die Aufteilung verbessert hier nichts.'; }
-            else { el('bl-meldung').textContent = 'Gewählt: ' + satz.merkmale[m] + ' mit der kleinsten Fehlerzahl (' + t.fehler + ' statt ' + vorher + ' ohne Aufteilung). Weiter in den Zweigen, die noch nicht rein sind.'; }
             k.merkmal = m; k.namen = t.namen;
             for (i = 0; i < t.zweige.length; i++) { k.kinder.push(neuerKnoten(t.zweige[i], k.benutzt.concat([m]))); }
+            var rein = blattFehler(wurzel) === 0, text;
+            if (name !== '') { text = 'Gewählt: ' + satz.merkmale[m] + ' mit ' + t.fehler + (t.fehler === 1 ? ' Fehler. ' : ' Fehlern. ') + name + ' hätte nur ' + beste + ' Fehler. Der Algorithmus nimmt immer die kleinste Fehlerzahl.' + (rein ? '' : ' Baue trotzdem weiter und vergleiche am Ende.'); }
+            else if (t.fehler >= vorher) { text = 'Gewählt: ' + satz.merkmale[m] + '. Die Fehlerzahl bleibt aber bei ' + t.fehler + ', die Aufteilung verbessert hier nichts.'; }
+            else { text = 'Gewählt: ' + satz.merkmale[m] + ' mit der kleinsten Fehlerzahl (' + t.fehler + ' statt ' + vorher + ' ohne Aufteilung).' + (rein ? '' : ' Weiter in den Zweigen, die noch nicht rein sind.'); }
+            if (rein) { text += ' Alle Blätter sind rein: Der Baum ist fertig. Vergleiche ihn mit dem Ergebnis des Beispiels in der Einführung.'; }
+            meldung = { id: k.id, text: text };
         }
         zeichne();
-        if (blattFehler(wurzel) === 0 && anzahl(wurzel) > 0) { el('bl-meldung').textContent += ' Alle Blätter sind rein: Der Baum ist fertig. Vergleiche ihn mit dem Ergebnis des Beispiels in der Einführung.'; }
+        var neu = el('bl-wurzel').querySelector('.klab-meldung');
+        if (neu) { neu.scrollIntoView({ block: 'nearest' }); }
     });
     el('bl-daten').addEventListener('change', start);
     el('bl-neu').addEventListener('click', start);
@@ -216,12 +222,16 @@
         var s = (TAGE[i][0] + TAGE[i + 1][0]) / 2;
         el('bl-wert').textContent = 'Temperatur ≤ ' + String(s).replace('.', ',') + ' °C';
         var lj = 0, ln = 0, rj = 0, rn = 0, j, x, h = '';
-        function px(t) { return 40 + (t / 24) * 620; }
-        h += '<line x1="40" y1="100" x2="660" y2="100" stroke="currentColor" stroke-width="1.5"/>';
+        /* am Handy ein schmaleres Koordinatensystem, sonst wird die Schrift winzig */
+        var schmal = el('bl-strahl').getBoundingClientRect().width < 500, breite = schmal ? 360 : 700;
+        el('bl-strahl').setAttribute('viewBox', '0 0 ' + breite + ' 150');
+        function px(t) { return 40 + (t / 24) * (breite - 80); }
+        h += '<line x1="40" y1="100" x2="' + px(24) + '" y2="100" stroke="currentColor" stroke-width="1.5"/>';
         for (j = 0; j <= 24; j += 4) { h += '<line x1="' + px(j) + '" y1="96" x2="' + px(j) + '" y2="104" stroke="currentColor"/><text x="' + px(j) + '" y="122" text-anchor="middle">' + j + ' °C</text>'; }
         h += '<rect x="40" y="20" width="' + (px(s) - 40) + '" height="70" fill="#888" opacity="0.10"/>';
-        h += '<line x1="' + px(s) + '" y1="14" x2="' + px(s) + '" y2="108" stroke="#b45309" stroke-width="3" stroke-dasharray="6 4"/>';
-        h += '<text x="' + (px(s) - 6) + '" y="16" text-anchor="end">≤ wahr: links</text><text x="' + (px(s) + 6) + '" y="16">falsch: rechts</text>';
+        h += '<line x1="' + px(s) + '" y1="' + (schmal ? 24 : 14) + '" x2="' + px(s) + '" y2="108" stroke="#b45309" stroke-width="3" stroke-dasharray="6 4"/>';
+        /* schmal: die beiden Hinweise fest an die Ränder, neben der Linie wäre zu wenig Platz */
+        h += '<text x="' + (schmal ? 4 : px(s) - 6) + '" y="16" text-anchor="' + (schmal ? 'start' : 'end') + '">≤ wahr: links</text><text x="' + (schmal ? breite - 4 : px(s) + 6) + '" y="16" text-anchor="' + (schmal ? 'end' : 'start') + '">falsch: rechts</text>';
         for (j = 0; j < TAGE.length; j++) {
             x = px(TAGE[j][0]);
             if (TAGE[j][1] === 'ja') { h += '<circle cx="' + x + '" cy="62" r="9" fill="' + FARBE.ja + '"/>'; } else { h += '<rect x="' + (x - 8) + '" y="54" width="16" height="16" fill="' + FARBE.nein + '"/>'; }
@@ -238,6 +248,7 @@
         el('bl-s-meldung').textContent = text;
     }
     el('bl-regler').addEventListener('input', schwelle);
+    window.addEventListener('resize', schwelle);
     schwelle();
 })();
 </script>

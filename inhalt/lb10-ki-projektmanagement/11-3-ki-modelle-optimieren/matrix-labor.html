@@ -99,15 +99,15 @@
         if (modus === 'gen') {
             for (i = 0; i < n; i++) { z += b.m[i][i]; teile.push(b.m[i][i]); }
             nn = summe();
-            return 'Genauigkeit = richtige Vorhersagen / alle = (' + teile.join(' + ') + ') / ' + nn + ' = ' + z + ' / ' + nn + gleich(z, nn) + komma(z / nn) + '. Frage: Wie viele Vorhersagen stimmen insgesamt?';
+            return 'Genauigkeit (Accuracy) = richtige Vorhersagen / alle = (' + teile.join(' + ') + ') / ' + nn + ' = ' + z + ' / ' + nn + gleich(z, nn) + komma(z / nn) + '. Frage: Wie viele Vorhersagen stimmen insgesamt?';
         }
         z = b.m[bezug][bezug];
         if (modus === 'prae') {
             for (i = 0; i < n; i++) { nn += b.m[i][bezug]; teile.push(b.m[i][bezug]); }
-            return 'Präzision für „' + b.klassen[bezug] + '“ = ' + z + ' / (' + teile.join(' + ') + ') = ' + z + ' / ' + nn + gleich(z, nn) + komma(z / nn) + '. Nenner ist die Spalte. Frage: Wenn das Modell „' + b.klassen[bezug] + '“ sagt, wie oft stimmt das?';
+            return 'Präzision (Precision) für „' + b.klassen[bezug] + '“ = ' + z + ' / (' + teile.join(' + ') + ') = ' + z + ' / ' + nn + gleich(z, nn) + komma(z / nn) + '. Nenner ist die Spalte. Frage: Wenn das Modell „' + b.klassen[bezug] + '“ sagt, wie oft stimmt das?';
         }
         for (i = 0; i < n; i++) { nn += b.m[bezug][i]; teile.push(b.m[bezug][i]); }
-        return 'Sensitivität für „' + b.klassen[bezug] + '“ = ' + z + ' / (' + teile.join(' + ') + ') = ' + z + ' / ' + nn + gleich(z, nn) + komma(z / nn) + '. Nenner ist die Zeile. Frage: Wie viele der tatsächlichen „' + b.klassen[bezug] + '“ findet das Modell?';
+        return 'Sensitivität (Recall) für „' + b.klassen[bezug] + '“ = ' + z + ' / (' + teile.join(' + ') + ') = ' + z + ' / ' + nn + gleich(z, nn) + komma(z / nn) + '. Nenner ist die Zeile. Frage: Wie viele der tatsächlichen „' + b.klassen[bezug] + '“ findet das Modell?';
     }
     function neu() { b = BEISPIELE[el('ml-wahl').value]; modus = ''; gewaehlt = null; zeichne(); el('ml-meldung').textContent = 'Klicke ein Feld oder eine Kennzahl an.'; }
     function feldKlick(e) {

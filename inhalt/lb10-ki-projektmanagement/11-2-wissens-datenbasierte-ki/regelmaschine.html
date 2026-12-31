@@ -26,6 +26,7 @@
     .rm-fakt.gemessen { border-style: dashed; }
     .rm-ergebnis { font-size: 1.15rem; font-weight: 700; }
     .klab-meldung { border-left: 4px solid var(--akzent, #1d4ed8); background: var(--bg, #fff); border-radius: 6px; padding: 0.5em 0.9em; margin: 0.6em 0; min-height: 2.4em; }
+    .klab-meldung.rm-nein { border-left-color: #d64545; background: rgba(214, 69, 69, 0.12); }
     .klab-klein { font-size: 0.9rem; color: var(--text-2, #555); }
 </style>
 
@@ -100,7 +101,7 @@
         <select id="rm-f"></select>
         <button type="button" id="rm-dazu">Regel hinzufügen</button>
     </div>
-    <div class="klab-meldung" id="rm-dazu-info">Noch keine eigene Regel. Eigene Regeln lassen sich in Teil 1 mit × wieder entfernen.</div>
+    <div class="klab-meldung" id="rm-dazu-info" aria-live="polite">Noch keine eigene Regel. Eigene Regeln lassen sich in Teil 1 mit × wieder entfernen.</div>
 </div>
 
 <h3>Aufträge</h3>
@@ -253,10 +254,19 @@
     el("rm-schritt").addEventListener("click", durchlauf);
     el("rm-alles").addEventListener("click", function () { var s = 0; while (!fertig && s < 20) { durchlauf(); s = s + 1; } });
     el("rm-neu").addEventListener("click", zuruecksetzen);
+    // Meldung unter dem Baukasten; nein = true: nicht hinzugefügt
+    function dazuInfo(text, nein) {
+        var k = el("rm-dazu-info");
+        k.textContent = text;
+        k.className = "klab-meldung" + (nein ? " rm-nein" : "");
+    }
+
     el("rm-regeln").addEventListener("click", function (e) {
         if (e.target.className.indexOf("rm-weg") >= 0) {
-            regeln.splice(Number(e.target.getAttribute("data-r")), 1);
+            var r = Number(e.target.getAttribute("data-r"));
+            regeln.splice(r, 1);
             zuruecksetzen();
+            dazuInfo("R" + (r + 1) + " wurde entfernt." + (r < regeln.length ? " Die Regeln darunter haben jetzt eine Nummer weniger." : ""), false);
         }
     });
 
@@ -268,12 +278,42 @@
     }
     for (i = 0; i < FOLG.length; i++) { of += '<option value="' + i + '">' + FOLG[i][0] + " = " + FOLG[i][1] + '</option>'; }
     el("rm-b1").innerHTML = o1; el("rm-b2").innerHTML = o2; el("rm-f").innerHTML = of;
+    // Bedingungen, die nie zugleich wahr sind
+    var NIE = [["kalt", "nichtkalt"], ["kalt", "heiss"], ["regen", "schnee"]];
+    // Bedingung, die genau diese Folgerung schon voraussetzt
+    var SCHON = { nass: "Hof=nass", glatt: "Hof=glatt", sturm: "Wetter=Sturm", drinnen: "Pause=im Gebäude" };
+    function bedingungen(b) {
+        var a = [b[0]];
+        if (b[1] !== "-" && b[1] !== b[0]) { a.push(b[1]); }
+        return a.sort().join();
+    }
+    // Grund, eine Regel nicht aufzunehmen, sonst ""
+    function einwand(b, f) {
+        var j;
+        for (j = 0; j < NIE.length; j++) {
+            if (b.indexOf(NIE[j][0]) >= 0 && b.indexOf(NIE[j][1]) >= 0) {
+                return "Nicht hinzugefügt: „" + BED[b[0]].t + "“ und „" + BED[b[1]].t + "“ sind nie gleichzeitig wahr – diese Regel könnte nie feuern. Brauchst du zwei getrennte Regeln?";
+            }
+        }
+        if (SCHON[b[0]] === f[0] + "=" + f[1] || SCHON[b[1]] === f[0] + "=" + f[1]) {
+            return "Nicht hinzugefügt: „" + f[0] + " = " + f[1] + "“ steht schon in der Bedingung – so kommt nie ein neuer Fakt dazu.";
+        }
+        for (j = 0; j < regeln.length; j++) {
+            if (regeln[j].a === f[0] && regeln[j].w === f[1] && bedingungen(regeln[j].b) === bedingungen(b)) {
+                return "Nicht hinzugefügt: Diese Regel gibt es schon als R" + (j + 1) + ".";
+            }
+        }
+        return "";
+    }
+
     el("rm-dazu").addEventListener("click", function () {
-        var f = FOLG[Number(el("rm-f").value)];
-        regeln.push({ b: [el("rm-b1").value, el("rm-b2").value], a: f[0], w: f[1], eigen: true });
+        var f = FOLG[Number(el("rm-f").value)], b = [el("rm-b1").value, el("rm-b2").value];
+        var nein = einwand(b, f);
+        if (nein) { dazuInfo(nein, true); return; }
+        regeln.push({ b: b, a: f[0], w: f[1], eigen: true });
         zuruecksetzen();
         el("rm-meldung").innerHTML = "Neue Regel R" + regeln.length + " steht unten in der Wissensbasis. Stelle ein passendes Wetter ein und klicke auf <strong>▶ Nächster Durchgang</strong>.";
-        el("rm-dazu-info").textContent = "Hinzugefügt als R" + regeln.length + ": " + regelText(regeln[regeln.length - 1]) + " Teste sie in Teil 1.";
+        dazuInfo("Hinzugefügt als R" + regeln.length + ": " + regelText(regeln[regeln.length - 1]) + " Teste sie in Teil 1.", false);
     });
 
     zuruecksetzen();

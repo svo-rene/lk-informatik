@@ -3,12 +3,13 @@
             /* Breite setzt das Skript (breiteAnpassen): breiter als die Textspalte, damit 5 Knoten ohne Scrollen passen */
             .zw { display: flex; height: 620px; border: 1px solid #c7d2fe; border-radius: 8px; overflow: hidden; background: #f4f5f7; margin: 1.25rem 0; line-height: 1.35; }
             .zw-panel { width: 250px; flex: none; padding: 10px; background: #fff; border-right: 1px solid #c9ced8; overflow: auto; font-size: 0.86rem; }
-            .zw-panel h3 { margin: 12px 0 5px; font-size: 0.9rem; border-bottom: 1px solid #e2e2e2; color: #1d4ed8; }
+            .zw-titel { margin: 12px 0 5px; font-size: 0.9rem; font-weight: 600; border-bottom: 1px solid #e2e2e2; color: #1d4ed8; }
             .zw-panel button { font: inherit; margin: 2px 0; padding: 5px 7px; min-height: 34px; width: 100%; text-align: left; border: 1px solid #c9ced8; border-radius: 6px; background: #fff; cursor: pointer; }
             .zw-panel button:hover { border-color: #1d4ed8; }
             .zw-panel button.haupt { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
             .zw-panel button:disabled { opacity: 0.4; cursor: default; }
             .zw-panel input, .zw-panel select { font: inherit; width: 100%; padding: 4px; margin: 2px 0; border: 1px solid #c9ced8; border-radius: 4px; }
+            .zw-panel input[aria-invalid="true"] { border-color: #d64545; background: #fdeceb; box-shadow: 0 0 0 1px #d64545; }
             .zw-panel label { display: block; margin-top: 4px; }
             .zw-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4px; }
             .zw-modus { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
@@ -17,8 +18,9 @@
             .zw-auftrag { background: #fff7e6; border-left: 3px solid #b45309; border-radius: 4px; padding: 6px 8px; margin: 4px 0; }
             .zw-auftrag:empty { display: none; }
             .zw-klein { font-size: 0.8rem; color: #555; }
+            .zw-sperre { margin: 4px 0; color: #8a4b08; }
             .zw-wrap { flex: 1; position: relative; overflow: auto; }
-            .zw-wrap svg { display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+            .zw-wrap svg { display: block; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
             .zw-meldung { position: sticky; left: 0; bottom: 0; margin: 0 10px 10px; padding: 7px 11px; border-radius: 6px; display: none; font-size: 0.9rem; }
             .zw-meldung.warn { display: block; background: #fdeceb; border: 1px solid #d64545; color: #5c1414; }
             .zw-meldung.info { display: block; background: #eaf1fd; border: 1px solid #1d64d8; color: #123; }
@@ -31,7 +33,8 @@
             .zw .zeiger rect { fill: #2a6; stroke: #164; }
             .zw .zeiger text { fill: #fff; font-weight: bold; }
             .zw .port { fill: #58a; stroke: #fff; stroke-width: 1.5; cursor: crosshair; }
-            .zw .port:hover { fill: #e80; }
+            /* der unsichtbare Trefferkreis liegt über dem Punkt: nur den kleinen Punkt färben, nicht die große Scheibe */
+            .zw .port:has(+ .portHit:hover) { fill: #e80; }
             .zw .portHit { fill: transparent; stroke: none; cursor: crosshair; }
             .zw .kante { fill: none; stroke: #234; stroke-width: 1.6; }
             .zw .zkante { fill: none; stroke: #2a6; stroke-width: 2; }
@@ -77,7 +80,7 @@
                     <div class="zw-auftrag" id="zw-auftrag"></div>
                     <div class="zw-zwei"><button type="button" class="haupt" id="zw-pruefen">Prüfen</button><button type="button" id="zw-neustart">Neu starten</button></div>
 
-                    <h3>Aufbau</h3>
+                    <div class="zw-titel" role="heading" aria-level="3">Aufbau</div>
                     <label for="zw-typ">Art des Knotens</label>
                     <select id="zw-typ">
                         <option value="liste">Node (data, next)</option>
@@ -91,14 +94,14 @@
                     <button type="button" id="zw-neuNode">+ Neuer Knoten in Variable</button>
                     <button type="button" id="zw-neuVar">+ Neue Variable (zeigt auf None)</button>
 
-                    <h3>Werkzeuge</h3>
+                    <div class="zw-titel" role="heading" aria-level="3">Werkzeuge</div>
                     <button type="button" id="zw-undo">↶ Rückgängig</button>
                     <div class="zw-zwei"><button type="button" id="zw-layoutListe">Als Liste anordnen</button><button type="button" id="zw-layoutBaum">Als Baum anordnen</button></div>
                     <button type="button" id="zw-delVar">Gewählte Variable löschen</button>
                     <button type="button" id="zw-aufraeumen">Unerreichbare Knoten wegräumen</button>
                     <button type="button" id="zw-alles">Alles leeren</button>
 
-                    <h3>Speichern</h3>
+                    <div class="zw-titel" role="heading" aria-level="3">Speichern</div>
                     <div class="zw-zwei"><button type="button" id="zw-expJson">JSON speichern</button><button type="button" id="zw-impJson">JSON laden</button></div>
                     <div class="zw-zwei"><button type="button" id="zw-expPng">Bild (PNG)</button><button type="button" id="zw-expPdf">Drucken / PDF</button></div>
                     <input type="file" id="zw-datei" accept=".json,application/json" style="display:none">
@@ -120,8 +123,9 @@
                     <button type="button" id="zw-fLoeschen">Vorne löschen (pop(0))</button>
                     <label style="margin-top:6px"><input type="checkbox" id="zw-fSchritt" style="width:auto"> Schritt für Schritt</label>
                     <button type="button" id="zw-fWeiter" disabled>Weiter ▶</button>
+                    <p class="zw-klein zw-sperre" id="zw-fSperre" style="display:none">Erst die laufende Aktion mit „Weiter ▶“ zu Ende führen (oder „Zurücksetzen“).</p>
 
-                    <h3>Zähler</h3>
+                    <div class="zw-titel" role="heading" aria-level="3">Zähler</div>
                     <div>Länge: <b id="zw-fLaenge">6</b>, Kapazität: <b id="zw-fKap">6</b></div>
                     <div>Umzüge: <b id="zw-fUmzuege">0</b>, dabei kopiert: <b id="zw-fKopiert">0</b> Elemente</div>
                     <div>Zugriffe insgesamt: <b id="zw-fZugriffe">0</b></div>
@@ -174,7 +178,7 @@
         var meldung = null;        // {art: "info"|"ok"|"warn", text}
         var svg = $("svg"), gummi = $("gummi");
 
-        function leer() { return { nodes: [], zeiger: [], naechsteId: 1, jeVerloren: [], umgesetzt: {} }; }
+        function leer() { return { nodes: [], zeiger: [], naechsteId: 1, jeVerloren: [], umgesetzt: {}, davor: {} }; }
         function merken() { verlauf.push(JSON.stringify(S)); if (verlauf.length > 200) verlauf.shift(); }
         function holeNode(id) { for (var i = 0; i < S.nodes.length; i++) if (S.nodes[i].id === id) return S.nodes[i]; return null; }
         function holeZeiger(name) { for (var i = 0; i < S.zeiger.length; i++) if (S.zeiger[i].name === name) return S.zeiger[i]; return null; }
@@ -183,9 +187,39 @@
         function zeigeWert(v) { return typeof v === "string" ? '"' + v + '"' : String(v); }
         function leseWert(v) {
             v = String(v).trim();
-            if (v.length >= 2 && (v[0] === '"' || v[0] === "'") && v[v.length - 1] === v[0]) return v.slice(1, -1);
+            // auch die Anführungszeichen, die Handy und Textverarbeitung setzen („C“, ‚C‘)
+            if (v.length >= 2 && (/^["„“”«»].*["„“”«»]$/.test(v) || /^['‚‘’].*['‚‘’]$/.test(v))) return v.slice(1, -1);
             if (v !== "" && !isNaN(Number(v))) return Number(v);
             return v;
+        }
+        // Meldung, wenn der Inhalt des Feldes „Wert“ so nicht übernommen wird, sonst null
+        function wertFehler(v) {
+            v = String(v).trim();
+            if (v === "") return "Gib zuerst im Feld „Wert“ einen Wert ein, z. B. 5 oder \"C\".";
+            if (/^[+-]?\d+,\d+$/.test(v)) return "Python schreibt Dezimalzahlen mit Punkt. Gib im Feld „Wert“ " + v.replace(",", ".") + " ein.";
+            return null;
+        }
+        var SCHLUESSELWOERTER = "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" ");
+        // Meldung, wenn der Name in Python kein Variablenname ist, sonst null
+        function nameFehler(name) {
+            if (!name) return "Gib zuerst im Feld „Variable“ einen Namen ein, z. B. neu.";
+            if (SCHLUESSELWOERTER.indexOf(name) >= 0) return "„" + name + "“ ist in Python ein reserviertes Wort und kann kein Variablenname sein. Nimm z. B. neu.";
+            if (/^[\p{L}_][\p{L}\p{N}_]*$/u.test(name)) return null;
+            var vor = "„" + name + "“ ist kein Variablenname. ";
+            if (name.indexOf("self.") === 0 && !nameFehler(name.slice(5))) return vor + "Schreib nur den Namen ohne self., also " + name.slice(5) + ".";
+            if (/^\d/.test(name)) return vor + "Ein Name darf nicht mit einer Ziffer beginnen.";
+            if (/[\s-]/.test(name)) return vor + "Leerzeichen und Minuszeichen gehen nicht – nimm _.";
+            return vor + "Erlaubt sind nur Buchstaben, Ziffern und _.";
+        }
+        function marke(id, falsch) { $(id).setAttribute("aria-invalid", falsch ? "true" : "false"); }
+        // Auf dem Handy liegt die Meldung unter den Knöpfen: bei Bedarf dorthin rollen
+        function zeigeUnten() { var m = $("meldung"); if (m.scrollIntoView) m.scrollIntoView({ block: "nearest" }); }
+        function warnung(text) { meldung = { art: "warn", text: text }; zeichne(); zeigeUnten(); }
+        // markiert das Feld und meldet den Fehler; true, wenn es keinen gibt
+        function eingabeOk(fehler, id) {
+            marke(id, !!fehler);
+            if (fehler) warnung(fehler);
+            return !fehler;
         }
 
         function neueNode(typ, wert, x, y) {
@@ -284,6 +318,7 @@
             });
 
             groesseAnpassen();
+            $("undo").disabled = !verlauf.length;
             zeigeMeldung(verloren);
         }
 
@@ -299,6 +334,10 @@
             var p = feldPos(n, i), d;
             if (z === n) {
                 d = "M" + p.x + "," + p.y + " C" + (p.x + 50) + "," + (p.y - 40) + " " + (p.x + 50) + "," + (n.y - 30) + " " + (n.x + B / 2) + "," + (n.y - 2);
+            } else if (n.typ === "liste" && z.x + B < p.x && z.y > n.y + hoehe(n) + 30) {
+                // Liste, nächster Knoten eine Zeile tiefer: durch die Lücke zwischen den Zeilen führen
+                var ym = n.y + hoehe(n) + 24, mx = z.x + B / 2;
+                d = "M" + p.x + "," + p.y + " C" + (p.x + 40) + "," + p.y + " " + (p.x + 40) + "," + ym + " " + (p.x - 20) + "," + ym + " L" + (mx + 30) + "," + ym + " Q" + mx + "," + ym + " " + mx + "," + (z.y - 2);
             } else if (z.y > p.y + 20 && Math.abs(z.x + B / 2 - p.x) < 260 || z.x + B < p.x) {
                 // Ziel liegt darunter oder links: oben in der Mitte ankommen
                 var ex = z.x + B / 2, ey = z.y - 2;
@@ -316,10 +355,19 @@
             S.zeiger.forEach(function (z) { maxx = Math.max(maxx, z.x + ZB + 40); maxy = Math.max(maxy, z.y + 60); });
             return { x: maxx, y: maxy };
         }
+        // Etwas zu breite Zeichnungen werden verkleinert, bis alles zu sehen ist (nicht unter 60 %, sonst wird gescrollt).
+        // Neu berechnet wird nur beim Anordnen, Laden und bei neuer Fenstergröße, nicht während des Ziehens.
+        var massstab = 1;
+        function einpassen() {
+            var f = ($("wrap").clientWidth - 2) / Math.max(1, inhaltGrenzen().x);
+            massstab = f < 1 && f >= 0.6 ? f : 1;
+        }
         function groesseAnpassen() {
             var w = $("wrap"), gr = inhaltGrenzen();
-            svg.setAttribute("width", Math.max(w.clientWidth - 2, gr.x));
-            svg.setAttribute("height", Math.max(w.clientHeight - 60, gr.y + 60));
+            var breit = Math.max(w.clientWidth - 2, gr.x * massstab), hoch = Math.max(w.clientHeight - 60, (gr.y + 60) * massstab);
+            svg.setAttribute("width", breit);
+            svg.setAttribute("height", hoch);
+            svg.setAttribute("viewBox", "0 0 " + breit / massstab + " " + hoch / massstab);
         }
 
         function zeigeMeldung(verloren) {
@@ -339,25 +387,34 @@
         }
 
         // ---------- Maus und Finger ----------
-        function mausPos(e) { var r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+        function mausPos(e) { var r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left) / massstab, y: (e.clientY - r.top) / massstab }; }
+        // Mit dem Finger: auf freier Fläche wird gescrollt, auf Knoten, Variablen und Punkten gezogen
+        svg.addEventListener("touchstart", function (e) { if (e.target.closest(".node, .zeiger")) e.preventDefault(); }, { passive: false });
         function startVerschieben(e, obj) {
             e.preventDefault();
             var s = mausPos(e), ox = obj.x - s.x, oy = obj.y - s.y;
             function mv(ev) { var p = mausPos(ev); obj.x = Math.max(4, p.x + ox); obj.y = Math.max(4, p.y + oy); zeichne(); }
             function up() { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); zeichne(); }
             addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up);
-            zeichne();
+            setTimeout(zeichne, 0);   // erst nach touchstart neu zeichnen, sonst ist das berührte Element schon weg
         }
         function starteZiehen(e, info, start) {
             e.stopPropagation(); e.preventDefault();
             gummi.setAttribute("x1", start.x); gummi.setAttribute("y1", start.y);
             gummi.setAttribute("x2", start.x); gummi.setAttribute("y2", start.y);
             gummi.style.display = "";
+            var von = mausPos(e);
             function mv(ev) { var p = mausPos(ev); gummi.setAttribute("x2", p.x); gummi.setAttribute("y2", p.y); }
-            function up(ev) {
-                removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+            function ab() {
+                removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", ab);
                 gummi.style.display = "none";
+            }
+            function up(ev) {
+                ab();
                 var p = mausPos(ev), ziel = null;
+                if (Math.hypot(p.x - von.x, p.y - von.y) < 5) return;   // nur angeklickt, nicht gezogen: Verweis bleibt
+                var schild = schildBei(p);
+                if (schild) { warnung(schildText(info, schild)); return; }
                 for (var i = S.nodes.length - 1; i >= 0; i--) {
                     var n = S.nodes[i];
                     if (p.x >= n.x && p.x <= n.x + B && p.y >= n.y && p.y <= n.y + hoehe(n)) { ziel = n; break; }
@@ -366,13 +423,31 @@
                 if (setze(info, ziel ? ziel.id : null)) { verlauf.push(vorher); meldung = null; }
                 zeichne();
             }
-            addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+            addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", ab);
+        }
+        // Die grünen Schilder der Variablen liegen über den Knoten
+        function schildBei(p) {
+            for (var i = S.zeiger.length - 1; i >= 0; i--) {
+                var z = S.zeiger[i];
+                if (p.x >= z.x && p.x <= z.x + ZB && p.y >= z.y && p.y <= z.y + 26) return z;
+            }
+            return null;
+        }
+        // Auf ein Schild gezogen (z. B. um neu.next = self.head nachzubauen): nichts setzen, sondern erklären
+        function schildText(info, z) {
+            var t = "Ein Verweis zeigt auf einen Knoten, nicht auf eine Variable. ";
+            if (info.art === "zeiger" && info.z.name === z.name) return t + "Zieh den Punkt auf einen Knoten, für None auf eine leere Fläche.";
+            var n = z.ziel == null ? null : holeNode(z.ziel);
+            if (!n) return t + z.name + " zeigt auf None – dafür ziehst du auf eine leere Fläche.";
+            return t + "Zieh auf den Knoten, auf den " + z.name + " zeigt (" + TYPEN[n.typ].felder[0].n + " = " + zeigeWert(wertVon(n)) + ").";
         }
         // setzt einen Verweis; liefert true, wenn sich etwas geändert hat
         function setze(info, zielId) {
             if (info.art === "zeiger") {
                 var z = holeZeiger(info.z.name);
                 if (z.ziel === zielId) return false;
+                S.davor = S.davor || {};
+                S.davor[z.name] = z.ziel;
                 z.ziel = zielId;
                 S.umgesetzt[z.name] = (S.umgesetzt[z.name] || 0) + 1;
                 return true;
@@ -384,8 +459,14 @@
                 return true;
             }
             var l = n.felder[f.n];
-            if (zielId != null) { if (l.indexOf(zielId) >= 0) return false; l.push(zielId); return true; }
-            if (!l.length) return false;
+            if (zielId != null) {
+                if (l.indexOf(zielId) >= 0) {
+                    meldung = { art: "warn", text: zeigeWert(wertVon(holeNode(zielId))) + " ist schon ein Kind von " + zeigeWert(wertVon(n)) + ". In einem Baum steht jedes Kind nur einmal in der Liste." };
+                    return false;
+                }
+                l.push(zielId); return true;
+            }
+            if (!l.length) { meldung = { art: "warn", text: "Die Liste kinder von " + zeigeWert(wertVon(n)) + " ist schon leer." }; return false; }
             l.pop();     // auf leere Fläche: letzten Eintrag der Liste entfernen
             return true;
         }
@@ -412,8 +493,11 @@
             }
             S.zeiger.forEach(function (z) { nimm(z.ziel); });
             S.nodes.forEach(function (n) { nimm(n.id); });
-            reihe.forEach(function (n, i) { n.x = 24 + i * (B + 40); n.y = 150; });
-            zeigerPlatzieren(); zeichne();
+            // passt die Reihe auch leicht verkleinert nicht hinein, wird sie in Zeilen umbrochen
+            var platz = $("wrap").clientWidth, jeZeile = reihe.length;
+            if ((jeZeile * (B + 40) + 44) * 0.85 > platz) jeZeile = Math.max(2, Math.floor((platz - 44) / (B + 40)));
+            reihe.forEach(function (n, i) { n.x = 24 + (i % jeZeile) * (B + 40); n.y = 150 + Math.floor(i / jeZeile) * 175; });
+            zeigerPlatzieren(); einpassen(); zeichne();
         }
         function layoutBaum() {
             var platziert = {}, spalte = 0;
@@ -429,14 +513,17 @@
             var tief = 0;
             S.nodes.forEach(function (n) { tief = Math.max(tief, n.y); });
             S.nodes.forEach(function (n) { if (!platziert[n.id]) { n.x = 20 + (spalte++) * (B + 16); n.y = tief + 160; } });
-            zeigerPlatzieren(); zeichne();
+            zeigerPlatzieren(); einpassen(); zeichne();
         }
-        // neuer Knoten: rechts neben die Zeichnung, wenn dort Platz ist, sonst darunter
+        // neuer Knoten: rechts neben die Zeichnung, wenn dort Platz ist, sonst rechts in die unterste Zeile, sonst darunter
         function freiePosition() {
             if (!S.nodes.length) return { x: 40, y: 120 };
-            var maxx = 0, maxy = 0, miny = 1e9;
-            S.nodes.forEach(function (n) { maxx = Math.max(maxx, n.x + B); maxy = Math.max(maxy, n.y + hoehe(n)); miny = Math.min(miny, n.y); });
-            if (maxx + 60 + B + 40 < $("wrap").clientWidth) return { x: maxx + 60, y: Math.max(miny, 80) + 40 };
+            var maxx = 0, maxy = 0, miny = 1e9, unten = 0, rechts = 0, breite = $("wrap").clientWidth / massstab;
+            S.nodes.forEach(function (n) { maxx = Math.max(maxx, n.x + B); maxy = Math.max(maxy, n.y + hoehe(n)); miny = Math.min(miny, n.y); unten = Math.max(unten, n.y); });
+            if (maxx + 60 + B + 40 < breite) return { x: maxx + 60, y: Math.max(miny, 80) + 40 };
+            // umbrochene Liste: neben dem letzten Knoten bleibt der neue ohne Scrollen sichtbar
+            S.nodes.forEach(function (n) { if (n.y + hoehe(n) > unten) rechts = Math.max(rechts, n.x + B); });
+            if (rechts + 40 + B + 10 < breite) return { x: rechts + 40, y: unten };
             return { x: 40, y: maxy + 70 };
         }
 
@@ -450,19 +537,43 @@
             });
             return erste;
         }
-        function knotenMitWert(w) { for (var i = 0; i < S.nodes.length; i++) if (wertVon(S.nodes[i]) === w) return S.nodes[i]; return null; }
+        // Werte ab der Variablen; läuft die Kette im Kreis, steht in .kreis, welcher Verweis zurückführt
         function kette(name) {
-            var z = holeZeiger(name), out = [], seen = {}, id = z ? z.ziel : null;
+            var z = holeZeiger(name), out = [], seen = {}, id = z ? z.ziel : null, vorige = null;
             while (id != null) {
-                if (seen[id]) { out.push("(Kreis)"); break; }
+                var n = holeNode(id);
+                if (seen[id]) { out.kreis = { von: vorige, nach: n }; break; }
                 seen[id] = true;
-                var n = holeNode(id); out.push(wertVon(n)); id = n.felder.next;
+                out.push(wertVon(n)); vorige = n; id = n.felder.next;
             }
             return out;
         }
-        function zielWert(name) { var z = holeZeiger(name); return z && z.ziel != null ? wertVon(holeNode(z.ziel)) : null; }
+        function knotenBei(name) { var z = holeZeiger(name); return z && z.ziel != null ? holeNode(z.ziel) : null; }
+        function zielWert(name) { var n = knotenBei(name); return n ? wertVon(n) : null; }
+        // letzter Knoten der Kette ab der Variablen (zwei Knoten können denselben Wert haben)
+        function letzterKnoten(name) { var n = knotenBei(name), seen = {}; while (n && n.felder.next != null && !seen[n.id]) { seen[n.id] = true; n = holeNode(n.felder.next); } return n; }
         function gleich(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+        function istKette(k, werte) { return !k.kreis && gleich(k, werte); }
         function pfeile(werte) { return werte.length ? werte.map(zeigeWert).join(" → ") : "leer"; }
+        function abText(name, k) {
+            if (!k.kreis) return "Ab " + name + " steht: " + pfeile(k) + ".";
+            var von = k.kreis.von, nach = k.kreis.nach;
+            return "Ab " + name + " läufst du im Kreis: next der " + zeigeWert(wertVon(von)) + " zeigt " + (von === nach ? "wieder auf sie selbst." : "zurück auf die " + zeigeWert(wertVon(nach)) + ".");
+        }
+        // Meldung, wenn eine Variable der Übung gelöscht wurde
+        function fehlt(namen) {
+            for (var i = 0; i < namen.length; i++) {
+                if (!holeZeiger(namen[i])) return { art: "warn", text: "Die Variable " + namen[i] + " gibt es nicht mehr. Mit „Rückgängig“ oder „Neu starten“ bekommst du sie zurück." };
+            }
+            return null;
+        }
+        // nur der Wert des neuen ersten Knotens stimmt nicht, die Verweise sind richtig
+        function nurWert(k, soll) { return !k.kreis && k.length === soll.length && gleich(k.slice(1), soll.slice(1)) && k[0] !== soll[0]; }
+        function wertText(w, soll) {
+            var vor = "Die Verweise stimmen, aber die neue Node hat ";
+            if (String(w).trim() === String(soll)) return vor + "den Text " + zeigeWert(w) + " (str) statt der Zahl " + soll + ". Starte neu und gib im Feld „Wert“ die " + soll + " ohne Anführungszeichen ein.";
+            return vor + "den Wert " + zeigeWert(w) + " statt " + soll + ". Starte neu und lege sie mit dem Wert " + soll + " an.";
+        }
         // Knoten, die im Ergebnis gebraucht werden, aber zwischendurch unerreichbar waren
         function zwischendurchVerloren(werte) {
             return S.jeVerloren.map(holeNode).filter(function (n) { return n && werte.indexOf(wertVon(n)) >= 0; }).map(wertVon);
@@ -473,10 +584,13 @@
             var mehr = v.length > 1;
             return { art: "warn", text: "Das Ergebnis stimmt, aber zwischendurch " + (mehr ? "waren die Knoten " : "war der Knoten ") + v.map(zeigeWert).join(", ") + " von keiner Variablen mehr erreichbar. In Python " + (mehr ? "wären sie" : "wäre er") + " in diesem Moment verloren gewesen, und du hättest " + (mehr ? "sie" : "ihn") + " nicht wieder anhängen können. Mach es rückgängig und finde eine Reihenfolge, bei der nichts verloren geht." };
         }
-        function baumStruktur(id) {
+        // jeder Knoten wird nur einmal besucht: Verweise im Kreis dürfen die Seite nicht aufhängen
+        function baumStruktur(id, gesehen) {
             var n = id == null ? null : holeNode(id);
             if (!n || n.typ !== "baum") return null;
-            return [n.felder.wert, baumStruktur(n.felder.links), baumStruktur(n.felder.rechts)];
+            if (gesehen[n.id]) return "doppelt";
+            gesehen[n.id] = true;
+            return [n.felder.wert, baumStruktur(n.felder.links, gesehen), baumStruktur(n.felder.rechts, gesehen)];
         }
         function sollEinfuegen(baum, w) {
             if (baum === null) return [w, null, null];
@@ -484,16 +598,27 @@
             if (w > baum[0]) return [baum[0], baum[1], sollEinfuegen(baum[2], w)];
             return baum;
         }
-        function istPlatz(id, w, eltern, seite, tiefe) {
+        function istPlatz(id, w, eltern, seite, gesehen) {
             var n = id == null ? null : holeNode(id);
-            if (!n || n.typ !== "baum" || tiefe > 50) return null;
+            if (!n || n.typ !== "baum" || gesehen[n.id]) return null;
+            gesehen[n.id] = true;
             if (n.felder.wert === w) return eltern === null ? "die Wurzel" : (seite + " Kind der " + eltern);
-            return istPlatz(n.felder.links, w, n.felder.wert, "linkes", tiefe + 1) || istPlatz(n.felder.rechts, w, n.felder.wert, "rechtes", tiefe + 1);
+            return istPlatz(n.felder.links, w, n.felder.wert, "linkes", gesehen) || istPlatz(n.felder.rechts, w, n.felder.wert, "rechtes", gesehen);
         }
         function sollPlatz(baum, w, eltern, seite) {
             if (baum === null) return eltern === null ? "die Wurzel" : (seite + " Kind der " + eltern);
             if (w < baum[0]) return sollPlatz(baum[1], w, baum[0], "linkes");
             return sollPlatz(baum[2], w, baum[0], "rechtes");
+        }
+        // Meldung, wenn der gesuchte Wert nirgends im Baum hängt
+        function nichtImBaum(w, sp) {
+            var da = S.nodes.filter(function (n) { return wertVon(n) === w; });
+            if (!da.length) {
+                if (S.nodes.some(function (n) { return String(wertVon(n)).trim() === String(w); })) return "Ein Knoten hat den Text \"" + w + "\" (str) statt der Zahl " + w + ". Lege die " + w + " neu an und gib im Feld „Wert“ keine Anführungszeichen ein.";
+                return "Es fehlt noch der Knoten mit wert = " + w + ".";
+            }
+            if (!da.some(function (n) { return n.typ === "baum"; })) return "Die " + w + " ist " + (da[0].typ === "liste" ? "eine Node (data, next)" : "ein Knoten (wert, kinder)") + ". Im Suchbaum brauchst du „Knoten (wert, links, rechts)“ – stell das bei „Art des Knotens“ ein und lege die " + w + " neu an.";
+            return "Der Knoten " + w + " ist angelegt, hängt aber noch nicht im Baum. Er gehört als " + sp + ".";
         }
 
         var UEBUNGEN = [
@@ -502,19 +627,30 @@
               auftrag: "Füge die 5 am Anfang ein wie <code>insert_at_start(5)</code>: <code>neu = Node(5)</code>, dann <code>neu.next = self.head</code>, dann <code>self.head = neu</code>. Probiere auch die vertauschte Reihenfolge aus und mache sie rückgängig.",
               aufbau: function () { setzeZeiger("head", baueListe([3, 7, 9]).id); },
               pruefe: function () {
-                  var k = kette("head");
-                  if (gleich(k, [5, 3, 7, 9])) return okMitHinweis("Richtig: head → 5 → 3 → 7 → 9. Es wurden nur zwei Verweise umgesetzt, egal wie lang die Liste ist: O(1).", [3, 7, 9]);
-                  if (k[0] !== 5) return { art: "warn", text: "head zeigt noch nicht auf die neue Node. Ab head steht im Moment: " + pfeile(k) + "." };
-                  return { art: "warn", text: "Ab head steht: " + pfeile(k) + ". Erwartet ist 5 → 3 → 7 → 9." };
+                  var f = fehlt(["head"]); if (f) return f;
+                  var k = kette("head"), kopf = knotenBei("head");
+                  if (istKette(k, [5, 3, 7, 9])) return okMitHinweis("Richtig: head → 5 → 3 → 7 → 9. Es wurden nur zwei Verweise umgesetzt, egal wie lang die Liste ist: O(1).", [3, 7, 9]);
+                  // neu ist jeder Knoten, der nicht zu den drei vorhandenen gehört
+                  var neu = kopf && (kopf.id >= (S.neuAb || 4) || [3, 7, 9].indexOf(wertVon(kopf)) < 0);
+                  if (!neu) return { art: "warn", text: "head zeigt noch nicht auf die neue Node. " + abText("head", k) };
+                  if (nurWert(k, [5, 3, 7, 9])) return { art: "warn", text: wertText(k[0], 5) };
+                  if (k.kreis && k.kreis.von === kopf && k.kreis.nach === kopf) return { art: "warn", text: abText("head", k) + " So kommt es, wenn head zuerst umgesetzt wird: Dann ist neu.next = self.head dasselbe wie neu.next = neu. Mach es rückgängig." };
+                  return { art: "warn", text: abText("head", k) + " Erwartet ist 5 → 3 → 7 → 9." };
               } },
             { id: "durchlaufen", gruppe: "Übungen", titel: "3.1 Durchlaufen bis zum Ende", layout: "liste",
               auftrag: "Lass <code>current</code> wie in <code>append</code> bis zum letzten Knoten laufen: Ziehe den Punkt von <code>current</code> jedes Mal auf den Knoten, auf den <code>current.next</code> zeigt. <code>head</code> bleibt, wo er ist.",
               aufbau: function () { var e = baueListe([4, 8, 15, 16]); setzeZeiger("head", e.id); setzeZeiger("current", e.id); },
               pruefe: function () {
-                  var k = kette("head"), z = holeZeiger("current"), n = z && z.ziel != null ? holeNode(z.ziel) : null;
-                  if (!gleich(k, [4, 8, 15, 16])) return { art: "warn", text: "Die Liste hat sich verändert: " + pfeile(k) + ". Beim Durchlaufen wird nur current umgesetzt, nichts an der Liste." };
-                  if (!n) return { art: "warn", text: "current ist None – du bist einen Schritt zu weit gelaufen. Das ist die Schleife aus display (while current is not None), nicht die aus append." };
+                  var f = fehlt(["head", "current"]); if (f) return f;
+                  var k = kette("head"), n = knotenBei("current");
+                  if (!istKette(k, [4, 8, 15, 16])) return { art: "warn", text: "Die Liste hat sich verändert. " + abText("head", k) + " Beim Durchlaufen wird nur current umgesetzt, nichts an der Liste." };
+                  if (!n) {
+                      var davor = S.davor && S.davor.current != null ? holeNode(S.davor.current) : null;
+                      if (davor && davor.felder.next == null) return { art: "warn", text: "current ist None – du bist einen Schritt zu weit gelaufen. Das ist die Schleife aus display (while current is not None), nicht die aus append. Zieh current zurück auf den letzten Knoten." };
+                      return { art: "warn", text: "current ist None: Du hast den Punkt auf eine leere Fläche gezogen. Zieh ihn immer auf den Knoten, auf den current.next zeigt." };
+                  }
                   if (n.felder.next != null) return { art: "warn", text: "current steht auf " + wertVon(n) + ", dahinter kommt noch etwas. Weiter, bis current.next None ist." };
+                  if (n !== letzterKnoten("head")) return { art: "warn", text: "current zeigt auf eine Node, die nicht in der Liste hängt. Zieh current auf den letzten Knoten ab head." };
                   var s = S.umgesetzt.current || 0;
                   if (s < 3) return { art: "warn", text: "current steht richtig, aber du bist gesprungen. In Python geht es nur mit current = current.next weiter, also immer einen Knoten pro Schritt." };
                   return { art: "ok", text: "Richtig: current steht auf der 16, current.next ist None. Bei 4 Knoten waren es 3 Schritte, bei n Knoten n − 1 Schritte – das Durchlaufen kostet O(n)." };
@@ -523,35 +659,43 @@
               auftrag: "Lösche die 15 wie <code>delete(15)</code>. <code>current</code> steht schon auf dem Vorgänger. Setze <code>current.next = current.next.next</code>: Ziehe den Punkt bei <code>next</code> der 8 auf die 16.",
               aufbau: function () { var e = baueListe([4, 8, 15, 16]); setzeZeiger("head", e.id); setzeZeiger("current", holeNode(e.felder.next).id); },
               pruefe: function () {
+                  var f = fehlt(["head"]); if (f) return f;
                   var k = kette("head");
-                  if (gleich(k, [4, 8, 16])) return okMitHinweis("Richtig: head → 4 → 8 → 16. Die 15 ist nicht mehr erreichbar und wird von Python weggeräumt – genau das heißt Löschen in einer verketteten Liste.", [4, 8, 16]);
-                  return { art: "warn", text: "Ab head steht: " + pfeile(k) + ". Erwartet ist 4 → 8 → 16." };
+                  if (istKette(k, [4, 8, 16])) return okMitHinweis("Richtig: head → 4 → 8 → 16. Die 15 ist nicht mehr erreichbar und wird von Python weggeräumt – genau das heißt Löschen in einer verketteten Liste.", [4, 8, 16]);
+                  return { art: "warn", text: abText("head", k) + " Erwartet ist 4 → 8 → 16." };
               } },
             { id: "enqueue", gruppe: "Übungen", titel: "3.2 Schlange: enqueue", typ: "liste", wert: "C", layout: "liste",
               auftrag: "Hänge C hinten an wie <code>enqueue(\"C\")</code>: <code>neu = Node(\"C\")</code>, dann <code>self.__tail.next = neu</code>, dann <code>self.__tail = neu</code>.",
               aufbau: function () { var e = baueListe(["A", "B"]); setzeZeiger("__head", e.id); setzeZeiger("__tail", e.felder.next); },
               pruefe: function () {
-                  var k = kette("__head"), t = zielWert("__tail");
-                  if (!gleich(k, ["A", "B", "C"])) return { art: "warn", text: "Ab __head steht: " + pfeile(k) + ". Erwartet ist \"A\" → \"B\" → \"C\"." };
-                  if (t !== "C") return { art: "warn", text: "Die Kette stimmt, aber __tail zeigt noch auf " + zeigeWert(t) + ". Beim nächsten enqueue würde der neue Knoten hinter " + zeigeWert(t) + " gehängt und C abgeschnitten." };
+                  var f = fehlt(["__head", "__tail"]); if (f) return f;
+                  var k = kette("__head"), t = zielWert("__tail"), i = k.indexOf(t);
+                  if (!istKette(k, ["A", "B", "C"])) return { art: "warn", text: abText("__head", k) + " Erwartet ist \"A\" → \"B\" → \"C\"." };
+                  if (t === null) return { art: "warn", text: "Die Kette stimmt, aber __tail ist None. __tail muss immer auf den letzten Knoten der Schlange zeigen." };
+                  if (i < 0) return { art: "warn", text: "Die Kette stimmt, aber __tail zeigt auf " + zeigeWert(t) + " außerhalb der Schlange. __tail muss immer auf den letzten Knoten der Schlange zeigen." };
+                  if (t !== "C") return { art: "warn", text: "Die Kette stimmt, aber __tail zeigt noch auf " + zeigeWert(t) + ". Beim nächsten enqueue würde der neue Knoten hinter " + zeigeWert(t) + " gehängt und " + k.slice(i + 1).join(" und ") + " abgeschnitten." };
+                  if (knotenBei("__tail") !== letzterKnoten("__head")) return { art: "warn", text: "Die Kette stimmt, aber __tail zeigt auf eine zweite Node mit \"C\", die nicht in der Schlange hängt. Zieh __tail auf den letzten Knoten ab __head." };
                   return okMitHinweis("Richtig: Die Kette ist \"A\" → \"B\" → \"C\", __tail zeigt auf C. Es wurde nichts durchlaufen: O(1).", ["A", "B"]);
               } },
             { id: "dequeue", gruppe: "Übungen", titel: "3.2 Schlange: dequeue bis leer", layout: "liste",
               auftrag: "Rufe zweimal <code>dequeue()</code> auf. Jedes Mal wird <code>self.__head = self.__head.next</code> (Punkt auf den nächsten Knoten ziehen, für <code>None</code> auf eine leere Fläche). Was muss beim letzten Element zusätzlich passieren?",
               aufbau: function () { var e = baueListe(["A", "B"]); setzeZeiger("__head", e.id); setzeZeiger("__tail", e.felder.next); },
               pruefe: function () {
-                  var h = zielWert("__head"), t = zielWert("__tail");
-                  if (h !== null) return { art: "warn", text: "__head zeigt noch auf " + zeigeWert(h) + ". Es fehlt noch ein dequeue." };
-                  if (t !== null) return { art: "warn", text: "__head ist None, aber __tail zeigt noch auf " + zeigeWert(t) + ". Dann wäre B noch erreichbar, und das nächste enqueue hängt den neuen Knoten an B statt ihn in __head einzutragen. Genau dafür steht in dequeue: if self.__head is None: self.__tail = None." };
+                  var f = fehlt(["__head", "__tail"]); if (f) return f;
+                  var h = zielWert("__head"), t = zielWert("__tail"), k = kette("__head");
+                  if (h !== null) return { art: "warn", text: "__head zeigt noch auf " + zeigeWert(h) + ". " + (istKette(k, ["A", "B"]) ? "Es fehlen noch zwei dequeue." : istKette(k, ["B"]) ? "Es fehlt noch ein dequeue." : "Am Ende soll __head None sein.") };
+                  if (t !== null) return { art: "warn", text: "__head ist None, aber __tail zeigt noch auf " + zeigeWert(t) + ". Dann wäre " + t + " noch erreichbar, und das nächste enqueue hängt den neuen Knoten an " + t + " statt ihn in __head einzutragen. Genau dafür steht in dequeue: if self.__head is None: self.__tail = None." };
                   return { art: "ok", text: "Richtig: __head und __tail sind beide None, die Schlange ist leer. A und B sind nicht mehr erreichbar und werden weggeräumt." };
               } },
             { id: "push", gruppe: "Übungen", titel: "3.3 Stapel: push", typ: "liste", wert: "3", layout: "liste",
               auftrag: "Lege die 3 auf wie <code>push(3)</code>. Die Zeile <code>self.__head = Node(3, self.__head)</code> erzeugt zuerst den Knoten, dessen <code>next</code> auf das bisherige oberste Element zeigt, und setzt erst danach <code>__head</code> um. Mach es in dieser Reihenfolge.",
               aufbau: function () { setzeZeiger("__head", baueListe([2, 1]).id); },
               pruefe: function () {
+                  var f = fehlt(["__head"]); if (f) return f;
                   var k = kette("__head");
-                  if (gleich(k, [3, 2, 1])) return okMitHinweis("Richtig: __head → 3 → 2 → 1. Das zuletzt aufgelegte Element liegt oben (LIFO), push kostet O(1).", [2, 1]);
-                  return { art: "warn", text: "Ab __head steht: " + pfeile(k) + ". Erwartet ist 3 → 2 → 1." };
+                  if (istKette(k, [3, 2, 1])) return okMitHinweis("Richtig: __head → 3 → 2 → 1. Das zuletzt aufgelegte Element liegt oben (LIFO), push kostet O(1).", [2, 1]);
+                  if (nurWert(k, [3, 2, 1])) return { art: "warn", text: wertText(k[0], 3) };
+                  return { art: "warn", text: abText("__head", k) + " Erwartet ist 3 → 2 → 1." };
               } },
             { id: "suchbaum", gruppe: "Übungen", titel: "3.5 Suchbaum: einfügen", typ: "baum", wert: "7", layout: "baum",
               auftrag: "Füge erst 7, dann 12 ein wie <code>einfuegen</code>: Ziehe <code>aktuell</code> von der Wurzel abwärts (kleiner: links, größer: rechts), bis der passende Platz <code>None</code> ist. Dort hängst du den neuen Knoten an. Danach <code>aktuell</code> wieder auf die Wurzel setzen.",
@@ -563,16 +707,17 @@
               },
               pruefe: function () {
                   var start = [8, [3, [1, null, null], [6, null, null]], [10, null, [14, null, null]]];
-                  var wz = holeZeiger("wurzel"), soll = start, eingefuegt = [7, 12], vorher = "";
+                  var f = fehlt(["wurzel"]); if (f) return f;
+                  var wurzel = knotenBei("wurzel"), soll = start, eingefuegt = [7, 12], vorher = "";
+                  if (!wurzel || wertVon(wurzel) !== 8) return { art: "warn", text: "wurzel zeigt nicht mehr auf die 8. Zieh sie zurück: Zum Absteigen nimmst du aktuell, wurzel bleibt stehen." };
                   for (var i = 0; i < eingefuegt.length; i++) {
-                      var w = eingefuegt[i], sp = sollPlatz(soll, w, null, ""), ist = istPlatz(wz ? wz.ziel : null, w, null, "", 0);
+                      var w = eingefuegt[i], sp = sollPlatz(soll, w, null, ""), ist = istPlatz(wurzel.id, w, null, "", {});
                       soll = sollEinfuegen(soll, w);
-                      if (ist === null && !knotenMitWert(w)) return { art: "warn", text: vorher + "Es fehlt noch der Knoten mit wert = " + w + "." };
-                      if (ist === null) return { art: "warn", text: vorher + "Der Knoten " + w + " ist angelegt, hängt aber noch nicht im Baum. Er gehört als " + sp + "." };
+                      if (ist === null) return { art: "warn", text: vorher + nichtImBaum(w, sp) };
                       if (ist !== sp) return { art: "warn", text: "Die " + w + " hängt als " + ist + ", gehört aber als " + sp + ". Vergleiche ab der Wurzel: kleiner nach links, größer nach rechts." };
                       vorher = "Die " + w + " sitzt richtig. ";
                   }
-                  if (!gleich(baumStruktur(wz ? wz.ziel : null), soll)) return { art: "warn", text: "7 und 12 sitzen richtig, aber am übrigen Baum hat sich etwas verändert. Beim Einfügen wird nur ein einziger Verweis gesetzt." };
+                  if (!gleich(baumStruktur(wurzel.id, {}), soll)) return { art: "warn", text: "7 und 12 sitzen richtig, aber am übrigen Baum hat sich etwas verändert. Beim Einfügen wird nur ein einziger Verweis gesetzt." };
                   return okMitHinweis("Richtig: 7 ist rechtes Kind der 6, 12 ist linkes Kind der 14. Für jeden Wert waren drei Vergleiche nötig (mit 8, 3, 6 bzw. mit 8, 10, 14), und es wurde nur ein Verweis gesetzt.", [8, 3, 10, 1, 6, 14, 7, 12]);
               } },
             { id: "bspListe", gruppe: "Beispiele", titel: "Verkettete Liste mit head", typ: "liste", layout: "liste",
@@ -600,13 +745,15 @@
             uebung = holeUebung(id);
             S = leer(); verlauf = []; gewaehlt = null; meldung = null;
             uebung.aufbau();
+            S.neuAb = S.naechsteId;   // was danach angelegt wird, hat eine höhere Nummer
             if (uebung.typ) $("typ").value = uebung.typ;
             if (uebung.wert) $("wert").value = uebung.wert;
             $("varname").value = "neu";
+            marke("varname", false); marke("wert", false);
             $("auftrag").innerHTML = uebung.auftrag;
             $("pruefen").disabled = !uebung.pruefe;
             S.jeVerloren = [];
-            if (uebung.layout === "baum") layoutBaum(); else if (uebung.layout === "liste") layoutListe(); else zeichne();
+            if (uebung.layout === "baum") layoutBaum(); else if (uebung.layout === "liste") layoutListe(); else { einpassen(); zeichne(); }
         }
         (function fuelleAuswahl() {
             var sel = $("uebung"), gruppen = {};
@@ -621,10 +768,11 @@
         // ---------- Knöpfe Zeiger-Modus ----------
         $("uebung").onchange = function () { starteUebung(this.value); };
         $("neustart").onclick = function () { starteUebung(uebung.id); };
-        $("pruefen").onclick = function () { if (uebung && uebung.pruefe) { meldung = uebung.pruefe(); zeichne(); } };
+        $("pruefen").onclick = function () { if (uebung && uebung.pruefe) { meldung = uebung.pruefe(); zeichne(); zeigeUnten(); } };
+        ["wert", "varname", "fWert", "fAnzahl"].forEach(function (id) { $(id).oninput = function () { marke(id, false); }; });
         $("neuNode").onclick = function () {
             var name = $("varname").value.trim() || "neu";
-            if (!/^[A-Za-z_]\w*$/.test(name)) { meldung = { art: "warn", text: "„" + name + "“ ist kein gültiger Variablenname." }; zeichne(); return; }
+            if (!eingabeOk(nameFehler(name), "varname") || !eingabeOk(wertFehler($("wert").value), "wert")) return;
             merken();
             var typ = $("typ").value, w = leseWert($("wert").value), p = freiePosition();
             var n = neueNode(typ, w, p.x, p.y), z = holeZeiger(name), alt = z ? z.ziel : null;
@@ -635,8 +783,8 @@
         };
         $("neuVar").onclick = function () {
             var name = $("varname").value.trim();
-            if (!/^[A-Za-z_]\w*$/.test(name)) { meldung = { art: "warn", text: "„" + name + "“ ist kein gültiger Variablenname." }; zeichne(); return; }
-            if (holeZeiger(name)) { meldung = { art: "warn", text: "Die Variable " + name + " gibt es schon." }; zeichne(); return; }
+            if (!eingabeOk(nameFehler(name), "varname")) return;
+            if (!eingabeOk(holeZeiger(name) ? "Die Variable " + name + " gibt es schon. Zieh ihren Punkt auf einen Knoten oder nimm einen anderen Namen." : null, "varname")) return;
             merken();
             var frei = S.zeiger.filter(function (z) { return z.ziel == null; }).length;
             S.zeiger.push({ name: name, ziel: null, x: 20 + frei * (ZB + 34), y: 12 });
@@ -645,12 +793,12 @@
         };
         $("undo").onclick = function () {
             if (!verlauf.length) return;
-            S = JSON.parse(verlauf.pop()); gewaehlt = null; meldung = null; zeichne();
+            S = JSON.parse(verlauf.pop()); gewaehlt = null; meldung = null; einpassen(); zeichne();
         };
         $("layoutListe").onclick = layoutListe;
         $("layoutBaum").onclick = layoutBaum;
         $("delVar").onclick = function () {
-            if (!gewaehlt || gewaehlt.art !== "zeiger") { meldung = { art: "info", text: "Klicke zuerst auf eine grüne Variable." }; zeichne(); return; }
+            if (!gewaehlt || gewaehlt.art !== "zeiger") { warnung("Klicke zuerst auf eine grüne Variable."); return; }
             merken();
             var name = gewaehlt.name;
             S.zeiger = S.zeiger.filter(function (z) { return z.name !== name; });
@@ -669,8 +817,9 @@
             meldung = { art: "info", text: "Weggeräumt: " + weg.length + " Knoten. Das macht Python mit der Speicherbereinigung von selbst." };
             zeichne();
         };
-        $("alles").onclick = function () { merken(); S = leer(); gewaehlt = null; meldung = null; zeichne(); };
-        svg.addEventListener("pointerdown", function (e) { if (e.target === svg) { gewaehlt = null; zeichne(); } });
+        $("alles").onclick = function () { merken(); S = leer(); gewaehlt = null; meldung = null; einpassen(); zeichne(); };
+        // Nicht im Modus Felder: zeichne() würde die Felder sonst im Maßstab der Zeiger-Zeichnung verkleinern
+        svg.addEventListener("pointerdown", function (e) { if (e.target === svg && !modusFeld) { gewaehlt = null; zeichne(); } });
 
         // ---------- Speichern ----------
         // Format "zeiger-werkstatt" Version 1: nodes, zeiger, verbindungen
@@ -689,20 +838,25 @@
                 zeiger: S.zeiger.map(function (z) { return { name: z.name, ziel: z.ziel, x: Math.round(z.x), y: Math.round(z.y) }; }),
                 verbindungen: verb };
         }
+        function unbrauchbar(grund) { var f = new Error(grund); f.eigen = true; throw f; }
         function ausJson(d) {
-            if (!d || d.format !== "zeiger-werkstatt") throw new Error("Keine Datei der Zeiger-Werkstatt");
-            var alt = { viele: "kinder" }, neu = leer();
+            if (!d || d.format !== "zeiger-werkstatt") unbrauchbar("ist keine Datei der Zeiger-Werkstatt.");
+            ["nodes", "zeiger", "verbindungen"].forEach(function (a) { if (!Array.isArray(d[a])) unbrauchbar("ist unvollständig oder verändert: Der Abschnitt „" + a + "“ fehlt."); });
+            function pruefe(gut, abschnitt) { if (!gut) unbrauchbar("ist unvollständig oder verändert: Ein Eintrag im Abschnitt „" + abschnitt + "“ passt nicht."); }
+            var alt = { viele: "kinder" }, neu = leer(), da = {};
             d.nodes.forEach(function (o) {
+                pruefe(o && Number.isInteger(o.id), "nodes");
                 var typ = alt[o.typ] || o.typ;
-                if (!TYPEN[typ]) throw new Error("Unbekannte Art: " + o.typ);
+                if (!TYPEN.hasOwnProperty(typ)) unbrauchbar("ist verändert: Die Knotenart „" + o.typ + "“ gibt es nicht.");
                 var f = o.felder || {}, w = f[TYPEN[typ].felder[0].n];
                 if (w === undefined) w = f.data !== undefined ? f.data : "";
-                var n = { id: o.id, typ: typ, x: o.x, y: o.y, felder: {} };
+                var n = { id: o.id, typ: typ, x: Number(o.x) || 20, y: Number(o.y) || 120, felder: {} };
                 TYPEN[typ].felder.forEach(function (ff) { n.felder[ff.n] = ff.art === "wert" ? w : ff.art === "liste" ? [] : null; });
-                neu.nodes.push(n); neu.naechsteId = Math.max(neu.naechsteId, o.id + 1);
+                neu.nodes.push(n); da[o.id] = true; neu.naechsteId = Math.max(neu.naechsteId, o.id + 1);
             });
-            d.zeiger.forEach(function (z) { neu.zeiger.push({ name: z.name, ziel: null, x: z.x || 20, y: z.y || 12 }); });
+            d.zeiger.forEach(function (z) { pruefe(z && typeof z.name === "string", "zeiger"); neu.zeiger.push({ name: z.name, ziel: null, x: z.x || 20, y: z.y || 12 }); });
             d.verbindungen.forEach(function (v) {
+                pruefe(v && v.von && da[v.nach], "verbindungen");
                 if (v.von.art === "zeiger") { neu.zeiger.forEach(function (z) { if (z.name === v.von.name) z.ziel = v.nach; }); return; }
                 var n = null; neu.nodes.forEach(function (k) { if (k.id === v.von.id) n = k; });
                 if (!n) return;
@@ -711,7 +865,18 @@
                 if (!f) return;
                 if (f.art === "zeiger") n.felder[f.n] = v.nach; else if (f.art === "liste") n.felder[f.n].push(v.nach);
             });
-            merken(); S = neu; gewaehlt = null; meldung = null; zeichne();
+            merken(); S = neu; gewaehlt = null; meldung = null; einpassen(); zeichne();
+        }
+        // liest den Inhalt einer gewählten Datei; bei Fehlern bleibt die Zeichnung, wie sie ist
+        function ladeText(text, name) {
+            try {
+                var daten;
+                if (!String(text).trim()) unbrauchbar("ist leer.");
+                try { daten = JSON.parse(text); } catch (e) { unbrauchbar("ist keine Datei der Zeiger-Werkstatt (kein lesbares JSON)."); }
+                ausJson(daten);
+            } catch (err) {
+                warnung("„" + name + "“ " + (err.eigen ? err.message : "ist beschädigt und kann nicht geladen werden.") + " Wähle die Datei, die du mit „JSON speichern“ erzeugt hast, z. B. zeiger_werkstatt.json.");
+            }
         }
         function laden(blob, name) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); }
         function svgText() {
@@ -746,7 +911,8 @@
         $("datei").onchange = function (e) {
             var f = e.target.files[0]; if (!f) return;
             var r = new FileReader();
-            r.onload = function () { try { ausJson(JSON.parse(r.result)); } catch (err) { meldung = { art: "warn", text: "Laden fehlgeschlagen: " + err.message }; zeichne(); } };
+            r.onload = function () { ladeText(r.result, f.name); };
+            r.onerror = function () { warnung("„" + f.name + "“ konnte nicht gelesen werden. Wähle die Datei noch einmal aus."); };
             r.readAsText(f); e.target.value = "";
         };
 
@@ -754,7 +920,7 @@
         var F = {};
         function fReset() {
             var s = $("fStart").value.split("-"), laenge = Number(s[0]), kap = Number(s[1]);
-            F = { arr: [], kap: kap, zugriffe: 0, letzte: 0, schritte: [], kopie: null, kopieKap: 0, hinweis: "", hervor: {}, nAnf: 0, zAnf: 0, aktuellAnf: false, umzuege: 0, kopiert: 0 };
+            F = { arr: [], kap: kap, zugriffe: 0, letzte: 0, schritte: [], kopie: null, kopieKap: 0, hinweis: "", art: "info", hervor: {}, nAnf: 0, zAnf: 0, aktuellAnf: false, umzuege: 0, kopiert: 0 };
             for (var i = 0; i < laenge; i++) F.arr.push(10 * (i + 1));
             F.hinweis = laenge ? "Feld mit Länge " + laenge + " und Kapazität " + kap + "." : "Leeres Feld mit Kapazität " + kap + ".";
             fZeichne();
@@ -804,12 +970,12 @@
             if (st.text) F.hinweis = st.text;
         }
         function fStart(plan, anf) {
-            if (!plan.length) { F.hinweis = "Das Feld ist leer, es gibt nichts zu löschen."; fZeichne(); return; }
-            F.letzte = 0; F.schritte = plan; F.aktuellAnf = !!anf; if (anf) F.nAnf++;
+            if (!plan.length) { fFehler("Das Feld ist leer, es gibt nichts zu löschen."); return; }
+            F.art = "info"; F.letzte = 0; F.schritte = plan; F.aktuellAnf = !!anf; if (anf) F.nAnf++;
             if (!$("fSchritt").checked) {
                 while (F.schritte.length) wendeAn(F.schritte.shift());
                 F.hinweis = "Fertig. Zugriffe bei dieser Aktion: " + F.letzte + ".";
-                fZeichne(); return;
+                fZeichne(); zeigeUnten(); return;
             }
             fWeiter();
         }
@@ -817,7 +983,7 @@
             if (!F.schritte.length) return;
             wendeAn(F.schritte.shift());
             if (!F.schritte.length) F.hinweis += "  Fertig. Zugriffe bei dieser Aktion: " + F.letzte + ".";
-            fZeichne();
+            fZeichne(); zeigeUnten();
         }
         function fZeichne() {
             var g = $("feld"); g.innerHTML = "";
@@ -841,47 +1007,58 @@
             var laenge = F.arr.length;
             reihe(F.arr, F.kap, 40, (F.kopie ? "Altes Feld" : "Feld") + " – Länge " + laenge + ", Kapazität " + F.kap, F.kopie ? "#e0e0e0" : "#cfe3ff", false);
             if (F.kopie) reihe(F.kopie, F.kopieKap, yUnten + 36, "Neues Feld an anderer Speicherstelle – Kapazität " + F.kopieKap, "#d4f5d4", true);
-            var maxZ = Math.max(24, Math.floor(verfuegbar / 8)), worte = F.hinweis.split(" "), zeile = "", ly = yUnten + 26;
-            worte.forEach(function (w) {
-                if ((zeile + " " + w).length > maxZ) { g.appendChild(el("text", { x: 20, y: ly, "font-size": 14, "font-family": "sans-serif" }, zeile)); ly += 19; zeile = w; }
-                else zeile = zeile ? zeile + " " + w : w;
-            });
-            if (zeile) g.appendChild(el("text", { x: 20, y: ly, "font-size": 14, "font-family": "sans-serif" }, zeile));
+            svg.removeAttribute("viewBox");
             svg.setAttribute("width", Math.max($("wrap").clientWidth - 2, 300));
-            svg.setAttribute("height", Math.max($("wrap").clientHeight - 4, ly + 30));
+            svg.setAttribute("height", Math.max($("wrap").clientHeight - 80, yUnten + 10));
+            // die Erklärung steht in der Meldung am unteren Rand, auch bei großen Feldern in Sichtweite
+            var m = $("meldung"); m.className = "zw-meldung " + F.art; m.textContent = F.hinweis;
             $("fLaenge").textContent = laenge; $("fKap").textContent = F.kopie ? F.kap + " → " + F.kopieKap : F.kap;
             $("fUmzuege").textContent = F.umzuege; $("fKopiert").textContent = F.kopiert;
             $("fZugriffe").textContent = F.zugriffe; $("fLetzte").textContent = F.letzte;
             $("fAnz").textContent = F.nAnf; $("fZA").textContent = F.zAnf;
             $("fDS").textContent = F.nAnf && !F.schritte.length ? (F.zAnf / F.nAnf).toFixed(1).replace(".", ",") : "–";
-            $("fWeiter").disabled = !F.schritte.length;
+            var offen = F.schritte.length > 0;
+            ["fAnfuegen", "fViele", "fVorne", "fLoeschen"].forEach(function (id) { $(id).disabled = offen; });
+            $("fSperre").style.display = offen ? "" : "none";
+            $("fWeiter").disabled = !offen;
         }
+        function fFehler(text) { F.hinweis = text; F.art = "warn"; fZeichne(); zeigeUnten(); }
         var modusFeld = false;
         function modus(f) {
             modusFeld = f;
             $("zeigerPanel").style.display = f ? "none" : ""; $("feldPanel").style.display = f ? "" : "none";
             $("kanten").style.display = f ? "none" : ""; $("nodes").style.display = f ? "none" : ""; $("feld").style.display = f ? "" : "none";
             $("modusF").className = f ? "an" : ""; $("modusZ").className = f ? "" : "an";
-            $("meldung").style.display = f ? "none" : "";
             if (f) fZeichne(); else zeichne();
         }
         $("modusZ").onclick = function () { modus(false); };
         $("modusF").onclick = function () { modus(true); };
         function fw() { return leseWert($("fWert").value); }
-        $("fAnfuegen").onclick = function () { if (!F.schritte.length) fStart(planAnfuegen(fw(), false), true); };
+        function fWertOk() {
+            var fehler = wertFehler($("fWert").value);
+            marke("fWert", !!fehler);
+            if (fehler) fFehler(fehler);
+            return !fehler;
+        }
+        function mitWort(n, eins, viele) { return n + " " + (n === 1 ? eins : viele); }
+        $("fAnfuegen").onclick = function () { if (!F.schritte.length && fWertOk()) fStart(planAnfuegen(fw(), false), true); };
         $("fViele").onclick = function () {
             if (F.schritte.length) return;
-            var anzahl = Math.max(1, Math.min(64, Number($("fAnzahl").value) || 1)), vorher = F.zugriffe, umz = F.umzuege, kop = F.kopiert;
+            var text = String($("fAnzahl").value).trim(), anzahl = Number(text), vorher = F.zugriffe, umz = F.umzuege, kop = F.kopiert;
+            var gut = anzahl === Math.floor(anzahl) && anzahl >= 1 && anzahl <= 64;
+            marke("fAnzahl", !gut);
+            if (!gut) { fFehler("Gib im Feld „Anzahl“ eine ganze Zahl von 1 bis 64 ein" + (text ? " (nicht " + text + ")." : ".")); return; }
+            F.art = "info";
             for (var i = 0; i < anzahl; i++) {
                 var plan = planAnfuegen(100 + F.nAnf, false);
                 F.aktuellAnf = true; F.nAnf++;
                 while (plan.length) wendeAn(plan.shift());
             }
             F.letzte = F.zugriffe - vorher;
-            F.hinweis = anzahl + " Werte nacheinander hinten angefügt: " + (F.umzuege - umz) + " Umzüge, dabei " + (F.kopiert - kop) + " Elemente kopiert, " + F.letzte + " Zugriffe zusammen. Durchschnitt je Anfügen bisher: " + (F.zAnf / F.nAnf).toFixed(1).replace(".", ",") + " Zugriffe.";
-            fZeichne();
+            F.hinweis = mitWort(anzahl, "Wert", "Werte nacheinander") + " hinten angefügt: " + mitWort(F.umzuege - umz, "Umzug", "Umzüge") + ", dabei " + mitWort(F.kopiert - kop, "Element", "Elemente") + " kopiert, " + mitWort(F.letzte, "Zugriff", "Zugriffe") + " zusammen. Durchschnitt je Anfügen bisher: " + (F.zAnf / F.nAnf).toFixed(1).replace(".", ",") + " Zugriffe.";
+            fZeichne(); zeigeUnten();
         };
-        $("fVorne").onclick = function () { if (!F.schritte.length) fStart(planAnfuegen(fw(), true)); };
+        $("fVorne").onclick = function () { if (!F.schritte.length && fWertOk()) fStart(planAnfuegen(fw(), true)); };
         $("fLoeschen").onclick = function () { if (!F.schritte.length) fStart(planLoeschen()); };
         $("fReset").onclick = fReset; $("fStart").onchange = fReset; $("fWeiter").onclick = fWeiter;
         // Die Werkstatt ragt links und rechts über die Textspalte hinaus, gemessen an ihrer
@@ -897,7 +1074,7 @@
             zw.style.width = w + "px";
             zw.style.marginLeft = (x0 + (vw - w) / 2 - r.left) + "px";
         }
-        addEventListener("resize", function () { breiteAnpassen(); if (modusFeld) fZeichne(); else zeichne(); });
+        addEventListener("resize", function () { breiteAnpassen(); einpassen(); if (modusFeld) fZeichne(); else zeichne(); });
 
         breiteAnpassen();
         fReset();

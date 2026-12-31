@@ -59,7 +59,7 @@ INSERT INTO Buecher (Titel, AutorID, Erscheinungsjahr, ISBN) VALUES
 ('Faust', 1, 1808, '9783150000012'),
 ('Die Räuber', 2, 1781, '9783150000029'),
 ('Der Zauberberg', 3, 1924, '9783150000036'),
-('Siddharta', 4, 1922, '9783150000043'),
+('Siddhartha', 4, 1922, '9783150000043'),
 ('Mutter Courage und ihre Kinder', 5, 1939, '9783150000050'),
 ('Die Verwandlung', 6, 1915, '9783150000067'),
 ('Ansichten eines Clowns', 7, 1963, '9783150000074'),
