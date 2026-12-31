@@ -1,5 +1,6 @@
 // Struktogramme (Nassi-Shneiderman): Maße, Zeichnung, Übersetzung nach Python und zurück. Ohne DOM.
 import { umbruch, textBreite, zeilen, r1 } from './formen.js';
+import { parse } from '../../vendor/pyparser.js';
 
 // Block = Liste von { a: 'anw'|'wenn'|'fall'|'solange'|'zaehl'|'bis', t, … }; Pfade: Liste '' (oben), '/0/ja', '/2/f1', …
 export const TEILE = { anw: 'Anweisung', wenn: 'Verzweigung', fall: 'Fallunterscheidung', solange: 'Schleife (kopfgesteuert)', zaehl: 'Zählschleife', bis: 'Schleife (fußgesteuert)' };
@@ -100,10 +101,11 @@ function eingabeArt(x, umfeld, zusatz = '') {
 }
 /** Eine Anweisung in Umgangssprache → Pythonzeilen; null, wenn sie nicht zu deuten ist. */
 export function anweisung(t, umfeld = '') {
-  const s = t.trim().replace(/[.;]$/, ''); let m;
+  const s = t.trim().replace(/(?<!\.)[.;]$/, ''); let m;
   if (!s || /^(–|-|∅|nichts|tue nichts)$/i.test(s)) return ['pass'];
-  if ((m = s.match(/^(?:eingabe|lies|einlesen|input)\s*:?\s+(.+)$/i))) { const z = m[1].match(/\(([^)]*)\)\s*$/)?.[1], l = m[1].replace(/\([^)]*\)\s*$/, '').replace(/^(?:(?:von|den|die|das)\s+)+/i, '').replace(/\s+ein$/, '').split(/\s*,\s*|\s+und\s+/).map((x) => x.trim()); if (l.every((x) => new RegExp(`^${ZIEL}$`).test(x))) return l.map((x) => { const a = eingabeArt(x, umfeld, z); return a === 'str' ? `${x} = input("${x}: ")` : `${x} = ${a}(input("${x}: "))`; }); return null; }
-  if ((m = s.match(/^(?:ausgabe|schreibe|drucke|zeige|gib)\s*:?\s+(.+?)(\s+aus)?$/i)) && !(/^gib/i.test(s) && !m[2])) {
+  if (s === '...') return ['...']; // Lücke in einer Vorlage
+  if ((m = s.match(/^(?:eingabe|lies|einlesen|input)(?!\s*(?:←|:=|<-|=))\s*:?\s+(.+)$/i))) { const z = m[1].match(/\(([^)]*)\)\s*$/)?.[1], l = m[1].replace(/\([^)]*\)\s*$/, '').replace(/^(?:(?:von|den|die|das)\s+)+/i, '').replace(/\s+ein$/, '').split(/\s*,\s*|\s+und\s+/).map((x) => x.trim()); if (l.every((x) => new RegExp(`^${ZIEL}$`).test(x))) return l.map((x) => { const a = eingabeArt(x, umfeld, z); return a === 'str' ? `${x} = input("${x}: ")` : `${x} = ${a}(input("${x}: "))`; }); return null; }
+  if ((m = s.match(/^(?:ausgabe|schreibe|drucke|zeige|gib)(?!\s*(?:←|:=|<-|=))\s*:?\s+(.+?)(\s+aus)?$/i)) && !(/^gib/i.test(s) && !m[2])) {
     let x = m[1], z = ''; const T = `("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*')`;
     x = x.replace(/\s*\(ohne Zeilen(?:wechsel|umbruch)\)$/i, () => { z = ', end=""'; return ''; }).replace(new RegExp(`\\s*\\(danach ${T}\\)$`), (_, e) => { z = `, end=${e}`; return ''; }).replace(new RegExp(`\\s*\\(getrennt durch ${T}\\)$`), (_, e) => { z = `, sep=${e}${z}`; return ''; });
     if (/^leerzeile$/i.test(x)) return ['print()'];
@@ -123,8 +125,8 @@ export function anweisung(t, umfeld = '') {
 const um = (x, d) => (/^-?\d+$/.test(x) ? String(+x + d) : (() => { const m = x.match(/^(.*\S)\s*([+-])\s*1$/); return m && (m[2] === '-') === (d > 0) && /^[\w.()[\] ]+$/.test(m[1]) ? m[1] : `${x} ${d > 0 ? '+' : '-'} 1`; })());
 export function leseSchleife(t) {
   const s = t.trim().replace(/[:;]$/, ''); let m;
-  if ((m = s.match(new RegExp(`^(?:zähle|für|for|wiederhole für|von)?\\s*(${NAME})\\s*(?:von|=|←|:=)\\s*(.+?)\\s+(abwärts bis|bis)\\s+(.+?)(?:\\s*[,(]?\\s*(?:mit\\s+)?(?:schrittweite|schritt|step)\\s*:?\\s*(.+?)\\)?)?$`, 'i')))) { let [, i, a, wie, b, c] = m; a = ausdruck(a); b = ausdruck(b); c = c && ausdruck(c); const ab = /abwärts/i.test(wie) || /^-/.test(c ?? '') || (/^\d+$/.test(a) && /^-?\d+$/.test(b) && +a > +b); if (ab) c = c ? (/^-/.test(c) ? c : '-' + c) : '-1'; return `for ${i} in range(${a === '0' && !c ? '' : a + ', '}${um(b, ab ? -1 : 1)}${c && c !== '1' ? ', ' + c : ''}):`; }
-  if ((m = s.match(new RegExp(`^(?:wiederhole\\s+)?(?:für|for)\\s+(?:jedes|jede|jeden|alle)?\\s*(${NAME}(?:\\s*,\\s*${NAME})*)\\s+(?:in|aus|von)\\s+(.+)$`, 'i')))) return `for ${m[1]} in ${ausdruck(m[2])}:`;
+  if ((m = s.match(new RegExp(`^(?:zähle|für|for|wiederhole für|von)?\\s*(${NAME})\\s*(?:von|=|←|:=)\\s*(.+?)\\s+(abwärts bis|bis)\\s+(.+?)(?:\\s*[,(]?\\s*(?:(?:mit\\s+(?:der\\s+)?)?(?:schrittweite|schritt|step)\\b\\s*(?:von\\s+|:\\s*)?(.+?)|in\\s+schritten\\s+von\\s+(.+?)|in\\s+(-?\\d+)er[\\s-]*schritten)\\)?)?$`, 'i')))) { let [, i, a, wie, b, c, c2, c3] = m; c ??= c2 ?? c3; a = ausdruck(a); b = ausdruck(b); c = c && ausdruck(c); const ab = /abwärts/i.test(wie) || /^-/.test(c ?? '') || (/^\d+$/.test(a) && /^-?\d+$/.test(b) && +a > +b); if (ab) c = c ? (/^-/.test(c) ? c : '-' + c) : '-1'; return `for ${i} in range(${a === '0' && !c ? '' : a + ', '}${um(b, ab ? -1 : 1)}${c && c !== '1' ? ', ' + c : ''}):`; }
+  if ((m = s.match(new RegExp(`^(?:wiederhole\\s+)?(?:für|for)\\s+(?:jedes|jede|jeden|alle)?\\s*(\\(?${NAME}(?:\\s*,\\s*${NAME})*\\)?)\\s+(?:in|aus|von)\\s+(.+)$`, 'i')))) return `for ${m[1]} in ${ausdruck(m[2])}:`;
   if ((m = s.match(/^(?:wiederhole\s+)?(.+?)[\s-]*mal$/i))) return `for _ in range(${ausdruck(m[1])}):`;
   return null;
 }
@@ -134,24 +136,85 @@ function fallTest(x, t) {
   const l = komma(t), e = l.map(einer); if (e.every((z) => z === null)) return l.length > 1 ? `${v} in (${l.map(ausdruck).join(', ')})` : `${v} == ${ausdruck(t)}`;
   return l.map((s, i) => e[i] ?? `${v} == ${ausdruck(s)}`).join(' or ');
 }
-/** { block, titel?, umfeld? } → Python. Nicht deutbare Anweisungen werden zu Kommentaren. */
-export function alsPython({ block, titel = '', umfeld }) {
-  const alles = umfeld ?? ausFlach(block).map((e) => e.t + (e.faelle ? '\n' + e.faelle.map((f) => `${e.t} = ${f.t}`).join('\n') : '')).join('\n'), I = (l) => l.map((z) => '    ' + z);
-  const koerper = (l) => { const z = l.flatMap(teil); return z.some((x) => !/^\s*#/.test(x)) ? z.length > 1 ? z.filter((x) => x !== 'pass') : z : [...z, 'pass']; };
+const gueltig = (py) => { try { parse(py.endsWith('\n') ? py : py + '\n'); return true; } catch { return false; } };
+const umfeldVon = (block) => ausFlach(block).map((e) => e.t + (e.faelle ? '\n' + e.faelle.map((f) => `${e.t} = ${f.t}`).join('\n') : '')).join('\n');
+const SONST = (e, f, i) => i && i === e.faelle.length - 1 && /^(sonst|default|andernfalls|)$/i.test(f.t.trim());
+const bedingungWenn = (e) => ausdruck(e.t.replace(/^(wenn|falls)\s+/i, ''));
+/** Ein Block mit mehrzeiligem Text (""" … """) ist eine Anweisung, so wie sie dasteht (aus „Aus Python“) */
+const amStueck = (t) => { const py = t.replace(/←/, '='); return /"""|'''/.test(t) && gueltig(py) ? py : null; };
+/** Kopfzeile einer Zähl- oder kopfgesteuerten Schleife */
+function schleifenKopf(e) { const s = leseSchleife(e.t); if (s && (e.a === 'zaehl' || !/^\s*(wiederhole,?\s*)?solange\b/i.test(e.t))) return s; return /endlos|immer/i.test(e.t) ? 'while True:' : `while ${bedingung(e.t)}:`; }
+/** { block, titel?, umfeld? } → Python. Nicht übersetzbare Anweisungen werden zu Kommentaren.
+    quellen (leeres Feld) bekommt je Zeile des Ergebnisses den Text des Blocks, aus dem sie stammt. */
+export function alsPython({ block, titel = '', umfeld }, quellen = null) {
+  const alles = umfeld ?? umfeldVon(block), I = (l) => l.map((z) => '    ' + z), rein = (x) => x.split('\u0001')[0];
+  const koerper = (l) => { const z = l.flatMap(teil); return z.some((x) => !/^\s*#/.test(x)) ? z.length > 1 ? z.filter((x) => rein(x) !== 'pass') : z : [...z, 'pass']; };
   const teil = (e) => {
-    if (e.a === 'wenn') { const c = ausdruck(e.t.replace(/^(wenn|falls)\s+/i, '')); if (!e.ja.length && e.nein.length) return [`if not (${c}):`, ...I(koerper(e.nein))]; const n = e.nein.length === 1 && e.nein[0].a === 'wenn' && e.nein[0].ja.length ? teil(e.nein[0]) : null; return [`if ${c}:`, ...I(koerper(e.ja)), ...(n ? ['el' + n[0], ...n.slice(1)] : e.nein.length ? ['else:', ...I(koerper(e.nein))] : [])]; }
-    if (e.a === 'fall') { const z = []; e.faelle.forEach((f, i) => { const sonst = i && i === e.faelle.length - 1 && /^(sonst|default|andernfalls|)$/i.test(f.t.trim()); if (sonst && !f.block.length) return; z.push(sonst ? 'else:' : `${i ? 'elif' : 'if'} ${fallTest(e.t, f.t)}:`, ...I(koerper(f.block))); }); return z; }
-    if (e.a === 'zaehl' || e.a === 'solange') { const s = leseSchleife(e.t); if (s && (e.a === 'zaehl' || !/^\s*(wiederhole,?\s*)?solange\b/i.test(e.t))) return [s, ...I(koerper(e.block))]; if (/endlos|immer/i.test(e.t)) return ['while True:', ...I(koerper(e.block))]; return [`while ${bedingung(e.t)}:`, ...I(koerper(e.block))]; }
-    if (e.a === 'bis') { const c = bedingung(e.t); return ['while True:', ...I(e.block.length ? koerper(e.block) : []), `    if ${/^\s*(wiederhole,?\s*)?bis\b/i.test(e.t) ? c : `not (${c})`}:`, '        break']; }
-    return e.t.split('\n').flatMap((t) => anweisung(t, alles) ?? ['# ' + t]);
+    const k = (z, t = e.t) => (quellen ? `${z}\u0001${t.split('\n')[0]}` : z);
+    if (e.a === 'wenn') { const c = bedingungWenn(e); if (!e.ja.length && e.nein.length) return [k(`if not (${c}):`), ...I(koerper(e.nein))]; const n = e.nein.length === 1 && e.nein[0].a === 'wenn' && e.nein[0].ja.length ? teil(e.nein[0]) : null; return [k(`if ${c}:`), ...I(koerper(e.ja)), ...(n ? ['el' + n[0], ...n.slice(1)] : e.nein.length ? [k('else:'), ...I(koerper(e.nein))] : [])]; }
+    if (e.a === 'fall') { const z = []; e.faelle.forEach((f, i) => { const sonst = SONST(e, f, i); if (sonst && !f.block.length) return; z.push(k(sonst ? 'else:' : `${i ? 'elif' : 'if'} ${fallTest(e.t, f.t)}:`), ...I(koerper(f.block))); }); return z; }
+    if (e.a === 'zaehl' || e.a === 'solange') return [k(schleifenKopf(e)), ...I(koerper(e.block))];
+    if (e.a === 'bis') { const c = bedingung(e.t); return [k('while True:'), ...I(e.block.length ? koerper(e.block) : []), k(`    if ${/^\s*(wiederhole,?\s*)?bis\b/i.test(e.t) ? c : `not (${c})`}:`), k('        break')]; }
+    if (amStueck(e.t)) return amStueck(e.t).split('\n').map((z) => k(z));
+    return e.t.split('\n').flatMap((t) => { const py = anweisung(t, alles); return (py && gueltig(py.join('\n')) ? py : ['# ' + t]).map((z) => k(z, t)); });
   };
-  const z = koerper(block), m = titel.trim().match(new RegExp(`^(${NAME})\\s*\\((.*)\\)`));
-  return (m ? [`def ${m[1]}(${m[2]}):`, ...I(z)] : z).join('\n') + '\n';
+  const z = koerper(block), m = titel.trim().match(new RegExp(`^(?:${NAME}\\.)*(${NAME})\\s*\\((.*)\\)`)); // „Klasse.methode(self)“ aus „Aus Python“
+  const fertig = m ? [`def ${m[1]}(${m[2]}):`, ...I(z)] : z;
+  quellen?.push(...fertig.map((x) => x.split('\u0001')[1] ?? ''));
+  return fertig.map(rein).join('\n') + '\n';
 }
-export const unklar = (b) => { const alles = ausFlach(b.block); return alles.filter((e) => e.a === 'anw' && e.t.split('\n').some((t) => !anweisung(t))).map((e) => e.t.split('\n')[0]); };
+
+// ---------------------------------------------------------------- Was sich nicht übersetzen lässt
+function klammerFehlt(z) {
+  const t = z.replace(/"[^"]*"|'[^']*'|„[^“”"]*[“”"]/g, ''), zahl = (c) => t.split(c).length - 1;
+  for (const [a, b] of ['()', '[]']) if (zahl(a) !== zahl(b)) return `Eine Klammer ${zahl(a) > zahl(b) ? b : a} fehlt.`;
+  return '';
+}
+/** Rat zu einer Anweisung: meist das eigene Wort in der Schreibweise, die verstanden wird */
+function ratAnweisung(z) {
+  const s = z.trim().replace(/[.;!]$/, ''), W = '([\\wÄÖÜäöüß]+)', art = '(?:(?:die|den|das|eine[nm]?|ein)\\s+)?', passt = (r) => s.match(new RegExp(`^${r}$`, 'i')); let m;
+  if ((m = passt(`${W}\\s+um\\s+(\\S+)\\s+(?:erhöhen|vergrößern|vermehren)`)) ?? (m = passt(`erhöhen?\\s+${W}\\s+um\\s+(\\S+)`))) return `Schreib: erhöhe ${m[1]} um ${m[2]}`;
+  if ((m = passt(`${W}\\s+um\\s+(\\S+)\\s+(?:verringern|verkleinern|vermindern)`))) return `Schreib: verringere ${m[1]} um ${m[2]}`;
+  if ((m = passt(`${W}\\s+auf\\s+(\\S+)\\s+setzen`))) return `Schreib: setze ${m[1]} auf ${m[2]}`;
+  if ((m = passt(`(?:gib|gebe)\\s+${art}${W}\\s+ein`)) ?? (m = passt(`${art}${W}\\s+(?:eingeben|einlesen)`))) return `Schreib: Eingabe: ${m[1].toLowerCase()}`;
+  if ((m = passt(`${art}${W}\\s+ausgeben`))) return `Schreib: Ausgabe: ${m[1]}`;
+  if (/^(with\s.+\sas\s\w+$|bei (einem Fehler|\w*(Error|Exception)):)/.test(s)) return 'Für „with“ und „try“ gibt es keinen Baustein: Im Python-Code steht er als Kommentar.'; // so kommt es aus „Aus Python“
+  if ((s.match(/["„“”]/g)?.length ?? 0) % 2) return 'Ein Anführungszeichen wird nicht geschlossen.';
+  const nackt = s.replace(/"[^"]*"|'[^']*'|„[^“”"]*[“”"]/g, '""');
+  if (/÷|\d\s*:\s*\d/.test(nackt)) return 'Zum Teilen schreibst du / (oder div, wenn ohne Rest).';
+  if (/;\s*\S/.test(nackt)) return 'Nimm für jede Anweisung einen eigenen Baustein.';
+  if ((m = passt(`(?:ver)?tausche\\s+${W}\\s+(?:und|mit)\\s+${W}`))) return `Schreib: ${m[1]}, ${m[2]} ← ${m[2]}, ${m[1]}`;
+  if ((m = passt(`füge\\s+(\\S+)\\s+(?:an|zu|in)\\s+(?:(?:die|der|das|den)\\s+)?(?:Liste\\s+)?${W}\\s+(?:an|hinzu|ein)`))) return `Schreib: ${m[2]}.append(${m[1]})`;
+  if ((m = s.match(new RegExp(`Länge\\s+(?:von|der\\s+Liste)\\s+${W}`, 'i')))) return `Die Länge schreibst du len(${m[1]}).`;
+  if (passt('(?:verlasse\\s+die\\s+Schleife|(?:die\\s+)?Schleife\\s+(?:verlassen|abbrechen|beenden))')) return 'Schreib: abbrechen';
+  if (klammerFehlt(s)) return klammerFehlt(s);
+  // Eine Ausgabe, die sich nicht übersetzen lässt und zwei Wörter nebeneinander hat, ist fast immer Text ohne Anführungszeichen
+  if ((m = passt('(?:ausgabe|schreibe|zeige|drucke)\\s*:?\\s+(.+)')) && /[a-zäöüß]{2,}\s+(?!(?:und|oder|nicht|mod|div|in)\b)[a-zäöüß]{2,}/i.test(m[1].replace(/"[^"]*"|'[^']*'|„[^“”"]*[“”"]/g, ''))) return 'Text gehört in Anführungszeichen, zum Beispiel: Ausgabe: "Hallo", x';
+  return 'Schreib zum Beispiel: x ← 5, Eingabe: x, Ausgabe: x oder erhöhe x um 1.';
+}
+const WORTE = [[/(größer|mehr)\s+(oder\s+)?gleich/i, '>='], [/(kleiner|weniger)\s+(oder\s+)?gleich/i, '<='], [/(größer|mehr)(\s+als)?/i, '>'], [/(kleiner|weniger)(\s+als)?/i, '<'], [/ungleich/i, '!=']];
+const ratBedingung = (t) => { if (klammerFehlt(t)) return klammerFehlt(t); const w = WORTE.find(([r]) => r.test(t)); return w ? `Statt „${t.match(w[0])[0]}“ schreibst du das Zeichen ${w[1]}.` : 'Schreib Vergleiche mit Zeichen, zum Beispiel x > 5 oder x = 0.'; };
+/** Je Block, der sich nicht nach Python übersetzen lässt: [{ t: Text im Block, sag: Meldung }]. Kommentare mit # zählen nicht. */
+export function probleme(block) {
+  const alles = umfeldVon(block), out = [], sag = (t, was, rat) => out.push({ t, sag: `${was} „${t}“ kann ich nicht übersetzen. ${rat}` }), test = (bed) => gueltig(`if ${bed}:\n    pass`);
+  for (const e of ausFlach(block)) {
+    const t = e.t.split('\n')[0];
+    if (e.a === 'anw') { if (!amStueck(e.t)) for (const z of e.t.split('\n')) { if (/^\s*(#|\/\/)/.test(z)) continue; if (z === 'Anweisung') { out.push({ t: z, sag: 'Ein Block ist noch nicht ausgefüllt.' }); break; } const py = anweisung(z, alles); if (!py || !gueltig(py.join('\n'))) { sag(z.trim(), 'Den Block', ratAnweisung(z)); break; } } } /* eine Meldung je Block */
+    else if (!e.t.trim()) out.push({ t: '', sag: e.a === 'fall' ? 'Über der Fallunterscheidung steht noch nichts.' : 'Ein Baustein hat noch keine Bedingung.' });
+    else if (e.a === 'wenn') { if (!test(bedingungWenn(e))) sag(t, 'Die Bedingung', ratBedingung(t)); }
+    else if (e.a === 'fall') {
+      if (!gueltig(ausdruck(e.t))) sag(t, 'Die Fallunterscheidung', 'Oben steht, was geprüft wird, zum Beispiel note.');
+      else e.faelle.forEach((f, i) => { if (SONST(e, f, i)) return; if (!f.t.trim()) out.push({ t: '', sag: 'Ein Fall hat noch keinen Wert.' }); else if (!test(fallTest(e.t, f.t))) sag(f.t, 'Den Fall', 'Schreib einen Wert oder einen Vergleich, zum Beispiel 1 oder > 5.'); });
+    }
+    else if (e.a === 'bis') { if (!test(bedingung(e.t))) sag(t, 'Die Bedingung', ratBedingung(t)); }
+    else if (!gueltig(`${schleifenKopf(e)}\n    pass`)) { if (/^\s*(wiederhole,?\s*)?(solange|while)\b/i.test(e.t)) sag(t, 'Die Bedingung', ratBedingung(t)); else sag(t, 'Die Schleife', 'Schreib zum Beispiel: zähle i von 1 bis 10 oder solange x > 0.'); }
+  }
+  return out;
+}
 
 // ---------------------------------------------------------------- Aus Python
 export async function vonPython(code) {
+  code = code.replace(/(?<![^\n])[ \t\f\r]+$/, ''); // eine letzte Zeile nur aus Leerzeichen hielte der Parser für ein falsches Zeichen
   const { parse } = await import('../../vendor/pyparser.js'), { einfach, schleifenkopf, logisch, kopfText } = await import('../python/diagramme.js'), Z = code.split('\n'), out = [];
   const egal = new Set(['FunctionDef', 'ClassDef', 'Import', 'ImportFrom', 'Pass']), doc = (x) => x.type === 'Expr' && x.value.type === 'Const' && typeof x.value.value === 'string', // Kommas mit Abstand, damit „1,2“ keine Kommazahl wird; ^ ist in Python XOR
     sauber = (s) => ohneTexte(s, (x) => x.replace(/,(?=\S)/g, ', ').replace(/\s*\^\s*/g, ' xor ')), cond = (st) => sauber(logisch(Z, st.line, true, st.col).replace(/^(el)?(if|while)\s*/, ''));
@@ -160,7 +223,7 @@ export async function vonPython(code) {
     if (st.type === 'If') return [{ a: 'wenn', t: cond(st), ja: block(st.body), nein: block(st.orelse) }];
     if (st.type === 'While' && cond(st) === 'True') { const e = st.body.at(-1); if (e?.type === 'If' && e.body.length === 1 && e.body[0].type === 'Break' && !e.orelse?.length) return [{ a: 'bis', t: 'bis ' + cond(e), block: block(st.body.slice(0, -1)) }]; }
     if (st.type === 'While') return [{ a: 'solange', t: sauber(schleifenkopf(st, Z)).replace(/^wiederhole, /, ''), block: block(st.body) }, ...block(st.orelse)];
-    if (st.type === 'For') return [{ a: 'zaehl', t: sauber(schleifenkopf(st, Z)).replace(/^wiederhole /, ''), block: block(st.body) }, ...block(st.orelse)];
+    if (st.type === 'For') return [{ a: 'zaehl', t: sauber(schleifenkopf(st, Z)).replace(/^wiederhole /, '').replace(/\bbis \((.+?)\s*\+\s*1\) - 1(?=,|$)/, 'bis $1'), block: block(st.body) }, ...block(st.orelse)]; // range(1, n + 1) → „bis n“
     if (st.type === 'With') return [{ a: 'anw', t: logisch(Z, st.line, true, st.col) }, ...block(st.body)];
     if (st.type === 'Try') return [...block(st.body), ...(st.handlers ?? []).map((x) => ({ a: 'anw', t: `bei ${x.type?.id ?? x.exc?.id ?? 'einem Fehler'}: ${ausFlach(block(x.body)).map((y) => y.t).join('; ') || 'nichts'}` })), ...block(st.orelse), ...block(st.finalbody)];
     return [{ a: 'anw', t: sauber(einfach(st, Z)) }];

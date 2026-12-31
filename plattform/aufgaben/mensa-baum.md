@@ -21,6 +21,7 @@ Welche Frage teilt die Daten am besten in „kommt“ und „kommt nicht“? Zä
 ```pruefen ki
 verfahren: baum
 ziel: Mensa
+ohne: Nr.
 training: 100
 fall: nein; Regen; Sek II -> ja
 ```

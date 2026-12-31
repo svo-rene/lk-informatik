@@ -1,4 +1,4 @@
-import { Lauf, skripte, voll } from './modell.js';
+import { Lauf, skripte, voll, lesbar } from './modell.js';
 import { schildkroete } from './zeichnen.js';
 /*[b-python*/ import { bloeckeAlsPython } from './modell.js'; /*]*/
 export const endungen = [];
@@ -9,4 +9,8 @@ export function formate(s0) {
   return l;
 }
 export async function lies() { return null; }
-export const kennt = (j) => (['kaefer', 'schildkroete', 'spiel'].includes(j?.welt) && j[j.welt] ? j : null);
+export function kennt(j) {
+  if (!['kaefer', 'schildkroete', 'spiel'].includes(j?.welt) || !j[j.welt]) return null;
+  if (!lesbar(j)) throw new Error('Die Datei enthält Blöcke, die diese Fassung nicht kennt, oder ist beschädigt.');
+  return j;
+}

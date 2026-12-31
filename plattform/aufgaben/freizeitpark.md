@@ -25,7 +25,7 @@ enthaelt: GROUP BY
 
 ## 3. Jüngster und ältester Jahrgang
 
-Gib in einer Zeile das kleinste und das größte Geburtsjahr der Besucher aus.
+Gib in einem Datensatz das kleinste und das größte Geburtsjahr der Besucher aus.
 
 ```pruefen daten
 ergebnis: SELECT MIN(year_of_birth), MAX(year_of_birth) FROM visitors
@@ -42,8 +42,12 @@ enthaelt: JOIN
 
 ## 5. Neue Attraktion
 
-Füge eine Attraktion „Kettenkarussell“ ein, die für Kinder geeignet ist. Welche Spalten sind Pflichtfelder?
+Füge eine Attraktion „Kettenkarussell“ ein, die für Kinder geeignet ist. Welche Spalten sind Pflichtfelder (NOT NULL)?
+
+```antwort
+
+```
 
 ```pruefen daten
-stimmt: SELECT COUNT(*) FROM attractions WHERE attraction_name = 'Kettenkarussell' AND suitable_for_children = 1 = 1
+stimmt: SELECT COUNT(*) FROM attractions WHERE attraction_name = 'Kettenkarussell' AND suitable_for_children = 1 = 1 | Die Attraktion „Kettenkarussell“ ist eingetragen und für Kinder geeignet.
 ```

@@ -8,7 +8,7 @@ Schon in der Antike haben Menschen Nachrichten verschlüsselt. Hier probierst du
 
 ## 1. Cäsar
 
-Beim Cäsar-Verfahren wird jeder Buchstabe im Alphabet verschoben. Diese Nachricht wurde um **7** Stellen verschoben:
+Beim Cäsar-Verfahren wird jeder Buchstabe im Alphabet verschoben. Buchstaben werden also durch andere ersetzt, das heißt **Substitution**. Diese Nachricht wurde um **7** Stellen verschoben:
 
 `AYLMMLU BT KYLP HT HSALU ABYT`
 
@@ -23,7 +23,7 @@ schluessel: 7
 
 ## 2. Gartenzaun
 
-Hier bleiben die Buchstaben gleich, nur die Reihenfolge ändert sich. Der Text wurde im Zickzack auf **3** Zeilen geschrieben:
+Hier bleiben die Buchstaben gleich, nur die Reihenfolge ändert sich. Das heißt **Transposition**. Der Text wurde im Zickzack auf **3** Zeilen geschrieben:
 
 `DCZGTECESHTLETNEDRIHRAIUREE`
 

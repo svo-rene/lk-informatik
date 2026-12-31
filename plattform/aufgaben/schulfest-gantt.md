@@ -2,7 +2,7 @@
 
 Eure Klasse plant das Schulfest. Diese Vorgänge stehen fest, die Dauer steht in Tagen.
 
-| Vorgang | Dauer | beginnt erst nach |
+| Vorgang | Dauer | Vorgänger (beginnt erst nach) |
 | --- | --- | --- |
 | Planung | 3 | |
 | Technik | 5 | Planung |
@@ -34,7 +34,7 @@ konfliktfrei: ja
 
 ## 2. Lesen
 
-Welche Vorgänge laufen gleichzeitig? Um wie viele Tage darf sich die Technik verspäten, ohne dass das Fest später stattfindet?
+Welche Vorgänge laufen gleichzeitig? Wie groß ist der Puffer der Technik, also um wie viele Tage darf sie sich verspäten, ohne dass das Fest später stattfindet?
 
 ```antwort
 

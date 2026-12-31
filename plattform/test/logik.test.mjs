@@ -79,3 +79,111 @@ test('KV-Diagramm: Anordnung wie im Kurs, Gruppen über den Rand, kleinste Lösu
   const kv = { namen: N, werte: a, gruppen: g, formel: 'f = (¬C ∧ ¬D) ∨ (B ∧ D) ∨ (A ∧ ¬B ∧ C)' }; assert.ok(K.pruefeKv(kv, a).every((x) => x.ok)); assert.match(K.pruefeKv({ ...kv, gruppen: [[0, 4], [8, 12], g[1], g[2]] }, a).map((x) => x.text).join(), /größer/); assert.match(K.pruefeKv({ ...kv, formel: 'B ∧ D' }, a).at(-1).text, /passt nicht/); assert.match(K.pruefeKv({ ...kv, werte: ' '.repeat(16) }, a)[0].text, /zuerst/); assert.ok(K.pruefeAufgabe({ kv }, { kv: '(¬C ∧ ¬D) ∨ (B ∧ D) ∨ (A ∧ ¬B ∧ C)' }).every((x) => x.ok));
   for (let i = 0; i < 256; i++) { const x = i.toString(2).padStart(8, '0'), l = K.loese(3, x), f = K.formelAus(['A', 'B', 'C'], l), r = K.pruefeKv({ namen: ['A', 'B', 'C'], werte: x, gruppen: l, formel: f }, x); assert.ok(r.every((y) => y.ok), x + f + JSON.stringify(r)); const m = L.normalformen(['A', 'B', 'C'], [...x].map((c) => c === '1')).min; assert.equal((m.match(/[ABC]/g) ?? []).length, (f.match(/[ABC]/g) ?? []).length); } assert.equal(K.loese(2, '1-01').length, 2); assert.ok(K.kvBild(kv).includes('kv-gruppe'));
 });
+
+test('Wahrheitstabelle einer speichernden Schaltung: „speichert“ und „verboten“, unabhängig von der Schalterstellung', async () => {
+  const { BEISPIELE } = await import('../apps/logik/beispiele.js'), s = BEISPIELE.find((b) => b.titel === 'RS-Flipflop aus NOR').stand();
+  const soll = [[null, null], [true, false], [false, true], [false, false]];
+  for (const an of [false, true]) { for (const x of s.teile) if (x.art === 'taster') x.an = an; const t = L.tabelle(s); assert.equal(t.speicher, true); assert.deepEqual(t.einNamen, ['R', 'S']); assert.deepEqual(t.zeilen.map((z) => z.aus), soll); assert.deepEqual(t.zeilen.map((z) => z.verboten), [[false, false], [false, false], [false, false], [true, true]]); }
+  const block = { teile: [teil('a', 'schalter', 0), teil('b', 'schalter', 9), teil('f', 'rs'), teil('q', 'led')], draehte: [{ von: ['a', 0], nach: ['f', 0] }, { von: ['b', 0], nach: ['f', 1] }, { von: ['f', 0], nach: ['q', 0] }] }, t = L.tabelle(block);
+  assert.deepEqual(t.zeilen.map((z) => [z.aus[0], z.verboten[0]]), [[null, false], [false, false], [true, false], [null, true]]);
+});
+
+test('Negierte Eingänge zählen beim Prüfen als NICHT', () => {
+  const s = { teile: [teil('a', 'schalter', 0, { name: 'A' }), teil('b', 'schalter', 9, { name: 'B' }), teil('g', 'and', 0, { n: 2, inv: [true, false] }), teil('f', 'led', 0, { name: 'f' })], draehte: [{ von: ['a', 0], nach: ['g', 0] }, { von: ['b', 0], nach: ['g', 1] }, { von: ['g', 0], nach: ['f', 0] }] };
+  const [f, g, h] = L.pruefe(s, { formel: 'f = ¬A ∧ B', gatter: 'und', hoechstens: '1' });
+  assert.ok(f.ok && !g.ok && !h.ok); assert.match(g.text, /negierte Eingänge/); assert.match(h.text, /2 Gatter/);
+  assert.ok(L.pruefe(s, { gatter: 'und, nicht', hoechstens: '2' }).every((x) => x.ok));
+});
+
+test('KV: lauter große Gruppen, aber eine davon ist nicht die günstigste', async () => {
+  const K = await import('../apps/logik/kv.js'), N = ['A', 'B', 'C', 'D'], werte = Array.from({ length: 16 }, (_, i) => ([6, 7, 8, 9, 10, 11, 12, 13, 15].includes(i) ? '1' : '0')).join(''), gruppen = [[6, 7], [8, 9, 10, 11], [8, 9, 12, 13], [7, 15]];
+  const texte = K.pruefeKv({ namen: N, werte, gruppen, formel: 'f = ' + K.formelAus(N, gruppen) }, werte).map((x) => x.text).join(' ');
+  assert.match(texte, /Statt Gruppe 4 passt eine größere Gruppe/);
+  const gut = [[6, 7], [8, 9, 10, 11], [8, 9, 12, 13], [9, 11, 13, 15]];
+  assert.ok(K.pruefeKv({ namen: N, werte, gruppen: gut, formel: 'f = ' + K.formelAus(N, gut) }, werte).every((x) => x.ok));
+});
+
+test('LogicSim-Leser: Blockdaten im Zusatzteil einer Klasse', () => {
+  const utf = (s) => [0, s.length, ...[...s].map((c) => c.charCodeAt(0))], bytes = [0xac, 0xed, 0, 5, 0x73, 0x72, ...utf('java.util.ArrayList'), 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 1, 0x49, ...utf('size'), 0x78, 0x70, 0, 0, 0, 1, 0x77, 4, 0, 0, 0, 1, 0x74, ...utf('x'), 0x78];
+  const o = liesJava(new Uint8Array(bytes).buffer); assert.equal(o.size, 1); assert.deepEqual(o.$zusatz, ['x']);
+});
+
+test('Das gespeicherte Bild hat feste Farben', async () => {
+  const D = await import('../apps/logik/dateien.js'), svg = D.formate(L.ausFormeln('f = A ∧ ¬B'))[0].mach();
+  assert.ok(svg.startsWith('<svg')); assert.doesNotMatch(svg, /var\(|light-dark/);
+});
+
+test('Baustein speichern: braucht Ein- und Ausgang und enthält sich nicht selbst', () => {
+  const s = L.ausFormeln('f = A ∧ B'), module = { HA: { teile: s.teile, draehte: s.draehte }, VA: { teile: [{ id: 'm', art: 'modul', modul: 'HA', x: 0, y: 0 }], draehte: [] } };
+  assert.equal(L.bausteinHindernis({ ...s, module }, 'HA'), '');
+  assert.match(L.bausteinHindernis({ teile: [], draehte: [], module }, 'HA'), /mindestens einen Schalter/);
+  for (const innen of ['HA', 'VA']) assert.match(L.bausteinHindernis({ ...s, teile: [...s.teile, { id: 'x', art: 'modul', modul: innen, x: 0, y: 0 }], module }, 'HA'), /nicht selbst enthalten/);
+});
+
+// ---------------------------------------------------------------- Fehlermeldungen
+const meldung = (f) => { try { L.ausFormeln(f); return ''; } catch (e) { return e.message; } };
+const draht = (a, i, b, j) => ({ von: [a, i], nach: [b, j] });
+
+test('Formeln: und, oder, nicht in jeder Schreibung; v und fremde Zeichen werden erklärt', () => {
+  for (const [f, g] of [['A Und B', 'A ∧ B'], ['Nicht A', '¬A'], ['A ODER B Und Nicht C', 'A ∨ B ∧ ¬C'], ['A Xor B', 'A ⊕ B'], ['A Nand B', 'A NAND B']]) assert.equal(L.schreibeFormel(L.liesFormel(f)), L.schreibeFormel(L.liesFormel(g)), f);
+  for (const f of ['A v B', '(A v B) ∧ C', 'A V B']) assert.match(meldung(f), /^Den Buchstaben v lese ich als Variable, nicht als ODER\. Schreib \+, \|/i, f);
+  assert.match(meldung('A ∧ B, A ∨ B'), /Komma.*mit ; oder mit einer neuen Zeile/); assert.match(meldung('A\u0305 ∧ B'), /Strich über.*¬A/); assert.match(meldung('Ā ∨ B'), /¬A/); assert.match(meldung('A • B'), /Für UND schreib ∧/); assert.match(meldung('A × B'), /Für UND/); assert.match(meldung('A /\\ B'), /Für UND/); assert.match(meldung('A \\/ B'), /Für ODER/); assert.match(meldung('A - B'), /Für NICHT/); assert.match(meldung('A # B'), /Erlaubt sind/); assert.match(meldung('A\u200b∧ B'), /unsichtbares Zeichen/);
+  assert.equal(meldung('A ∧'), 'Nach „∧“ fehlt noch etwas.'); assert.equal(meldung('S = A ⊕ B\nÜ = A ∧'), 'Zeile 2: Nach „∧“ fehlt noch etwas.'); assert.equal(meldung('S = A ⊕ B; Ü = A ∧'), 'Bei „Ü = A ∧“: Nach „∧“ fehlt noch etwas.'); assert.match(meldung('f ='), /Nach „=“ fehlt noch die Formel/); assert.match(meldung('(A B)'), /Zwischen „A“ und „B“ fehlt/); assert.match(meldung('(A ∧ B'), /Klammer ist nicht geschlossen/);
+});
+test('Formeln: „AB“ wird gemeldet, andere Namen nicht', () => {
+  for (const n of [['AB'], ['AB', 'C'], ['ABC'], ['BC', 'A']]) assert.match(L.zusammengeschrieben(n), /habe ich als einen einzigen Namen gelesen/, String(n));
+  for (const n of [[], ['A', 'B', 'C', 'D'], ['EN'], ['Cin', 'A'], ['AB', 'Cin'], ['BCD'], ['CD'], ['S0', 'S1'], ['Q'], ['OK'], ['SR'], ['AA'], ['Takt'], ['N', 'R', 'O', 'T']]) assert.equal(L.zusammengeschrieben(n), '', String(n));
+});
+test('Formeln der Kursseiten: alle werden gelesen, keine bekommt den Namens-Hinweis', () => {
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(new URL(e.name + '/', d)) : [new URL(e.name, d)]));
+  const alle = new Set();
+  for (const f of walk(new URL('../../inhalt/lb1-technische-informatik/', import.meta.url)).filter((f) => /\.(html|md)$/.test(f.pathname))) {
+    const t = fs.readFileSync(f, 'utf8').replace(/<[^>]+>/g, ' | ').replace(/&not;/g, '¬').replace(/&and;/g, '∧').replace(/&or;/g, '∨').replace(/&rarr;/g, '→').replace(/&harr;/g, '↔').replace(/&oplus;/g, '⊕').replace(/&nbsp;/g, ' ').replace(/&[a-z]+;/g, ' | ');
+    for (const m of t.matchAll(/(?<![\p{L}\d_])[¬(]*[A-Z](?![\p{L}])'?\)*(?:[ \t]*(?:∧|∨|⊕|→|↔)[ \t]*[¬( \t]*[A-Z01](?![\p{L}])'?\)*)+/gu)) alle.add(m[0].trim());
+  }
+  const ganz = [...alle].filter((f) => [...f].reduce((a, c) => (a < 0 ? a : c === '(' ? a + 1 : c === ')' ? a - 1 : a), 0) === 0);
+  assert.ok(ganz.length > 100, String(ganz.length));
+  for (const f of ganz) { assert.equal(meldung(f), '', f); assert.equal(L.zusammengeschrieben(L.variablen(L.liesFormel(f))), '', f); }
+});
+test('KV: unbekannte Variablen werden erklärt', async () => {
+  const K = await import('../apps/logik/kv.js'), pr = (formel) => K.pruefeKv({ namen: ['A', 'B'], werte: '0001', gruppen: [[3]], formel }).at(-1).text;
+  assert.match(pr('a ∧ b'), /hier A und B, groß geschrieben/); assert.match(pr('AB'), /Meinst du A ∧ B\?/); assert.match(pr('A ∧ X'), /heißen hier A und B\.$/); assert.equal(pr('A Und B'), 'Die Formel stimmt.');
+});
+test('Prüfen: fehlende Namen, leere Fläche, offene Eingänge, gleiche Namen', () => {
+  const spec = { formel: 'S = A ⊕ B; Ü = A ∧ B' }, leer = { teile: [], draehte: [] };
+  assert.equal(L.pruefe(leer, spec)[0].text, 'Baue zuerst die Schaltung mit den Schaltern A und B und den LEDs S und Ü.');
+  assert.match(L.pruefe({ teile: [teil('a', 'schalter', 0, { name: 'A' })], draehte: [] }, { formel: 'f = A' })[0].text, /braucht die LED f/);
+  const ha = L.ausFormeln('S = A ⊕ B; U = A ∧ B'), r = L.pruefe(ha, spec).map((x) => x.text); assert.ok(r.includes('Es fehlt eine LED mit dem Namen Ü. Deine LEDs heißen S und U.'), r.join());
+  const klein = L.ausFormeln('S = a ⊕ b; Ü = a ∧ b'); assert.equal(L.pruefe(klein, spec)[0].text, 'Es fehlen Schalter mit den Namen A und B. Deine Schalter heißen a und b. Groß und klein zählt.');
+  const offen = { teile: [teil('a', 'schalter', 0, { name: 'A' }), teil('b', 'schalter', 9, { name: 'B' }), teil('g', 'and', 0, { n: 2 }), teil('f', 'led', 0, { name: 'f' })], draehte: [draht('a', 0, 'g', 0), draht('g', 0, 'f', 0)] };
+  const o = L.pruefe(offen, { formel: 'f = A ∧ B' }); assert.equal(o[0].text, 'Am UND-Gatter ist ein Eingang nicht verbunden (er zählt als 0).'); assert.equal(o[0].stelle, 'g'); assert.match(o[1].text, /1 von 4 Zeilen/);
+  // Richtig trotz offenem Eingang (ODER mit drei Eingängen): kein Hinweis
+  const richtig = { teile: [...offen.teile.slice(0, 2), teil('g', 'or', 0, { n: 3 }), teil('f', 'led', 0, { name: 'f' })], draehte: [draht('a', 0, 'g', 0), draht('b', 0, 'g', 1), draht('g', 0, 'f', 0)] };
+  assert.deepEqual(L.pruefe(richtig, { formel: 'f = A ∨ B' }).map((x) => x.ok), [true]);
+  const zwei = L.ausFormeln('f = A ∧ B'); zwei.teile.find((x) => x.name === 'B').name = 'A'; assert.equal(L.pruefe(zwei, { formel: 'f = A ∧ B' })[0].text, 'Zwei Schalter heißen A. Gib jedem einen eigenen Namen.'); assert.equal(L.gleicheNamen(L.tabelle(zwei)), 'Zwei Schalter heißen A.'); assert.equal(L.gleicheNamen(L.tabelle(ha)), '');
+});
+test('Schwingende Rückkopplung: Die Tabelle sagt es je Zeile, Speicher und Beispiele schwingen nicht', async () => {
+  const nand = { teile: [teil('a', 'schalter', 0, { name: 'A' }), teil('g', 'nand', 0, { n: 2 }), teil('f', 'led', 0, { name: 'f' })], draehte: [draht('a', 0, 'g', 0), draht('g', 0, 'g', 1), draht('g', 0, 'f', 0)] };
+  const t = L.tabelle(nand); assert.deepEqual(t.zeilen.map((z) => !!z.schwingt?.[0]), [false, true]); assert.match(L.pruefe(nand, { formel: 'f = ¬A' })[0].text, /^Bei A=1 schwingt die Schaltung: f kippt/);
+  // Eine zweite, stabile LED daneben bleibt unmarkiert
+  const daneben = { teile: [...nand.teile, teil('h', 'led', 9, { name: 'h' })], draehte: [...nand.draehte, draht('a', 0, 'h', 0)] }; assert.deepEqual(L.tabelle(daneben).zeilen[1].schwingt, [true, false]);
+  const { BEISPIELE } = await import('../apps/logik/beispiele.js');
+  const latch = (art) => ({ teile: [teil('r', 'schalter', 0), teil('s', 'schalter', 9), teil('g', art, 0, { n: 2 }), teil('h', art, 9, { n: 2 }), teil('q', 'led', 0), teil('p', 'led', 9)], draehte: [draht('r', 0, 'g', 0), draht('h', 0, 'g', 1), draht('s', 0, 'h', 1), draht('g', 0, 'h', 0), draht('g', 0, 'q', 0), draht('h', 0, 'p', 0)] });
+  // D-Latch mit Takteingang aus vier NAND
+  const d = { teile: [teil('d', 'schalter', 0), teil('c', 'schalter', 9), ...['n1', 'n2', 'q', 'p'].map((id, i) => teil(id, 'nand', i, { n: 2 })), teil('l', 'led', 0)], draehte: [draht('d', 0, 'n1', 0), draht('c', 0, 'n1', 1), draht('n1', 0, 'n2', 0), draht('c', 0, 'n2', 1), draht('n1', 0, 'q', 0), draht('p', 0, 'q', 1), draht('n2', 0, 'p', 0), draht('q', 0, 'p', 1), draht('q', 0, 'l', 0)] };
+  for (const s of [...BEISPIELE.map((b) => b.stand()), latch('nor'), latch('nand'), d]) assert.ok(!L.tabelle(s).zeilen.some((z) => z.schwingt), JSON.stringify(s.teile.map((x) => x.art)));
+});
+test('LogicSim: abgeschnittene und fremde Dateien melden sich auf Deutsch', async () => {
+  const b = fs.readFileSync(new URL('../../inhalt/lb1-technische-informatik/material/raetsel.lsim', import.meta.url)), ab = b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
+  for (const k of [0, 1, 3, 5, 20, 100, 1000, ab.byteLength - 2]) assert.throws(() => liesJava(ab.slice(0, k)), /unvollständig|keine LogicSim-Datei/, String(k));
+  const D = await import('../apps/logik/dateien.js'); await assert.rejects(D.lies(new File([new Uint8Array([0xac, 0xed, 0, 5, 0x70])], 'x.lsim'), {}), /keine LogicSim-Datei/);
+});
+test('Gegenprobe: ein freies Bein, das nichts ändert, wird nicht als Ursache genannt', () => {
+  const s = (art, n, inv) => ({ teile: [teil('a', 'schalter', 0, { name: 'A' }), teil('b', 'schalter', 9, { name: 'B' }), teil('g', art, 0, { n, ...(inv && { inv }) }), teil('f', 'led', 0, { name: 'f' })], draehte: [draht('a', 0, 'g', 0), draht('b', 0, 'g', 1), draht('g', 0, 'f', 0)] });
+  for (const x of [s('or', 3), s('xor', 3), s('nor', 3), s('and', 3, [false, false, true])]) assert.equal(L.offeneEingaenge(x), null, x.teile[2].art);
+  for (const x of [s('and', 3), s('nand', 3), s('or', 3, [false, false, true])]) assert.match(L.offeneEingaenge(x).text, /Gatter ist ein Eingang nicht verbunden/, x.teile[2].art);
+  // nur ein Draht am ODER: Da fehlt wirklich einer
+  const eins = s('or', 2); eins.draehte.splice(1, 1); assert.match(L.offeneEingaenge(eins).text, /Am ODER-Gatter/);
+  assert.equal(L.pruefe(s('or', 3), { formel: 'f = A ∧ B' }).some((x) => x.stelle), false);
+});
+test('Gegenprobe: der Schrägstrich nennt beide Deutungen', () => { for (const f of ['/A ∧ B', 'A / B']) assert.match(meldung(f), /Für UND schreib ∧ oder &, für NICHT ¬/, f); assert.match(meldung('A /\\ B'), /Für UND schreib ∧, &/); });

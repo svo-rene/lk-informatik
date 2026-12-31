@@ -1,5 +1,8 @@
 // Netzwerksimulator: Geräte, Rahmen, Pakete und Dienste in virtueller Zeit (ohne Oberfläche, läuft auch in Node).
 //
+import { ipZahl, istIp, maskeLaenge, ipFehler, ipGrund, maskeFehler, webFehler, dnsNameFehler, dnsWertFehler, domainFehler, kontoFehler, portFehler } from './adressen.js';
+
+export { ipZahl, istIp, maskeLaenge };
 // Plan: { knoten: [Gerät], kabel: [{ a: [id, port], b: [id, port] }] }
 // Rechner/Notebook: { id, art, name, x, y, nics: [{ ip, maske, mac }], gateway, dns, dhcp, dhcpServer, apps, dateien, eintraege, mail, konto, firewall }
 // Router:           { …, nics: [{ ip, maske, mac }, …], gateway, auto, routen: [{ ziel, maske, gateway }], firewall }
@@ -8,7 +11,7 @@
 
 export const ARTEN = {
   rechner: { titel: 'Rechner', kurz: 'PC' }, notebook: { titel: 'Notebook', kurz: 'Notebook' },
-  switch: { titel: 'Switch', kurz: 'Switch' }, router: { titel: 'Vermittlungsrechner', kurz: 'Router' },
+  switch: { titel: 'Switch', kurz: 'Switch' }, router: { titel: 'Router', kurz: 'Router' },
 };
 export const APPS = {
   terminal: 'Befehlszeile', browser: 'Webbrowser', webserver: 'Webserver', dns: 'DNS-Server', mailprogramm: 'E-Mail-Programm',
@@ -22,30 +25,49 @@ export const nicName = (k, i) => { const c = k.nics[i], n = echt(c) ? i : c.uebe
 export const vlanAn = (k, port) => k.vlan?.[port] ?? 1;
 export const vlanGut = (n) => Number.isInteger(n) && n > 0 && n < 4095;
 /** Zu welchem VLAN gehört ein Rahmen, der hier ankommt? null: wird verworfen, 0: Switch ohne VLANs */
-const vlanEin = (k, port, marke) => { if (!k.vlan) return 0; const v = vlanAn(k, port); return v === 'trunk' ? marke ?? 1 : marke && marke !== v ? null : v; };
+export const vlanEin = (k, port, marke) => { if (!k.vlan) return 0; const v = vlanAn(k, port); return v === 'trunk' ? marke ?? 1 : marke && marke !== v ? null : v; };
 /** Markierung beim Verlassen eines Anschlusses. null: Der Rahmen darf hier nicht hinaus. */
-const vlanAus = (k, port, v, marke) => { if (!k.vlan) return { marke }; const a = vlanAn(k, port); return a === 'trunk' ? { marke: v === 1 ? undefined : v } : a === v ? { marke: undefined } : null; };
+export const vlanAus = (k, port, v, marke) => { if (!k.vlan) return { marke }; const a = vlanAn(k, port); return a === 'trunk' ? { marke: v === 1 ? undefined : v } : a === v ? { marke: undefined } : null; };
 /** Welche Schnittstelle nimmt einen Rahmen an? −1: keine */
-const nicZu = (g, port, marke) => (marke ? g.nics.findIndex((c) => c.ueber === port && c.vlan === marke) : g.nics[port] && echt(g.nics[port]) ? port : -1);
+export const nicZu = (g, port, marke) => (marke ? g.nics.findIndex((c) => c.ueber === port && c.vlan === marke) : g.nics[port] && echt(g.nics[port]) ? port : -1);
 export const portZahl = (k) => (k.art === 'switch' ? k.ports ?? 8 : k.nics.length);
 
 // ---------------------------------------------------------------- Adressen
-export function ipZahl(s) {
-  const t = String(s ?? '').trim().split('.');
-  if (t.length !== 4 || t.some((x) => !/^\d{1,3}$/.test(x) || +x > 255)) return null;
-  return t.reduce((a, x) => a * 256 + +x, 0);
-}
 export const ipText = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join('.');
-export const istIp = (s) => ipZahl(s) !== null;
-export function maskeLaenge(s) {
-  const n = ipZahl(s);
-  if (n === null) return null;
-  const b = (n >>> 0).toString(2).padStart(32, '0');
-  return /^1*0*$/.test(b) ? b.replaceAll('0', '').length : null;
-}
 export const netzVon = (ip, maske) => (ipZahl(ip) & ipZahl(maske)) >>> 0;
 export const imNetz = (ip, netz, maske) => istIp(ip) && istIp(netz) && maskeLaenge(maske) !== null && netzVon(ip, maske) === netzVon(netz, maske);
 const rundruf = (ip, maske) => (netzVon(ip, maske) | ~ipZahl(maske)) >>> 0;
+/** Beschriftung eines Geräts. Rechner aus Filius können ihre IP-Adresse als Namen tragen, dann ist es immer die jetzige. */
+export const nameVon = (k, ip = k.dhcp ? '' : k.nics?.[0]?.ip) => (k.ipName && istIp(ip) && ip !== '0.0.0.0' ? ip : k.name);
+/** Die nächste Adresse 192.168.x.1, die im Plan noch niemand hat (für neue Router-Schnittstellen). */
+export function freieAdresse(plan, auch = []) { const da = new Set([...auch, ...plan.knoten.flatMap((q) => (q.nics ?? []).map((c) => c.ip))]); let i = 0; while (da.has(`192.168.${i}.1`)) i++; return `192.168.${i}.1`; }
+const sauber = (s) => String(s ?? '').trim().toLowerCase().replace(/\.$/, '');
+const knapp = (s) => sauber(s).replace(/\s+/g, '');
+/** Ist name nur die Beschriftung eines Geräts (und steht in keinem DNS-Server)? Dann der Satz dazu, sonst ''. */
+export function nurBeschriftung(plan, name) {
+  const n = knapp(name);
+  if (!n || n.includes('.') || plan.knoten.some((k) => (k.eintraege ?? []).some((e) => knapp(e.name) === n))) return '';
+  const k = plan.knoten.find((q) => knapp(q.name) === n);
+  if (!k) return '';
+  return k.art === 'switch' ? `„${k.name}“ ist ein Switch: Er leitet nur weiter und hat keine IP-Adresse.` : `„${k.name}“ ist nur die Beschriftung im Netzplan, kein Name, den das Netz kennt. Nimm die IP-Adresse (sie steht unter dem Gerät).`;
+}
+
+/** Warum eine Firewall-Regel auf kein Paket passen kann. null: Sie ist in Ordnung. feld: das Feld der Regel */
+export function regelFehler(r) {
+  const f = (feld, text) => ({ feld, text });
+  const alle = (x) => /^(\*|alle?|any|egal)$/i.test(x);
+  for (const [adr, maske, wer] of [['quelle', 'qmaske', 'Quelle'], ['ziel', 'zmaske', 'Ziel']]) {
+    if (!r[adr]) continue;
+    if (alle(r[adr])) return f(adr, `${wer}: Lass das Feld leer, wenn die Regel für alle gilt.`);
+    if (!istIp(r[adr])) return f(adr, `${wer}: ${ipFehler(r[adr])}`);
+    if (r[maske] && maskeLaenge(r[maske]) === null) return f(maske, `${wer}: ${maskeFehler(r[maske])}`);
+  }
+  if (r.port && alle(r.port)) return f('port', 'Zielport: Lass das Feld leer, wenn die Regel für alle Ports gilt.');
+  if (r.port && portFehler(String(r.port))) return f('port', portFehler(String(r.port)));
+  if (r.port && r.protokoll === 'ICMP') return f('port', 'ICMP (ping) kennt keine Ports. Lass das Feld Port leer.');
+  return null;
+}
+
 const ALLE = 'FF:FF:FF:FF:FF:FF';
 export function neueMac() { return ['02', ...Array.from({ length: 5 }, () => Math.floor(Math.random() * 256).toString(16).padStart(2, '0').toUpperCase())].join(':'); }
 
@@ -56,10 +78,11 @@ export function neuesGeraet(plan, art, x, y) {
   let n = 1;
   const id = () => art[0] + n;
   while (plan.knoten.some((k) => k.id === id())) n++;
-  const nr = plan.knoten.filter((k) => k.art === art).length + 1;
+  let nr = 1;
+  while (plan.knoten.some((k) => k.name === `${ARTEN[art].kurz} ${nr}`)) nr++;
   const k = { id: id(), art, name: `${ARTEN[art].kurz} ${nr}`, x, y };
   if (art === 'switch') return { ...k, ports: 8 };
-  if (art === 'router') return { ...k, nics: [0, 1].map((i) => ({ ip: `192.168.${i}.1`, maske: '255.255.255.0', mac: neueMac() })), gateway: '', auto: true, routen: [] };
+  if (art === 'router') { const erste = freieAdresse(plan); return { ...k, nics: [erste, freieAdresse(plan, [erste])].map((ip) => ({ ip, maske: '255.255.255.0', mac: neueMac() })), gateway: '', auto: true, routen: [] }; }
   const da = new Set(plan.knoten.flatMap((q) => (q.nics ?? []).map((c) => c.ip)));
   let h = 10;
   while (da.has(`192.168.0.${h}`)) h++;
@@ -79,11 +102,11 @@ export function installiere(k, app) {
 export function hinweise(plan) {
   const out = [], ips = new Map(), macs = new Map();
   for (const k of plan.knoten) for (const [i, c] of (k.nics ?? []).entries()) {
-    const wo = k.name + (k.nics.length > 1 ? ` (${nicName(k, i)})` : '');
+    const wo = nameVon(k) + (k.nics.length > 1 ? ` (${nicName(k, i)})` : '');
     if (k.dhcp || (!c.ip && k.nics.some((x) => x.ueber === i))) continue;
     if (!echt(c) && !vlanGut(c.vlan)) out.push({ id: k.id, text: `${wo}: Eine VLAN-Nummer liegt zwischen 1 und 4094.` });
-    if (!istIp(c.ip)) out.push({ id: k.id, text: `${wo}: „${c.ip}“ ist keine gültige IP-Adresse.` });
-    else if (maskeLaenge(c.maske) === null) out.push({ id: k.id, text: `${wo}: „${c.maske}“ ist keine gültige Netzmaske.` });
+    if (!istIp(c.ip)) out.push({ id: k.id, text: `${wo}: ${ipFehler(c.ip, 'Die IP-Adresse fehlt.')}` });
+    else if (maskeLaenge(c.maske) === null) out.push({ id: k.id, text: `${wo}: ${maskeFehler(c.maske, 'Die Subnetzmaske fehlt.')}` });
     else if (c.ip !== '0.0.0.0') { if (ips.has(c.ip)) out.push({ id: k.id, text: `${c.ip} ist doppelt vergeben: ${ips.get(c.ip)} und ${wo}.` }); ips.set(c.ip, wo); }
     macs.set(c.mac, wo);
   }
@@ -95,10 +118,67 @@ export function hinweise(plan) {
     if (v && v !== 'trunk' && z.nics?.some((x) => x.ueber === b[1])) out.push({ id: s.id, text: `${wo}: ${z.name} hat hier VLAN-Schnittstellen. Dafür muss der Anschluss ein Trunk sein.` });
   }
   for (const k of plan.knoten) if (k.gateway && !k.dhcp) {
-    if (!istIp(k.gateway)) out.push({ id: k.id, text: `${k.name}: Das Gateway „${k.gateway}“ ist keine gültige IP-Adresse.` });
-    else if (k.gateway !== '0.0.0.0' && !k.nics.some((c) => imNetz(k.gateway, c.ip, c.maske))) out.push({ id: k.id, text: `${k.name}: Das Gateway ${k.gateway} liegt nicht im eigenen Netz.` });
+    if (!istIp(k.gateway)) out.push({ id: k.id, text: `${nameVon(k)}: Standard-Gateway: ${ipFehler(k.gateway)}` });
+    // Ob es im Subnetz liegt, lässt sich erst sagen, wenn die eigene Adresse stimmt.
+    else if (k.gateway !== '0.0.0.0' && k.nics.some((c) => istIp(c.ip) && maskeLaenge(c.maske) !== null) && !k.nics.some((c) => imNetz(k.gateway, c.ip, c.maske))) out.push({ id: k.id, text: k.art === 'router' ? `${nameVon(k)}: Das Standard-Gateway ${k.gateway} liegt in keinem angeschlossenen Subnetz.` : `${nameVon(k)}: IP-Adresse ${k.nics[0].ip} und Standard-Gateway ${k.gateway} liegen nicht im selben Subnetz.` });
   }
   return out;
+}
+
+/** Weitere Hinweise nur für die freie Arbeit; „Prüfen“ wertet sie nicht. aktion: auch fehlende Kabel nennen. */
+export function tipps(plan, aktion = false) {
+  const out = [], sag = (k, text) => out.push({ id: k.id, text: `${nameVon(k)}: ${text}` });
+  const router = plan.knoten.filter((k) => k.art === 'router').flatMap((k) => k.nics.map((c) => c.ip));
+  if (!aktion) for (const k of plan.knoten) eingaben(k, sag);
+  for (const k of plan.knoten) {
+    if (!istRechner(k)) continue;
+    if (aktion) { if (!plan.kabel.some((c) => c.a[0] === k.id || c.b[0] === k.id)) sag(k, 'Es ist mit keinem Kabel verbunden.'); continue; }
+    if (k.dhcp) continue;
+    const c = k.nics[0], n = maskeLaenge(c.maske);
+    if (istIp(c.ip) && n !== null && n > 0 && n < 31) {
+      if (ipZahl(c.ip) === netzVon(c.ip, c.maske)) sag(k, `${c.ip} ist die Netzadresse des Subnetzes, die darf kein Gerät bekommen.`);
+      if (ipZahl(c.ip) === rundruf(c.ip, c.maske)) sag(k, `${c.ip} ist die Broadcastadresse des Subnetzes, die darf kein Gerät bekommen.`);
+    }
+    if (istIp(k.gateway) && k.gateway !== '0.0.0.0' && imNetz(k.gateway, c.ip, c.maske) && !router.includes(k.gateway)) sag(k, `Kein Router hat die Adresse ${k.gateway}, die als Standard-Gateway eingetragen ist.`);
+  }
+  return out;
+}
+
+/** Eingaben in den Fenstern eines Geräts, die nichts bewirken können */
+function eingaben(k, sag) {
+  if (k.art === 'router') {
+    (k.routen ?? []).forEach((r, i) => { const x = (r.ziel || r.gateway) && routenFehler(k, r); if (x && !x.harmlos) sag(k, `Zeile ${i + 1} der Routingtabelle wird nicht benutzt. ${x.text}`); });
+    k.nics.forEach((c, i) => { if (!echt(c) && k.nics.findIndex((x) => x.ueber === c.ueber && x.vlan === c.vlan) < i) sag(k, `Für VLAN ${c.vlan} gibt es an ${nicName(k, c.ueber)} zwei virtuelle Schnittstellen. Benutzt wird nur eine.`); });
+  }
+  const f = k.firewall;
+  if (f && (k.art === 'router' || k.apps?.firewall) && f.regeln?.length) {
+    if (!f.aktiv) sag(k, 'Die Firewall ist ausgeschaltet, ihre Regeln wirken nicht.');
+    f.regeln.forEach((r, i) => { const x = regelFehler(r); if (x) sag(k, `Firewall-Regel ${i + 1} passt nie. ${x.text}`); });
+  }
+  if (!istRechner(k)) return;
+  if (!k.dhcp && k.dns && !istIp(k.dns)) sag(k, `DNS-Server: Hier gehört eine IP-Adresse hin, „${k.dns}“ ist keine.`);
+  const d = k.dhcpServer, c = k.nics[0];
+  if (d?.aktiv && !k.dhcp && istIp(c.ip) && maskeLaenge(c.maske) !== null && istIp(d.von) && istIp(d.bis) && !(imNetz(d.von, c.ip, c.maske) && imNetz(d.bis, c.ip, c.maske))) sag(k, `Der DHCP-Server verteilt ${d.von} bis ${d.bis}. Das liegt nicht in seinem eigenen Subnetz.`);
+  if (k.apps?.dns) (k.eintraege ?? []).forEach((e, i) => { const t = dnsNameFehler(e) || dnsWertFehler(e); if (t) sag(k, `DNS-Eintrag ${i + 1}: ${t}`); });
+  if (k.apps?.mailserver && k.mail) {
+    if (domainFehler(String(k.mail.domain ?? ''))) sag(k, `E-Mail-Server, Domain: ${domainFehler(String(k.mail.domain ?? ''))}`);
+    for (const x of k.mail.konten ?? []) if (kontoFehler(String(x.name))) sag(k, `E-Mail-Server, Konto „${x.name}“: ${kontoFehler(String(x.name))}`);
+  }
+}
+
+/** Warum eine von Hand eingetragene Route nicht benutzt werden kann. null: alles in Ordnung */
+export function routenFehler(k, r) {
+  const f = (feld, text) => ({ feld, text });
+  if (!r.ziel) return f('ziel', 'Das Zielnetz fehlt noch.');
+  if (!istIp(r.ziel)) return f('ziel', `Das Zielnetz ist keine gültige IP-Adresse. ${ipGrund(r.ziel)}`);
+  if (maskeLaenge(r.maske) === null) return f('maske', maskeFehler(r.maske, 'Die Subnetzmaske fehlt noch.'));
+  if (!r.gateway) return f('gateway', 'Das nächste Gateway fehlt noch.');
+  if (!istIp(r.gateway)) return f('gateway', `Das Gateway ist keine gültige IP-Adresse. ${ipGrund(r.gateway)}`);
+  const direkt = k.nics.some((c) => c.ip !== '0.0.0.0' && imNetz(r.ziel, c.ip, c.maske) && maskeLaenge(r.maske) === maskeLaenge(c.maske));
+  if (direkt && k.nics.some((c) => c.ip === r.gateway)) return { ...f('gateway', 'Dieses Netz ist direkt angeschlossen, der Router kennt es schon. Die Zeile braucht es nicht.'), harmlos: true };
+  if (k.nics.some((c) => c.ip === r.gateway)) return f('gateway', 'Das ist eine Adresse dieses Routers. Als Gateway gehört der Nachbarrouter hierher.');
+  if (!k.nics.some((c) => c.ip !== '0.0.0.0' && imNetz(r.gateway, c.ip, c.maske))) return f('gateway', 'Das Gateway liegt in keinem angeschlossenen Subnetz.');
+  return null;
 }
 
 const kurz = (s, n = 70) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
@@ -112,6 +192,7 @@ export class Netz {
     this.jetzt = 0;
     this.warten = [];
     this.nr = 0;
+    this.lfd = 0;
     this.hopZeit = 100;
     this.version = 0;
     this.geraete = new Map();
@@ -127,7 +208,19 @@ export class Netz {
     };
   }
   geraet(id) { return this.geraete.get(id); }
-  nachName(n) { return [...this.geraete.values()].find((g) => g.k.name === n || g.nics.some((c) => c.ip === n)); }
+  /** Ein Rechner ohne brauchbare Adresse kann nichts senden: der Satz dazu, sonst ''. ziel: an sich selbst geht es trotzdem. */
+  ohneAdresse(g, ziel = '') {
+    if (!istRechner(g.k) || /^(localhost$|127\.)/i.test(ziel) || (ziel && ziel !== '0.0.0.0' && g.nics.some((x) => x.ip === ziel))) return '';
+    const c = g.nics[0], wer = nameVon(g.k, c.ip), nichts = 'kann deshalb nichts senden';
+    if (g.k.dhcp) {
+      if (c.ip === '0.0.0.0') return g.dhcpStatus === 'fehler' ? `${wer} hat vom DHCP-Server keine IP-Adresse bekommen und ${nichts}. Der Befehl dhcp fragt noch einmal. Kommt wieder nichts, prüfe die Kabel und den DHCP-Server: Läuft er, und hat er noch eine Adresse frei?` : `${wer} wartet noch auf seine IP-Adresse vom DHCP-Server. Versuch es gleich noch einmal.`;
+      const falsch = !istIp(c.ip) ? `eine ungültige IP-Adresse („${c.ip}“)` : maskeLaenge(c.maske) === null ? `eine ungültige Subnetzmaske („${c.maske}“)` : '';
+      return falsch ? `${wer} hat vom DHCP-Server ${falsch} bekommen und ${nichts}. Prüfe die Einstellungen beim DHCP-Server.` : '';
+    }
+    if (!istIp(c.ip)) return c.ip ? `${wer} hat keine gültige IP-Adresse („${c.ip}“) und ${nichts}. Ändere sie im Entwurf.` : `${wer} hat keine IP-Adresse und ${nichts}. Trage sie im Entwurf ein.`;
+    return maskeLaenge(c.maske) === null ? `${wer} hat keine gültige Subnetzmaske („${c.maske}“) und ${nichts}. Ändere sie im Entwurf.` : '';
+  }
+  nachName(n) { const l = [...this.geraete.values()]; return l.find((g) => g.nics.some((c) => c.ip === n)) ?? l.find((g) => g.k.name === n); }
 
   // ---- Zeit
   plane(ms, f) {
@@ -209,7 +302,7 @@ export class Netz {
   }
   protokolliere(g, nic, r, richtung) {
     g.log[nic] ??= [];
-    g.log[nic].push({ nr: g.log[nic].length + 1, zeit: this.jetzt, richtung, ...beschreibe(r) });
+    g.log[nic].push({ nr: g.log[nic].length + 1, lfd: ++this.lfd, zeit: this.jetzt, richtung, vlan: r.vlan, ...beschreibe(r) });
     if (g.log[nic].length > 600) g.log[nic].shift();
     this.beiAenderung?.(g);
   }
@@ -284,7 +377,7 @@ export class Netz {
       const { z, ip, nic, metrik } = q.shift();
       if (da.has(z.id)) continue;
       da.add(z.id);
-      const netze = [...z.nics.filter((c, i) => c.ip !== '0.0.0.0' && this.steckt.has(z.id + ':' + (c.ueber ?? i))).map((c) => [ipText(netzVon(c.ip, c.maske)), c.maske]), ...(z.k.routen ?? []).map((r) => [r.ziel, r.maske])];
+      const netze = [...z.nics.filter((c, i) => c.ip !== '0.0.0.0' && this.steckt.has(z.id + ':' + (c.ueber ?? i))).map((c) => [ipText(netzVon(c.ip, c.maske)), c.maske]), ...(z.k.routen ?? []).filter((r) => !routenFehler(z.k, r)).map((r) => [r.ziel, r.maske])];
       for (const [ziel, maske] of netze) if (!out.some((r) => r.ziel === ziel && r.maske === maske)) out.push({ ziel, maske, gateway: ip, nic, metrik, art: 'automatisch' });
       for (const n of nachbarn(z)) q.push({ z: n.z, ip, nic, metrik: metrik + 1 });
     }
@@ -324,7 +417,9 @@ export class Netz {
   fuerMich(g, nic, p) {
     const d = p.daten;
     if (p.protokoll === 'ICMP') {
-      if (d.typ === 8) this.sendeIp(g, { ziel: p.quelle, quelle: p.ziel, protokoll: 'ICMP', daten: { typ: 0, id: d.id, nr: d.nr } });
+      // Eine Broadcastadresse ist nie Absender: Dann antwortet jeder mit seiner eigenen Adresse.
+      const c = g.nics[nic], alle = p.ziel === '255.255.255.255' || (istIp(c?.ip) && maskeLaenge(c.maske) !== null && maskeLaenge(c.maske) < 31 && ipZahl(p.ziel) === rundruf(c.ip, c.maske));
+      if (d.typ === 8) this.sendeIp(g, { ziel: p.quelle, quelle: alle ? c.ip : p.ziel, protokoll: 'ICMP', daten: { typ: 0, id: d.id, nr: d.nr } });
       else if (d.id !== undefined) g.icmp.get(d.id + ':' + d.nr)?.({ typ: d.typ, von: p.quelle, ttl: p.ttl, text: d.text });
       else if (d.typ === 3) { for (const s of g.tcp.values()) if (s.port === d.qport && s.zport === d.zport) s.abbruch?.(d.text ?? 'Ziel nicht erreichbar'); }
       return;
@@ -336,6 +431,9 @@ export class Netz {
   // ---- Firewall (merkt sich erlaubte Verbindungen, Antworten kommen deshalb durch)
   firewallErlaubt(g, p, mein) {
     const f = g.k.firewall;
+    // Nach jeder Änderung an den Regeln wird alles neu geprüft, auch schon laufende Verbindungen.
+    const regeln = JSON.stringify(f ? [f.aktiv, f.standard, f.regeln] : null);
+    if (g.fwStand !== regeln) { g.verbunden.clear(); g.fwStand = regeln; }
     if (!f?.aktiv || (istRechner(g.k) && !g.k.apps?.firewall)) return true;
     const d = p.daten, qp = d.qport ?? d.id ?? 0, zp = d.zport ?? d.id ?? 0;
     if (p.ziel === '255.255.255.255') return true; // DHCP
@@ -457,7 +555,7 @@ export class Netz {
       if (m.art === 'DISCOVER') {
         let ip = (c.fest ?? []).find((x) => x.mac.toUpperCase() === m.mac)?.ip ?? [...g.leihen].find(([, mac]) => mac === m.mac)?.[0];
         for (let n = ipZahl(c.von); !ip && n !== null && n <= ipZahl(c.bis); n++) { const t = ipText(n); if (!g.leihen.has(t) && t !== c2.ip && !(c.fest ?? []).some((x) => x.ip === t)) ip = t; }
-        if (!ip) { this.notiz(g, 'dhcp', `Keine freie Adresse mehr für ${m.mac}`); return; }
+        if (!ip) { const leer = ipZahl(c.von) === null || ipZahl(c.bis) === null || ipZahl(c.von) > ipZahl(c.bis); this.notiz(g, 'dhcp', leer ? `Anfrage von ${m.mac}: Der Adressbereich ${c.von} bis ${c.bis} ist ungültig` : `Anfrage von ${m.mac}: keine freie Adresse mehr`); return; }
         g.leihen.set(ip, m.mac);
         antworte({ art: 'OFFER', mac: m.mac, ip });
       } else if (m.art === 'REQUEST' && m.server === c2.ip) {
@@ -513,18 +611,20 @@ export class Netz {
   async aufloesen(g, name, typ = 'A') {
     if (typ === 'A' && istIp(name)) return { ip: name };
     if (typ === 'A' && name === 'localhost') return { ip: '127.0.0.1' };
-    if (!istIp(g.dns) || g.dns === '0.0.0.0') return { fehler: 'Es ist kein DNS-Server eingetragen.' };
+    if (typ === 'A' && /^[\d.,]+$/.test(name)) return { fehler: ipFehler(name) };
+    const nur = nurBeschriftung(this.plan, name);
+    if (!istIp(g.dns) || g.dns === '0.0.0.0') return { fehler: nur || (g.dns && g.dns !== '0.0.0.0' ? `${name} ist ein Name, der eingetragene DNS-Server „${g.dns}“ ist aber keine gültige IP-Adresse.` : `${name} ist keine IP-Adresse. Namen kann der Rechner nur mit einem DNS-Server auflösen, und bei diesem Rechner ist kein DNS-Server eingetragen.`) };
     const a = await this.frageUdp(g, g.dns, 53, { dns: true, name, typ });
-    if (!a) return { fehler: `Der DNS-Server ${g.dns} antwortet nicht.` };
-    return a.wert ? { ip: a.wert } : { fehler: `Der DNS-Server kennt den Namen ${name} nicht.` };
+    if (!a) return { fehler: nur || `Der DNS-Server ${g.dns} antwortet nicht.` };
+    if (!a.wert) return { fehler: nur || `Der DNS-Server kennt den Namen ${name} nicht.` };
+    return typ === 'A' && !istIp(a.wert) ? { fehler: `Der DNS-Server liefert für ${name} „${a.wert}“. Das ist keine gültige IP-Adresse: Prüfe den A-Eintrag.` } : { ip: a.wert };
   }
 
   // ---- HTTP
   webserver(g) {
     this.lausche(g, 80, async (s) => {
       for (let t; (t = await s.lies()) !== null;) {
-        const [, pfad] = t.match(/^GET (\S+)/) ?? [];
-        let datei = decodeURIComponent((pfad ?? '/').split('?')[0]).replace(/^\/+/, '') || 'index.html';
+        const datei = webDatei(t.match(/^GET (\S+)/)?.[1]);
         const inhalt = g.k.dateien?.[datei];
         this.notiz(g, 'webserver', `${s.ip} GET /${datei} → ${inhalt === undefined ? '404' : '200'}`);
         const typ = /\.html?$/.test(datei) ? 'text/html' : /\.css$/.test(datei) ? 'text/css' : 'text/plain';
@@ -534,15 +634,17 @@ export class Netz {
   }
   /** Webseite holen: { status, text, ip } oder { fehler } */
   async hole(g, url) {
-    const m = url.trim().match(/^(?:(https?):\/\/)?([^/:\s]+)(?::(\d+))?(\/\S*)?$/i);
-    if (!m) return { fehler: 'Das ist keine gültige Adresse.' };
-    if (m[1]?.toLowerCase() === 'https') return { fehler: 'Der Simulator kennt nur http, also unverschlüsselte Übertragung.' };
-    const a = await this.aufloesen(g, m[2]);
+    const falsch = webFehler(url), [, host, port, rest] = (!falsch && url.trim().match(/^(?:http:\/\/)?([^/:?#\s]+)(?::(\d*))?([/?#].*)?$/i)) || [];
+    if (!host) return { fehler: falsch || 'Das ist keine gültige Adresse.' };
+    const ohne = this.ohneAdresse(g, host);
+    if (ohne) return { fehler: ohne };
+    const a = await this.aufloesen(g, host);
     if (a.fehler) return a;
-    const s = await this.verbinde(g, a.ip, +(m[3] ?? 80));
+    const s = await this.verbinde(g, a.ip, +(port || 80));
     if (s.fehler) return { fehler: `Keine Verbindung zu ${a.ip}: ${s.fehler}.` };
     s.proto = 'HTTP';
-    await s.sende(`GET ${m[4] ?? '/'} HTTP/1.1\nHost: ${m[2]}\n\n`);
+    const pfad = (rest ?? '').replace(/#.*/, '').replace(/\s/g, '%20');
+    await s.sende(`GET ${pfad.startsWith('/') ? pfad : '/' + pfad} HTTP/1.1\nHost: ${host}\n\n`);
     const t = await this.mitFrist(s.lies(), 200 * this.hopZeit);
     s.schliesse();
     if (t === null) return { fehler: 'Der Server hat nicht geantwortet.' };
@@ -560,7 +662,7 @@ export class Netz {
       for (let t; (t = await s.lies()) !== null;) {
         const [b] = t.split(/[ :]/), adr = t.match(/<([^>]*)>/)?.[1] ?? '';
         if (b === 'HELO') await s.sende('250 OK');
-        else if (b === 'MAIL') { von = adr; await s.sende('250 Sender OK'); } else if (b === 'RCPT') { an.push(adr); await s.sende('250 Recipient OK'); } else if (b === 'DATA') {
+        else if (b === 'MAIL') { von = adr; an = []; await s.sende('250 Sender OK'); } else if (b === 'RCPT') { const nein = await this.empfaengerFehler(g, adr); if (nein) await s.sende('550 ' + nein); else { an.push(adr); await s.sende('250 Recipient OK'); } } else if (b === 'DATA') {
           await s.sende('354 Nachricht senden, Ende mit einem Punkt');
           const text = await s.lies();
           if (text === null) return;
@@ -584,42 +686,78 @@ export class Netz {
       }
     });
   }
+  /** Welcher Server nimmt Post für die Domain an? { ip } oder { fehler } */
+  async mxZiel(g, domain) {
+    const mx = await this.aufloesen(g, domain, 'MX');
+    return mx.ip && !istIp(mx.ip) ? this.aufloesen(g, mx.ip) : mx;
+  }
+  /** Kann eine E-Mail an diese Adresse ankommen? '' oder der Grund für die Absage an den Absender */
+  async empfaengerFehler(g, an) {
+    const m = g.k.mail, [name, domain, ...mehr] = an.split('@'), eigen = String(m.domain).toLowerCase();
+    if (!name || !domain || mehr.length) return `„${an}“ ist keine E-Mail-Adresse, sie hat die Form name@domain.`;
+    if (domain.toLowerCase() === eigen) return m.konten.some((x) => x.name.toLowerCase() === name.toLowerCase()) ? '' : `Auf dem Mailserver gibt es kein Postfach „${name}“. Prüfe die Empfängeradresse.`;
+    // „@schule.local“ statt „schule.local“ oder gar nichts: Dann kommt an die eigenen Postfächer nichts an.
+    const falsch = !eigen ? 'Beim E-Mail-Server ist keine Domain eingetragen.' : eigen.includes('@') ? `Beim E-Mail-Server ist als Domain „${m.domain}“ eingetragen. Dort gehört nur der Teil hinter dem @ hin.` : '';
+    if (falsch && domain.toLowerCase() === eigen.replace(/^.*@/, '')) return falsch;
+    const zustaendig = `Der Mailserver ist für @${m.domain} zuständig. An @${domain} kann er nichts weiterleiten`;
+    if (!istIp(g.dns) || g.dns === '0.0.0.0') return falsch || `${zustaendig}: Dafür bräuchte er einen DNS-Server mit einem MX-Eintrag, bei ihm ist aber keiner eingetragen.`;
+    const mx = await this.mxZiel(g, domain);
+    if (mx.fehler) return falsch || `${zustaendig}, denn er findet keinen Mailserver dafür (MX-Eintrag). ${mx.fehler}`;
+    // Zeigt der MX-Eintrag auf ihn selbst, reichte er die Nachricht sonst endlos an sich weiter.
+    return g.nics.some((c) => c.ip === mx.ip) ? falsch || `${zustaendig}, der MX-Eintrag für @${domain} zeigt aber auf ihn selbst. Trage beim E-Mail-Server als Domain ${domain} ein oder berichtige den MX-Eintrag.` : '';
+  }
   async zustellen(g, von, an, text) {
-    const m = g.k.mail, [name, domain] = an.split('@');
+    const m = g.k.mail, [name, domain] = an.split('@'), postfach = (n) => m.konten.find((x) => x.name.toLowerCase() === n.toLowerCase());
+    // Nimmt erst ein anderer Server die Nachricht nicht an, kommt die Absage als E-Mail zurück.
+    const zurueck = (grund) => {
+      this.notiz(g, 'mailserver', `${an} nicht zustellbar: ${grund}`);
+      const [wer, d] = von.split('@'), k = d?.toLowerCase() === m.domain.toLowerCase() && postfach(wer);
+      if (k) (k.post ??= []).push(`Von: mailer-daemon@${m.domain}\nAn: ${von}\nBetreff: Nicht zustellbar\n\nDeine E-Mail an ${an} ist nicht angekommen. ${grund}`);
+    };
     if (domain?.toLowerCase() === m.domain.toLowerCase()) {
-      const k = m.konten.find((x) => x.name.toLowerCase() === name.toLowerCase());
+      const k = postfach(name);
       this.notiz(g, 'mailserver', k ? `E-Mail von ${von} im Postfach von ${name} gespeichert` : `Kein Postfach für ${an}`);
       if (k) (k.post ??= []).push(text);
       return;
     }
-    let mx = await this.aufloesen(g, domain ?? '', 'MX');
-    if (mx.ip && !istIp(mx.ip)) mx = await this.aufloesen(g, mx.ip);
-    if (mx.fehler) { this.notiz(g, 'mailserver', `${an} nicht zustellbar: ${mx.fehler}`); return; }
+    const mx = await this.mxZiel(g, domain ?? '');
+    if (mx.fehler) return zurueck(mx.fehler);
     const r = await this.smtp(g, mx.ip, von, an, text);
-    this.notiz(g, 'mailserver', r === true ? `E-Mail an ${an} weitergegeben an ${mx.ip}` : `${an} nicht zustellbar: ${r}`);
+    if (r !== true) return zurueck(r);
+    this.notiz(g, 'mailserver', `E-Mail an ${an} weitergegeben an ${mx.ip}`);
   }
-  async smtp(g, ip, von, an, text) {
+  /** Warum kein Mailserver antwortet */
+  keinServer(ip, fehler) { return /abgelehnt/.test(fehler) ? `Auf ${ip} läuft kein E-Mail-Server.` : `Keine Verbindung zu ${ip}: ${fehler}.`; }
+  async smtp(g, ip, von, an, text, feld = '') {
     const s = await this.verbinde(g, ip, 25);
-    if (s.fehler) return s.fehler;
+    if (s.fehler) return feld + this.keinServer(ip, s.fehler);
     s.proto = 'SMTP';
     const sage = async (t, code) => { if (t !== null) await s.sende(t); const a = await this.mitFrist(s.lies(), 200 * this.hopZeit); if (!a?.startsWith(code)) throw new Error(a ?? 'keine Antwort'); };
     try {
       await sage(null, '220'); await sage('HELO ' + g.nics[0].ip, '250'); await sage(`MAIL FROM:<${von}>`, '250'); await sage(`RCPT TO:<${an}>`, '250'); await sage('DATA', '354'); await sage(text, '250'); await sage('QUIT', '221');
       return true;
-    } catch (e) { return e.message; } finally { s.schliesse(); }
+    } catch (e) { return e.message.replace(/^\d{3} /, ''); } finally { s.schliesse(); }
   }
   async sendeMail(g, { an, betreff, text }) {
-    const k = g.k.konto, a = await this.aufloesen(g, k.smtp);
-    if (a.fehler) return a.fehler;
-    const roh = `Von: ${k.adresse}\nAn: ${an}\nBetreff: ${betreff}\n\n${text}`, r = await this.smtp(g, a.ip, k.adresse, an, roh);
+    const k = g.k.konto;
+    if (!k.adresse || !k.smtp) return 'Es ist noch kein E-Mail-Konto eingerichtet (Reiter „Konto“).';
+    const feld = 'Postausgangsserver (SMTP, Reiter „Konto“): ', ohne = this.ohneAdresse(g, k.smtp);
+    if (ohne) return ohne;
+    const a = await this.aufloesen(g, k.smtp);
+    if (a.fehler) return feld + a.fehler;
+    const roh = `Von: ${k.adresse}\nAn: ${an}\nBetreff: ${betreff}\n\n${text}`, r = await this.smtp(g, a.ip, k.adresse, an, roh, feld);
     if (r === true) k.gesendet.push(roh);
     return r;
   }
   async holeMails(g) {
-    const k = g.k.konto, a = await this.aufloesen(g, k.pop3);
-    if (a.fehler) return { fehler: a.fehler };
+    const k = g.k.konto;
+    if (!k.pop3 || !k.benutzer) return { fehler: 'Es ist noch kein E-Mail-Konto eingerichtet (Reiter „Konto“).' };
+    const feld = 'Posteingangsserver (POP3, Reiter „Konto“): ', ohne = this.ohneAdresse(g, k.pop3);
+    if (ohne) return { fehler: ohne };
+    const a = await this.aufloesen(g, k.pop3);
+    if (a.fehler) return { fehler: feld + a.fehler };
     const s = await this.verbinde(g, a.ip, 110);
-    if (s.fehler) return { fehler: s.fehler };
+    if (s.fehler) return { fehler: feld + this.keinServer(a.ip, s.fehler) };
     s.proto = 'POP3';
     const sage = async (t) => { if (t !== null) await s.sende(t); const r = await this.mitFrist(s.lies(), 200 * this.hopZeit); if (!r?.startsWith('+OK')) throw new Error(r?.replace('-ERR ', '') ?? 'keine Antwort'); return r; };
     try {
@@ -628,7 +766,7 @@ export class Netz {
       for (let i = 1; i <= n; i++) { k.eingang.push((await sage('RETR ' + i)).slice(4)); await sage('DELE ' + i); }
       await sage('QUIT');
       return { neu: n };
-    } catch (e) { return { fehler: e.message }; } finally { s.schliesse(); }
+    } catch (e) { return { fehler: /Passwort falsch/.test(e.message) ? `${e.message}. Prüfe beides im Reiter „Konto“.${k.benutzer.includes('@') ? ' Als Benutzername gehört nur der Teil vor dem @ hin.' : ''}` : e.message }; } finally { s.schliesse(); }
   }
 
   echo(g) { this.lausche(g, 55555, async (s) => { this.notiz(g, 'echo', `Verbindung von ${s.ip}`); for (let t; (t = await s.lies()) !== null;) { this.notiz(g, 'echo', `${s.ip}: ${kurz(t)}`); await s.sende(t); } }); }
@@ -637,50 +775,87 @@ export class Netz {
 // ---------------------------------------------------------------- Rahmen für den Datenaustausch beschreiben
 const ICMP = { 0: 'Echo-Antwort (Pong)', 8: 'Echo-Anfrage (Ping)', 11: 'TTL abgelaufen', 3: 'Ziel nicht erreichbar' };
 const PORTE = { 80: 'HTTP', 25: 'SMTP', 110: 'POP3', 53: 'DNS', 67: 'DHCP', 68: 'DHCP' };
+/** Aus dem Pfad einer Anfrage wird der Name der Datei auf dem Webserver. */
+export function webDatei(pfad) {
+  let d = String(pfad ?? '/').split(/[?#]/)[0];
+  try { d = decodeURIComponent(d); } catch { /* ein einzelnes % bleibt stehen */ }
+  return d.replace(/^\/+/, '') || 'index.html';
+}
 export function beschreibe(r) {
-  const ebenen = [{ schicht: 'Netzzugang', titel: 'Ethernet', felder: [['Quelle (MAC)', r.von], ['Ziel (MAC)', r.nach], ['Typ', r.typ === 'ARP' ? '0x0806 (ARP)' : '0x0800 (IPv4)'], ...(r.vlan ? [['VLAN-Markierung', r.vlan]] : [])] }];
+  const ebenen = [{ schicht: 'Netzzugangsschicht', titel: 'Ethernet', felder: [['Quelle (MAC)', r.von], ['Ziel (MAC)', r.nach], ['Typ', r.typ === 'ARP' ? '0x0806 (ARP)' : '0x0800 (IPv4)'], ...(r.vlan ? [['VLAN-Markierung', r.vlan]] : [])] }];
   if (r.typ === 'ARP') {
     const a = r.inhalt;
-    ebenen.push({ schicht: 'Vermittlung', titel: 'ARP', felder: [['Art', a.art], ['Absender', `${a.vonIp} (${a.vonMac})`], ['Gesucht', a.zielIp + (a.zielMac ? ` (${a.zielMac})` : '')]] });
-    return { quelle: a.vonIp, ziel: a.zielIp, protokoll: 'ARP', schicht: 'Vermittlung', text: a.art === 'Anfrage' ? `Wer hat ${a.zielIp}? Bitte an ${a.vonIp}` : `${a.vonIp} hat ${a.vonMac}`, ebenen };
+    ebenen.push({ schicht: 'Internetschicht', titel: 'ARP', felder: [['Art', a.art], ['Absender', `${a.vonIp} (${a.vonMac})`], ['Gesucht', a.zielIp + (a.zielMac ? ` (${a.zielMac})` : '')]] });
+    return { quelle: a.vonIp, ziel: a.zielIp, protokoll: 'ARP', schicht: 'Internetschicht', text: a.art === 'Anfrage' ? `Wer hat ${a.zielIp}? Bitte an ${a.vonIp}` : `${a.vonIp} hat ${a.vonMac}`, ebenen };
   }
   const p = r.inhalt, d = p.daten;
-  ebenen.push({ schicht: 'Vermittlung', titel: 'IPv4', felder: [['Quelle (IP)', p.quelle], ['Ziel (IP)', p.ziel], ['TTL', p.ttl], ['Protokoll', p.protokoll]] });
-  const b = { quelle: p.quelle, ziel: p.ziel, protokoll: p.protokoll, schicht: 'Vermittlung', text: '', ebenen };
-  if (p.protokoll === 'ICMP') { b.text = ICMP[d.typ] ?? ''; ebenen.push({ schicht: 'Vermittlung', titel: 'ICMP', felder: [['Typ', `${d.typ} (${ICMP[d.typ]})`], ...(d.id === undefined ? [] : [['Kennung', d.id], ['Folgenummer', d.nr]])] }); return b; }
-  b.schicht = 'Transport';
+  ebenen.push({ schicht: 'Internetschicht', titel: 'IPv4', felder: [['Quelle (IP)', p.quelle], ['Ziel (IP)', p.ziel], ['TTL', p.ttl], ['Protokoll', p.protokoll]] });
+  const b = { quelle: p.quelle, ziel: p.ziel, protokoll: p.protokoll, schicht: 'Internetschicht', text: '', ebenen };
+  if (p.protokoll === 'ICMP') { b.text = ICMP[d.typ] ?? ''; ebenen.push({ schicht: 'Internetschicht', titel: 'ICMP', felder: [['Typ', `${d.typ} (${ICMP[d.typ]})`], ...(d.id === undefined ? [] : [['Kennung', d.id], ['Folgenummer', d.nr]])] }); return b; }
+  b.schicht = 'Transportschicht';
   if (p.protokoll === 'UDP') {
-    ebenen.push({ schicht: 'Transport', titel: 'UDP', felder: [['Quellport', d.qport], ['Zielport', d.zport]] });
+    ebenen.push({ schicht: 'Transportschicht', titel: 'UDP', felder: [['Quellport', d.qport], ['Zielport', d.zport]] });
     const x = d.daten;
-    if (x?.dhcp) { b.protokoll = 'DHCP'; b.schicht = 'Anwendung'; b.text = { DISCOVER: 'Discover: Gibt es einen DHCP-Server?', OFFER: `Offer: Angebot ${x.ip}`, REQUEST: `Request: Ich möchte ${x.ip}`, ACK: `Acknowledgement: ${x.ip} gehört dir`, NACK: 'Abgelehnt' }[x.art]; ebenen.push({ schicht: 'Anwendung', titel: 'DHCP', felder: Object.entries({ Nachricht: x.art, 'MAC des Clients': x.mac, 'IP-Adresse': x.ip, Netzmaske: x.maske, Gateway: x.gateway, 'DNS-Server': x.dns, 'DHCP-Server': x.server }).filter(([, v]) => v) }); } else if (x?.dns) { b.protokoll = 'DNS'; b.schicht = 'Anwendung'; b.text = x.antwort ? `Antwort: ${x.name} ${x.typ} ${x.wert ?? 'unbekannt'}` : `Frage: ${x.name} ${x.typ}?`; ebenen.push({ schicht: 'Anwendung', titel: 'DNS', felder: [['Name', x.name], ['Typ', x.typ], ...(x.antwort ? [['Antwort', x.wert ?? 'Name nicht gefunden']] : [])] }); }
+    if (x?.dhcp) { b.protokoll = 'DHCP'; b.schicht = 'Anwendungsschicht'; b.text = { DISCOVER: 'Discover: Gibt es einen DHCP-Server?', OFFER: `Offer: Angebot ${x.ip}`, REQUEST: `Request: Ich möchte ${x.ip}`, ACK: `Acknowledgement: ${x.ip} ist dir zugewiesen (Lease)`, NACK: 'Abgelehnt' }[x.art]; ebenen.push({ schicht: 'Anwendungsschicht', titel: 'DHCP', felder: Object.entries({ Nachricht: x.art, 'MAC des Clients': x.mac, 'IP-Adresse': x.ip, Subnetzmaske: x.maske, 'Standard-Gateway': x.gateway, 'DNS-Server': x.dns, 'DHCP-Server': x.server }).filter(([, v]) => v) }); } else if (x?.dns) { b.protokoll = 'DNS'; b.schicht = 'Anwendungsschicht'; b.text = x.antwort ? `Antwort: ${x.name} ${x.typ} ${x.wert ?? 'unbekannt'}` : `Frage: ${x.name} ${x.typ}?`; ebenen.push({ schicht: 'Anwendungsschicht', titel: 'DNS', felder: [['Name', x.name], ['Typ', x.typ], ...(x.antwort ? [['Antwort', x.wert ?? 'Name nicht gefunden']] : [])] }); }
     return b;
   }
-  ebenen.push({ schicht: 'Transport', titel: 'TCP', felder: [['Quellport', d.qport], ['Zielport', d.zport], ['Flags', d.flags], ['Folgenummer', d.seq], ['Bestätigung', d.ack]] });
+  ebenen.push({ schicht: 'Transportschicht', titel: 'TCP', felder: [['Quellport', d.qport], ['Zielport', d.zport], ['Flags', d.flags], ['Folgenummer', d.seq], ['Bestätigung', d.ack]] });
   b.text = `${d.qport} → ${d.zport} [${d.flags}]`;
-  if (d.daten) { b.protokoll = PORTE[d.zport] ?? PORTE[d.qport] ?? 'TCP'; b.schicht = 'Anwendung'; b.text = kurz(d.daten.split('\n')[0]); ebenen.push({ schicht: 'Anwendung', titel: b.protokoll === 'TCP' ? 'Daten' : b.protokoll, roh: d.daten }); }
+  if (d.daten) { b.protokoll = PORTE[d.zport] ?? PORTE[d.qport] ?? 'TCP'; b.schicht = 'Anwendungsschicht'; b.text = kurz(d.daten.split('\n')[0]); ebenen.push({ schicht: 'Anwendungsschicht', titel: b.protokoll === 'TCP' ? 'Daten' : b.protokoll, roh: d.daten }); }
   return b;
 }
 
 // ---------------------------------------------------------------- Prüfen
-/** Prüfblock: ping, keinping („A -> B; …“), http („A -> url = Text“), dhcp („Name; …“), dns („A -> name = ip“), geraete („notebook 3; switch 1“), vlan („PC 1 = 10; Router = trunk“: Anschluss am Switch) */
+/** So sieht eine Prüfzeile aus: Muster und Beispiel je Schlüssel */
+const FORM = {
+  geraete: [/^(rechner|notebook|switch|router)\s+(\d+)$/i, 'geraete: rechner 2; switch 1'],
+  ping: [/^([^>]+?)\s*->\s*([^>]+)$/, 'ping: PC 1 -> PC 2'],
+  keinping: [/^([^>]+?)\s*->\s*([^>]+)$/, 'keinping: PC 1 -> PC 3'],
+  http: [/^(.+?)\s*->\s*(\S+)(?:\s*=\s*(.+))?$/, 'http: PC 1 -> www.schule.de = Willkommen'],
+  dns: [/^(.+?)\s*->\s*(\S+)\s*=\s*(\S+)$/, 'dns: PC 1 -> www.schule.de = 10.0.0.80'],
+  dhcp: [/^[^=>]+$/, 'dhcp: Notebook 1; Notebook 2'],
+  vlan: [/^([^=]+?)\s*=\s*(\d+|trunk)$/i, 'vlan: PC 1 = 10; Router = trunk'],
+  routing: [/hand/i, 'routing: von Hand'],
+};
+
+/** Prüfblock: ping, keinping („A -> B; …“), http („A -> url = Text“), dhcp („Name; …“), dns („A -> name = ip“), geraete („notebook 3; switch 1“), vlan („PC 1 = 10; Router = trunk“: Anschluss am Switch), routing („von Hand“) */
 export async function pruefe(plan, spec) {
   const out = [], sag = (ok, text) => out.push({ ok, text });
-  const liste = (s) => (s ?? '').split(';').map((x) => x.trim()).filter(Boolean);
-  for (const x of liste(spec.geraete)) { const [, art, n] = x.match(/^(\S+)\s+(\d+)$/), da = plan.knoten.filter((k) => (art === 'rechner' ? istRechner(k) : k.art === art)).length; sag(da >= +n, `${ARTEN[art].titel}: ${da} vorhanden${da >= +n ? '' : `, nötig ${n}`}.`); }
-  for (const h of hinweise(plan)) sag(false, h.text);
-  for (const x of liste(spec.vlan)) { const [n, soll] = x.split('=').map((y) => y.trim()), k = plan.knoten.find((q) => q.name === n); if (!k) { sag(false, `Ein Gerät mit dem Namen ${n} gibt es nicht.`); continue; } const da = plan.kabel.flatMap((c) => [[c.a, c.b], [c.b, c.a]]).filter(([a]) => a[0] === k.id).map(([, b]) => [plan.knoten.find((q) => q.id === b[0]), b[1]]).filter(([s]) => s?.vlan).map(([s, p]) => String(vlanAn(s, p))), art = (v) => (v === 'trunk' ? 'ein Trunk' : `in VLAN ${v}`); sag(da.includes(soll), da.length ? `Der Anschluss von ${n} ist ${da.map(art).join(' und ')}${da.includes(soll) ? '' : `, nötig: ${art(soll)}`}.` : `${n} hängt an keinem Switch mit VLANs.`); }
+  // Tippfehler in der Aufgabe werden benannt, statt still zu fehlen.
+  const zeilen = {};
+  for (const [k, wert] of Object.entries(spec)) {
+    if (k === 'titel') continue;
+    if (!Object.hasOwn(FORM, k)) { sag(false, `Fehler in der Aufgabe: Die Prüfangabe „${k}:“ kennt „Netzwerke“ nicht. Möglich sind ${Object.keys(FORM).join(', ')}.`); continue; }
+    const [muster, beispiel] = FORM[k];
+    zeilen[k] = [];
+    for (const x of wert.split(/[;\n]/).map((y) => y.trim()).filter(Boolean)) { const m = x.match(muster); if (m) zeilen[k].push(m); else sag(false, `Fehler in der Aufgabe: „${k}: ${x}“ versteht „Netzwerke“ nicht. So geht es: ${beispiel}`); }
+  }
+  for (const [, art, n] of zeilen.geraete ?? []) { const a = art.toLowerCase(), da = plan.knoten.filter((k) => (a === 'rechner' ? istRechner(k) : k.art === a)).length; sag(da >= +n, `${ARTEN[a].titel}: ${da} vorhanden${da >= +n ? '' : `, nötig ${n}`}.`); }
+  // In Suchaufgaben (ohneHilfe) verrät „Prüfen“ nicht, was an welchem Gerät falsch eingestellt ist.
+  const h = hinweise(plan);
+  if (plan.ohneHilfe) { if (h.length) sag(false, 'Im Plan passt noch eine Einstellung nicht. Welche, findest du selbst heraus.'); } else for (const x of h) sag(false, x.text);
+  if (zeilen.routing?.length) { const an = plan.knoten.filter((k) => k.art === 'router' && k.auto); sag(!an.length, an.length ? `${an.map((k) => k.name).join(' und ')}: Das automatische Routing ist noch eingeschaltet.` : 'Das automatische Routing ist ausgeschaltet.'); }
+  if (zeilen.vlan?.length && !plan.knoten.some((k) => k.vlan)) sag(false, 'Am Switch sind die VLANs noch nicht eingeschaltet (Haken „VLANs benutzen“).');
+  else for (const [, n, soll] of zeilen.vlan ?? []) { const s0 = soll.toLowerCase(), k = plan.knoten.find((q) => q.name === n) ?? plan.knoten.find((q) => q.nics && nameVon(q) === n); if (!k) { sag(false, `Ein Gerät mit dem Namen ${n} gibt es nicht.`); continue; } const da = plan.kabel.flatMap((c) => [[c.a, c.b], [c.b, c.a]]).filter(([a]) => a[0] === k.id).map(([, b]) => [plan.knoten.find((q) => q.id === b[0]), b[1]]).filter(([s]) => s?.vlan).map(([s, p]) => String(vlanAn(s, p))), art = (v) => (v === 'trunk' ? 'ein Trunk' : `in VLAN ${v}`); sag(da.includes(s0), da.length ? `Der Anschluss von ${n} ist ${da.map(art).join(' und ')}${da.includes(s0) ? '' : `, nötig: ${art(s0)}`}.` : `${n} hängt an keinem Switch mit VLANs.`); }
   const netz = new Netz(structuredClone(plan));
   netz.start();
   await netz.laeuft(netz.schlaf(300 * netz.hopZeit));
   const finde = (n) => { const g = netz.nachName(n); if (!g) sag(false, `Ein Gerät mit dem Namen oder der Adresse ${n} gibt es nicht.`); return g; };
-  for (const x of liste(spec.dhcp)) { const g = finde(x); if (g) sag(!!g.k.dhcp && g.dhcpStatus === 'ok', !g.k.dhcp ? `${x} ist nicht auf DHCP eingestellt.` : g.dhcpStatus === 'ok' ? `${x} hat per DHCP die Adresse ${g.nics[0].ip} bekommen.` : `${x} hat keine Adresse bekommen.`); }
-  for (const [art, soll] of [['ping', true], ['keinping', false]]) for (const x of liste(spec[art])) {
-    const [a, b] = x.split('->').map((y) => y.trim()), g = finde(a), z = istIp(b) ? { nics: [{ ip: b }] } : b.includes('.') ? { name: b } : finde(b);
+  for (const [x] of zeilen.dhcp ?? []) { const g = finde(x); if (g) sag(!!g.k.dhcp && g.dhcpStatus === 'ok', !g.k.dhcp ? `${x} ist nicht auf DHCP eingestellt.` : g.dhcpStatus === 'ok' ? `${x} hat per DHCP die Adresse ${g.nics[0].ip} bekommen.` : `${x} hat keine Adresse bekommen.`); }
+  let gescheitert = false;
+  for (const [art, soll] of [['ping', true], ['keinping', false]]) for (const [, a, b] of zeilen[art] ?? []) {
+    const g = finde(a), z = istIp(b) ? { nics: [{ ip: b }] } : b.includes('.') ? { name: b } : finde(b);
     if (!g || !z) continue;
-    const r = await netz.laeuft((async () => { let ip = z.nics?.[0].ip; if (z.name) { const d = await netz.aufloesen(g, z.name); if (d.fehler) return { ok: false, text: d.fehler }; ip = d.ip; } return netz.ping(g, ip); })());
-    sag(r.ok === soll, r.ok ? `${a} erreicht ${b}${soll ? '' : ', soll es aber nicht'}.` : `${a} erreicht ${b} nicht${soll ? `: ${r.text}` : ''}.`);
+    const r = await netz.laeuft((async () => { let ip = z.nics?.[0].ip; if (z.name) { const d = await netz.aufloesen(g, z.name); if (d.fehler) return { ok: false, text: d.fehler }; ip = d.ip; } const ohne = !plan.ohneHilfe && netz.ohneAdresse(g, ip); return ohne ? { ok: false, text: ohne } : netz.ping(g, ip); })());
+    gescheitert ||= soll && !r.ok;
+    sag(r.ok === soll, r.ok ? `${a} erreicht ${b}${soll ? '' : ', soll es aber nicht'}.` : `${a} erreicht ${b} nicht${soll ? `: ${String(r.text).replace(/\.$/, '')}` : ''}.`);
   }
-  for (const x of liste(spec.dns)) { const m = x.match(/^(.+?)\s*->\s*(\S+)\s*=\s*(\S+)$/), g = finde(m[1]); if (!g) continue; const r = await netz.laeuft(netz.aufloesen(g, m[2])); sag(r.ip === m[3], r.ip ? `${m[2]} wird zu ${r.ip} aufgelöst${r.ip === m[3] ? '' : `, erwartet ${m[3]}`}.` : r.fehler); }
-  for (const x of liste(spec.http)) { const m = x.match(/^(.+?)\s*->\s*(\S+)(?:\s*=\s*(.+))?$/), g = finde(m[1]); if (!g) continue; const r = await netz.laeuft(netz.hole(g, m[2])), ok = r.status === 200 && (!m[3] || r.text.includes(m[3])); sag(ok, ok ? `${m[1]} kann ${m[2]} öffnen.` : r.fehler ?? (r.status === 200 ? `Auf ${m[2]} steht „${m[3]}“ nicht.` : `${m[2]} antwortet mit ${r.status}.`)); }
+  for (const [, a, name, ip] of zeilen.dns ?? []) { const g = finde(a); if (!g) continue; const r = await netz.laeuft(netz.aufloesen(g, name)); sag(r.ip === ip, r.ip ? `${name} wird zu ${r.ip} aufgelöst${r.ip === ip ? '' : `, erwartet ${ip}`}.` : r.fehler); }
+  for (const [, a, url, text] of zeilen.http ?? []) { const g = finde(a); if (!g) continue; const r = await netz.laeuft(netz.hole(g, url)), ok = r.status === 200 && (!text || r.text.includes(text)); sag(ok, ok ? `${a} kann ${url} öffnen.` : r.fehler ?? (r.status === 200 ? `Auf ${url} steht „${text}“ nicht.` : `${url} antwortet mit ${r.status}.`)); }
+  // Wo es weitergeht, wenn etwas nicht klappt. Zählt nicht als Ergebnis.
+  if (!plan.ohneHilfe && out.some((x) => !x.ok)) {
+    for (const k of plan.knoten) if (k.art === 'router') (k.routen ?? []).forEach((r, i) => { const f = (r.ziel || r.gateway) && routenFehler(k, r); if (f && !f.harmlos) out.push({ ok: true, art: 'hinweis', text: `${k.name}: Zeile ${i + 1} der Routingtabelle wird nicht benutzt. ${f.text}` }); });
+    if (gescheitert) out.push({ ok: true, art: 'hinweis', text: 'In der Aktion zeigt „Wo bleibt das Paket?“, wo es hängt.' });
+  }
   return out;
 }

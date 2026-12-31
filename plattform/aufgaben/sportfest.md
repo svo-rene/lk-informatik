@@ -17,10 +17,10 @@ Drei Dinge fehlen noch:
 Du kannst das in der Tabelle unter „Daten“ ändern oder mit `INSERT`, `UPDATE` und `DELETE` unter „SQL“.
 
 ```pruefen daten
-stimmt: SELECT COUNT(*) FROM Laeufer = 6
-stimmt: SELECT Zeit FROM Laeufer WHERE Vorname = 'Emil' = 14.7
-stimmt: SELECT COUNT(*) FROM Laeufer WHERE Vorname = 'Ben' = 0
-stimmt: SELECT Zeit FROM Laeufer WHERE Vorname = 'Gia' AND KlasseNr = 1 = 13.7
+stimmt: SELECT COUNT(*) FROM Laeufer = 6 | In der Tabelle Laeufer stehen 6 Datensätze.
+stimmt: SELECT Zeit FROM Laeufer WHERE Vorname = 'Emil' = 14.7 | Emils Zeit ist auf 14.7 Sekunden berichtigt.
+stimmt: SELECT COUNT(*) FROM Laeufer WHERE Vorname = 'Ben' = 0 | Ben ist gelöscht.
+stimmt: SELECT Zeit FROM Laeufer WHERE Vorname = 'Gia' AND KlasseNr = 1 = 13.7 | Gia aus der 9a ist mit 13.7 Sekunden eingetragen.
 ```
 
 ## 2. Bestenliste

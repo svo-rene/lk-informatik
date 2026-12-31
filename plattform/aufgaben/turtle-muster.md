@@ -25,7 +25,6 @@ Auf dem ganzen Weg dreht sie sich einmal um sich selbst, also um 360 Grad. Diese
 
 ```pruefen python
 enthaelt: def vieleck, for, vieleck(6, 50)
-ohne: right(90)
 fehlerfrei: ja
 ```
 

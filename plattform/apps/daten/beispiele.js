@@ -2,7 +2,7 @@
 export const BEISPIELE = [
   { name: "Schule: Kurse und Noten", sql: "-- Welche Note hat wer in welchem Kurs?\nSELECT Schueler.vorname, Schueler.name, Kurs.name AS Kurs, note\nFROM Kursnote\nJOIN Schueler ON Kursnote.s_id = Schueler.s_id\nJOIN Kurs ON Kursnote.k_id = Kurs.k_id\nORDER BY note;\n",
     skript: `CREATE TABLE Schueler (
-    s_id INT PRIMARY KEY,
+    s_id INT NOT NULL PRIMARY KEY,
     name VARCHAR(50),
     vorname VARCHAR(50)
 );
@@ -13,7 +13,7 @@ INSERT INTO Schueler (s_id, name, vorname) VALUES
 (4, 'Weber', 'Tim'),
 (5, 'Meyer', 'Sophie');
 CREATE TABLE Kurs (
-    k_id INT PRIMARY KEY,
+    k_id INT NOT NULL PRIMARY KEY,
     name VARCHAR(50)
 );
 INSERT INTO Kurs (k_id, name) VALUES
@@ -23,8 +23,8 @@ INSERT INTO Kurs (k_id, name) VALUES
 (4, 'Biologie'),
 (5, 'Geschichte');
 CREATE TABLE Kursnote (
-    k_id INT,
-    s_id INT,
+    k_id INT NOT NULL,
+    s_id INT NOT NULL,
     note DECIMAL(2,1),
     PRIMARY KEY (k_id, s_id),
     FOREIGN KEY (k_id) REFERENCES Kurs(k_id),
@@ -93,7 +93,7 @@ INSERT INTO Buecher (Titel, AutorID, Erscheinungsjahr, ISBN) VALUES
 ('Faust', 1, 1808, '9783150000012'),
 ('Die Räuber', 2, 1781, '9783150000029'),
 ('Der Zauberberg', 3, 1924, '9783150000036'),
-('Siddharta', 4, 1922, '9783150000043'),
+('Siddhartha', 4, 1922, '9783150000043'),
 ('Mutter Courage und ihre Kinder', 5, 1939, '9783150000050'),
 ('Die Verwandlung', 6, 1915, '9783150000067'),
 ('Ansichten eines Clowns', 7, 1963, '9783150000074'),

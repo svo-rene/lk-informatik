@@ -2,6 +2,7 @@
 // Klicks und Tasten gehen als Liste von Ereignissen zurück.
 import { h, dialog, eingabe, menue } from '../../js/kern.js';
 import { packen, packWunsch, gitter, gitterWunsch, platzieren } from './tk-layout.js';
+import { abstand, farbwort } from './hinweise.js';
 
 const NS = 'http://www.w3.org/2000/svg', GRAU = '#f0f0f0', FEINHEIT = 13;
 const BEHAELTER = new Set(['fenster', 'frame', 'labelframe', 'canvas', 'notebook']);
@@ -24,12 +25,48 @@ export function schrift(f) {
   return `${/italic/.test(st) ? 'italic ' : ''}${/bold/.test(st) ? '700 ' : ''}${px}px/1.3 ${familie}`;
 }
 /** Tk-Farbe → CSS (Tk kennt mehr Namen als der Browser). */
-export const farbe = (f, sonst = '') => { if (f === undefined || f === null || f === '') return sonst; const s = String(f).trim().toLowerCase().replace(/grey/g, 'gray'); const m = s.match(/^gray(\d{1,3})$/); if (m) { const v = Math.round(+m[1] * 2.55); return `rgb(${v},${v},${v})`; } if (/^#([0-9a-f]{3}){3,4}$/.test(s)) { const n = (s.length - 1) / 3; return '#' + [0, 1, 2].map((i) => s.slice(1 + i * n, 3 + i * n)).join(''); } const n = s.replace(/\s+/g, ''); if (n === 'systembuttonface') return GRAU; if (/^[a-z]+[1-4]$/.test(n) && typeof CSS !== 'undefined' && CSS.supports('color', n.slice(0, -1))) return `color-mix(in srgb, ${n.slice(0, -1)} ${[0, 100, 93, 80, 55][+n.at(-1)]}%, black)`; return n; };
+export const farbe = (f, sonst = '') => { if (f === undefined || f === null || f === '') return sonst; const s = String(f).trim().toLowerCase().replace(/grey/g, 'gray'); const m = s.match(/^gray(\d{1,3})$/); if (m) { const v = Math.round(+m[1] * 2.55); return `rgb(${v},${v},${v})`; } if (/^#([0-9a-f]{3}){3,4}$/.test(s)) { const n = (s.length - 1) / 3; return '#' + [0, 1, 2].map((i) => s.slice(1 + i * n, 3 + i * n)).join(''); } const n = s.replace(/\s+/g, ''); if (n === 'systembuttonface') return GRAU; if (n === 'agua') return 'aqua'; if (/^[a-z]+[1-4]$/.test(n) && typeof CSS !== 'undefined' && CSS.supports('color', n.slice(0, -1))) return `color-mix(in srgb, ${n.slice(0, -1)} ${[0, 100, 93, 80, 55][+n.at(-1)]}%, black)`; return n; };
 const RAHMEN = { raised: 'outset', sunken: 'inset', ridge: 'ridge', groove: 'groove', solid: 'solid' };
 
-export function macheTk(buehne, { bilder = {}, hinweis = () => {} } = {}) {
+// Namen, die Tk kennt, der Browser aber nicht
+const NUR_TK = /^(#|system|(navyblue|lightgoldenrod|lightslateblue|violetred|debianred)[1-4]?$)/;
+/** Hinweis zu einer Farbe, die nichts bewirkt, sonst '' */
+export function farbHinweis(f) {
+  if (f === undefined || f === null || f === '') return '';
+  const t = String(f), de = farbwort(t);
+  if (de) return `Die Farbe „${t}“ gibt es nicht, Farbnamen sind englisch: "${de}".`;
+  if (typeof CSS === 'undefined' || NUR_TK.test(t.toLowerCase().replace(/\s+/g, '')) || CSS.supports('color', farbe(t))) return '';
+  return `Die Farbe „${t}“ kennt das Labor nicht. Farbnamen sind englisch ("red", "lightblue"), oder nimm einen Code wie "#ff0000".`;
+}
+// Namen, die es gibt (Auswahl). Bekannte Namen werden nie beanstandet, vorgeschlagen werden nur die gebräuchlichen:
+// Es gibt sehr viele Tastennamen (eacute, oslash …), wer alles Unbekannte oder Ähnliche meldete, träfe richtige.
+const EREIGNISSE = 'KeyPress KeyRelease Button ButtonPress ButtonRelease Motion Enter Leave FocusIn FocusOut Configure Destroy MouseWheel Return Escape BackSpace space Delete Insert Home Down Left Right Prior Next Shift_L Shift_R Control_L Control_R'.split(' ');
+const BEKANNT = new Set([...EREIGNISSE, ...('Key Map Unmap Expose Visibility Activate Deactivate Property Reparent Gravity Colormap Circulate CirculateRequest MapRequest ResizeRequest Create ConfigureRequest '
+  + 'Tab Up End Alt_L Alt_R Meta_L Meta_R Super_L Super_R Win_L Win_R Caps_Lock Num_Lock Scroll_Lock Pause Print Menu Help Break Sys_Req '
+  + 'plus minus period comma question exclam quotedbl numbersign dollar percent ampersand apostrophe quoteright quoteleft parenleft parenright asterisk slash colon semicolon less equal greater at bracketleft backslash bracketright asciicircum underscore grave braceleft bar braceright asciitilde section degree mu ssharp adiaeresis odiaeresis udiaeresis Adiaeresis Odiaeresis Udiaeresis EuroSign currency acute').split(' ')]);
+const FALSCH = new Map(Object.entries({ return: 'Return', enter: 'Return', esc: 'Escape', escape: 'Escape', up: 'Up', down: 'Down', left: 'Left', right: 'Right', backspace: 'BackSpace', delete: 'Delete', tab: 'Tab', Space: 'space', Backspace: 'BackSpace', Esc: 'Escape', click: 'Button-1', Click: 'Button-1', PageUp: 'Prior', PageDown: 'Next' }));
+const VORSATZ = /^(Control|Shift|Alt|Double|Triple|Quadruple|Any|Lock|Meta|M[1-5]?|Mod[1-5]|B[1-5]|Button[1-5]|Command|Option|Extended)$/, VORSATZ_FALSCH = new Map(Object.entries({ control: 'Control', ctrl: 'Control', strg: 'Control', shift: 'Shift', alt: 'Alt', double: 'Double', triple: 'Triple', mouse: 'Button', maus: 'Button' }));
+const ARTEN_TIPP = ['Button', 'ButtonPress', 'ButtonRelease', 'KeyPress', 'KeyRelease', 'Key', 'Motion'];
+/** Hinweis zu einem bind(), das nie auslöst, sonst '' */
+export function folgeHinweis(folge) {
+  const m = String(folge).match(/^<([^<>]+)>$/); if (!m) return '';
+  const teile = m[1].split('-'), n = teile.at(-1);
+  // davor stehen Zusatztasten und die Art des Ereignisses
+  for (const [i, t] of teile.slice(0, -1).entries()) {
+    if (t.length < 2 || VORSATZ.test(t) || BEKANNT.has(t)) continue;
+    const nah = VORSATZ_FALSCH.get(t.toLowerCase()) ?? ARTEN_TIPP.find((x) => x.length > 3 && abstand(t.toLowerCase(), x.toLowerCase()) <= 1);
+    if (nah) return `Das Ereignis <${m[1]}> gibt es nicht, deshalb passiert nichts. Meintest du <${teile.with(i, nah).join('-')}>?`;
+  }
+  if (n.length < 2 || BEKANNT.has(n)) return '';
+  const knopf = n.match(/^Button([1-5])$/)?.[1], fern = n.length >= 5 ? 2 : 1;
+  const nah = knopf ? `Button-${knopf}` : FALSCH.get(n) ?? EREIGNISSE.find((x) => x.length > 3 && abstand(n.toLowerCase(), x.toLowerCase()) <= fern);
+  return nah ? `Das Ereignis <${m[1]}> gibt es nicht, deshalb passiert nichts. Meintest du <${m[1].slice(0, -n.length)}${nah}>?` : '';
+}
+
+export function macheTk(buehne, { bilder = {}, hinweis = () => {}, fehler = () => {} } = {}) {
   const alle = new Map(), vars = new Map(), timer = new Map(), global = new Set();
   let schlange = [], wartet = null, runner = null, schmutzig = false, zuletztGemalt = 0, schleife = false, hatteFenster = false, aktiv = false;
+  const gesagt = new Set(), sag = (t) => { if (t && !gesagt.has(t)) { gesagt.add(t); hinweis('Hinweis: ' + t); } }; // jeden Hinweis nur einmal
 
   // ---------------------------------------------------------------- Ereignisse zum Programm
   function melde(e) {
@@ -43,9 +80,9 @@ export function macheTk(buehne, { bilder = {}, hinweis = () => {} } = {}) {
   const hoertZu = (w, art) => w.binden.has(art) || global.has(art) || fensterVon(w)?.binden.has(art);
   function ereignis(w, art, e, mehr = {}) {
     if (art !== 'FocusIn' && !hoertZu(w, art)) return false;
-    const r = (w.inhalt ?? w.el).getBoundingClientRect(), f = fensterVon(w)?.inhalt.getBoundingClientRect() ?? r;
+    const el = w.inhalt ?? w.el, r = el.getBoundingClientRect(), f = fensterVon(w)?.inhalt.getBoundingClientRect() ?? r, k = fensterVon(w)?.faktor ?? 1; // verkleinerte Fenster: in Fensterpunkte zurückrechnen
     const ev = { a: 'ereignis', id: w.id, art, ...mehr };
-    if (e?.clientX !== undefined) Object.assign(ev, { x: Math.round(e.clientX - r.left), y: Math.round(e.clientY - r.top), x_root: Math.round(e.clientX - f.left), y_root: Math.round(e.clientY - f.top) });
+    if (e?.clientX !== undefined) Object.assign(ev, { x: Math.round((e.clientX - r.left) / k), y: Math.round((e.clientY - r.top) / k), x_root: Math.round((e.clientX - f.left) / k), y_root: Math.round((e.clientY - f.top) / k) });
     if (e) Object.assign(ev, { strg: e.ctrlKey || e.metaKey, shift: e.shiftKey, alt: e.altKey });
     const d = w.art === 'canvas' && e?.target?.closest?.('[data-nr]'); if (d) ev.ding = +d.dataset.nr;
     melde(ev);
@@ -81,7 +118,9 @@ export function macheTk(buehne, { bilder = {}, hinweis = () => {} } = {}) {
       case 'fenster': {
         w.titel = h('span', {}, 'tk'); w.menue = h('div', { class: 'tkmenue', hidden: true }); w.inhalt = h('div', { class: 'tk-flaeche', tabindex: '-1', style: `outline:none;background:${GRAU}` });
         w.el = h('div', { class: 'tkfenster', role: 'group' }, h('div', { class: 'titelzeile' }, w.titel, h('button', { type: 'button', 'aria-label': 'Fenster schließen', onclick: () => melde({ a: 'zu', id }) }, '×')), w.menue, w.inhalt);
-        w.el.addEventListener('keydown', (k) => { const z = alle.get(+k.target.closest('[data-tk]')?.dataset.tk) ?? w; taste(z, k, 'KeyPress'); k.stopPropagation(); }); w.el.addEventListener('keyup', (k) => { taste(alle.get(+k.target.closest('[data-tk]')?.dataset.tk) ?? w, k, 'KeyRelease'); k.stopPropagation(); });
+        // F5 bis F8 gehen auch an die Seite: Starten und Schritte beim Debuggen
+        const weiter = (k) => { if (!/^F[5-8]$/.test(k.key)) k.stopPropagation(); };
+        w.el.addEventListener('keydown', (k) => { const z = alle.get(+k.target.closest('[data-tk]')?.dataset.tk) ?? w; taste(z, k, 'KeyPress'); weiter(k); }); w.el.addEventListener('keyup', (k) => { taste(alle.get(+k.target.closest('[data-tk]')?.dataset.tk) ?? w, k, 'KeyRelease'); weiter(k); });
         w.fokus = w.inhalt; buehne.append(w.el); hatteFenster = true; requestAnimationFrame(() => w.inhalt.focus({ preventScroll: true })); break;
       }
       case 'frame': w.el = w.inhalt = e('div'); break;
@@ -91,7 +130,7 @@ export function macheTk(buehne, { bilder = {}, hinweis = () => {} } = {}) {
       case 'button': w.el = e('button', { type: 'button', onclick: () => melde({ a: 'wert', id }) }); w.fokus = w.el; break;
       case 'check': case 'radio': {
         w.ein = h('input', { type: art === 'check' ? 'checkbox' : 'radio', class: 'tk', style: 'margin:0 5px 0 0;width:15px;height:15px;flex:none' }); w.text = h('span');
-        w.ein.addEventListener('change', () => { if (art === 'radio' && w.opt.variable?.var) { vars.set(w.opt.variable.var, w.opt.value); frische(w.opt.variable.var); } melde({ a: 'wert', id, an: w.ein.checked }); });
+        w.ein.addEventListener(art === 'radio' ? 'click' : 'change', () => { if (art === 'radio' && w.opt.variable?.var) { vars.set(w.opt.variable.var, w.opt.value); frische(w.opt.variable.var); } melde({ a: 'wert', id, an: w.ein.checked }); });
         w.el = h('label', { class: 'tk', style: 'display:flex;align-items:center;justify-content:center' }, w.ein, w.text); w.fokus = w.ein; break;
       }
       case 'entry': case 'spin': case 'combo': {
@@ -151,6 +190,7 @@ export function macheTk(buehne, { bilder = {}, hinweis = () => {} } = {}) {
       if ('menu' in o) menueleiste(w);
     }
     const ziel = ['entry', 'spin', 'combo', 'text'].includes(w.art) ? w.ein.style : s;
+    for (const k of ['background', 'foreground', 'activebackground', 'activeforeground', 'highlightbackground', 'selectcolor', 'selectbackground', 'selectforeground', 'insertbackground']) if (k in o) sag(farbHinweis(p[k]));
     if ('background' in o) { ziel.background = farbe(p.background, GRAU); if (w.art === 'labelframe') w.titel.style.background = farbe(p.background, GRAU); }
     if ('foreground' in o) ziel.color = farbe(p.foreground);
     if ('font' in o) { ziel.font = schrift(p.font); if (w.art === 'text' || w.art === 'listbox') s.font = schrift(p.font); }
@@ -238,9 +278,16 @@ export function macheTk(buehne, { bilder = {}, hinweis = () => {} } = {}) {
     schmutzig = false; zuletztGemalt = performance.now();
     for (const w of alle.values()) if (w.art === 'fenster') {
       const g = wunsch(w), b = Math.max(zahl(w.opt.breite) || g[0], zahl(w.opt.minbreite)), hh = Math.max(zahl(w.opt.hoehe) || g[1], zahl(w.opt.minhoehe));
-      w.inhalt.style.width = b + 'px'; w.inhalt.style.height = hh + 'px'; w.el.style.maxWidth = 'none'; const neu = w.gross?.[0] !== b || w.gross?.[1] !== hh; w.gross = [b, hh]; verteile(w, b, hh); if (neu) ereignis(w, 'Configure', null, { width: b, height: hh });
+      w.inhalt.style.width = b + 'px'; w.inhalt.style.height = hh + 'px'; w.el.style.maxWidth = 'none'; const neu = w.gross?.[0] !== b || w.gross?.[1] !== hh; w.gross = [b, hh]; verteile(w, b, hh); passeEin(w); if (neu) ereignis(w, 'Configure', null, { width: b, height: hh });
     }
   }
+  /** Ein Fenster, das breiter als die Bühne ist, wird verkleinert gezeigt, statt abgeschnitten zu werden. */
+  function passeEin(w) {
+    const platz = buehne.clientWidth - 20, breit = w.el.offsetWidth, k = platz > 100 && breit > platz ? platz / breit : 1;
+    w.faktor = k;
+    Object.assign(w.el.style, k < 1 ? { transform: `scale(${k})`, transformOrigin: '0 0', justifySelf: 'start', marginRight: `${(k - 1) * breit}px`, marginBottom: `${(k - 1) * w.el.offsetHeight + 12}px` } : { transform: '', justifySelf: '', marginRight: '', marginBottom: '' });
+  }
+  const breiteWacht = typeof ResizeObserver === 'function' ? new ResizeObserver(() => unruhe()) : null;
 
   // ---------------------------------------------------------------- Menüs
   function punkte(m) { return m.eintraege.map((e, nr) => { if (e.typ === 'separator') return '-'; const u = e.menu?.widget && alle.get(e.menu.widget), an = e.variable && String(wertVon(e.variable)) === String(e.typ === 'radiobutton' ? e.value ?? e.label : e.onvalue ?? 1); return [an ? 'haken' : null, String(e.label ?? '') + (e.accelerator ? `   ${e.accelerator}` : '') + (u ? ' …' : ''), () => { if (u) menue(m.anker, punkte(Object.assign(u, { anker: m.anker }))); else melde({ a: 'wert', id: m.id, nr }); }, { disabled: e.state === 'disabled' }]; }); }
@@ -251,6 +298,7 @@ export function macheTk(buehne, { bilder = {}, hinweis = () => {} } = {}) {
 
   // ---------------------------------------------------------------- Canvas
   function ding(w, d) {
+    sag(farbHinweis(d.opt.fill)); sag(farbHinweis(d.opt.outline));
     const o = d.opt, p = d.p, s = (t, a) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) if (v !== undefined && v !== null) e.setAttribute(k, v); return e; };
     const strich = (f, sonst) => { const c = farbe(f, sonst); return { stroke: c || 'none', 'stroke-width': c ? zahl(o.width, 1) : 0, 'stroke-dasharray': o.dash ? [o.dash].flat().join(' ') : null }; }, fuell = farbe(o.fill) || 'none';
     const [x1, y1, x2, y2] = [Math.min(p[0], p[2]), Math.min(p[1], p[3]), Math.max(p[0], p[2]), Math.max(p[1], p[3])];
@@ -279,7 +327,7 @@ export function macheTk(buehne, { bilder = {}, hinweis = () => {} } = {}) {
     neu, setze,
     ordne({ id, art, opt }) { const w = alle.get(id); if (!w) return; const e = alle.get(w.eltern); w.layout = art ? { art, opt } : null; if (e) { e.kinder = e.kinder.filter((k) => k !== w); const vor = opt.before?.widget ?? opt.after?.widget, i = vor ? e.kinder.findIndex((k) => k.id === vor) : -1; if (i >= 0) e.kinder.splice(i + (opt.after ? 1 : 0), 0, w); else e.kinder.push(w); } unruhe(); },
     weg({ id }) { const w = alle.get(id); if (!w) return; const e = alle.get(w.eltern); if (e) e.kinder = e.kinder.filter((k) => k !== w); w.el?.remove(); alle.delete(id); unruhe(); },
-    bind({ id, folge }) { const a = ARTEN(String(folge)); if (a) (id ? alle.get(id)?.binden : global)?.add(a); },
+    bind({ id, folge }) { sag(folgeHinweis(folge)); const a = ARTEN(String(folge)); if (a) (id ? alle.get(id)?.binden : global)?.add(a); },
     var({ id, wert }) { vars.set(id, wert); frische(id); },
     wert({ id, wert }) { const w = alle.get(id); if (!w?.ein) return; w.ein.value = wert; if (w.zahl) w.zahl.value = w.ein.value; if (w.art === 'text') w.ein.scrollTop = w.ein.scrollHeight; },
     markiere({ id }) { alle.get(id)?.ein?.select?.(); }, zeige({ id }) { const e = alle.get(id)?.ein; if (e) e.scrollTop = e.scrollHeight; },
@@ -288,7 +336,7 @@ export function macheTk(buehne, { bilder = {}, hinweis = () => {} } = {}) {
     nach({ id, ms }) { timer.set(id, setTimeout(() => { timer.delete(id); melde({ a: 'timer', id }); }, ms)); },
     liste({ id, zeilen, wahl }) { const w = alle.get(id); if (w) { w.zeilen = zeilen; w.wahl = wahl; liste(w); } },
     menue({ id, eintraege }) { const m = alle.get(id); if (!m) return; m.eintraege = eintraege; for (const e of eintraege) if (e.variable?.var && !vars.has(e.variable.var)) vars.set(e.variable.var, e.variable.wert); if (m.fenster) menueleiste(m.fenster); },
-    popup({ id, x, y }) { const m = alle.get(id), f = fensterVon(m)?.inhalt.getBoundingClientRect(); if (m && f) { m.anker = { x: f.left + x, y: f.top + y }; menue(m.anker, punkte(m)); } },
+    popup({ id, x, y }) { const m = alle.get(id), w = fensterVon(m), f = w?.inhalt.getBoundingClientRect(); if (m && f) { m.anker = { x: f.left + x * (w.faktor ?? 1), y: f.top + y * (w.faktor ?? 1) }; menue(m.anker, punkte(m)); } },
     spur({ id, art, nr, opt }) { const w = alle.get(id); if (!w) return; if (art === 'fest') w.fest = opt.an; else w[art][nr] = { ...w[art][nr], ...opt }; unruhe(); },
     seiten({ id, seiten }) { const w = alle.get(id); w.seiten = seiten; this.seite({ id, nr: w.offen, still: true }); },
     seite({ id, nr, still }) { const w = alle.get(id); w.offen = nr; w.reiter.replaceChildren(...w.seiten.map(([, t], i) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(i === nr), style: `border:1px solid #bbb;border-bottom:0;border-radius:3px 3px 0 0;padding:3px 10px;background:${i === nr ? '#fff' : '#ddd'}`, onclick: () => this.seite({ id, nr: i }) }, t))); if (!still) melde({ a: 'wert', id, nr }); unruhe(); },
@@ -296,6 +344,7 @@ export function macheTk(buehne, { bilder = {}, hinweis = () => {} } = {}) {
     ding(d) { const w = alle.get(d.id); if (w) ding(w, d); }, dingweg({ id, nr }) { const w = alle.get(id); w?.dinge.get(nr)?.remove(); w?.dinge.delete(nr); },
     dingvorn({ id, nr, vorn }) { const w = alle.get(id), e = w?.dinge.get(nr); if (e) { if (vorn) w.svg.append(e); else w.svg.prepend(e); } },
     schleife() { schleife = true; },
+    fehler(d) { fehler(d.fehler); },
   };
   function frageSeite(d) {
     if (d.bild !== undefined) return bildVon(d.bild);
@@ -322,9 +371,9 @@ export function macheTk(buehne, { bilder = {}, hinweis = () => {} } = {}) {
         const d = [...document.querySelectorAll('dialog')].at(-1); ctx.onCancel(() => { weg = true; d?.close(); }); v.then((e) => { if (!weg) ctx.resume(e ?? null); });
       },
     },
-    start(c) { runner = c.runner; aktiv = true; document.addEventListener('keydown', ab); document.addEventListener('keyup', auf); },
+    start(c) { runner = c.runner; aktiv = true; document.addEventListener('keydown', ab); document.addEventListener('keyup', auf); breiteWacht?.observe(buehne); },
     end(s) {
-      aktiv = false; wartet = null; schlange = []; for (const t of timer.values()) clearTimeout(t); timer.clear(); document.removeEventListener('keydown', ab); document.removeEventListener('keyup', auf);
+      aktiv = false; breiteWacht?.disconnect(); wartet = null; schlange = []; for (const t of timer.values()) clearTimeout(t); timer.clear(); document.removeEventListener('keydown', ab); document.removeEventListener('keyup', auf);
       if (s === 'done' && hatteFenster && !schleife) hinweis('Das Fenster ist sofort wieder zu, weil am Ende mainloop() fehlt.');
       for (const w of alle.values()) if (w.art === 'fenster') w.el.remove(); alle.clear(); void runner;
     },

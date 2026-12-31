@@ -109,23 +109,41 @@ Angaben in `pruefen`, je Zeile `schlüssel: wert`:
 | --- | --- |
 | automaten | `typ`, `zustaende` (höchstens), `vollstaendig: ja`, `akzeptiert`, `abgelehnt` (Wörter mit Komma), `aequivalent` (regulärer Ausdruck), `ausgabe` (Wort=Ausgabe), `bereich: grammatik` oder `regex` |
 | logik | `formel: f = a & !b`, `gatter` (erlaubte Arten), `hoechstens` (Anzahl Gatter), `kv: <Formel>` (Werte, Gruppen und Formel im KV-Diagramm) |
-| netz | `geraete`, `ping`, `keinping`, `dns`, `http`, `dhcp`, `vlan: PC 1 = 10; Router = trunk` |
+| netz | `geraete`, `ping`, `keinping`, `dns`, `http`, `dhcp`, `vlan: PC 1 = 10; Router = trunk`, `routing: von Hand` |
 | bloecke | `welt`, `enthaelt`, `ohne`, `hoechstens`, `beeren`, `steht: x,y`, `welten` (weitere Karten zum Testen), `figur: wdh 4 [vor 100 rechts 90]`, `farben`, `figuren`, `eingabe` und `ausgabe` (zeilenweise als Paare) |
 | web | `seite`, `datei`, `titel`, `elemente: 2 h2, ul`, `text`, `verweis`, `stil: h1 color = red`, `skript`, `fehlerfrei` |
 | zahlen | `bereich`, dann je nach Bereich `von`, `nach`, `zahl`, `bits`, `a`, `b`, `op`, `text`, `pixel`, `breite`, `hoehe`, `ergebnis`, `richtig` (Üben) |
 | rechner | `rechner: klein` oder `gross`, `test: 3 5 -> 8`, `ausgabe`, `zelle`, `befehle`, `ohne`, `hoechstens` |
 | krypto | `verfahren`, `richtung`, `eingabe`, `schluessel`, `p`, `q`, `e`, `g`, `a`, `b`, `ergebnis`, `mindestlaenge` |
-| ki | `verfahren`, `ziel`, `k`, `testdaten`, `training`, `genauigkeit`, `fall: 5;5 -> Blau`, `neu`, `tiefe`, `klassen`, `jeklasse` |
+| ki | `verfahren`, `ziel`, `k`, `testdaten`, `training`, `genauigkeit`, `fall: 5;5 -> Blau`, `neu`, `tiefe`, `klassen`, `jeklasse`, `ohne: Nr.` |
 | python | `aufruf: f(2) = 4`, `eingabe`, `ausgabe`, `enthaelt`, `ohne`, `fehlerfrei`, `beeren`, `datei` |
-| daten | `ergebnis` (Muster-Abfrage), `reihenfolge: ja`, `enthaelt`, `ohne`, `tabelle`, `schluessel`, `fremdschluessel`, `stimmt` |
+| daten | `ergebnis` (Muster-Abfrage), `reihenfolge: ja`, `enthaelt`, `ohne`, `tabelle`, `schluessel`, `fremdschluessel`, `stimmt: SELECT … = Wert \| Klartext.` |
 | diagramme | immer `art`; dann `entitaet: Kurs(Nr*, Name)`, `beziehung: A 1 - n B (Attribute)`, `relation: Name(Nr*, ↑FremdNr)`, `klasse: Name(attribute; methoden)`, `verbindung: A 1 aggregation 0..16 B`, `nachricht: A -> B: text`, `paket: P2 2 nach P1`, `dauer`, `kritisch`, `vorgang: Aufbau 2 ab 5 nach Planung, Technik` (Dauer 0 = Meilenstein), `mindestens`, `parallel`, `abhaengig`, `konfliktfrei: ja`, `spalte`, `limit: In Bearbeitung 3`, `karten` (mindestens), `karte: Text -> Spalte`, `zugewiesen: In Bearbeitung`, `termine` und `tags` (mindestens), `verteilt: ja`, `eingehalten: ja`, `praeordnung`, `inordnung`, `postordnung`, `ebenen`, `suchbaum: ja`, `hoehe`, `knoten`, `kante: A -> B: text`, `sauber: ja`; Struktogramm und Ablaufplan werden mit `eingabe`, `ausgabe`, `aufruf` ausgeführt; mehrere erlaubte Namen mit <code>&#124;</code>, zusätzliche Teile erlaubt `weitere: ja` |
+
+Dazu:
+
+- automaten: `typ: DKA|NKA` lässt mehrere Automatentypen zu. Bei `bereich: grammatik` ist `typ` die Nummer in der Chomsky-Hierarchie.
+- bloecke: Bei `figur` ist der Drehsinn freigestellt, auch das Spiegelbild der Figur besteht.
+- daten: `reihenfolge: ja` verlangt die Zeilen so wie in der Muster-Abfrage. Mit Spaltennummern (`reihenfolge: 2`) zählt nur die Folge in diesen
+  Spalten der Muster-Abfrage, bei gleichen Werten ist die Reihenfolge dann frei. `stimmt` führt die Abfrage auf der bearbeiteten Datenbank aus und
+  vergleicht ihren ersten Wert mit dem hinter dem letzten `=` vor dem `|`. Der Klartext danach ist die Rückmeldung.
+- ki: `ohne` nennt Spalten, die kein Merkmal sein dürfen, zum Beispiel eine laufende Nummer.
+- netz: `routing: von Hand` verlangt, dass das automatische Routing an allen Routern aus ist. Für Aufgaben zur Fehlersuche steht `"ohneHilfe": true`
+  nicht im Prüfblock, sondern im Stand (`app netz`): Dann gibt es keine Hinweise im Netzplan und keine Diagnose, und „Prüfen“ verrät nicht, was
+  wo falsch eingestellt ist.
 
 Die mitgelieferten Aufgaben zeigen alle Schreibweisen. Die Angaben sind im Browser lesbar, wer sucht, findet also die Lösung.
 Für Leistungskontrollen ist das Labor nicht gedacht.
 
 ## Grenzen
 
-- Python: kein pandas, kein sklearn, kein Zuweisungsausdruck (`:=`). Vorhanden sind unter anderem turtle, tkinter, guizero, matplotlib, numpy und pygame zero in Auszügen.
+- Python: kein pandas, kein sklearn, kein `match`/`case`, kein Zuweisungsausdruck (`:=`), kein `{**d}` und keine `b"…"`-Literale. Vorhanden sind unter
+  anderem turtle, tkinter, guizero, matplotlib, numpy und pygame zero in Auszügen.
+- Python, eingebaute Funktionen: Es fehlen `eval`, `exec`, `format()` (f-Strings und `str.format` gehen), `dir`, `help`, `globals`, `locals`, `complex`,
+  `bytearray`, `memoryview` und `ascii`. Von der Standardbibliothek fehlen unter anderem `enum`, `decimal`, `fractions`, `operator`, `logging`, `pathlib`,
+  `calendar`, `threading` und `unittest`.
+- GUI-Designer: Er schreibt nur zwischen den Zeilen `# GUI-Designer: Anfang (dieser Teil wird überschrieben)` und `# GUI-Designer: Ende`. Beide müssen
+  wortgleich und mit ihrer Einrückung stehen bleiben. Fehlen sie, ändert er die Datei nicht und bietet an, in eine neue zu schreiben.
 - Logik: LogicSim-Dateien lassen sich öffnen, aber nicht schreiben.
 - Netzwerke: kein Heimrouter (NAT). VLANs gibt es an Switches und Routern, eine Filius-Datei kann sie nicht aufnehmen. Beim Öffnen einer Filius-Datei nennt die App, was fehlt.
 - Browserspeicher: rund 5 MB für alles zusammen. Bei größeren Datenbanken warnt das Labor, dann als Datei speichern.

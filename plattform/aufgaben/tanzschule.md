@@ -8,9 +8,9 @@ Eine Tanzschule bietet Kurse an. Zu jedem **Kurs** werden Kursnummer, Tanzstil, 
 {"offen":0,"blaetter":[{"art":"erm","name":"Tanzschule","knoten":[],"kanten":[]}]}
 ```
 
-## 1. Entitäten mit Schlüsseln
+## 1. Entitäten mit Schlüsselattributen
 
-Zeichne die fünf Entitäten mit allen Attributen und unterstreiche die Schlüssel.
+Zeichne die fünf Entitäten mit allen Attributen und markiere die Schlüsselattribute (sie werden unterstrichen).
 
 ```pruefen diagramme
 art: erm

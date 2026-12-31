@@ -1,7 +1,7 @@
 // Rechenteil der Diagramme: Hinweise, Umwandlungen, Anordnen, Prüfen. Ohne DOM.
 import { ARTEN, NEUTEXT, neuesBlatt } from './arten.js';
 import { mitMass, FORMEN, textBreite } from './formen.js';
-import { alsPython, ausFlach } from './struktogramm.js';
+import { alsPython, ausFlach, probleme } from './struktogramm.js';
 import { planHinweise, pruefePlan } from './planung.js';
 
 export const neueId = (l, v = 'k') => { const da = new Set(l.map((x) => x.id)); let i = 1; while (da.has(v + i)) i++; return v + i; };
@@ -48,10 +48,21 @@ export function verbinde(b, von, nach, art, mehr = {}) {
   b.kanten.push(k); return k;
 }
 export function nachfahren(b, id, s = new Set()) { for (const k of b.kanten) if (k.von === id && !s.has(k.nach)) { s.add(k.nach); nachfahren(b, k.nach, s); } return s; }
+/** Pfeilrichtung tauschen. Netzplan, Baum und Mindmap dürfen dabei keinen Kreis und keinen zweiten Elternknoten bekommen. */
+export function dreheUm(b, k) {
+  if (['netzplan', 'baum', 'mindmap'].includes(b.art) && !k.lose) {
+    const ohne = { ...b, kanten: b.kanten.filter((x) => x !== k) };
+    if (nachfahren(ohne, k.von).has(k.nach)) throw new Error('Umdrehen geht nicht: Dann würden die Pfeile einen Kreis bilden.');
+    if (b.art !== 'netzplan' && ohne.kanten.some((x) => x.nach === k.von && !x.lose)) throw new Error(`Umdrehen geht nicht: „${knotenVon(b, k.von).text}“ hätte dann zwei Elternknoten.`);
+  }
+  [k.von, k.nach] = [k.nach, k.von]; [k.va, k.vb] = [k.vb, k.va]; [k.sv, k.sn] = [k.sn, k.sv];
+}
 
 // ---------------------------------------------------------------- Netzplan
+/** Dauer eines Arbeitspakets: die führende Zahl („3 Tage“ → 3). null, wenn dort keine Zahl ab 0 steht. */
+export const dauerVon = (n) => { const x = parseFloat(String(n.dauer ?? '').replace(',', '.')); return x >= 0 ? x : null; };
 export function rechneNetz(b) {
-  const P = b.knoten.filter((n) => n.form === 'paket'), E = b.kanten.filter((k) => P.some((n) => n.id === k.von) && P.some((n) => n.id === k.nach)), R = new Map(P.map((n) => [n.id, { FA: 0, FE: 0, SA: 0, SE: 0, GP: 0 }])), d = (n) => Math.max(0, Number(String(n.dauer).replace(',', '.')) || 0);
+  const P = b.knoten.filter((n) => n.form === 'paket'), E = b.kanten.filter((k) => P.some((n) => n.id === k.von) && P.some((n) => n.id === k.nach)), R = new Map(P.map((n) => [n.id, { FA: 0, FE: 0, SA: 0, SE: 0, GP: 0 }])), d = (n) => dauerVon(n) ?? 0;
   const ordnung = []; const da = new Set(); while (ordnung.length < P.length) { const l = P.filter((n) => !da.has(n.id) && E.filter((k) => k.nach === n.id).every((k) => da.has(k.von))); if (!l.length) return null; for (const n of l) { da.add(n.id); ordnung.push(n); } }
   for (const n of ordnung) { const r = R.get(n.id); r.FA = Math.max(0, ...E.filter((k) => k.nach === n.id).map((k) => R.get(k.von).FE)); r.FE = r.FA + d(n); }
   const dauer = Math.max(0, ...[...R.values()].map((r) => r.FE));
@@ -74,6 +85,24 @@ export function bereit(b) {
   return { knoten: kn, kanten };
 }
 
+// ---------------------------------------------------------------- Klassen: unlesbare Zeilen
+// Großzügig gefasst (UML erlaubt „/ abgeleitet“, {readOnly}, [0..*]): gemeldet wird nur, was sicher keins von beiden ist
+const UML_NAME = '[A-Za-zÄÖÜäöüß_][\\wÄÖÜäöüß]*', UML_STEREO = '(?:«[^»]*»|<<[^>]*>>)', UML_VOR = `^[+\\-−#~]?\\s*/?\\s*(?:(?:\\{[^}]*\\}|${UML_STEREO})\\s*)?(?:(?:static|abstract|final|const|readonly)\\s+)*`;
+const ATTRIBUT = new RegExp(`${UML_VOR}${UML_NAME}(?:\\s*\\[[^\\]]*\\])?\\s*(?::[^=]+)?(?:=.+)?(?:\\{[^}]*\\})?;?$`, 'i'), METHODE = new RegExp(`${UML_VOR}${UML_NAME}\\s*\\(.*\\)\\s*(?::.+)?(?:(?:\\{[^}]*\\}|${UML_STEREO})\\s*)?;?$`, 'i');
+/** Meldungen zu den Zeilen einer Klasse, die nicht verstanden werden (sie fehlten sonst stumm im Python-Code und beim Prüfen).
+    teil ('Attribut' | 'Methode'): nur was erklären kann, warum davon eines fehlt – auch wenn es im falschen Feld steht */
+export function unklareMitglieder(n, teil = '') {
+  const zeilen = (t) => String(t ?? '').split('\n').map((z) => z.trim()).filter((z) => z && !/^(\.{3}|…|-{2,}|_{2,}|\/\/.*|\{.*\})$/.test(z));
+  const vorn = (z) => z.match(/^[+\-−#~]?\s*(string|str|int|integer|float|double|bool|boolean|char|void)\s+([\wÄÖÜäöüß]+)\s*(\(.*\))?;?$/i); // „String name“, wie in Java
+  const sag = (z, sonst) => { const m = vorn(z), o = z.match(/^[+\-−#~]?\s*([\wÄÖÜäöüß]+)\s+(string|str|int|integer|float|double|bool|boolean|char)$/i); return `${n.text}: „${z}“ verstehe ich nicht. ${m ? `Der Typ steht hinten: ${m[2]}${m[3] ?? ''}: ${m[1]}.` : o ? `Zwischen Name und Typ gehört ein Doppelpunkt: ${o[1]}: ${o[2]}.` : sonst}`; };
+  const gehoert = (z, was, wo) => `${n.text}: „${z}“ ist ${was} und gehört in das ${wo} Feld.`, attributig = (z) => !z.includes('(') && z.includes(':') && ATTRIBUT.test(z);
+  const oben = zeilen(n.attribute).filter((z) => !ATTRIBUT.test(z) && !(teil === 'Attribut' && METHODE.test(z) && !vorn(z))), unten = zeilen(n.methoden).filter((z) => !METHODE.test(z) && !(teil === 'Methode' && attributig(z)));
+  return [...oben.filter((z) => teil !== 'Methode' || METHODE.test(z)).map((z) => (METHODE.test(z) && !vorn(z) ? gehoert(z, 'eine Methode', 'untere') : sag(z, 'Schreib name: Typ, eines je Zeile.'))),
+    ...unten.filter((z) => teil !== 'Attribut' || ATTRIBUT.test(z)).map((z) => (attributig(z) ? gehoert(z, 'ein Attribut', 'obere') : sag(z, /^[+\-−#~]?\s*[\wÄÖÜäöüß]+$/.test(z) ? `Methoden haben Klammern: ${z}().` : 'Schreib name(parameter): Typ.')))];
+}
+/** UML-Zusätze, die im Python-Gerüst keine Rolle spielen, damit die Zeile nicht stumm wegfällt */
+const glatt = (z) => z.trim().replace(/;$/, '').replace(/^([+\-−#~]?)\s*\{abstract\}\s*/i, '$1 abstract ').replace(/\s*\{abstract\}$/i, '').replace(/\s*\{(?:readOnly|ordered|unique|frozen|query|id)\}\s*/gi, ' ').replace(/«[^»]*»|<<[^>]*>>/g, '').replace(/^([+\-−#~]?)\s*\/\s*/, '$1 ').replace(/^([+\-−#~]?)\s*(?:(?:final|const|readonly)\s+)+/i, '$1 ').replace(/^([+\-−#~]?\s*(?:static\s+)?[\wÄÖÜäöüß]+)\s*\[[^\]]*\](?=\s*[:=]|$)/, '$1').replace(/^([+\-−#~]?)\s*(?:(static)\s+)?abstract\s+/i, '$1 abstract ').trim();
+
 // ---------------------------------------------------------------- Hinweise zum Diagramm
 export function hinweise(b) {
   if (['gantt', 'kanban'].includes(b.art)) return planHinweise(b);
@@ -90,7 +119,7 @@ export function hinweise(b) {
     for (const a of von('attribut')) { const l = nachbarn(b, a.id); if (!l.length) h(`Das Attribut „${a.text}“ gehört noch zu nichts.`); const e = l.find((x) => x.n.form === 'entitaet')?.n; if (e && !a.schluessel) { const anderer = von('attribut').find((x) => x !== a && x.schluessel && x.text.toLowerCase() === a.text.toLowerCase()); if (anderer) h(`„${a.text}“ bei „${e.text}“ sieht nach einem Fremdschlüssel aus. Den gibt es erst im Relationenmodell.`); } }
   }
   if (b.art === 'relationen') { doppelt(von('tabelle'), 'Die Relation'); for (const t of von('tabelle')) { if (!t.felder.some((x) => x.pk)) h(`„${t.text}“ hat noch keinen Primärschlüssel.`); if (t.felder.filter((x) => x.fk).length && !b.kanten.some((k) => k.von === t.id || k.nach === t.id)) h(`Wohin zeigt der Fremdschlüssel in „${t.text}“?`); } }
-  if (b.art === 'klassen') { doppelt(von('klasse'), 'Die Klasse'); const erbt = (id, s = new Set()) => { for (const k of b.kanten) if (k.von === id && k.art === 'vererbung' && !s.has(k.nach)) { s.add(k.nach); erbt(k.nach, s); } return s; }; for (const n of von('klasse')) if (erbt(n.id).has(n.id)) { f('Eine Klasse kann nicht von sich selbst erben, auch nicht über Umwege.'); break; } for (const n of von('klasse')) if (/^[a-zäöü]/.test(n.text)) h(`Klassennamen schreibt man groß: „${n.text}“.`); }
+  if (b.art === 'klassen') { doppelt(von('klasse'), 'Die Klasse'); const erbt = (id, s = new Set()) => { for (const k of b.kanten) if (k.von === id && k.art === 'vererbung' && !s.has(k.nach)) { s.add(k.nach); erbt(k.nach, s); } return s; }; for (const n of von('klasse')) if (erbt(n.id).has(n.id)) { f('Eine Klasse kann nicht von sich selbst erben, auch nicht über Umwege.'); break; } for (const n of von('klasse')) if (/^[a-zäöü]/.test(n.text)) h(`Klassennamen schreibt man groß: „${n.text}“.`); for (const n of von('klasse')) unklareMitglieder(n).forEach(h); }
   if (b.art === 'objekte') for (const n of von('objekt')) if (!n.text.includes(':')) h(`„${n.text}“: Schreib den Kopf als objekt: Klasse.`);
   if (b.art === 'pap' && K.length > 1) {
     const st = von('grenze').filter((n) => !b.kanten.some((k) => k.nach === n.id)); if (!st.length) h('Es fehlt ein Start, also ein „Start/Ende“, zu dem kein Pfeil führt.'); else if (st.length > 1) h('Es gibt mehrere Anfänge.');
@@ -100,7 +129,7 @@ export function hinweise(b) {
   if (b.art === 'aktivitaet' && K.length > 1) { if (!von('start').length) h('Es fehlt der Startpunkt.'); if (!von('ende').length) h('Es fehlt der Endpunkt.'); for (const n of von('entscheidung')) { const aus = b.kanten.filter((k) => k.von === n.id && !k.lose); if (aus.length > 1 && aus.some((k) => !k.text)) h('An der Entscheidung fehlt eine Bedingung, zum Beispiel [Preis bezahlt].'); } }
   if (b.art === 'zustand' && K.length > 1 && !von('start').length) h('Es fehlt der Startpunkt.');
   if (b.art === 'baum' && K.length) { const w = K.filter((n) => n.form !== 'notiz' && !b.kanten.some((k) => k.nach === n.id && !k.lose)); if (w.length > 1) h(`Es gibt ${w.length} Wurzeln, ein Baum hat genau eine.`); }
-  /*[g-zeiten*/ if (b.art === 'netzplan') { const r = rechneNetz(b); if (r && r.ordnung.length > 1 && !b.verdeckt) o.push({ art: 'info', text: `Projektdauer ${zahl(r.dauer)}, ${kritischText(b, r)}` }); } /*]*/
+  /*[g-zeiten*/ if (b.art === 'netzplan') { for (const n of von('paket')) if (String(n.dauer ?? '').trim() && dauerVon(n) === null) h(`Die Dauer von „${n.text}“ ${/^\s*-\s*\d/.test(n.dauer) ? 'darf nicht negativ sein' : 'ist keine Zahl'}, gerechnet wird mit 0.`); const r = rechneNetz(b); if (!r) f('Die Pfeile bilden einen Kreis, deshalb lassen sich die Zeiten nicht berechnen.'); else if (r.ordnung.length > 1 && !b.verdeckt) o.push({ art: 'info', text: `Projektdauer ${zahl(r.dauer)}, ${kritischText(b, r)}` }); } /*]*/
   return o;
 }
 const zahl = (x) => String(x).replace('.', ',');
@@ -171,7 +200,12 @@ export function ordne(b) { if (b.art === 'baum') ordneBaum(b); else if (b.art ==
 
 // ---------------------------------------------------------------- Umwandeln
 const spalte = (t) => t.trim().replace(/[^\wÄÖÜäöüß]+/g, '_').replace(/^_|_$/g, '') || 'Feld';
-const rat = (n) => (/(nr|nummer|_id|^id|anzahl|menge|alter|jahr|stück|dauer|kapazit)/i.test(n) ? 'INTEGER' : /(preis|kosten|betrag|gewicht|note$|größe|flaeche|fläche)/i.test(n) ? 'REAL' : 'TEXT');
+/** Datentyp aus dem Attributnamen raten: nur Wortende oder ganzes Wort, „Halter“ ist kein Alter. Telefonnummer und PLZ bleiben Text (führende Null). */
+const rat = (name) => {
+  const n = name.replace(/_\d+$/, ''); if (/telefon|handy|mobil|fax|plz|postleitzahl|iban|isbn|haus_?n(umme)?r/i.test(n)) return 'TEXT';
+  if (/(nr|nummer|zahl|menge|jahr|jahrgang|dauer|stück|kapazität|kapazitaet)$|^anzahl|(^|_|mindest|höchst|hoechst|eintritts|max|min)alter$|(^|_)id$/i.test(n) || /[a-zäöü](I[Dd]|Alter)$/.test(n)) return 'INTEGER';
+  return /(preis|kosten|betrag|gewicht|note$|größe|flaeche|fläche)/i.test(n) ? 'REAL' : 'TEXT';
+};
 const viele = (t) => { const s = (t ?? '').replace(/\s/g, ''); return s && !/^(1|0\.\.1|\(?[01],1\)?)$/i.test(s); };
 /** ER-Modell in ein Relationenmodell überführen, nach den Regeln der Seite 1.11. */
 export function ermZuRelationen(b) {
@@ -218,10 +252,13 @@ function fkFelder(t, z, frei, stufe) {
   }
   return l.length ? l : null;
 }
+const RELATION = /^([^(]+)\((.*)\)\s*;?$/;
+/** Nummern der Zeilen, die keine Relation ergeben und beim Übernehmen verloren gingen */
+export const unklareZeilen = (text) => text.split('\n').flatMap((z, i) => (z.trim() && !RELATION.test(z.trim()) ? [i + 1] : []));
 /** „Kunde(KundenNr*, Name, ↑OrtNr)“ je Zeile; * = Primärschlüssel, ↑ = Fremdschlüssel */
 export function relationenAusText(text, alt) {
   const b = neuesBlatt('relationen');
-  text.split('\n').forEach((z) => { const m = z.trim().match(/^([^(]+)\((.*)\)\s*;?$/); if (!m) return; const i = b.knoten.length; neuerKnoten(b, 'tabelle', (i % 3) * 280, Math.floor(i / 3) * 240, { text: m[1].trim(), felder: m[2].split(',').map((x) => x.trim()).filter(Boolean).map((x) => { const name = x.replace(/^[↑^]\s*|[*]/g, '').replace(/\*$/, '').trim(); return { name, typ: rat(name), pk: /\*/.test(x), fk: /^[↑^]/.test(x) }; }) }); });
+  text.split('\n').forEach((z) => { const m = z.trim().match(RELATION); if (!m) return; const i = b.knoten.length; neuerKnoten(b, 'tabelle', (i % 3) * 280, Math.floor(i / 3) * 240, { text: m[1].trim(), felder: m[2].split(',').map((x) => x.trim()).filter(Boolean).map((x) => { const name = x.replace(/^[↑^]\s*|[*]/g, '').replace(/\*$/, '').trim(); return { name, typ: rat(name), pk: /\*/.test(x), fk: /^[↑^]/.test(x) }; }) }); });
   for (const t of b.knoten) { // Wohin zeigt ein Fremdschlüssel? Erst die bisherigen Pfeile, dann der Name: KundenNr, Kunde_ID, Chef_Kunde_ID, BestellNr_2
     const frei = t.felder.filter((f) => f.fk), vorher = alt?.knoten.find((x) => x.form === 'tabelle' && x.text === t.text), roh = ohneNr;
     const nehme = (z, art) => { const l = fkFelder(t, z, frei, 1); if (!l) return false; for (const f of l) frei.splice(frei.indexOf(f), 1); verbindeRoh(b, t, z, art); return true; };
@@ -234,7 +271,7 @@ export function relationenAusText(text, alt) {
   if (b.knoten.length) { ordneSchichten(b); trenne(b); } return b;
 }
 export function relationenZuSql(b) {
-  const T = b.knoten.filter((n) => n.form === 'tabelle'), q = (s) => (/^[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*$/.test(s) && !/^(order|group|table|index|select|from|where|values|references|check|default|transaction)$/i.test(s) ? s : `"${s.replaceAll('"', '""')}"`);
+  const T = b.knoten.filter((n) => n.form === 'tabelle'), q = (s) => (/^[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*$/.test(s) && !SQLWORT.has(s.toLowerCase()) ? s : `"${s.replaceAll('"', '""')}"`);
   const ziele = (t) => { // die eindeutigen Zuordnungen zuerst, damit keine unscharfe ein fremdes Feld wegnimmt
     const frei = t.felder.filter((f) => f.fk), offen = b.kanten.filter((x) => x.von === t.id && ['fk', 'einseins'].includes(x.art)).map((k) => ({ k, z: T.find((x) => x.id === k.nach) })).filter((x) => x.z);
     for (const stufe of [0, 1, 2]) for (const o of offen) if (!o.l && (o.l = fkFelder(t, o.z, frei, stufe))) for (const f of o.l) frei.splice(frei.indexOf(f), 1);
@@ -248,41 +285,56 @@ export function relationenZuSql(b) {
     return `CREATE TABLE ${q(t.text)} (\n${z.join(',\n')}\n);`;
   }).join('\n\n');
 }
+// Alle Schlüsselwörter von SQLite: Als Name brauchen sie Anführungszeichen („Alter“, „Set“, „To“ …)
+const SQLWORT = new Set('abort action add after all alter always analyze and as asc attach autoincrement before begin between by cascade case cast check collate column commit conflict constraint create cross current current_date current_time current_timestamp database default deferrable deferred delete desc detach distinct do drop each else end escape except exclude exclusive exists explain fail filter first following for foreign from full generated glob group groups having if ignore immediate in index indexed initially inner insert instead intersect into is isnull join key last left like limit match materialized natural no not nothing notnull null nulls of offset on or order others outer over partition plan pragma preceding primary query raise range recursive references regexp reindex release rename replace restrict returning right rollback row rows savepoint select set table temp temporary then ties to transaction trigger unbounded union unique update using vacuum values view virtual when where window with without'.split(' '));
 const ident = (s) => s.trim().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/[^\w]+/g, '_').replace(/^(\d)/, '_$1') || 'x';
 const PYTYP = { string: 'str', text: 'str', str: 'str', int: 'int', integer: 'int', ganzzahl: 'int', float: 'float', double: 'float', real: 'float', kommazahl: 'float', bool: 'bool', boolean: 'bool', void: 'None', none: 'None', list: 'list', liste: 'list', dict: 'dict' };
 export function klassenZuPython(b) {
   const K = b.knoten.filter((n) => n.form === 'klasse'), name = (n) => ident(n.text), E = (n, ...a) => b.kanten.filter((k) => k.von === n.id && a.includes(k.art)).map((k) => ({ k, z: knotenVon(b, k.nach) })).filter((x) => x.z?.form === 'klasse');
   const typ = (t) => { const s = (t ?? '').trim(); return PYTYP[s.toLowerCase()] ?? (/^[\w[\], ]+$/.test(s) ? s.replace(/\b\w+\b/g, (w) => PYTYP[w.toLowerCase()] ?? w) : ''); }, sicht = (v, n) => (/^__/.test(n) ? n : v === '-' || v === '−' ? '__' + n : v === '#' ? '_' + n : n);
-  const attr = (n) => (n.attribute ?? '').split('\n').map((z) => z.trim().match(/^([+\-−#~]?)\s*(static\s+)?([\wÄÖÜäöüß]+)\s*(?::\s*([^=]+?))?\s*(?:=\s*(.+))?$/)).filter(Boolean).map((m) => ({ roh: ident(m[3]), n: sicht(m[1], ident(m[3])), t: typ(m[4]), w: m[5], s: !!m[2] }));
+  const attr = (n) => (n.attribute ?? '').split('\n').map((z) => glatt(z).match(/^([+\-−#~]?)\s*(static\s+)?([\wÄÖÜäöüß]+)\s*(?::\s*([^=]+?))?\s*(?:=\s*(.+))?$/)).filter(Boolean).map((m) => ({ roh: ident(m[3]), n: sicht(m[1], ident(m[3])), t: typ(m[4]), w: m[5], s: !!m[2] }));
   const vorgabe = (t) => ({ int: '0', float: '0.0', str: '""', bool: 'False', list: '[]', dict: '{}' }[t] ?? (t.startsWith('list') ? '[]' : 'None'));
   const alleParam = (n, da = new Set()) => { if (da.has(n)) return []; da.add(n); return [...E(n, 'vererbung').flatMap((x) => alleParam(x.z, da)), ...attr(n).filter((a) => !a.s && a.w === undefined && !a.t.startsWith('list')).map((a) => [a.roh, a.t])]; };
   const fertig = [], rest = [...K]; while (rest.length) { let i = rest.findIndex((n) => E(n, 'vererbung', 'realisierung').every((x) => fertig.includes(x.z))); if (i < 0) i = 0; fertig.push(rest.splice(i, 1)[0]); }
-  const abstrakt = K.some((n) => n.stereotyp || /(^|\n)\s*[+\-−#~]?\s*abstract\s/.test(n.methoden ?? ''));
+  const abstrakt = K.some((n) => n.stereotyp || (n.methoden ?? '').split('\n').some((z) => /^[+\-−#~]?\s*abstract\s/.test(glatt(z))));
+  // Python wertet Anmerkungen beim Anlegen der Klasse aus: Was es dann noch nicht gibt, muss in Anführungszeichen stehen
+  const schon = new Set(['str', 'int', 'float', 'bool', 'None', 'list', 'dict', 'set', 'tuple', 'object', 'bytes']), alle = new Set([...schon, ...K.map(name)]);
+  const an = (t, da = schon) => ((t.match(/[A-Za-z_]\w*/g) ?? []).every((w) => da.has(w)) ? t : `"${t}"`), mitTyp = (t, da) => (t ? ': ' + an(t, da) : '');
   const aus = fertig.map((n) => {
     const eltern = [...E(n, 'vererbung', 'realisierung').map((x) => name(x.z)), ...(n.stereotyp ? ['ABC'] : [])], z = [`class ${name(n)}${eltern.length ? `(${eltern.join(', ')})` : ''}:`], A = attr(n);
-    for (const a of A.filter((x) => x.s)) z.push(`    ${a.n}${a.t ? ': ' + a.t : ''} = ${a.w ?? vorgabe(a.t)}`);
-    const geerbt = E(n, 'vererbung').flatMap((x) => alleParam(x.z)), eigen = A.filter((a) => !a.s), mth = (n.methoden ?? '').split('\n').map((t) => t.trim().match(/^([+\-−#~]?)\s*(static\s+|abstract\s+)?([\wÄÖÜäöüß]+)\s*\((.*?)\)\s*(?::\s*(.+))?$/)).filter(Boolean);
+    for (const a of A.filter((x) => x.s)) z.push(`    ${a.n}${mitTyp(a.t)} = ${a.w ?? vorgabe(a.t)}`);
+    const geerbt = E(n, 'vererbung').flatMap((x) => alleParam(x.z)), eigen = A.filter((a) => !a.s), mth = (n.methoden ?? '').split('\n').map((t) => glatt(t).match(/^([+\-−#~]?)\s*(static\s+|abstract\s+)?([\wÄÖÜäöüß]+)\s*\((.*?)\)\s*(?::\s*(.+))?$/)).filter(Boolean);
     const teile = [...E(n, 'komposition').map((x) => ({ ...x, a: 'neu' })), ...E(n, 'aggregation', 'gerichtet', 'assoziation').map((x) => ({ ...x, a: 'kennt' }))].map((x) => { const v = viele(x.k.vb), nm = ident((x.k.vb ?? '').match(/[A-Za-zÄÖÜäöü_]\w*$/)?.[0] ?? (name(x.z)[0].toLowerCase() + name(x.z).slice(1)) + (v ? '_liste' : '')); return { nm, v, z: name(x.z), a: x.a, da: eigen.some((e) => e.roh === nm || new RegExp(`\\b${name(x.z)}\\b`).test(e.t)), leer: !alleParam(x.z).length }; }).filter((t) => !t.da);
-    const param = eigen.filter((a) => a.w === undefined && !a.t.startsWith('list')), kopf = ['self', ...geerbt.map(([p, t]) => p + (t ? ': ' + t : '')), ...param.map((a) => a.roh + (a.t ? ': ' + a.t : ''))];
+    const param = eigen.filter((a) => a.w === undefined && !a.t.startsWith('list')), kopf = ['self', ...geerbt.map(([p, t]) => p + mitTyp(t)), ...param.map((a) => a.roh + mitTyp(a.t))];
     if (eigen.length || teile.length || (geerbt.length && param.length)) {
       if (z.length > 1) z.push(''); z.push(`    def __init__(${kopf.join(', ')}):`);
       if (E(n, 'vererbung').length) z.push(`        super().__init__(${geerbt.map(([p]) => p).join(', ')})`);
-      for (const a of eigen) z.push(`        self.${a.n}${a.t ? ': ' + a.t : ''} = ${a.w ?? (a.t.startsWith('list') ? '[]' : a.roh)}`);
+      for (const a of eigen) z.push(`        self.${a.n}${mitTyp(a.t, alle)} = ${a.w ?? (a.t.startsWith('list') ? '[]' : a.roh)}`);
       for (const t of teile) z.push(t.v ? `        self.${t.nm}: list[${t.z}] = []` : t.a === 'neu' && t.leer ? `        self.${t.nm} = ${t.z}()` : `        self.${t.nm} = None  # ${t.z}`);
     }
-    for (const m of mth) { const f = ident(m[3]); if (f === name(n) || f === '__init__') continue; if (z.length > 1) z.push(''); const st = /static/.test(m[2] ?? ''), ab = /abstract/.test(m[2] ?? '') || n.stereotyp === 'interface', p = m[4].split(',').map((x) => x.trim()).filter(Boolean).map((x) => { const [nm, t] = x.split(':'); const tt = typ(t); return ident(nm) + (tt ? ': ' + tt : ''); }), r = typ(m[5]); if (st) z.push('    @staticmethod'); if (ab) z.push('    @abstractmethod'); z.push(`    def ${sicht(m[1], f)}(${[...(st ? [] : ['self']), ...p].join(', ')})${r ? ` -> ${r}` : ''}:`, '        pass'); }
-    if (z.length === 1) z.push('    pass'); return z.join('\n');
+    for (const m of mth) { const f = ident(m[3]); if (f === name(n) || f === '__init__') continue; if (z.length > 1) z.push(''); const st = /static/.test(m[2] ?? ''), ab = /abstract/.test(m[2] ?? '') || n.stereotyp === 'interface', p = liste(m[4]).filter(Boolean).map((x) => { const [nm, t] = x.split(':'); return ident(nm) + mitTyp(typ(t)); }), r = typ(m[5]); if (st) z.push('    @staticmethod'); if (ab) z.push('    @abstractmethod'); z.push(`    def ${sicht(m[1], f)}(${[...(st ? [] : ['self']), ...p].join(', ')})${r ? ` -> ${an(r)}` : ''}:`, '        pass'); }
+    schon.add(name(n)); if (z.length === 1) z.push('    pass'); return z.join('\n');
   });
   return (abstrakt ? 'from abc import ABC, abstractmethod\n\n\n' : '') + aus.join('\n\n\n') + '\n';
 }
 /** Aus der Klassenliste der Python-App (klassen(code)) ein Klassendiagramm machen. */
 export function klassenAusListe(l) {
   const b = neuesBlatt('klassen'), sicht = (n) => (/^__.*__$/.test(n) ? '+ ' + n : n.startsWith('__') ? '- ' + n.slice(2) : n.startsWith('_') ? '# ' + n.slice(1) : '+ ' + n), M = new Map();
-  l.forEach((k, i) => M.set(k.name, neuerKnoten(b, 'klasse', (i % 3) * 300, Math.floor(i / 3) * 260, { text: k.name, stereotyp: k.eltern.includes('ABC') ? 'abstrakt' : '', attribute: k.attribute.map((a) => sicht(a.name) + (a.typ ? ': ' + a.typ : '')).join('\n'), methoden: k.methoden.map((m) => { const s = sicht(m.name); return `${s.slice(0, 2)}${m.statisch ? 'static ' : ''}${s.slice(2)}(${m.params.join(', ')})${m.ergebnis ? ': ' + m.ergebnis.replace(/^(null|None)$/, 'void').replace(/\bnull\b/g, 'None') : ''}`; }).join('\n') })));
+  const mitStatic = (x) => { const s = sicht(x.name); return `${s.slice(0, 2)}${x.statisch ? 'static ' : ''}${s.slice(2)}`; };
+  l.forEach((k, i) => M.set(k.name, neuerKnoten(b, 'klasse', (i % 3) * 300, Math.floor(i / 3) * 260, { text: k.name, stereotyp: k.eltern.includes('ABC') ? 'abstrakt' : '', attribute: k.attribute.map((a) => mitStatic(a) + (a.typ ? ': ' + a.typ : '')).join('\n'), methoden: k.methoden.map((m) => `${mitStatic(m)}(${m.params.join(', ')})${m.ergebnis ? ': ' + m.ergebnis.replace(/^(null|None)$/, 'void').replace(/\bnull\b/g, 'None') : ''}`).join('\n') })));
   const kante = (a, z, art) => b.kanten.push({ id: neueId(b.kanten, 'v'), von: M.get(a).id, nach: M.get(z).id, art, text: '' });
   for (const k of l) { for (const e of k.eltern) if (M.has(e)) kante(k.name, e, 'vererbung'); for (const z of k.kennt) if (z !== k.name && !k.eltern.includes(z)) kante(k.name, z, 'gerichtet'); }
   ordneSchichten(b); return b;
 }
+/*[g-pykl*/
+/** Die Klassen aus einem Python-Programm. Was nur im Klassenrumpf steht (anzahl = 0), gehört der Klasse und wird unterstrichen. */
+export async function klassenAusPython(code) {
+  code = code.replace(/(?<![^\n])[ \t\f\r]+$/, ''); // eine letzte Zeile nur aus Leerzeichen hielte der Parser für ein falsches Zeichen
+  const { klassen } = await import('../python/diagramme.js'), { parse } = await import('../../vendor/pyparser.js');
+  const rumpf = new Map(parse(code).body.filter((c) => c.type === 'ClassDef' && !c.decorators?.length).map((c) => [c.name, new Set(c.body.filter((x) => x.type === 'Assign').map((x) => x.targets[0].id))]));
+  return klassen(code).map((k) => ({ ...k, attribute: k.attribute.map((a) => ({ ...a, statisch: !!rumpf.get(k.name)?.has(a.name) && !new RegExp(`\\bself\\.${a.name}\\s*(:[^=\\n]*)?=(?!=)`).test(code) })) }));
+}
+/*]*/
 /** Netzplan → Gantt-Diagramm: jeder Vorgang an seiner frühesten Lage */
 export function netzZuGantt(b) {
   const r = rechneNetz(b), g = { ...neuesBlatt('gantt', b.name + ' (Gantt)') }; if (!r) return g; const l = [...r.ordnung].sort((p, q) => r.R.get(p.id).FA - r.R.get(q.id).FA), M = new Map(l.map((n, i) => [n.id, 'v' + (i + 1)]));
@@ -309,9 +361,14 @@ export function fuegeInSuchbaum(b, werte) {
 export const norm = (s) => String(s ?? '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/nummer|_id\b|id$/g, 'nr').replace(/[^a-z0-9]/g, '');
 export const gleich = (ist, soll) => String(soll).split('|').some((s) => norm(s) === norm(ist));
 const erster = (s) => String(s).split('|')[0].trim();
-const liste = (s) => { const o = []; let t = 0, a = ''; for (const c of s ?? '') { if (c === '(') t++; if (c === ')') t--; if (c === ',' && !t) { o.push(a.trim()); a = ''; } else a += c; } if (a.trim()) o.push(a.trim()); return o; };
+const liste = (s) => { const o = []; let t = 0, a = ''; for (const c of s ?? '') { if (c === '(' || c === '[') t++; if (c === ')' || c === ']') t--; if (c === ',' && !t) { o.push(a.trim()); a = ''; } else a += c; } if (a.trim()) o.push(a.trim()); return o; };
 const mz = (t) => (t ?? '').split('\n').map((x) => x.trim()).filter(Boolean);
 const paar = (z) => { const m = z.match(/^([^(]+?)\s*(?:\((.*)\))?$/s); return [m[1].trim(), m[2]]; };
+/** Steht eine verlangte Zahl in der Ausgabe? Nur als ganze Zahl: „50“ steckt nicht in „500“, „50.0“ zählt. Bei Text immer true. */
+export function zahlDa(aus, soll) {
+  const Z = /-?\d+(?:[.,]\d+)?/g, wert = (t) => +t.replace(',', '.');
+  return !/^\s*-?\d+(?:[.,]\d+)?\s*$/.test(soll) || (aus.match(Z) ?? []).some((z) => wert(z) === wert(soll.trim()));
+}
 const istViele = (t) => /^(n|m|\*|\d+\.\.\*|N|M)$/.test(t.trim());
 const mult = (t) => { const s = (t ?? '').replace(/\s|[A-Za-zÄÖÜäöü_]{2,}\w*/g, ''); return s === '0..*' || s === 'n' || s === 'm' ? '*' : s || '1'; };
 export function blattZu(s, art) { const l = s.blaetter ?? [], o = l[s.offen]; if (!art || o?.art === art) return o; return [...l].reverse().find((b) => b.art === art); }
@@ -320,7 +377,7 @@ export async function pruefe(s, spec) {
   if (!b) return [{ ok: false, text: `Lege zuerst ein Blatt mit der Art „${ARTEN[spec.art]?.titel ?? spec.art}“ an.` }];
   const K = b.knoten ?? [], streng = !/^ja/i.test(spec.weitere ?? ''), find = (form, name) => K.find((n) => n.form === form && gleich(n.text, name));
   const vergleicheListe = (wo, ist, soll, was) => {
-    const uebrig = [...ist], fehlt = []; for (const x of soll) { const i = uebrig.findIndex((y) => gleich(y.name, x.name)); if (i < 0) { fehlt.push(erster(x.name)); continue; } const y = uebrig.splice(i, 1)[0]; if (x.pk !== undefined && !!x.pk !== !!y.pk) { sag(false, '', x.pk ? `${wo}: „${y.name}“ muss Schlüssel sein.` : `${wo}: „${y.name}“ gehört nicht zum Schlüssel.`); return; } if (x.fk !== undefined && !!x.fk !== !!y.fk) { sag(false, '', x.fk ? `${wo}: „${y.name}“ ist ein Fremdschlüssel (↑).` : `${wo}: „${y.name}“ ist kein Fremdschlüssel.`); return; } }
+    const uebrig = [...ist], fehlt = []; for (const x of soll) { const i = uebrig.findIndex((y) => gleich(y.name, x.name)); if (i < 0) { fehlt.push(erster(x.name)); continue; } const y = uebrig.splice(i, 1)[0]; if (x.pk !== undefined && !!x.pk !== !!y.pk) { const er = b.art === 'erm'; sag(false, '', x.pk ? `${wo}: „${y.name}“ muss ${er ? 'Schlüsselattribut sein' : 'zum Primärschlüssel gehören'}.` : `${wo}: „${y.name}“ ${er ? 'ist kein Schlüsselattribut' : 'gehört nicht zum Primärschlüssel'}.`); return; } if (x.fk !== undefined && !!x.fk !== !!y.fk) { sag(false, '', x.fk ? `${wo}: „${y.name}“ ist ein Fremdschlüssel (↑).` : `${wo}: „${y.name}“ ist kein Fremdschlüssel.`); return; } }
     if (fehlt.length) sag(false, '', `${wo}: Es fehlt noch ${fehlt.length === 1 ? `ein ${was}` : `${fehlt.length} ${was}${was.endsWith('e') ? 'n' : 'e'}`}.`); else if (streng && uebrig.length) sag(false, '', `${wo}: „${uebrig[0].name}“ gehört hier nicht hin.`); else sag(true, `${wo} ist vollständig.`);
   };
   if (b.art === 'erm') {
@@ -340,18 +397,26 @@ export async function pruefe(s, spec) {
   if (b.art === 'relationen') { const soll = mz(spec.relation).map(paar); for (const [name, f] of soll) { const l = liste(f).map((x) => ({ name: x.replace(/^[↑^]|\*$/g, ''), pk: /\*$/.test(x), fk: /^[↑^]/.test(x) })), t = find('tabelle', name) ?? K.find((n) => n.form === 'tabelle' && /\|\s*$/.test(name + ' ') === false && l.filter((x) => x.pk).length > 1 && l.filter((x) => x.pk).every((x) => n.felder.some((g) => g.fk && gleich(g.name, x.name))) && !soll.some(([m]) => m !== name && gleich(n.text, m))); if (!t) sag(false, '', `Es fehlt noch eine Relation (${l.filter((x) => x.pk).length > 1 ? 'denk an die m:n-Beziehung' : 'jede Entität wird zu einer Relation'}).`); else vergleicheListe(t.text, t.felder, l, 'Attribut'); } if (streng && soll.length) { const n = K.filter((x) => x.form === 'tabelle').length; if (n > soll.length) sag(false, '', `${n} Relationen sind zu viele, ${soll.length} genügen.`); } }
   if (b.art === 'klassen') {
     const name = (z) => z.replace(/^\s*[+\-−#~]?\s*(static\s+|abstract\s+)?/, '').replace(/[(:=].*$/s, '').trim(), sicht = (z) => z.trim().match(/^[+\-−#~]/)?.[0].replace('−', '-') ?? '';
-    for (const z of mz(spec.klasse)) { const [n, inn] = paar(z), k = find('klasse', n); if (!k) { sag(false, '', 'Es fehlt noch eine Klasse.'); continue; } if (inn === undefined) { sag(true, `Klasse ${k.text} ist da.`); continue; } const [a, m] = inn.split(';'), teil = (soll, ist, was) => { const L = liste(soll), I = mz(ist).filter((x) => !gleich(name(x), k.text) && name(x) !== '__init__'), f = L.filter((x) => !I.some((y) => gleich(name(y), name(x)) && (!sicht(x) || sicht(x) === sicht(y)))); if (f.length) { const da = f.find((x) => I.some((y) => gleich(name(y), name(x)))); sag(false, '', da ? `${k.text}: Prüfe die Sichtbarkeit von „${name(da).split('|')[0]}“.` : `${k.text}: Es ${f.length === 1 ? 'fehlt' : 'fehlen'} noch ${f.length} ${was}${f.length > 1 ? (was === 'Methode' ? 'n' : 'e') : ''}.`); return false; } return true; }; if (teil(a, k.attribute, 'Attribut') && (m === undefined || teil(m, k.methoden, 'Methode'))) sag(true, `Klasse ${k.text} ist vollständig.`); }
+    for (const z of mz(spec.klasse)) { const [n, inn] = paar(z), k = find('klasse', n); if (!k) { sag(false, '', 'Es fehlt noch eine Klasse.'); continue; } if (inn === undefined) { sag(true, `Klasse ${k.text} ist da.`); continue; } const [a, m] = inn.split(';'), teil = (soll, ist, was) => { const L = liste(soll), I = mz(ist).filter((x) => !gleich(name(x), k.text) && name(x) !== '__init__'), f = L.filter((x) => !I.some((y) => gleich(name(y), name(x)) && (!sicht(x) || sicht(x) === sicht(y)))); if (f.length) { const da = f.find((x) => I.some((y) => gleich(name(y), name(x)))), unklar = unklareMitglieder(k, was)[0]; sag(false, '', unklar ? unklar : da ? `${k.text}: Prüfe die Sichtbarkeit von „${name(da).split('|')[0]}“.` : `${k.text}: Es ${f.length === 1 ? 'fehlt' : 'fehlen'} noch ${f.length} ${was}${f.length > 1 ? (was === 'Methode' ? 'n' : 'e') : ''}.`); return false; } return true; }; if (teil(a, k.attribute, 'Attribut') && (m === undefined || teil(m, k.methoden, 'Methode'))) sag(true, `Klasse ${k.text} ist vollständig.`); }
     const ARTW = { erbt: ['vererbung'], kennt: ['gerichtet', 'assoziation'], assoziation: ['assoziation', 'gerichtet'], aggregation: ['aggregation'], komposition: ['komposition'], setzt_um: ['realisierung'] };
     for (const z of mz(spec.verbindung)) { const m = z.match(/^(.+?)(?:\s+([\d*.]+))?\s+(erbt|kennt|assoziation|aggregation|komposition|setzt_um)\s+(?:([\d*.]+)\s+)?(.+)$/); if (!m) { sag(false, '', `Angabe nicht verstanden: ${z}`); continue; } const p = find('klasse', m[1]), q = find('klasse', m[5]), wo = `${erster(m[1])} und ${erster(m[5])}`; if (!p || !q) { sag(false, '', `Die Verbindung zwischen ${wo} fehlt noch.`); continue; } const l = b.kanten.filter((k) => (k.von === p.id && k.nach === q.id) || (k.von === q.id && k.nach === p.id)); if (!l.length) { sag(false, '', `Verbinde ${wo}.`); continue; } const k = l.find((x) => ARTW[m[3]].includes(x.art)) ?? l[0], vor = k.von === p.id; if (!ARTW[m[3]].includes(k.art)) sag(false, '', `${wo}: Prüfe die Art der Verbindung.`); else if (!vor && !['kennt', 'assoziation'].includes(m[3])) sag(false, '', `${wo}: Die Verbindung zeigt in die falsche Richtung.`); else if ((m[2] && mult(vor ? k.va : k.vb) !== mult(m[2])) || (m[4] && mult(vor ? k.vb : k.va) !== mult(m[4]))) sag(false, '', `${wo}: Prüfe die Multiplizitäten.`); else sag(true, `${wo} sind richtig verbunden.`); }
   }
   if (b.art === 'sequenz') { const T = (id) => b.teilnehmer.find((t) => t.id === id)?.name; const ist = b.schritte.filter((x) => x.von).map((x) => [T(x.von), T(x.nach), x.text]); let i = 0; const soll = mz(spec.nachricht).map((z) => z.match(/^(.+?)\s*->\s*(.+?)\s*(?::\s*(.*))?$/)).filter(Boolean); let n = 0; for (const m of soll) { const j = ist.findIndex((x, k) => k >= i && gleich(x[0], m[1]) && gleich(x[1], m[2]) && (!m[3] || gleich(x[2], m[3]))); if (j < 0) { sag(false, '', `Nach ${n} richtigen Nachrichten fehlt eine von ${erster(m[1])} an ${erster(m[2])}.`); break; } i = j + 1; n++; } if (soll.length && n === soll.length) sag(true, `Alle ${n} Nachrichten stehen in der richtigen Reihenfolge.`); }
-  if (b.art === 'baum') { const d = durchlauf(b); for (const [k, t, l] of [['praeordnung', 'Präordnung', d.prae], ['inordnung', 'Inordnung', d.in], ['postordnung', 'Postordnung', d.post], ['ebenen', 'Ebenenreihenfolge', d.ebenen]]) if (spec[k] !== undefined) { const ok = !!l && l.map(norm).join() === liste(spec[k]).map(norm).join(); sag(ok, `Die ${t} stimmt: ${l?.join(', ')}.`, `Die ${t} ist ${l?.length ? l.join(', ') : 'noch leer'}, das passt noch nicht.`); } if (spec.suchbaum) sag(istSuchbaum(b) && K.length > 0, 'Das ist ein Suchbaum.', 'Das ist noch kein Suchbaum: Links müssen kleinere, rechts größere Werte stehen.'); if (spec.hoehe) sag(d.hoehe === +spec.hoehe, `Der Baum hat ${d.hoehe} Ebenen.`, `Der Baum hat ${d.hoehe ?? 0} Ebenen, verlangt sind ${spec.hoehe}.`); }
-  if (b.art === 'netzplan') { const r = rechneNetz(b), P = r?.ordnung ?? []; for (const z of mz(spec.paket)) { const m = z.match(/^(.+?)\s+([\d,.]+)(?:\s+nach\s+(.+))?$/); const n = P.find((x) => gleich(x.text, m[1])); if (!n) { sag(false, '', `Das Paket ${erster(m[1])} fehlt.`); continue; } const vor = b.kanten.filter((k) => k.nach === n.id).map((k) => knotenVon(b, k.von)).filter((x) => x.form === 'paket'), soll = liste(m[3]); if (Number(n.dauer) !== Number(m[2].replace(',', '.'))) sag(false, '', `${n.text}: Die Dauer stimmt nicht.`); else if (vor.length !== soll.length || !soll.every((x) => vor.some((v) => gleich(v.text, x)))) sag(false, '', `${n.text}: Prüfe die Vorgänger.`); else sag(true, `${n.text} stimmt.`); } if (spec.dauer) sag(r?.dauer === +spec.dauer, `Die Projektdauer beträgt ${r?.dauer}.`, `Die Projektdauer ist ${r?.dauer ?? 0}, erwartet wird etwas anderes.`); if (spec.kritisch) { const l = liste(spec.kritisch), ist = r?.kritisch ?? []; sag(ist.length === l.length && l.every((x) => ist.some((n) => gleich(n.text, x))), `Kritischer Pfad: ${ist.map((n) => n.text).join(' → ')}.`, 'Der kritische Pfad stimmt noch nicht.'); } }
+  if (b.art === 'baum') { const d = durchlauf(b), w = wurzeln(b).length; if (w > 1) sag(false, '', `Der Baum hat ${w} Wurzeln, ein Baum hat genau eine.`); for (const [k, t, l] of [['praeordnung', 'Pre-Order', d.prae], ['inordnung', 'In-Order', d.in], ['postordnung', 'Post-Order', d.post], ['ebenen', 'Level-Order', d.ebenen]]) if (spec[k] !== undefined) { const ok = !!l && l.map(norm).join() === liste(spec[k]).map(norm).join(); sag(ok, `Die ${t} stimmt: ${l?.join(', ')}.`, `Die ${t} ist ${l?.length ? l.join(', ') : 'noch leer'}, das passt noch nicht.`); } if (spec.suchbaum) sag(istSuchbaum(b) && K.length > 0, 'Das ist ein Suchbaum.', 'Das ist noch kein Suchbaum: Links müssen kleinere, rechts größere Werte stehen.'); if (spec.hoehe) sag(d.hoehe === +spec.hoehe, `Der Baum hat ${d.hoehe} Ebenen.`, `Der Baum hat ${d.hoehe ?? 0} Ebenen, verlangt sind ${spec.hoehe}.`); }
+  if (b.art === 'netzplan') { const r = rechneNetz(b), P = r?.ordnung ?? []; for (const z of mz(spec.paket)) { const m = z.match(/^(.+?)\s+([\d,.]+)(?:\s+nach\s+(.+))?$/); const n = P.find((x) => gleich(x.text, m[1])); if (!n) { sag(false, '', `Das Paket ${erster(m[1])} fehlt.`); continue; } const vor = b.kanten.filter((k) => k.nach === n.id).map((k) => knotenVon(b, k.von)).filter((x) => x.form === 'paket'), soll = liste(m[3]); if ((dauerVon(n) ?? 0) !== Number(m[2].replace(',', '.'))) sag(false, '', `${n.text}: Die Dauer stimmt nicht.`); else if (vor.length !== soll.length || !soll.every((x) => vor.some((v) => gleich(v.text, x)))) sag(false, '', `${n.text}: Prüfe die Vorgänger.`); else sag(true, `${n.text} stimmt.`); } if (spec.dauer) sag(r?.dauer === +spec.dauer, `Die Projektdauer beträgt ${r?.dauer}.`, `Die Projektdauer ist ${r?.dauer ?? 0}, erwartet wird etwas anderes.`); if (spec.kritisch) { const l = liste(spec.kritisch), ist = r?.kritisch ?? []; sag(ist.length === l.length && l.every((x) => ist.some((n) => gleich(n.text, x))), `Kritischer Pfad: ${ist.map((n) => n.text).join(' → ')}.`, 'Der kritische Pfad stimmt noch nicht.'); } }
   if (['gantt', 'kanban'].includes(b.art)) pruefePlan(b, spec, { sag, gleich, liste, mz, erster });
   if (['struktogramm', 'pap'].includes(b.art) && (spec.eingabe !== undefined || spec.ausgabe !== undefined || spec.aufruf !== undefined)) {
-    let code; try { code = /*[g-stpy*/ true ? (b.art === 'pap' ? papZuPython(b) : alsPython(b)) : /*]*/ null; } catch (e) { return [...out, { ok: false, text: e.message }]; }
+    const quellen = []; let code; try { code = /*[g-stpy*/ true ? (b.art === 'pap' ? papZuPython(b, quellen) : alsPython(b, quellen)) : /*]*/ null; } catch (e) { return [...out, { ok: false, text: e.message }]; }
     if (code === null) return [...out, { ok: false, text: 'In dieser Fassung lässt sich das nicht prüfen.' }];
-    const { pruefe: py } = await import('../python/lauf.js'); const { eingabe, ausgabe, aufruf } = spec, erg = await py({ dateien: { 'main.py': code }, offen: 'main.py' }, { ...(eingabe !== undefined ? { eingabe } : {}), ...(ausgabe !== undefined ? { ausgabe } : {}), ...(aufruf !== undefined ? { aufruf } : {}) }); out.push(...erg);
+    const { pruefe: py, stumm } = await import('../python/lauf.js'); const { eingabe, ausgabe, aufruf } = spec, erg = await py({ dateien: { 'main.py': code }, offen: 'main.py' }, { ...(eingabe !== undefined ? { eingabe } : {}), ...(ausgabe !== undefined ? { ausgabe } : {}), ...(aufruf !== undefined ? { aufruf } : {}) });
+    // py() findet die verlangte Ausgabe auch mitten in einer anderen Zahl, deshalb jede bestandene Zeile noch einmal genau ansehen
+    const ein = (eingabe?.split('\n') ?? []).map((z) => z.split(/\s*[,|]\s*/));
+    for (const [i, soll] of (ausgabe?.split('\n') ?? []).entries()) { if (!erg[i]?.ok) continue; const e = ein[i] ?? ein.at(-1) ?? [], r = await stumm(code, { eingaben: e }); if (!zahlDa(r.aus, soll)) erg[i] = { ok: false, text: `Erwartet wird die Ausgabe ${soll}${e.join('') ? ` bei der Eingabe ${e.join(', ')}` : ''}, ausgegeben wurde: ${r.aus.replace(/\s+/g, ' ').trim().slice(-120) || 'nichts'}` }; }
+    // Lässt sich ein Block gar nicht übersetzen, ist das die Ursache: diese eine Meldung statt der Folgefehler
+    const bloecke = b.art === 'pap' ? b.knoten.filter((n) => ['anweisung', 'einaus', 'unterprogramm', 'verzweigung'].includes(n.form)).map((n) => (n.form === 'verzweigung' ? { a: 'wenn', t: n.text, ja: [], nein: [] } : { a: 'anw', t: n.text })) : b.block;
+    const kaputt = /*[g-stpy*/ erg.some((x) => !x.ok) ? probleme(bloecke)[0] : /*]*/ null;
+    if (kaputt) out.push({ ok: false, text: kaputt.sag }, ...erg.filter((x) => x.ok));
+    else out.push(...erg.map((x) => imBlock(x, quellen)));
   }
   if (b.art === 'struktogramm' && spec.enthaelt) { const da = new Set(ausFlach(b.block).map((x) => x.a)), W = { verzweigung: 'wenn', fallunterscheidung: 'fall', kopfgesteuert: 'solange', zaehlschleife: 'zaehl', fussgesteuert: 'bis' }; for (const x of liste(spec.enthaelt)) sag(da.has(W[norm(x)] ?? x), `Es gibt eine ${x}.`, `Verlangt ist eine ${x}.`); }
   for (const z of mz(spec.knoten).flatMap(liste)) { const n = K.find((x) => gleich(x.text, z)); sag(!!n, `„${n?.text}“ ist da.`, `„${erster(z)}“ fehlt noch.`); }
@@ -360,15 +425,22 @@ export async function pruefe(s, spec) {
   if (!out.length) sag(false, '', 'Für dieses Diagramm ist nichts zu prüfen.');
   return out;
 }
+/** Ein Fehler beim Ausführen nennt den Block, denn Zeilennummern gibt es im Diagramm nicht */
+function imBlock({ wo, abbruch, ...x }, quellen) {
+  const t = wo && quellen[wo.zeile - 1]; if (x.ok || !t) return x;
+  return { ...x, text: x.text.replace(/^\w+ in (?:[^:]*?, )?Zeile \d+/, `Im Block „${t}“`) };
+}
 /** Programmablaufplan als ausführbares Python: jeder Kasten ist ein Schritt, _p zeigt auf den nächsten. */
-export function papZuPython(b) {
+export function papZuPython(b, quellen = null) {
   const K = b.knoten.filter((n) => FORMEN[n.form] && !['notiz', 'text'].includes(n.form)), st = K.filter((n) => n.form === 'grenze' && !b.kanten.some((k) => k.nach === n.id)); if (st.length !== 1) throw new Error('Der Ablaufplan braucht genau einen Start.');
   const nr = new Map(K.map((n, i) => [n.id, i + 1])), aus = (n) => b.kanten.filter((k) => k.von === n.id && !k.lose), aussprung = (n) => { const l = K.filter((x) => x.form === 'verbinder' && x !== n && x.text === n.text && aus(x).length); return l[0]; };
-  const z = [`_p = ${nr.get(st[0].id)}`, 'while _p:'], alle = K.map((n) => n.text).join('\n');
-  K.forEach((n, i) => { const a = aus(n); z.push(`    ${i ? 'elif' : 'if'} _p == ${nr.get(n.id)}:`);
-    if (n.form === 'verzweigung') { if (a.length !== 2) throw new Error(`„${n.text}“ braucht zwei beschriftete Ausgänge.`); const JA = (k) => /^(ja|j|wahr|true|yes|w)$/i.test(k.text.trim()), NEIN = (k) => /^(nein|n|falsch|false|no|f)$/i.test(k.text.trim()), ja = a.find(JA) ?? (a.some(NEIN) ? a.find((k) => !NEIN(k)) : null), nein = a.find((k) => k !== ja && !JA(k)); if (!ja || !nein) throw new Error(`Beschrifte die Ausgänge von „${n.text}“ mit ja und nein.`); const c = alsPython({ block: [{ a: 'wenn', t: n.text, ja: [], nein: [] }], umfeld: alle }).split('\n')[0].replace(/^if /, '').replace(/:$/, ''); z.push(`        _p = ${nr.get(ja.nach)} if ${c} else ${nr.get(nein.nach)}`); return; }
-    if (['anweisung', 'einaus', 'unterprogramm'].includes(n.form)) z.push(...alsPython({ block: n.text.split('\n').map((t) => ({ a: 'anw', t })), umfeld: alle }).trimEnd().split('\n').map((t) => '        ' + t));
-    const w = n.form === 'verbinder' && !a.length ? aussprung(n)?.id : a[0]?.nach; z.push(`        _p = ${w ? nr.get(w) : 0}`); });
+  const z = [`_p = ${nr.get(st[0].id)}`, 'while _p:'], alle = K.map((n) => n.text).join('\n'), q = ['', ''];
+  K.forEach((n, i) => { const a = aus(n); z.push(`    ${i ? 'elif' : 'if'} _p == ${nr.get(n.id)}:`); q.push(n.text);
+    if (n.form === 'verzweigung') { if (a.length !== 2) throw new Error(`„${n.text}“ braucht zwei beschriftete Ausgänge.`); const JA = (k) => /^(ja|j|wahr|true|yes|w)$/i.test(k.text.trim()), NEIN = (k) => /^(nein|n|falsch|false|no|f)$/i.test(k.text.trim()), ja = a.find(JA) ?? (a.some(NEIN) ? a.find((k) => !NEIN(k)) : null), nein = a.find((k) => k !== ja && !JA(k)); if (!ja || !nein) throw new Error(`Beschrifte die Ausgänge von „${n.text}“ mit ja und nein.`); const c = alsPython({ block: [{ a: 'wenn', t: n.text, ja: [], nein: [] }], umfeld: alle }).split('\n')[0].replace(/^if /, '').replace(/:$/, ''); z.push(`        _p = ${nr.get(ja.nach)} if ${c} else ${nr.get(nein.nach)}`); q.push(n.text); return; }
+    if (['anweisung', 'einaus', 'unterprogramm'].includes(n.form)) { const teil = []; z.push(...alsPython({ block: n.text.split('\n').map((t) => ({ a: 'anw', t })), umfeld: alle }, teil).trimEnd().split('\n').map((t) => '        ' + t)); q.push(...teil); }
+    while (q.length < z.length) q.push(n.text);
+    const w = n.form === 'verbinder' && !a.length ? aussprung(n)?.id : a[0]?.nach; z.push(`        _p = ${w ? nr.get(w) : 0}`); q.push(n.text); });
+  quellen?.push(...q);
   return z.join('\n') + '\n';
 }
 export { textBreite };

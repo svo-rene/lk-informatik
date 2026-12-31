@@ -12,7 +12,7 @@ Das Mensa-Team erweitert seine App um eine Prognose, wie viele Portionen gebrauc
 | P6 | Gesamttest | 1 | P4, P5 |
 
 ```app diagramme Leerer Netzplan
-{"offen":0,"blaetter":[{"art":"netzplan","name":"Mensa-App","knoten":[],"kanten":[],"zeiten":false}]}
+{"offen":0,"blaetter":[{"art":"netzplan","name":"Mensa-App","knoten":[],"kanten":[],"verdeckt":true}]}
 ```
 
 ## 1. Netzplan zeichnen

@@ -2,6 +2,10 @@
 // deshalb steckt hier ein kleiner Leser für den Java-Serialisierungsstrom (nur Daten, es wird nichts ausgeführt).
 
 export function liesJava(puffer) {
+  // Bricht die Datei mittendrin ab, liest der Leser ins Leere (RangeError, TypeError): das in Worten sagen
+  try { return lies(puffer); } catch (e) { if (e instanceof RangeError || e instanceof TypeError) throw new Error('Die Datei ist leer oder unvollständig. Speichere sie in LogicSim neu und öffne sie noch einmal.'); throw e; }
+}
+function lies(puffer) {
   const v = new DataView(puffer);
   let p = 0;
   const u8 = () => v.getUint8(p++), u16 = () => { p += 2; return v.getUint16(p - 2); }, i32 = () => { p += 4; return v.getInt32(p - 4); };
@@ -22,7 +26,7 @@ export function liesJava(puffer) {
     k.ober = klasse();
     return k;
   };
-  const zusatz = () => { const l = []; for (;;) { if (v.getUint8(p) === 0x78) { p++; return l; } const t = v.getUint8(p); if (t === 0x77) { p++; p += u8() - 0; continue; } if (t === 0x7a) { p++; const n = i32(); p += n; continue; } l.push(inhalt()); } };
+  const zusatz = () => { const l = []; for (;;) { if (v.getUint8(p) === 0x78) { p++; return l; } const t = v.getUint8(p); if (t === 0x77) { p++; const n = u8(); p += n; continue; } if (t === 0x7a) { p++; const n = i32(); p += n; continue; } l.push(inhalt()); } };
   function inhalt() {
     const t = u8();
     switch (t) {

@@ -21,7 +21,7 @@ export const formate = (s) => {
 export async function lies(d, alt) {
   if (d.size > GRENZE) throw new Error('Die Datei ist größer als 1,5 MB.'); const b = new Uint8Array(await d.arrayBuffer());
   if (end(d.name) === 'zip') {
-    const z = [...liesZip(b)].filter(([n]) => !/(^|\/)(__MACOSX|__pycache__|\.)/.test(n) && [...endungen, ...auch].includes(end(n)) && !['zip', 'ipynb'].includes(end(n))); if (!z.some(([n]) => end(n) === 'py')) throw new Error('In diesem ZIP-Archiv steckt keine Python-Datei.');
+    const z = [...liesZip(b)].filter(([n]) => !/(^|\/)(__MACOSX|__pycache__|\.)/.test(n) && [...endungen, ...auch].includes(end(n)) && !['zip', 'ipynb'].includes(end(n))); if (!z.some(([n]) => end(n) === 'py')) { if ([...liesZip(b)].some(([n]) => /\.fls$|(^|\/)konfiguration\.xml$/i.test(n))) return null; throw new Error('In diesem ZIP-Archiv steckt keine Python-Datei.'); } // ein Netz öffnet das Netzwerk-Labor
     const ordner = z[0][0].includes('/') && z.every(([n]) => n.startsWith(z[0][0].split('/')[0] + '/')) ? z[0][0].split('/')[0].length + 1 : 0, dateien = {}; let summe = 0; for (const [n, hol] of z) { const t = await hol(); summe += t.length; if (summe > GRENZE) throw new Error('Die Dateien sind zusammen größer als 1,5 MB.'); dateien[sauber(n.slice(ordner))] = inhalt(n, t); }
     const py = Object.keys(dateien).filter((n) => end(n) === 'py'); return { stand: { dateien, offen: py.find((n) => /^(main|start)\.py$/.test(n)) ?? py[0] } };
   }

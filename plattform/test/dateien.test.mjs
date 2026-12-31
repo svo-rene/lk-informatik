@@ -77,6 +77,18 @@ test('Python: .py dazu, alte Zeichensätze, alle Dateien als ZIP', async () => {
   await assert.rejects(lies(datei(machZip({ 'a.txt': 'x' }), 'p.zip')), /keine Python-Datei/);
 });
 
+test('ZIP geht an die App, zu der der Inhalt gehört, egal welche offen ist', async () => {
+  const web = machZip({ 'index.html': '<h1>x</h1>', 'stil.css': 'h1 { color: red }' }), py = machZip({ 'main.py': 'print(1)\n' }), netz = await alsFilius(NETZE[0].plan());
+  for (const app of [null, 'web', 'python', 'netz', 'daten']) {
+    const oeffne = async (z) => (await lies(datei(z, 'p.zip'), app, app === 'web' ? { dateien: {} } : app === 'daten' ? {} : undefined)).app;
+    assert.deepEqual([await oeffne(web), await oeffne(py), await oeffne(netz)], ['web', 'python', 'netz'], `offen: ${app}`);
+  }
+  // Ein Python-Projekt mit Webseite darin bleibt in der offenen App Webseiten, sonst in Python
+  const beides = machZip({ 'index.html': 'x', 'a.py': 'print(1)\n' });
+  assert.deepEqual([(await lies(datei(beides, 'p.zip'), 'web', { dateien: {} })).app, (await lies(datei(beides, 'p.zip'))).app], ['web', 'python']);
+  await assert.rejects(lies(datei(machZip({ 'a.css': 'x' }), 'p.zip'), 'web', { dateien: {} }), /keine HTML-Datei/);
+});
+
 test('Python: eine CSV gehört nur dann nach Python, wenn Python offen ist', async () => {
   assert.equal((await lies(datei('a;b\n1;2', 'd.csv'), 'python')).stand.offen, 'd.csv');
 });

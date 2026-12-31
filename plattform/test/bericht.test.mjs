@@ -32,14 +32,14 @@ test('Netzwerke: Adressen, Dienste, Firewall, Weiterleitung und Dateien', async 
 });
 test('Logik: Tabelle und Formeln, Speicher ohne Formeln', async () => {
   const { bericht, BEISPIELE } = await hole('logik'), l = BEISPIELE.map((b) => sauber(bericht({ module: {}, norm: 'din', ...b.stand() }), b.titel));
-  zeigt(l[0], 'Wahrheitstabelle', 'disjunktive Normalform', 'XOR'); zeigt(l[3], 'merkt sich etwas'); assert.ok(!l[3].includes('Normalform'));
+  zeigt(l[0], 'Wahrheitstabelle', 'disjunktive Normalform', 'minimale DNF', 'XOR'); zeigt(l[3], 'merkt sich etwas'); assert.ok(!l[3].includes('Normalform'));
   assert.equal(bericht({ teile: [], draehte: [], module: {} }), '');
 });
 test('Datenbank: Abfragen mit Ergebnis, ändernde Befehle laufen nicht noch einmal', async () => {
   const { bericht, BEISPIELE } = await hole('daten'); for (const b of BEISPIELE) sauber(await bericht(b, null, wasm), b.name);
   const s = { name: 'T', skript: "CREATE TABLE P (n TEXT NOT NULL, w INTEGER); INSERT INTO P VALUES ('<a>', 3), ('b', NULL)", sql: "-- Frage 1\nSELECT n FROM P WHERE w > 1;\nDELETE FROM P;\nWITH x AS (SELECT 1) INSERT INTO P SELECT 'neu', 9;\nSELECT falsch FROM P" };
   const t = await bericht(s, null, wasm); zeigt(t, '-- Frage 1', '<td>&lt;a&gt;</td>', 'NOT NULL', 'NULL', 'DELETE FROM P;', 'Fehler:'); assert.ok(!t.slice(t.indexOf('Datenbank T')).includes('neu'));
-  const viele = await bericht({ name: 'V', skript: `CREATE TABLE Z (i INTEGER); INSERT INTO Z VALUES ${Array.from({ length: 60 }, (_, i) => `(${i})`).join(',')}`, sql: 'SELECT * FROM Z' }, null, wasm); zeigt(viele, 'Gezeigt sind 40 von 60 Zeilen.', 'Gezeigt sind 25 von 60 Datensätzen.');
+  const viele = await bericht({ name: 'V', skript: `CREATE TABLE Z (i INTEGER); INSERT INTO Z VALUES ${Array.from({ length: 60 }, (_, i) => `(${i})`).join(',')}`, sql: 'SELECT * FROM Z' }, null, wasm); zeigt(viele, 'Gezeigt sind 40 von 60 Datensätzen.', 'Gezeigt sind 25 von 60 Datensätzen.');
 });
 test('Diagramme: jedes Blatt, dazu die Angaben der Projektpläne', async () => {
   const { bericht, BEISPIELE } = await hole('diagramme'), l = BEISPIELE.map((b) => ({ art: b.art, t: sauber(bericht({ blaetter: [b.blatt()] }), b.titel) })), von = (a) => l.find((x) => x.art === a).t;
