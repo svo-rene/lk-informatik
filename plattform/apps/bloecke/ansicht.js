@@ -164,7 +164,7 @@ function mount(el, ctx) {
   // Auf dem Handy und im kleinen Fenster läge die Meldung sonst unter dem Rand
   function zeigeMeldung() { if (meldung.hidden) return; const m = meldung.getBoundingClientRect(), r = rechts.getBoundingClientRect(); if (m.bottom > r.bottom) rechts.scrollTop += Math.min(m.bottom - r.bottom + 6, m.top - r.top); else if (m.top < r.top) rechts.scrollTop -= r.top - m.top + 6; }
   function halt(selbst) { clearTimeout(uhr); cancelAnimationFrame(uhr); const war = laeuft; laeuft = pause = false; fragt = null; eben = haengt = null; gemeldet = ''; sage(war && selbst ? 'Angehalten.' : null); if (!selbst) lauf = null; knoepfe(); markiere(); tasten.hidden = true; }
-  function knoepfe() { const an = laeuft && !pause; start.replaceChildren(...knopf(an ? 'stopp' : 'play', an ? 'Stopp' : pause ? 'Weiter' : 'Start').childNodes); schritt.disabled = an; schritt.hidden = s.welt === 'spiel'; tempoWahl.hidden = s.welt === 'spiel'; el.firstChild.classList.toggle('laeuft', laeuft); }
+  function knoepfe() { const an = laeuft && !pause; start.replaceChildren(...knopf(an ? 'stopp' : 'play', an ? 'Stopp' : pause ? 'Weiter' : 'Start').childNodes); schritt.disabled = an; schritt.hidden = s.welt === 'spiel'; tempoWahl.hidden = s.welt === 'spiel'; el.firstChild.classList.toggle('laeuft', laeuft); el.firstChild.classList.toggle('spielt', laeuft && s.welt === 'spiel'); }
   /** Die Stelle zeigen: richtige Figur, Ansicht „Blöcke“, alles neu zeichnen (die Markierung steht in eben) */
   function zeigeAn(figur) {
     if (figur && s.welt === 'spiel' && s.spiel.offen !== figur) { s.spiel.offen = figur; ctx.geaendert(); }

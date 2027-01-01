@@ -1,5 +1,5 @@
 // Oberfläche des Diagramm-Editors: mehrere Blätter, je Blatt eine Diagrammart.
-import { h, knopf, menue, dialog, melde, verlauf, flaeche, ziehbar, eingabe, sym, dateiname } from '../../js/kern.js';
+import { h, knopf, menue, dialog, melde, verlauf, flaeche, ziehbar, eingabe, sym, dateiname, freiRuecken } from '../../js/kern.js';
 import { ARTEN, GRUPPEN, neuesBlatt, leer, istGraph } from './arten.js';
 import { FORMEN, FARBEN, SCHIRM, mitMass, autoSeiten, r1 } from './formen.js';
 import * as M from './modell.js';
@@ -117,7 +117,7 @@ function mount(el, ctx) {
     const p = mitteP(), k = M.neuerKnoten(B(), form, p.x, p.y); if (FORMEN[form].groesse) [k.b, k.h] = FORMEN[form].groesse; frei(k); wahl = new Set([k.id]); fertig(); sichtbar(k); schreibe();
   }
   /** Ansicht so verschieben, dass das Rechteck zu sehen ist; oben bleibt Platz für die Auswahlleiste */
-  function zeig(x0, y0, x1, y1, oben = 60) { const r = svg.getBoundingClientRect(), a = f.punkt({ clientX: r.left, clientY: r.top + oben }), z = f.punkt({ clientX: r.right, clientY: r.bottom - 40 }); let dx = 0, dy = 0; if (x1 > z.x) dx = x1 - z.x + 20; if (x0 < a.x) dx = x0 - a.x - 20; if (y1 > z.y) dy = y1 - z.y + 20; if (y0 < a.y) dy = y0 - a.y - 20; if (dx || dy) f.schiebe(-dx * f.s.z, -dy * f.s.z); }
+  function zeig(x0, y0, x1, y1, oben = platz.classList.contains('plan') || auswahl.hidden ? 60 : Math.max(60, auswahl.offsetHeight + 8)) { const r = svg.getBoundingClientRect(), a = f.punkt({ clientX: r.left, clientY: r.top + oben }), z = f.punkt({ clientX: r.right, clientY: r.bottom - 40 }); let dx = 0, dy = 0; if (x1 > z.x) dx = x1 - z.x + 20; if (x0 < a.x) dx = x0 - a.x - 20; if (y1 > z.y) dy = y1 - z.y + 20; if (y0 < a.y) dy = y0 - a.y - 20; if (dx || dy) f.schiebe(-dx * f.s.z, -dy * f.s.z); }
   function sichtbar(n) { const m = mitMass(n); zeig(m.x - m.b / 2, m.y - m.h / 2, m.x + m.b / 2, m.y + m.h / 2); }
   /** Neuen Knoten an einen vorhandenen anhängen (Griff antippen oder ins Freie ziehen). */
   function weiter(n, q, form, p) {
@@ -185,7 +185,7 @@ function mount(el, ctx) {
         } l.push(wegKn());
       }
     }
-    if (b.art === 'struktogramm' && sw) { if (sw.titel) l = [feld('Titel', b, 'titel', { breite: 260, platzhalter: 'ticketpreis(alter)' })]; else if (sw.leer) l = [h('span', {}, 'Leerer Zweig: Tippe auf den Baustein, der hier hinein soll.')]; else { const L = St.listeZu(b.block, sw.liste), e = L?.[sw.i]; if (e) { l = [feld(St.TEILE[e.a], e, 't', { breite: 250 })]; if (e.a === 'fall') l.push(...e.faelle.map((x, i) => feld(i === e.faelle.length - 1 ? 'letzter' : `Fall ${i + 1}`, x, 't', { breite: 74 })), knopf('plus', 'Fall', () => { e.faelle.splice(-1, 0, { t: String(e.faelle.length), block: [] }); fertig(); }, { nurSymbol: true, titel: 'Fall dazu' }), e.faelle.length > 2 && knopf('minus', 'Fall', () => { e.faelle.splice(-2, 1); fertig(); }, { nurSymbol: true, titel: 'Vorletzten Fall entfernen' })); l.push(knopf('hoch', 'Nach oben', () => rueckeSt(-1), { nurSymbol: true }), knopf('runter', 'Nach unten', () => rueckeSt(1), { nurSymbol: true }), knopf('kopie', 'Verdoppeln', () => { L.splice(sw.i + 1, 0, structuredClone(e)); sw = { ...sw, i: sw.i + 1 }; fertig(); }, { nurSymbol: true }), wegKn()); } } }
+    if (b.art === 'struktogramm' && sw) { if (sw.titel) l = [feld('Titel', b, 'titel', { breite: 260, platzhalter: 'ticketpreis(alter)' })]; else if (sw.leer) l = [h('span', {}, 'Leerer Zweig: Tippe auf den Baustein, der hier hinein soll.')]; else { const L = St.listeZu(b.block, sw.liste), e = L?.[sw.i]; if (e) { l = [feld(St.TEILE[e.a], e, 't', { breite: 250 })]; if (e.a === 'fall') l.push(...e.faelle.map((x, i) => feld(i === e.faelle.length - 1 ? 'letzter' : `Fall ${i + 1}`, x, 't', { breite: Math.max(74, Math.min(220, String(x.t ?? '').length * 9 + 24)) })), knopf('plus', 'Fall', () => { e.faelle.splice(-1, 0, { t: String(e.faelle.length), block: [] }); fertig(); }, { nurSymbol: true, titel: 'Fall dazu' }), e.faelle.length > 2 && knopf('minus', 'Fall', () => { e.faelle.splice(-2, 1); fertig(); }, { nurSymbol: true, titel: 'Vorletzten Fall entfernen' })); l.push(knopf('hoch', 'Nach oben', () => rueckeSt(-1), { nurSymbol: true }), knopf('runter', 'Nach unten', () => rueckeSt(1), { nurSymbol: true }), knopf('kopie', 'Verdoppeln', () => { L.splice(sw.i + 1, 0, structuredClone(e)); sw = { ...sw, i: sw.i + 1 }; fertig(); }, { nurSymbol: true }), wegKn()); } } }
     if (b.art === 'sequenz' && sw) { const wer = Object.fromEntries(b.teilnehmer.map((t) => [t.id, t.name])), t = b.teilnehmer.find((x) => x.id === sw.t), x = b.schritte[sw.s]; if (t) l = [feld('Name', t, 'name', { breite: 190 }), h('label', { class: 'haken' }, h('input', { type: 'checkbox', checked: t.art === 'akteur', onchange: (e) => { if (e.target.checked) t.art = 'akteur'; else delete t.art; fertig(); passe(); } }), 'Strichfigur'), knopf('zurueck2', 'Nach links', () => rueckeT(t, -1), { nurSymbol: true }), knopf('weiter', 'Nach rechts', () => rueckeT(t, 1), { nurSymbol: true }), wegKn()]; else if (x) { l = x.von ? [feld('Text', x, 'text', { breite: 190 }), feld('von', x, 'von', { werte: wer }), feld('an', x, 'nach', { werte: wer }), feld('Art', x, 'art', { werte: NACHRICHTEN })] : x.notiz ? [feld('Notiz', x, 'text', { breite: 230 }), feld('bei', x, 'notiz', { werte: wer })] : x.block === 'ende' ? [h('span', {}, 'Ende des Rahmens')] : [feld(x.block, x, 'text', { breite: 200, platzhalter: 'Bedingung' })]; l.push(knopf('hoch', 'Nach oben', () => rueckeS(-1), { nurSymbol: true }), knopf('runter', 'Nach unten', () => rueckeS(1), { nurSymbol: true }), wegKn()); } }
     if (plan.hier()) l = plan.auswahl();
     auswahl.hidden = !l.length; auswahl.replaceChildren(...l.filter(Boolean));
@@ -237,7 +237,7 @@ function mount(el, ctx) {
   svg.addEventListener('zweifinger', () => { griff = null; plan.abbruch(); marke = null; zeichne(); });
   svg.addEventListener('pointermove', (e) => {
     const g = griff; if (!g) return; const p = f.punkt(e);
-    if (g.art === 'flaeche') { f.schiebe(e.clientX - g.x, e.clientY - g.y); g.x = e.clientX; g.y = e.clientY; return; }
+    if (g.art === 'flaeche') { g.strecke = (g.strecke ?? 0) + Math.hypot(e.clientX - g.x, e.clientY - g.y); f.schiebe(e.clientX - g.x, e.clientY - g.y); g.x = e.clientX; g.y = e.clientY; return; }
     if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > 6) g.bewegt = true; if (!g.bewegt) return; if (g.art === 'plan') { plan.bewege(p); return; }
     if (g.art === 'knoten') {
       let dx = p.x - g.p.x, dy = p.y - g.p.y; const [n0, [x0, y0]] = [...g.alt].find(([n]) => n.id === g.id); dx = raster(x0 + dx) - x0; dy = raster(y0 + dy) - y0; let hilfe = '';
@@ -248,13 +248,15 @@ function mount(el, ctx) {
   });
   const los = (e) => {
     const g = griff; griff = null; if (!g) return; if (e.type === 'pointercancel') { marke = null; plan.abbruch(); if (g.alt) for (const [n, [x, y]] of g.alt) { n.x = x; n.y = y; } alles(); return; } const p = f.punkt(e), b = B();
-    if (g.art === 'plan') { const d = e.timeStamp - zuletztTipp < 400; if (!g.bewegt) zuletztTipp = e.timeStamp; plan.los(p, g.bewegt, d && !g.bewegt); return; }
+    if (g.art === 'plan') { const d = e.timeStamp - zuletztTipp < 400; if (!g.bewegt) zuletztTipp = e.timeStamp; plan.los(p, g.bewegt, d && !g.bewegt); if (!g.bewegt) freiRuecken(f, auswahl, e.clientY); return; }
     if (g.art === 'knoten') { if (g.bewegt) { if (b.art === 'erm' || b.art === 'mindmap') for (const k of b.kanten) if (g.alt.has(knoten(k.von)) !== g.alt.has(knoten(k.nach))) delete k.m; fertig(); } else { if (e.timeStamp - zuletztTipp < 400) schreibe(); zuletztTipp = e.timeStamp; } }
     if (g.art === 'kante') { const n = knoten(g.von); if (!g.bewegt) { folgeWahl(n, g.q, null, { x: e.clientX, y: e.clientY }); return; } const z = nBei(p, null); if (z) { const auto = z.id === g.von ? null : autoSeiten(letzte.knoten.find((k) => k.id === g.von), z)[0]; verbinde(g.von, z.id, A().linie === 'eckig' && auto && auto !== g.q ? { sv: g.q } : {}); } else { zeichne(); folgeWahl(n, g.q, p, { x: e.clientX, y: e.clientY }); } }
     if (['groesse', 'weg'].includes(g.art) && g.bewegt) fertig(); if (g.art === 'rahmen') alles();
     if (g.art === 'baustein') { marke = null; if (g.bewegt && g.ziel) { const z = g.ziel, von = St.listeZu(b.block, sw.liste), nach = St.listeZu(b.block, z.liste), [t] = von.splice(sw.i, 1); let i = z.i; if (von === nach && i > sw.i) i--; nach.splice(i, 0, t); sw = null; fertig(); } else { zeichne(); if (!g.bewegt) { if (e.timeStamp - zuletztTipp < 400) schreibe(); zuletztTipp = e.timeStamp; } } }
     if (g.art === 'nachricht') { const X = letzte.X; let i = 0; X.forEach((x, k) => { if (Math.abs(x - p.x) < Math.abs(X[i] - p.x)) i = k; }); if (g.bewegt && (Math.abs(p.x - g.p.x) > 20 || Math.abs(p.y - g.p.y) > 20)) schrittEin({ von: g.von, nach: b.teilnehmer[i].id, text: 'nachricht()', art: 'sync' }, schrittBei(g.p.y)); else { zeichne(); if (!g.bewegt) { if (sw) { sw = null; alles(); } melde('Zieh von hier zu einer anderen Lebenslinie.'); } } }
     if (g.art === 'schritt' && g.bewegt && g.j !== undefined) { const [t] = b.schritte.splice(sw.s, 1), j = g.j > sw.s ? g.j - 1 : g.j; b.schritte.splice(j, 0, t); sw = { s: j }; fertig(); }
+    // Nur angetippt: Liegt die Stelle jetzt unter der Leiste zur Auswahl, rückt die Zeichnung ein Stück
+    if (!g.bewegt && !(g.strecke > 6) && ['knoten', 'weg', 'baustein', 'teilnehmer', 'schritt', 'flaeche'].includes(g.art) && (wahl.size || sw)) freiRuecken(f, auswahl, e.clientY);
   };
   svg.addEventListener('pointerup', los); svg.addEventListener('pointercancel', los); svg.addEventListener('dblclick', () => schreibe());
   svg.addEventListener('keydown', (e) => {

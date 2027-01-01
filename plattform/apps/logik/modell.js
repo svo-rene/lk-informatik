@@ -375,11 +375,15 @@ function ordne(s, ebene) {
   const spalten = [];
   for (const t of s.teile) (spalten[ebene.get(t.id)] ??= []).push(t);
   const hoehe = (t) => (t.art === 'schalter' ? 60 : Math.max(60, 20 + 20 * (t.n ?? 1)) + 20);
+  // Höhe des gezeichneten Gatters (wie form() in zeichnen.js) und Lage seines Ausgangs
+  const dick = (t) => (t.n || t.art === 'not' ? Math.max(40, (t.n ?? 1) * 20) : 30), ausgang = (t) => t.y + dick(t) / 2, nach = (id) => s.teile.find((q) => q.id === id);
   spalten.forEach((sp, i) => {
+    // Drähte, die diese Spalte überspringen, laufen auf der Höhe ihrer Quelle hindurch: Dort kommt nichts hin.
+    const quer = s.draehte.filter((d) => ebene.get(d.von[0]) < i && ebene.get(d.nach[0]) > i).map((d) => ausgang(nach(d.von[0]))).sort((a, b) => a - b);
     if (i) for (const t of sp) { const v = s.draehte.filter((d) => d.nach[0] === t.id).map((d) => s.teile.find((q) => q.id === d.von[0])); t.y = v.reduce((a, q) => a + q.y, 0) / v.length; }
     sp.sort((a, b) => a.y - b.y);
     let y = 40;
-    for (const t of sp) { t.x = 40 + i * 130; t.y = Math.max(y, i ? t.y : y); t.y = Math.round(t.y / 10) * 10; y = t.y + hoehe(t); }
+    for (const t of sp) { t.x = 40 + i * 130; t.y = Math.max(y, i ? t.y : y); t.y = Math.round(t.y / 10) * 10; for (const q of quer) if (q > t.y - 8 && q < t.y + dick(t) + 8) t.y = Math.ceil((q + 10) / 10) * 10; y = t.y + hoehe(t); }
   });
 }
 

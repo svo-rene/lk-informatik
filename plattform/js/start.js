@@ -318,7 +318,9 @@ async function zeigeStelle(app, stelle) {
 }
 /** Beim Wechsel in eine andere App bleibt eine Aufgabe nur stehen, wenn sie dort auch gebraucht wird; zurück in ihrer App ist sie wieder da. Eigene Notizen bleiben immer. */
 function wechsleDok(neu) {
-  if (neu === ui.app && !arbeit.hidden || APPS[neu].extern) return;
+  if (neu === ui.app && !arbeit.hidden) return;
+  // Eine Simulation hat keinen Stand: Sie soll zu sehen sein, nicht das Blatt von vorhin.
+  if (APPS[neu].extern) { if (schmal()) ui.modus = 'app'; else if (ui.modus === 'notizen') ui.modus = 'beide'; return; }
   const d = doks.find((x) => x.id === ui.dok), zuhause = aufgaben.find((a) => a.slug === d?.aufgabe)?.app;
   if (d && (!zuhause || zuhause === neu || new RegExp('^```(?:app|pruefen) ' + neu + '\\b', 'm').test(d.text))) return;
   if (d) ui.zuletzt = { ...ui.zuletzt, [zuhause]: d.id };

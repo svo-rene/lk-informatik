@@ -1,5 +1,5 @@
 // Oberfläche der Automaten-App: Zeichnen, Simulieren, Umwandeln, Grammatiken, reguläre Ausdrücke.
-import { h, knopf, menue, dialog, melde, meldeWeg, feldFehler, verlauf as schritteVerlauf, flaeche, verzoegert, zeichenleiste } from '../../js/kern.js';
+import { h, knopf, menue, dialog, melde, meldeWeg, feldFehler, verlauf as schritteVerlauf, flaeche, verzoegert, zeichenleiste, freiRuecken } from '../../js/kern.js';
 import { zeichenName } from '../../js/fremdzeichen.js';
 import * as M from './modell.js';
 import { inhalt, kasten, automatBild, baumBild } from './zeichnen.js';
@@ -133,7 +133,7 @@ function mount(el, ctx) {
     svg.setPointerCapture(e.pointerId);
     if (t?.dataset.griff || (werkzeug === 'kabel' && z)) { griff = { art: 'kante', von: z, start: [e.clientX, e.clientY] }; return; }
     if (z) { const q = A().zustaende.find((x) => x.id === z); griff = { art: 'zustand', z: q, dx: q.x - p.x, dy: q.y - p.y, start: [e.clientX, e.clientY], bewegt: false }; return; }
-    if (t?.dataset.k) { wahl = { k: +t.dataset.k }; zeichne(); griff = null; if (e.pointerType === 'mouse') requestAnimationFrame(() => auswahl.querySelector('#k-text')?.focus()); return; }
+    if (t?.dataset.k) { wahl = { k: +t.dataset.k }; zeichne(); griff = null; freiRuecken(f, auswahl, e.clientY); if (e.pointerType === 'mouse') requestAnimationFrame(() => auswahl.querySelector('#k-text')?.focus()); return; }
     if (werkzeug === 'plus') { neuerZustand(p); return; }
     if (e.timeStamp - letzterTipp < 350) { letzterTipp = 0; neuerZustand(p); return; }
     letzterTipp = e.timeStamp;
@@ -152,7 +152,7 @@ function mount(el, ctx) {
   svg.addEventListener('pointerup', (e) => {
     const g = griff; griff = null;
     if (!g || g.art === 'flaeche') return;
-    if (g.art === 'zustand') { if (g.bewegt) fertig(); else if (kanteVon && kanteVon !== g.z.id) { neueKante(kanteVon, g.z.id); kanteVon = null; } else { wahl = { z: g.z.id }; zeichne(); } return; }
+    if (g.art === 'zustand') { if (g.bewegt) fertig(); else if (kanteVon && kanteVon !== g.z.id) { neueKante(kanteVon, g.z.id); kanteVon = null; } else { wahl = { z: g.z.id }; zeichne(); freiRuecken(f, auswahl, e.clientY); } return; }
     const ziel = bei(f.punkt(e));
     if (!g.bewegt && werkzeug === 'kabel') { if (kanteVon) { neueKante(kanteVon, g.von); kanteVon = null; } else { kanteVon = g.von; wahl = { z: g.von }; zeichne(); melde('Tippe jetzt auf den Zielzustand (oder noch einmal auf denselben für eine Schleife).'); } return; }
     kanteVon = null;
@@ -223,7 +223,7 @@ function mount(el, ctx) {
       // ohne diese Prüfung stünde bei jedem Wort „abgelehnt“
       if (sperre) { aus.replaceChildren(h('p', { class: 'urteil schlecht', role: 'alert' }, `Noch kann kein Wort geprüft werden. ${sperre.text}`)); return; }
       const al = M.alphabet(A()), l = M.wortZeilen(t.value, al).slice(0, 200);
-      aus.replaceChildren(l.length ? h('table', { class: 'tab' }, h('tbody', {}, l.map((w) => { const r = M.simuliere(A(), M.wortAus(w)); return h('tr', {}, h('td', { class: 'links mono' }, w), h('td', { class: 'links' }, h('span', { class: 'urteil ' + (r.ok ? 'gut' : 'schlecht') }, M.kurzErgebnis(A(), r)))); }))) : '');
+      aus.replaceChildren(l.length ? h('table', { class: 'tab worttab' }, h('tbody', {}, l.map((w) => { const r = M.simuliere(A(), M.wortAus(w)); return h('tr', {}, h('td', { class: 'links mono' }, w), h('td', { class: 'links' }, h('span', { class: 'urteil ' + (r.ok ? 'gut' : 'schlecht') }, M.kurzErgebnis(A(), r)))); }))) : '');
       const fremd = A().typ === 'TM' ? [] : [...new Set(l.flatMap((w) => [...M.wortAus(w)]))].filter((c) => !al.includes(c));
       if (fremd.length && al.length) aus.append(h('p', { class: 'hilfe' }, `An keinem Übergang steht: ${fremd.map(zeichenName).join(', ')}.`));
     }

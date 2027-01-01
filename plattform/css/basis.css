@@ -151,7 +151,7 @@ input[aria-invalid=true], select[aria-invalid=true], textarea[aria-invalid=true]
 .aufgabe span { grid-column: 2; display: block; color: var(--ink2); font-size: 14px; }
 .dokumente { border-top: 1px solid var(--linie); }
 .dokument { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--linie); }
-.dokument button:first-child { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; padding: 13px 0; border: 0; background: none; text-align: left; font-size: 17px; font-weight: 600; }
+.dokument button:first-child { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; padding: 13px 0; border: 0; background: none; text-align: left; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
 .dokument button:first-child:hover { text-decoration: underline; text-underline-offset: 3px; }
 .dokument small { font-weight: 400; font-size: 14px; color: var(--ink2); }
 .fuss { padding: 24px clamp(16px, 3vw, 40px); background: var(--bg2); font-size: 14px; color: var(--ink2); }
@@ -199,6 +199,8 @@ div.laedt { padding: 20px; max-width: 46ch; text-align: center; }
 .doku-kopf { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--linie); }
 .doku-kopf input { flex: 1; min-width: 60px; border-color: transparent; font-weight: 600; background: transparent; text-overflow: ellipsis; }
 .doku-kopf input:hover { border-color: var(--linie); }
+.doku-kopf > .reihe-wahl, .doku-kopf > .kn { flex: none; }
+@container doku (max-width: 330px) { .doku-kopf { gap: 2px; padding-inline: 4px; } .doku-kopf input { min-width: 0; padding-inline: 4px; } .doku-kopf .reihe-wahl button { padding-inline: 7px; } }
 .doku-werk { display: flex; flex-wrap: wrap; gap: 0; padding: 3px 8px; border-bottom: 1px solid var(--linie); }
 .doku-werk .kn { min-height: 36px; } .doku-werk .rund { width: 36px; } .doku-werk .kn:last-child { margin-left: auto; }
 .doku-flaeche { flex: 1; min-height: 0; overflow: auto; }
@@ -230,7 +232,9 @@ div.laedt { padding: 20px; max-width: 46ch; text-align: center; }
 .text img { max-width: 100%; } .text hr { border: 0; border-top: 1px solid var(--linie); margin: 24px 0; }
 .text details { margin: 0 0 14px; border: 1px solid var(--linie); border-radius: 8px; padding: 0 14px; } .text summary { cursor: pointer; padding: 10px 0; font-weight: 600; } .text details > :last-child { margin-bottom: 12px; }
 .karte { margin: 0 0 16px; border: 1px solid var(--linie); border-radius: 10px; overflow: hidden; }
-.karte .bild { background: light-dark(#fff, #1c2027); padding: 10px; display: grid; place-items: center; } .karte .bild:empty { display: none; }
+.karte .bild { background: light-dark(#fff, #1c2027); padding: 10px; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; } .karte .bild:empty { display: none; }
+/* Breite Vorschauen (Blockprogramm, Rechenweg) bleiben in der Karte und lassen sich darin rollen, statt beidseits abgeschnitten zu werden */
+.karte .bild > * { max-width: 100%; } .karte .bild .blockbild, .karte .bild .kryptobild { overflow: auto; }
 .karte .bild svg { max-width: 100%; max-height: 260px; width: auto; height: auto; }
 .karte .bild pre { width: 100%; margin: 0; max-height: 220px; background: none; padding: 4px; }
 .karte footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 14px; background: var(--a-weich); font-weight: 600; font-size: 15px; }

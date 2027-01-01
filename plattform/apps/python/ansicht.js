@@ -1,6 +1,6 @@
 // Oberfläche der Python-Umgebung: Editor, Debugger, Konsole, Shell, Bühne, GUI-Designer und Diagramme.
 import * as E from '../../vendor/editor.js';
-import { h, knopf, menue, melde, eingabe, frage, esc, schalterreihe, speicher, mehrzeilig } from '../../js/kern.js';
+import { h, knopf, menue, melde, eingabe, frage, esc, schalterreihe, speicher, mehrzeilig, zeigeReiter } from '../../js/kern.js';
 import * as L from './lauf.js';
 import { nurCode, stille, ohneAusgabe, sauber } from './hinweise.js';
 import { macheTk } from './tk.js';
@@ -88,7 +88,7 @@ function mount(el, ctx) {
     zeichneReiter();
   }
   const markiere = (zeile, klasse) => { try { editor.dispatch({ effects: zeigeZeile.of(zeile ? { zeile, klasse } : null) }); } catch { /* Bilddatei */ } };
-  function zeichneReiter() { reiter.replaceChildren(...Object.keys(s.dateien).map((n) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(n === s.offen), onclick: () => { auto = null; oeffne(n); ctx.geaendert(); } }, n)), h('button', { type: 'button', 'aria-label': 'Neue Datei', onclick: neueDatei }, '+')); }
+  function zeichneReiter() { reiter.replaceChildren(...Object.keys(s.dateien).map((n) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(n === s.offen), onclick: () => { auto = null; oeffne(n); ctx.geaendert(); } }, n)), h('button', { type: 'button', 'aria-label': 'Neue Datei', onclick: neueDatei }, '+')); zeigeReiter(reiter); }
 
   // ---------------------------------------------------------------- Dateien
   const nameFehler = (n, alt) => (!n ? 'Gib einen Dateinamen ein.' : /\s/.test(n) ? `Keine Leerzeichen im Dateinamen, nimm ${n.replace(/\s+/g, '_')}.` : !/^[\wÄÖÜäöüß./-]+$/.test(n) ? 'Im Dateinamen gehen nur Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich.' : n !== alt && n in s.dateien ? 'Diese Datei gibt es schon.' : '');

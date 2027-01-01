@@ -14,7 +14,7 @@ export default { leer, /*[beispiele*/ anfang: () => ({ plan: BEISPIELE[0].plan()
 const tief = (x) => structuredClone(x);
 function mount(el, ctx) {
   let s = leer(), modus = 'entwurf', wahl = null, kabelVon = null, kabelModus = false, netz = null, bild = 0, letzte = 0, pakete = [], schmutzig = new Set(), fenster = [], marke = [];
-  /*[pruefen*/ let diag = null; /*]*/
+  /*[pruefen*/ let diag = null, ruhend = null; /*]*/
   let alleHinweise = false, hinweisStand = '';
   const P = () => s.plan;
   const nam = (g) => M.nameVon(g.k, g.nics[0]?.ip);
@@ -74,7 +74,7 @@ function mount(el, ctx) {
     if (m === modus) return;
     modus = m; wahlModus.setze(m); wurzel.classList.toggle('aktion', m === 'aktion');
     kabelVon = null; setzeKabelModus(false); wahl = null; marke = [];
-    /*[pruefen*/ diag = null; sucher.setAttribute('aria-pressed', 'false'); /*]*/
+    /*[pruefen*/ diag = ruhend = null; sucher.setAttribute('aria-pressed', 'false'); /*]*/
     for (const e of nurEntwurf) e.hidden = m !== 'entwurf'; for (const e of nurAktion) e.hidden = m === 'entwurf';
     palette.hidden = m !== 'entwurf';
     if (m === 'aktion') { netz = new M.Netz(P(), { beiRahmen: (r) => { if (pakete.length < 300) pakete.push({ ...r, t0: netz.jetzt, protokoll: M.beschreibe(r.rahmen).protokoll }); }, beiAenderung: (g) => schmutzig.add(g) }); netz.start(); letzte = performance.now(); bild = requestAnimationFrame(laufe); } else { cancelAnimationFrame(bild); for (const x of [...fenster]) x.zu(); zuAustausch(); netz = null; pakete = []; hist.merke(); }
@@ -270,7 +270,7 @@ function mount(el, ctx) {
       const felder = ['ziel', 'maske', 'gateway'].map((w) => adressFeld({ wert: r[w], 'data-w': w, placeholder: { ziel: 'Zielnetz', maske: 'Subnetzmaske', gateway: 'Gateway' }[w], 'aria-label': { ziel: 'Zielnetz', maske: 'Subnetzmaske', gateway: 'nächstes Gateway' }[w], nimm: (v) => { r[w] = v; }, fertig: () => { pruef(); zeichneT(); } }));
       for (const e of felder) e.addEventListener('input', () => e.removeAttribute('aria-invalid'));
       pruef();
-      return h('div', {}, h('div', { class: 'zeile', style: 'flex-wrap:nowrap;margin-bottom:6px' }, felder, knopf('weg', 'Eintrag löschen', () => { k.routen.splice(i, 1); zeichneE(); zeichneT(); }, { nurSymbol: true })), grund);
+      return h('div', {}, h('div', { class: 'zeile routenzeile' }, felder, knopf('weg', 'Eintrag löschen', () => { k.routen.splice(i, 1); zeichneE(); zeichneT(); }, { nurSymbol: true })), grund);
     };
     const zeichneE = () => eigene.replaceChildren(...k.routen.map(eintrag), knopf('plus', 'Eintrag', () => { k.routen.push({ ziel: '', maske: '255.255.255.0', gateway: '' }); zeichneE(); eigene.querySelectorAll('input')[3 * (k.routen.length - 1)].focus(); }));
     zeichneT(); zeichneE();
@@ -344,6 +344,7 @@ function mount(el, ctx) {
   let austausch = null;
   // Wird die Zeichenfläche kleiner (Datenaustausch, Diagnose, Bildschirm gedreht), bleiben die Fenster im Bild.
   const groesse = new ResizeObserver(() => einfangen()); groesse.observe(platz);
+  const knapp = () => wurzel.clientHeight < 600 || wurzel.clientWidth < 520; // dann ist nur für den Mitschnitt oder die Diagnose Platz
   function zuAustausch() { austausch = null; unten.hidden = true; unten.replaceChildren(); /*[n-austausch*/ mitschnitt.setAttribute('aria-pressed', 'false'); /*]*/ }
   /*[n-austausch*/ function mitschnitte() {
     // Eine Zeile je Anschluss. Die VLAN-Schnittstellen eines Anschlusses (Trunk) werden zusammen gezeigt.
@@ -357,6 +358,7 @@ function mount(el, ctx) {
   }
   function zeigeAustausch(g, nic = 0) {
     let filter = '', gewaehlt = null, stand = '';
+    /*[pruefen*/ if (diag && knapp()) parkeDiagnose(); /*]*/
     unten.hidden = false; mitschnitt.setAttribute('aria-pressed', 'true');
     const alle = mitschnitte(), hier = alle.find((q) => q.g === g && q.nics.includes(nic)) ?? alle.find((q) => q.g === g) ?? { g, nics: [nic], wert: `${g.id}|${nic}`, text: nam(g) };
     const wer = h('select', { 'aria-label': 'Schnittstelle', onchange: () => { const [i, n] = wer.value.split('|'); zeigeAustausch(netz.geraet(i), +n); } }, (alle.includes(hier) ? alle : [hier, ...alle]).map((q) => h('option', { value: q.wert, selected: q === hier }, q.text)));
@@ -379,11 +381,18 @@ function mount(el, ctx) {
   } /*]*/
 
   // ---------------------------------------------------------------- Aktion: Wo bleibt das Paket?
-  /*[pruefen*/ function zuDiagnose() { diag = null; marke = []; sucher.setAttribute('aria-pressed', 'false'); alles(); }
+  /*[pruefen*/ function zuDiagnose() { diag = ruhend = null; marke = []; sucher.setAttribute('aria-pressed', 'false'); alles(); }
+  // Macht die Diagnose nur dem Mitschnitt Platz, stehen ihre Eingaben beim nächsten Öffnen wieder da.
+  function parkeDiagnose() {
+    const merk = { von: diag.feld.querySelector('select')?.value ?? diag.von, nach: diag.feld.querySelector('input')?.value ?? diag.nach };
+    zuDiagnose(); ruhend = merk;
+  }
   function zeigeDiagnose(von, nach) {
     const rechner = [...netz.geraete.values()].filter((x) => M.istRechner(x.k));
     if (!rechner.length) return melde('Es gibt noch keinen Rechner.');
-    const vorher = diag, start = von ?? vorher?.von ?? fenster.at(-1)?.g.id;
+    if (knapp()) zuAustausch();
+    const vorher = diag ?? ruhend, start = von ?? vorher?.von ?? fenster.at(-1)?.g.id;
+    ruhend = null;
     const wahlVon = h('select', {}, rechner.map((x) => h('option', { value: x.id, selected: x.id === start }, nam(x))));
     // Zahlen mit Kommas sind als IP-Adresse gemeint.
     const punkte = (v) => (/^[\d.,]+$/.test(v) ? v.replace(/,/g, '.') : v);

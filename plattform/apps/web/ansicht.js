@@ -1,6 +1,6 @@
 // Oberfläche der App „Webseiten“: Dateien und Editor, daneben die Seite, ihr Aufbau, Hinweise und die Konsole.
 import * as E from '../../vendor/editor.js';
-import { h, knopf, menue, melde, meldeWeg, klartext, eingabe, frage, esc, schalterreihe, speicher, mehrzeilig, verzoegert, waehleDatei } from '../../js/kern.js';
+import { h, knopf, menue, melde, meldeWeg, klartext, eingabe, frage, esc, schalterreihe, speicher, mehrzeilig, verzoegert, waehleDatei, zeigeReiter } from '../../js/kern.js';
 import * as M from './modell.js';
 import { liesBild, webName } from './dateien.js';
 /*[beispiele*/ import { BEISPIELE } from './beispiele.js'; /*]*/
@@ -45,7 +45,7 @@ function mount(el, ctx) {
     if (zeile) { const l = editor.state.doc.line(Math.min(zeile, editor.state.doc.lines)); editor.dispatch({ selection: { anchor: l.from, head: l.to }, effects: E.EditorView.scrollIntoView(l.from, { y: 'center' }) }); editor.focus(); } zeichneReiter();
     if (M.istSeite(n) && n !== seite) { seite = n; zeigeSeite(); }
   }
-  function zeichneReiter() { reiter.replaceChildren(...Object.keys(s.dateien).map((n) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(n === s.offen), onclick: () => { oeffne(n); ctx.geaendert(); } }, n)), h('button', { type: 'button', 'aria-label': 'Neue Datei', onclick: neueDatei }, '+')); }
+  function zeichneReiter() { reiter.replaceChildren(...Object.keys(s.dateien).map((n) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(n === s.offen), onclick: () => { oeffne(n); ctx.geaendert(); } }, n)), h('button', { type: 'button', 'aria-label': 'Neue Datei', onclick: neueDatei }, '+')); zeigeReiter(reiter); }
   const mitEndung = (w, e) => { const n = webName(w); return n.includes('.') ? n : `${n}.${e}`; }, namensFehler = (n) => (!/^[\wÄÖÜäöüß./-]+\.\w+$/.test(n) ? 'Der Name braucht eine Endung, zum Beispiel seite2.html.' : n in s.dateien ? `${n} gibt es schon. Nimm einen anderen Namen.` : '');
   async function neueDatei() { const w = await eingabe('Neue Datei', 'Name', 'seite2.html', { ok: 'Anlegen', hilfe: 'Die Endung sagt, was es ist: .html, .css oder .js', pruefe: (x) => (x.trim() ? namensFehler(mitEndung(x, 'html')) : 'Gib einen Namen ein.') }); if (!w?.trim()) return; const titel = esc(w.trim().replace(/\.html?$/i, '')), n = mitEndung(w, 'html'); if (namensFehler(n)) return; s.dateien[n] = M.istSeite(n) ? M.VORLAGE.replaceAll('Meine Seite', () => titel).replace('  <script src="script.js"></script>\n', '') : ''; oeffne(n); ctx.geaendert(); }
   async function umbenennen() { const alt = s.offen, neu = (x) => (x.trim() === alt ? alt : mitEndung(x, M.endung(alt))); const w = await eingabe('Datei umbenennen', 'Name', alt, { pruefe: (x) => (!x.trim() ? 'Gib einen Namen ein.' : neu(x) === alt ? '' : namensFehler(neu(x))) }); if (!w?.trim()) return; const n = neu(w); if (n === alt || namensFehler(n)) return; const war = seite; s.dateien = Object.fromEntries(Object.entries(s.dateien).map(([k, t]) => [k === alt ? n : k, t])); s.offen = n; staende.delete(alt); if (war === alt) seite = M.istSeite(n) ? n : M.hauptseite(s.dateien); oeffne(n); ctx.geaendert(); zeigeSeite(); }

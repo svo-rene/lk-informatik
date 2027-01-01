@@ -250,15 +250,38 @@ export function flaeche(svg, { beiZoom = () => {}, min = 0.3, max = 2.5 } = {}) 
   svg.addEventListener('pointerdown', (e) => { finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size === 2) { const [a, b] = [...finger.values()]; griff = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; svg.dispatchEvent(new CustomEvent('zweifinger')); } }, true);
   window.addEventListener('pointermove', (e) => { if (!finger.has(e.pointerId)) return; finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size === 2 && griff) { const [a, b] = [...finger.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; s.x -= (m[0] - griff.m[0]) / s.z; s.y -= (m[1] - griff.m[1]) / s.z; zoome(d / griff.d, m[0], m[1]); griff = { d, m }; } });
   for (const n of ['pointerup', 'pointercancel']) window.addEventListener(n, (e) => { finger.delete(e.pointerId); if (finger.size < 2) griff = null; });
-  new ResizeObserver(gilt).observe(svg);
+  let wartet = null; // Ausschnitt, der gezeigt werden sollte, solange die Fläche noch keine Größe hatte
+  /** Alles sichtbar machen: kasten = [x0, y0, x1, y1] */
+  function passe(k, rand = 40, zmax = 1.15) { const w = svg.clientWidth, hh = svg.clientHeight; if (!w || !hh || !k) { if (k) wartet = [k, rand, zmax]; gilt(); return; } wartet = null; s.z = klemme(Math.min(w / (k[2] - k[0] + 2 * rand), hh / (k[3] - k[1] + 2 * rand)), min, zmax); s.x = (k[0] + k[2]) / 2 - w / s.z / 2; s.y = (k[1] + k[3]) / 2 - hh / s.z / 2; gilt(); }
+  new ResizeObserver(() => { if (wartet && svg.clientWidth && svg.clientHeight) passe(...wartet); else gilt(); }).observe(svg);
   return {
     s, gilt, zoome,
     get zweiFinger() { return finger.size > 1; },
     punkt(e) { const r = svg.getBoundingClientRect(); return { x: s.x + (e.clientX - r.left) / s.z, y: s.y + (e.clientY - r.top) / s.z }; },
     schiebe(dx, dy) { s.x -= dx / s.z; s.y -= dy / s.z; gilt(); },
-    /** Alles sichtbar machen: kasten = [x0, y0, x1, y1] */
-    passe(k, rand = 40, zmax = 1.15) { const w = svg.clientWidth, hh = svg.clientHeight; if (!w || !k) { gilt(); return; } s.z = klemme(Math.min(w / (k[2] - k[0] + 2 * rand), hh / (k[3] - k[1] + 2 * rand)), min, zmax); s.x = (k[0] + k[2]) / 2 - w / s.z / 2; s.y = (k[1] + k[3]) / 2 - hh / s.z / 2; gilt(); },
+    passe,
   };
+}
+
+/** Liegt die angetippte Stelle unter der Leiste zur Auswahl, rückt die Zeichnung so weit, dass sie wieder frei ist. */
+export function freiRuecken(f, leiste, clientY) {
+  requestAnimationFrame(() => {
+    if (leiste.hidden) return;
+    const r = leiste.getBoundingClientRect(); if (!r.height) return;
+    if (leiste.parentElement.classList.contains('plan')) { if (clientY > r.top - 12) f.schiebe(0, r.top - 24 - clientY); } // im Zeitplan steht die Leiste unten
+    else if (clientY < r.bottom + 12) f.schiebe(0, r.bottom + 24 - clientY);
+  });
+}
+
+/** Der gewählte Reiter bleibt zu sehen, auch neben dem festen „+“ am rechten Rand und wenn die Leiste schmaler wird. */
+const reiterLeisten = new WeakSet();
+export function zeigeReiter(leiste) {
+  if (!reiterLeisten.has(leiste)) { reiterLeisten.add(leiste); new ResizeObserver(() => zeigeReiter(leiste)).observe(leiste); }
+  requestAnimationFrame(() => {
+    const t = leiste.querySelector('[aria-selected=true]'); if (!t) return;
+    const r = leiste.getBoundingClientRect(), x = t.getBoundingClientRect(), ueber = x.right - (r.right - leiste.lastElementChild.offsetWidth);
+    if (ueber > 0) leiste.scrollLeft += Math.min(ueber, x.left - r.left); else if (x.left < r.left) leiste.scrollLeft -= r.left - x.left;
+  });
 }
 
 /** Teil aus einer Leiste auf eine Zeichenfläche ziehen oder antippen. */

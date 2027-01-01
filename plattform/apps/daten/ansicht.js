@@ -107,6 +107,8 @@ function mount(el, ctx) {
     // Der Fehler steht zuoberst, sonst läge er hinter den Ergebnissen davor
     if (f) teile.unshift(h('div', { class: 'dbfehler', role: 'alert' }, h('strong', {}, `${f.zeile ? `Zeile ${f.zeile}: ` : ''}${f.eigen ?? M.erklaere(f.fehler, db, f.ort)}`), f.rest && h('div', {}, 'Die folgenden Befehle wurden nicht ausgeführt.'), !f.eigen && h('small', {}, `SQLite meldet: ${f.fehler}`)));
     ausgabe.replaceChildren(...teile); ausgabe.scrollTop = 0;
+    // Im flachen Fenster rollt der ganze rechte Teil: das Ergebnis heranholen
+    const r = ausgabe.parentElement; if (r && ergebnis.length && r.scrollHeight > r.clientHeight + 1) r.scrollTop = r.scrollHeight;
   }
   function zeichneListe() {
     const setz = (t) => { const p = editor.state.selection.main; if (/[\p{L}\p{N}_"\]),]/u.test(editor.state.sliceDoc(Math.max(0, p.from - 1), p.from))) t = ' ' + t; editor.dispatch({ changes: { from: p.from, to: p.to, insert: t }, selection: { anchor: p.from + t.length } }); editor.focus(); };

@@ -731,7 +731,7 @@
       ".sl-legende i{display:inline-block;width:0.9em;height:0.9em;border-radius:3px;vertical-align:-0.1em;margin-right:0.3em;border:1px solid #64748b}",
       ".sl-rennen-gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0.7em;margin:0.6em 0}",
       ".sl-bahn{border:1px solid #e2e2e2;border-radius:8px;background:#fff;padding:0.4em 0.5em}",
-      ".sl-bahn h4{margin:0 0 0.3em 0;font-size:0.9rem;display:flex;justify-content:space-between}",
+      ".sl-bahn h4{margin:0 0 0.3em 0;font-size:0.9rem;display:flex;justify-content:space-between;color:inherit}",
       ".sl-bahn .flaeche{position:relative;height:110px;display:flex;align-items:flex-end;gap:1px}",
       ".sl-bahn .flaeche div{flex:1;background:#93c5fd;border-radius:1px 1px 0 0}",
       ".sl-bahn .flaeche div.v{background:#f59e0b}.sl-bahn .flaeche div.s{background:#ef4444}",

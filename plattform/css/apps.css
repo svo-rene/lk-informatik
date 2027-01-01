@@ -28,7 +28,7 @@ svg.zeichnung:focus-visible { outline: 2px solid var(--linie2); outline-offset: 
 
 /* Automaten */
 .zeichnung text { font-family: var(--schrift); }
-.auswahlleiste:not([hidden]) { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 5px 12px; background: var(--a-weich); border-bottom: 1px solid var(--linie); font-size: 14px; }
+.auswahlleiste:not([hidden]) { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 5px 12px; background: var(--a-weich); border-bottom: 1px solid var(--linie); font-size: 14px; max-height: 100%; overflow: auto; }
 .auswahlleiste label { display: flex; align-items: center; gap: 7px; font-weight: 600; min-height: 36px; } .auswahlleiste input[type=text] { width: 104px; min-height: 34px; padding: 3px 8px; } .auswahlleiste input.lang { width: 230px; font-family: var(--code); font-size: 15px; }
 .automaten .zeile .zeichenleiste, .automaten .auswahlleiste .zeichenleiste { margin: 0; } .automaten .blatt h4 { font-size: 15px; margin: 14px 0 0; }
 .automaten .liste-meldung .zur-stelle { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; } @media (pointer: coarse) { .automaten .liste-meldung .zur-stelle { padding: 5px 0; } }
@@ -40,7 +40,7 @@ svg.zeichnung:focus-visible { outline: 2px solid var(--linie2); outline-offset: 
 .blatt .spalten { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px 32px; } .blatt > * + .spalten { margin-top: 28px; } @container buehne (max-width: 700px) { .blatt .spalten { grid-template-columns: minmax(0, 1fr); } }
 .blatt textarea.mono, .blatt input.mono { font-family: var(--code); font-size: 17px; line-height: 1.6; }
 .typ { display: flex; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--a-weich); font-size: 14px; } .typ > b { font-size: 34px; line-height: 1; } .typ strong { display: block; font-size: 16px; }
-.worte { display: flex; flex-wrap: wrap; gap: 6px; font: 15px var(--code); } .worte span { padding: 2px 9px; background: var(--bg3); border-radius: 5px; } .worte .gut { background: var(--gut-bg); color: var(--gut); } .worte .schlecht { background: var(--schlecht-bg); color: var(--schlecht); }
+.worte { display: flex; flex-wrap: wrap; gap: 6px; font: 15px var(--code); } .worte span { padding: 2px 9px; background: var(--bg3); border-radius: 5px; max-width: 100%; overflow-wrap: anywhere; } .worttab td:first-child { overflow-wrap: anywhere; } .worte .gut { background: var(--gut-bg); color: var(--gut); } .worte .schlecht { background: var(--schlecht-bg); color: var(--schlecht); }
 .ableitung { font: 15px/1.9 var(--code); margin: 10px 0 14px; } .ableitung span { white-space: nowrap; } .ableitung b { background: var(--a); color: var(--a-ink); border-radius: 3px; padding: 0 2px; }
 .baum svg { max-width: 100%; height: auto; }
 .knopfreihe { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -59,7 +59,7 @@ svg.zeichnung:focus-visible { outline: 2px solid var(--linie2); outline-offset: 
 .netz-tipp { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } @media (hover: hover) { .netz-tipp:hover { text-decoration: underline; } } .liste-meldung .mehr .netz-tipp { font-weight: 600; text-decoration: underline; } @media (pointer: coarse) { .netz-tipp { min-height: 32px; } } .netz-warnung { margin: 0 0 10px; color: var(--achtung); font-size: 13px; font-weight: 600; } .netz-warnung[hidden] { display: none; } .tab td.meldezeile { padding: 0; border: 0; } .tab td.meldezeile .feldfehler { margin: 0 6px 6px; }
 /* Die Leiste im Aktionsmodus soll auch auf dem Schullaptop (rund 780 px neben dem Aufgabentext) in eine Zeile passen. */
 @container buehne (max-width: 900px) { .netz.aktion > .leiste { column-gap: 2px; } .netz.aktion > .leiste > hr, .netz.aktion > .leiste > .weit > span { display: none; } .netz.aktion > .leiste > .tempo { margin-left: 4px; gap: 6px; } .netz.aktion > .leiste .tempo input { width: 72px; } .netz.aktion > .leiste > .kn:not(.rund) { padding-inline: 9px; } } @container buehne (max-width: 768px) { .netz > .leiste > .netz-mitschnitt > span { display: none; } }
-.fenster { position: absolute; z-index: 5; display: flex; flex-direction: column; width: min(480px, calc(100% - 16px)); height: min(340px, calc(100% - 16px)); min-width: 250px; min-height: 180px; border: 1px solid var(--linie2); border-radius: 10px; background: var(--bg); box-shadow: 0 8px 34px #0004; overflow: hidden; resize: both; }
+.fenster { position: absolute; z-index: 5; display: flex; flex-direction: column; width: min(480px, calc(100% - 16px)); height: min(340px, calc(100% - 16px)); min-width: min(250px, calc(100% - 8px)); min-height: min(180px, calc(100% - 8px)); border: 1px solid var(--linie2); border-radius: 10px; background: var(--bg); box-shadow: 0 8px 34px #0004; overflow: hidden; resize: both; }
 .fenster > header { display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 12px; background: var(--a); color: var(--a-ink); touch-action: none; cursor: grab; flex: none; } .fenster > header b { flex: 1; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fenster > header .kn { color: inherit; } .fenster > header .kn:hover { background: #0003; }
 .fenster .inhalt { flex: 1; min-height: 0; overflow: auto; padding: 12px; display: flex; flex-direction: column; }
 .fenster .inhalt.schreibtisch { display: grid; grid-auto-rows: max-content; } /* Symbole nebeneinander statt untereinander */
@@ -81,7 +81,7 @@ svg.zeichnung:focus-visible { outline: 2px solid var(--linie2); outline-offset: 
 .py-mitte.ohne { grid-template-columns: minmax(0, 1fr); }
 @container buehne (max-width: 760px) { .py-mitte, .py-mitte.ohne { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr); } .py-mitte.ohne { grid-template-rows: minmax(0, 1fr); } .py-rechts { border-left: 0 !important; border-top: 1px solid var(--linie); } }
 .py-links { display: flex; flex-direction: column; min-height: 0; } .py-editor { flex: 1; min-height: 0; } .py-editor .cm-editor { height: 100%; }
-.dateireiter { display: flex; overflow-x: auto; background: var(--bg2); border-bottom: 1px solid var(--linie); flex: none; scrollbar-width: none; } .dateireiter button { flex: none; min-height: 38px; padding: 4px 12px; border: 0; border-right: 1px solid var(--linie); background: none; font: 600 13px var(--code); white-space: nowrap; color: var(--ink2); } .dateireiter button[aria-selected=true] { background: var(--bg); color: var(--ink); box-shadow: inset 0 3px var(--a); }
+.dateireiter { display: flex; overflow-x: auto; background: var(--bg2); border-bottom: 1px solid var(--linie); flex: none; scrollbar-width: thin; } .dateireiter:not(.blattreiter) > button:last-child { position: sticky; right: 0; background: var(--bg2); } .dateireiter button { flex: none; min-height: 38px; padding: 4px 12px; border: 0; border-right: 1px solid var(--linie); background: none; font: 600 13px var(--code); white-space: nowrap; color: var(--ink2); } .dateireiter button[aria-selected=true] { background: var(--bg); color: var(--ink); box-shadow: inset 0 3px var(--a); }
 .py-rechts { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--linie); }
 .py-buehne { flex: 1 1 58%; min-height: 0; overflow: auto; padding: 10px; display: grid; grid-auto-rows: max-content; align-content: start; justify-items: safe center; background: var(--bg2); } .py-buehne canvas { max-width: 100%; }
 .py-aus { flex: 1 1 40%; min-height: 90px; display: flex; flex-direction: column; } .py-aus .konsolenplatz { flex: 1; min-height: 0; overflow: auto; }
@@ -89,7 +89,7 @@ svg.zeichnung:focus-visible { outline: 2px solid var(--linie2); outline-offset: 
 .py-laeuft { flex: none; padding: 5px 10px; border-top: 1px solid var(--linie); font-size: 13px; color: var(--ink2); } .py-zur { display: block; margin-top: 6px; border: 1px solid currentColor; border-radius: 6px; background: none; padding: 3px 10px; font: inherit; font-size: 13px; color: inherit; cursor: pointer; }
 .pruefung:is([data-app=python], [data-app=diagramme]) .liste-meldung li { white-space: pre-line; } /* „Erwartet“ und „Ausgegeben“ untereinander */
 .shell { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--linie); padding: 0 10px; font: 14px var(--code); } .shell input { border: 0; font: inherit; font-size: 15px; outline: none; background: none; padding: 0; }
-.py-vars { max-height: 40%; overflow: auto; border-top: 1px solid var(--linie); flex: none; } .py-vars table { width: 100%; border-collapse: collapse; font-size: 13px; } .py-vars th { text-align: left; background: var(--bg2); padding: 4px 10px; position: sticky; top: 0; } .py-vars td { padding: 3px 10px; border-top: 1px solid var(--linie); font-family: var(--code); vertical-align: top; overflow-wrap: anywhere; } .py-vars .neu td { background: var(--a-weich); }
+.py-vars { max-height: 40%; overflow: auto; border-top: 1px solid var(--linie); flex: 0 1 auto; min-height: 0; } .py-vars table { width: 100%; border-collapse: collapse; font-size: 13px; } .py-vars th { text-align: left; background: var(--bg2); padding: 4px 10px; position: sticky; top: 0; } .py-vars td { padding: 3px 10px; border-top: 1px solid var(--linie); font-family: var(--code); vertical-align: top; overflow-wrap: anywhere; } .py-vars .neu td { background: var(--a-weich); }
 .py-vars td:first-child, .py-vars td:last-child { overflow-wrap: normal; white-space: nowrap; } .py-vars .klappe { border: 0; background: none; width: 24px; padding: 0; margin: -2px 0 -2px -8px; font-size: 14px; } @media (pointer: coarse) { .py-vars .klappe { width: 36px; height: 32px; } }
 .cm-fehlerstelle { text-decoration: underline wavy var(--schlecht); text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-skip-ink: none; } .cm-luecke { display: inline-block; min-width: .7em; }
 .cm-haltepunkt { width: 18px; cursor: pointer; } .cm-haltepunkt .cm-gutterElement { display: grid; place-items: center; } .cm-haltepunkt i { width: 12px; height: 12px; border-radius: 50%; background: var(--schlecht); display: block; } .cm-line.steht { background: light-dark(#fff0b8, #55481a) !important; } .cm-line.fehlerzeile { background: var(--schlecht-bg) !important; }
@@ -196,11 +196,11 @@ body.ablegen::after { content: 'Datei hier loslassen'; position: fixed; inset: 1
 .blk .blk-wahl { width: auto; min-height: 26px; height: 26px; padding: 0 6px; border: 1px solid #fff9; border-radius: 6px; background: #0003; color: #fff; font: 600 14px/24px var(--schrift); } .blk select.blk-wahl option { color: #15181d; background: #fff; } .blk span.blk-wahl { display: inline-flex; align-items: center; gap: 5px; } .blk span.blk-wahl i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid #fff; } .blk-name { font-weight: 400; opacity: .92; }
 @media (pointer: coarse) { .blk-z { min-height: 42px; } .blk input.blk-ein, .blk .blk-wahl { height: 32px; min-height: 32px; font-size: 16px; } .blk.wert, .blk.wahr { min-height: 36px; } }
 .blk-mitte { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px minmax(0, 1fr) minmax(250px, 40%); } .blk-mitte.lesen { grid-template-columns: minmax(0, 1fr) minmax(250px, 40%); }
-.blk-palette { border-right: 1px solid var(--linie); display: flex; flex-direction: column; min-height: 0; } .blk-gruppen { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 8px; border-bottom: 1px solid var(--linie); }
+.blk-palette { border-right: 1px solid var(--linie); display: flex; flex-direction: column; min-height: 0; overflow: hidden auto; } .blk-gruppen { display: grid; flex: none; grid-template-columns: 1fr 1fr; gap: 3px; padding: 8px; border-bottom: 1px solid var(--linie); } @container buehne (min-width: 560.1px) { .blk-vorrat { min-height: 120px; } }
 .blk-gruppen button { display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 3px 7px; border: 0; border-radius: 6px; background: none; font-size: 14px; font-weight: 600; text-align: left; } .blk-gruppen i { width: 14px; height: 14px; border-radius: 4px; background: var(--g); flex: none; } .blk-gruppen button:hover { background: var(--bg3); } .blk-gruppen button[aria-pressed=true] { background: var(--g); color: #fff; } .blk-gruppen button[aria-pressed=true] i { background: #fff; }
 .blk-vorrat { flex: 1; overflow: auto; padding: 10px 10px 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; } .blk-vorrat .hilfe { margin: 4px 0; } .blk-vorrat .blk-k.haupt { min-height: 0; } .blk-variable { display: flex; align-items: center; gap: 2px; }
 .blk-teil { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; border-radius: 8px; } .blk-vorrat .blk.mund > .blk-k { min-height: 16px; } .blk-vorrat .blk-z, .blk-vorrat .blk { font-size: 14px; } .blk-vorrat .blk > .blk-z { flex-wrap: wrap; max-width: 214px; } .blk-vorrat .blk > .blk-z > span { white-space: normal; } .blk-vorrat .blk > .blk-z > .blk-ein { white-space: pre; }
-.blk-platz { position: relative; display: flex; min-height: 0; } .blk-platz > .blatt { padding-top: 14px; } .blk-arbeit { flex: 1; overflow: auto; padding: 14px 40px 80px 14px; background: var(--bg2); user-select: none; -webkit-user-select: none; } .blk-arbeit:focus { outline: none; }
+.blk-platz { position: relative; display: flex; min-height: 0; overflow: hidden; } .blk-platz > .blatt { padding-top: 14px; } .blk-arbeit { flex: 1; overflow: auto; padding: 14px 40px 80px 14px; background: var(--bg2); user-select: none; -webkit-user-select: none; } .blk-arbeit:focus { outline: none; }
 .blk-arbeit [data-b], .blk-arbeit [data-neu] { touch-action: none; cursor: grab; } .blk-arbeit .skript { margin-bottom: 26px; } .blk-arbeit .blk-k.haupt { min-height: 40px; min-width: 200px; } .blk-tipp { pointer-events: none; max-width: 300px; margin: -40px 0 0 4px; }
 .blk.gewaehlt > .blk-z, .blk.wert.gewaehlt, .blk.hut.gewaehlt > .blk-z { box-shadow: inset 0 0 0 2.5px #fff, 0 0 0 2.5px var(--ink); } .blk.wahr.gewaehlt { box-shadow: inset 0 0 0 40px #0003; } .blk.aktiv > .blk-z:first-child { box-shadow: 0 0 0 4px #ffc629; } .blk.fehlt > .blk-z:first-child { box-shadow: 0 0 0 4px #ff2b2b; } .blk.fehlt:is(.wert, .wahr) { outline: 3px solid #ff2b2b; } .blk.haengt > .blk-z:first-child { box-shadow: 0 0 0 4px #ffc629; } .blk .fehlfeld { box-shadow: 0 0 0 3px #ff2b2b; } .blk-loch.fehlfeld { background: #ff2b2b; }
 .fort { opacity: .35; } .hierher { outline: 4px solid #ffc629; outline-offset: 1px; border-radius: 8px; } .blk-marke { position: fixed; height: 6px; border-radius: 3px; background: #ffc629; box-shadow: 0 0 0 1px #6b4c00; z-index: 40; pointer-events: none; } .blk-geist { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; filter: drop-shadow(0 6px 10px #0006); } .blk-geist .gewaehlt > .blk-z { box-shadow: none; }
@@ -321,6 +321,8 @@ body.ablegen::after { content: 'Datei hier loslassen'; position: fixed; inset: 1
 .logik-seite .zeile { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; } .logik-seite .zeile .hilfe { margin: 0; flex: 1 1 180px; } .logik-seite .kv-platz { margin: 12px 0 4px; } .logik-seite .bau .feld input { width: 100%; } .logik-seite .logik-warnung { border-left: 4px solid var(--a); padding-left: 9px; color: var(--ink); } .logik-seite .logik-warnung:empty { display: none; } .zahlen .wb-eingaben + .feldfehler { margin: -8px 0 14px; }
 .logik-baustein { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; padding: 4px 8px 4px 12px; font-size: 14px; font-weight: 600; background: var(--achtung-bg); border-bottom: 1px solid var(--linie); }
 @container buehne (max-width: 900px) { .mitte.mit-feld .kv-seite.seitenfeld { columns: auto; max-height: 66%; } .kv-teile { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 0 24px; } }
+/* Die Formeln laufen in einer begrenzten Höhe sonst als weitere Spalten rechts hinaus: nur die Liste wird zweispaltig. */
+@container buehne (max-width: 900px) { .mitte.mit-feld .logik-seite.seitenfeld { columns: auto; overflow: hidden auto; } .logik-seite .gelesen { columns: 2 250px; column-gap: 24px; } }
 @media print { .kv { max-width: 75mm; } }
 
 /* ---------- VLAN ---------- */
@@ -329,3 +331,88 @@ body.ablegen::after { content: 'Datei hier loslassen'; position: fixed; inset: 1
 @container buehne (max-width: 900px) { .netz .mitte.mit-feld .seitenfeld:not([hidden]) { columns: auto; overflow: hidden auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0 24px; align-content: start; align-items: start; } .netz .seitenfeld > :is(h3, h4, .hilfe, .tab, .zeile, .haken) { grid-column: 1 / -1; } }
 .web .leiste select, .app.web select { min-width: 9.8em; }
 @container tafel (max-width: 480px) { .rc-phasen { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Schmale Fenster ---------- */
+/* Routingdialog und DNS-Tabelle: Adressen sollen ganz zu lesen sein. */
+.routenzeile { flex-wrap: nowrap; margin-bottom: 6px; }
+@media (max-width: 560px) { .routenzeile { flex-wrap: wrap; } .routenzeile > input { flex: 1 1 130px; width: auto; } }
+@container buehne (max-width: 480px) { .netz .fenster .tab th:first-child { width: 62px !important; } .netz .fenster .tab td { padding-inline: 3px; } .netz .fenster .tab input, .netz .fenster .tab select { font-size: 14px; padding-inline: 5px; } }
+@container buehne (max-width: 340px) { .netz .fenster .inhalt:has(.tab) { padding-inline: 5px; } .netz .fenster .tab th:first-child { width: 54px !important; } .netz .fenster .tab td { padding-inline: 1px; } .netz .fenster .tab input { font-size: 13px; padding-inline: 2px; } .netz .fenster .tab td .kn { width: 36px; } }
+/* Blöcke: Finger und Maus. Mit der Maus lassen sich Kategorien nicht wischen, also umbrechen. */
+@media (pointer: fine) { @container buehne (max-width: 560px) { .blk-gruppen { flex-wrap: wrap; overflow: visible; } } }
+/* Während ein Spiel läuft, braucht die Bühne den Platz, nicht die Blockleiste. */
+@container buehne (max-width: 560px) { .spielt .blk-palette { display: none; } .spielt .blk-mitte, .spielt .blk-mitte.lesen { grid-template-rows: minmax(0, 1fr) minmax(0, 2.2fr); } .spielt .blk-tasten { position: sticky; bottom: -10px; z-index: 2; padding-block: 4px 10px; margin-bottom: -10px; background: var(--bg); } }
+
+/* ---------- Niedrige Fenster (Handy quer, geteilte Ansicht auf einem flachen Schirm) ---------- */
+@media (max-height: 700px) {
+  /* Python: Konsole, Variablen und Fehlerkasten behalten eine Mindesthöhe, die Bühne gibt nach */
+  .py-rechts { overflow: hidden auto; }
+  .py-aus { min-height: 150px; } .py-aus .konsolenplatz { min-height: 84px; } .py-aus .py-vars { min-height: 58px; }
+  .py-rechts:has(.nw-error:not([hidden])) .py-aus { min-height: 180px; } .py-rechts .py-aus .konsolenplatz:has(.nw-error:not([hidden])) { min-height: 130px; }
+  .py-rechts:has(.py-vars:not([hidden])) .py-aus { min-height: 220px; }
+}
+@media (max-height: 600px) {
+  /* Netzwerk: Mitschnitt und Netz teilen sich die Höhe */
+  .netz > .austausch { flex: 0 1 45%; height: auto; min-height: 96px; } .netz > .mitte.mit-feld { min-height: 130px; }
+  .netz:has(> .austausch:not([hidden])) .netz-blatt > .liste-meldung { display: none; }
+}
+@media (max-height: 520px) {
+  .netz-blatt > .liste-meldung { max-height: min(40%, 4.6em); }
+  /* Seitenfeld neben die Zeichnung statt darunter */
+  @container buehne (min-width: 440px) and (max-width: 900px) {
+    .mitte.mit-feld { flex-direction: row; }
+    .mitte.mit-feld .seitenfeld, .mitte.mit-feld .kv-seite.seitenfeld { columns: auto; width: min(250px, 50%); max-height: none; border-top: 0; border-left: 1px solid var(--linie); overflow: hidden auto; }
+    .mitte.mit-feld .kv-seite.seitenfeld { width: min(300px, 55%); }
+    .diagramme .mitte.mit-feld:has(> .seitenfeld:not([hidden])) .palette:not(.breit) { display: none; }
+  }
+  /* Die Leiste zur Auswahl lässt der Zeichnung Platz: Sie bricht um, der Rest ist mit Schieben zu erreichen */
+  .auswahlleiste:not([hidden]) { max-height: 64%; gap: 2px 8px; } .auswahlleiste input.lang { width: 150px; }
+  /* Werkzeugleisten in eine Zeile */
+  @container buehne (max-width: 520px) { .netz > .leiste, .diagramme > .leiste { gap: 2px 0; } .netz > .leiste > .weit span, .diagramme > .leiste > .weit span, .leiste > .dbname { display: none; } .netz > .leiste .reihe-wahl button { padding: 3px 8px; } .netz.aktion > .leiste .tempo input { width: 44px; } .diagramme > .leiste > .kn { padding-inline: 7px; gap: 5px; } .diagramme > .leiste > .kn.rund { width: 40px; } }
+  .palette.breit .hilfe { display: none; } .palette.breit .ebnf { height: 64px; min-height: 64px; }
+  /* Datenbank: Ergebnis und Fehler behalten eine lesbare Höhe */
+  .dbrechts { overflow: auto; } .dbeditor { flex: 0 0 84px; min-height: 0; } .dbausgabe { flex: 1 0 140px; min-height: 140px; } .dbrechts > .dbkopf { padding-block: 4px; }
+  .dbrechts > .dbausgabe:empty { flex: 0 0 0; min-height: 0; } .dbrechts:has(> .dbausgabe:empty) > .dbeditor { flex: 1 1 90px; }
+  /* Automaten: Zeichenfläche links, Wort und Meldungen rechts */
+  .automaten .platz { min-height: 110px; } .automaten .unten { flex: 0 1 auto; min-height: 0; }
+  @container buehne (min-width: 440px) {
+    .automaten > .app:has(> .platz) { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(42%); grid-template-rows: auto minmax(0, 1fr); }
+    .automaten > .app:has(> .platz) > .leiste { grid-column: 1 / -1; }
+    .automaten > .app > .unten { max-height: none; border-top: 0; border-left: 1px solid var(--linie); }
+  }
+}
+@media (max-height: 360px) {
+  /* Netzwerk: sehr flach, der geöffnete Mitschnitt soll mehr als die Kopfzeile zeigen */
+  .netz > .austausch { flex-basis: 55%; min-height: 128px; } .netz > .mitte.mit-feld { min-height: 84px; } .netz > .austausch > .leiste { padding-block: 3px; }
+}
+@media (max-height: 500px) {
+  /* Python und Webseiten: Quelltext und Ausgabe nebeneinander */
+  @container buehne (min-width: 440px) and (max-width: 760px) {
+    .app .py-mitte:not(.ohne):has(> .py-rechts:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+    .app .py-mitte:not(.ohne) > .py-rechts { border-top: 0; border-left: 1px solid var(--linie) !important; }
+    .app .gui { grid-template-columns: 112px minmax(0, 1fr) minmax(150px, 34%); grid-template-rows: minmax(0, 1fr); }
+    .app .gui .palette { flex-direction: column; border-right: 1px solid var(--linie); border-bottom: 0; }
+    .app .gui .seitenfeld { grid-column: auto; display: block; border-top: 0; border-left: 1px solid var(--linie); }
+  }
+  .web-rahmen { min-height: 80px; } .web-konsole { min-height: 56px; }
+  /* Blöcke: Vorrat, Programm und Bühne nebeneinander */
+  .blk-mitte { grid-template-columns: 200px minmax(0, 1fr) minmax(220px, 38%); grid-template-rows: minmax(0, 1fr); }
+  .blk-mitte.lesen { grid-template-columns: minmax(0, 1fr) minmax(220px, 40%); grid-template-rows: minmax(0, 1fr); }
+  .blk-mitte .blk-palette { grid-row: auto; }
+  .blk-mitte .blk-rechts, .blk-mitte.lesen .blk-rechts { grid-column: auto; display: flex; border-top: 0; border-left: 1px solid var(--linie); }
+  .blk-arbeit { padding-bottom: 16px; }
+  .blk-mitte .blk-rechts { padding: 6px; } .blk-mitte .blk-rechts > .reihe-wahl button { padding-inline: 7px; font-size: 13px; }
+  .blk-mitte .blk-buehne svg { max-height: max(120px, 60vh); }
+  .spielt .blk-palette { display: none; }
+  .spielt .blk-mitte, .spielt .blk-mitte.lesen { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); grid-template-rows: minmax(0, 1fr); }
+  .spielt .blk-rechts > .reihe-wahl { display: none; }
+  .spielt .blk-rechts { container-type: size; }
+  .spielt .blk-mitte .blk-buehne svg { max-height: max(120px, calc(100cqb - 84px)); }
+  @container buehne (max-width: 560px) {
+    .blk-mitte, .blk-mitte.lesen { grid-template-columns: minmax(0, 1fr) minmax(170px, 44%); grid-template-rows: max-content minmax(120px, 1fr); overflow: auto; }
+    .blk-mitte.lesen { grid-template-rows: minmax(120px, 1fr); }
+    .blk-mitte .blk-palette { grid-column: 1 / -1; }
+    .blk-mitte .blk-gruppen { padding-block: 3px; } .blk-mitte .blk-gruppen button { min-height: 30px; } .blk-mitte .blk-vorrat { height: 62px; padding-block: 3px; }
+    .spielt .blk-mitte, .spielt .blk-mitte.lesen { grid-template-columns: minmax(0, .6fr) minmax(0, 1.4fr); grid-template-rows: minmax(0, 1fr); }
+  }
+}
