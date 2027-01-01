@@ -2,13 +2,18 @@
 // geschrieben von java.beans.XMLEncoder. Hier wird die XML-Beschreibung in einfache Objekte übersetzt.
 import { installiere, neueMac } from './modell.js';
 
+const KAPUTT = 'Die Datei ist beschädigt oder unvollständig, vielleicht wurde das Herunterladen oder Kopieren abgebrochen. Hol sie noch einmal oder speichere sie in Filius neu.';
 /** Eine Datei aus einem ZIP-Archiv lesen (ohne Zusatzbibliothek). */
 export async function ausZip(puffer, muster) {
+  // Fehler beim Zerlegen und Entpacken melden die Funktionen des Browsers nur auf Englisch.
+  try { return await liesEintrag(puffer, muster); } catch (e) { throw e.constructor === Error ? e : new Error(KAPUTT); }
+}
+async function liesEintrag(puffer, muster) {
   const passt = muster instanceof RegExp ? (n) => muster.test(n) : muster;
   const v = new DataView(puffer), n = puffer.byteLength;
   let e = n - 22;
   while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
-  if (e < 0) throw new Error('Das ist keine Filius-Datei (kein ZIP-Archiv).');
+  if (e < 0) throw new Error(n > 4 && v.getUint32(0, true) === 0x04034b50 ? KAPUTT : 'Das ist keine Filius-Datei (kein ZIP-Archiv).');
   let p = v.getUint32(e + 16, true);
   for (let i = v.getUint16(e + 10, true); i > 0; i--) {
     const art = v.getUint16(p + 10, true), gross = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), ab = v.getUint32(p + 42, true);
@@ -34,6 +39,7 @@ export function liesXmlEncoder(text) {
     else if (m[1]) stapel.pop();
     else if (m[2]) { const e = { t: m[2], a: Object.fromEntries([...m[3].matchAll(/([\w.:-]+)="([^"]*)"/g)].map((x) => [x[1], klar(x[2])])), k: [], s: '' }; o.k.push(e); if (!m[4]) stapel.push(e); }
   }
+  if (stapel.length > 1) throw new Error(KAPUTT);
   const ids = new Map();
   // Filius schreibt häufige Zahlen und Wahrheitswerte nur einmal hin und verweist danach darauf, auch auf unveränderte Vorgabewerte wie den Port eines Webservers.
   const VORGABE = { isEnabled: true, iconTextGap: 4, debugGraphicsOptions: 0, displayedMnemonicIndex: -1, verticalTextPosition: 3, maxPriority: 10, maxLayerOfOperation: 4 }, PORT = { WebServer: 80, DNSServer: 53, DHCPServer: 67, SMTPServer: 25, POP3Server: 110 };
@@ -112,9 +118,11 @@ function dateien(ds) {
 export function ausFilius(xml) {
   const [, knoten, kabel] = (() => { const o = liesXmlEncoder(xml), l = o.filter((x) => x && typeof x === 'object'); return [o[0], l[0], l[1]]; })();
   const plan = { knoten: [], kabel: [] }, warn = new Set(), port = new Map(), ART = { Rechner: 'rechner', Notebook: 'notebook', Switch: 'switch', Vermittlungsrechner: 'router' };
+  // „IP-Adresse als Name“: Die Beschriftung folgt der Adresse. Rechner mit DHCP heißen, solange sie keine haben, Notebook 1, 2 …
+  const namen = new Set(liste(knoten).filter((x) => !x.knoten?.useIPAsName).map((x) => x.knoten?.name)), frei = (kurz) => { let i = 1; while (namen.has(`${kurz} ${i}`)) i++; namen.add(`${kurz} ${i}`); return `${kurz} ${i}`; };
   liste(knoten).forEach((item, nr) => {
-    const kn = item.knoten, art = ART[kn?.$.split('.').pop()];
-    if (!art) { warn.add(`„${item.imageLabel?.typ ?? kn?.$.split('.').pop()}“ gibt es hier noch nicht.`); return; }
+    const kn = item.knoten, typ = kn?.$?.split('.').pop(), art = ART[typ];
+    if (!art) { const was = item.imageLabel?.typ || typ; warn.add(was ? `„${was}“ gibt es hier noch nicht.` : 'Ein Gerät ließ sich nicht lesen, die Datei ist wohl unvollständig.'); return; }
     const b = item.imageLabel?.bounds ?? {}, sys = kn.systemSoftware ?? {};
     const k = { id: 'g' + nr, art, name: kn.name || item.imageLabel?.text || art, x: Math.round((b.x ?? 0) + (b.width ?? 60) / 2), y: Math.round((b.y ?? 0) + 35) };
     if (art === 'switch') {
@@ -135,6 +143,7 @@ export function ausFilius(xml) {
       } else {
         k.dns = nics[0]?.dns ?? '';
         k.dhcp = !!sys.DHCPKonfiguration;
+        if (kn.useIPAsName) { k.ipName = true; k.name = k.dhcp ? frei(art === 'notebook' ? 'Notebook' : 'PC') : k.nics[0]?.ip ?? k.name; }
         k.apps = {}; k.dateien = {};
         const s = sys.DHCPServer;
         if (s?.aktiv) k.dhcpServer = { aktiv: true, von: s.untergrenze ?? '192.168.0.100', bis: s.obergrenze ?? '192.168.0.200', gateway: s.ownSettings ? s.gatewayip ?? '' : k.gateway, dns: s.ownSettings ? s.dnsserverip ?? '' : k.dns, fest: liste(s.staticAssignedAddresses).map((z) => { const [mac, ip] = String(z).split(' '); return { mac: mac.toUpperCase(), ip }; }) };
@@ -170,5 +179,7 @@ export function ausFilius(xml) {
     const p = liste(item.dasKabel?.anschluesse).map((x) => port.get(x));
     if (p.length === 2 && p[0] && p[1]) plan.kabel.push({ a: p[0], b: p[1] }); else warn.add('Ein Kabel konnte nicht zugeordnet werden.');
   }
+  // Ein leerer Plan soll nicht an die Stelle des eigenen Netzes treten.
+  if (!plan.knoten.length) throw new Error(['In der Datei sind keine Geräte, es wurde nichts geändert.', ...warn].join(' '));
   return { plan, hinweise: [...warn] };
 }

@@ -144,16 +144,33 @@
     if (text !== undefined) e.textContent = text;
     return e;
   }
-  function liesListe(text) {
-    if (!text) return null;
-    var teile = String(text).split(/[\s,;]+/), liste = [];
+  // Liest „7, 3, 9“, auch mit Klammern. Beim ersten unlesbaren Eintrag kommt die Begründung zurück.
+  function liesZahlen(text) {
+    var kern = String(text || "").replace(/[−–](?=\d)/g, "-").replace(/^[\s\[({]+|[\s\])}]+$/g, "");
+    var teile = kern.split(/[\s,;]+/), liste = [];
     for (var k = 0; k < teile.length; k++) {
-      if (teile[k] === "") continue;
-      var z = Number(teile[k]);
-      if (!isFinite(z) || Math.round(z) !== z) return null;
-      liste.push(z);
+      var t = teile[k];
+      if (t === "") continue;
+      if (!/^[+-]?\d+$/.test(t)) {
+        var ort = (liste.length + 1) + ". Eintrag ";
+        if (/["„“”'‚‘’]/.test(t)) return { fehler: ort + t + ": Schreib die Zahlen ohne Anführungszeichen." };
+        if (/^[+-]?\d*\.\d*$/.test(t)) return { fehler: ort + "„" + t + "“: nur ganze Zahlen, ohne Punkt." };
+        return { fehler: ort + "„" + t + "“ ist keine ganze Zahl. Trenne die Zahlen nur durch Kommas, z. B. 7, 3, 9." };
+      }
+      liste.push(Number(t));
     }
-    return liste;
+    // „2,5“ oder „2,5; 3,7“ sehen wie Dezimalzahlen aus, sind hier aber einzelne Zahlen.
+    // Nur melden, wenn jedes Stück so aussieht – „7, 3,9“ ist eine richtige Eingabe.
+    var stuecke = kern.split(/[\s;]+/).map(function (s) { return s.replace(/,+$/, ""); }).filter(Boolean), hinweis = "";
+    if (stuecke.length && stuecke.every(function (s) { return /^-?\d+,\d+$/.test(s); })) {
+      var p = stuecke[0].split(",");
+      hinweis = "Das Komma trennt: „" + stuecke[0] + "“ sind die zwei Zahlen " + p[0] + " und " + p[1] + ".";
+    }
+    return { liste: liste, hinweis: hinweis };
+  }
+  function liesListe(text) {
+    var r = liesZahlen(text);
+    return r.fehler || !r.liste.length ? null : r.liste;
   }
   function zufallsliste(n, maxWert) {
     var liste = [];
@@ -205,10 +222,11 @@
     z.t = this.t;
     z.fertig = {};
     for (var f in this.fertig) z.fertig[f] = true;
-    if (!z.vars) {
-      z.vars = [];
-      for (var m = 0; m < this.vars.length; m++) z.vars.push([this.vars[m][0], this.vars[m][1]]);
-    }
+    // Immer kopieren: Mergesort und Quicksort reichen dieselbe Liste weiter und
+    // hängen später Variablen an, die in diesem Schritt noch nicht existieren.
+    var quelle = z.vars || this.vars;
+    z.vars = [];
+    for (var m = 0; m < quelle.length; m++) z.vars.push([quelle[m][0], quelle[m][1]]);
     this.zustaende.push(z);
   };
   Aufnahme.prototype.allesFertig = function () {
@@ -261,7 +279,7 @@
         A.foto(13, "break: Bubblesort hört vorzeitig auf.");
         break;
       }
-      A.foto(12, "Durchlauf " + d + " ist vorbei. " + a[n - 1 - d].w + " steht jetzt endgültig auf Platz " + (n - 1 - d) + ". Weil getauscht wurde, geht es weiter.", { fein: d < n - 2 });
+      A.foto(12, "Durchlauf " + d + " ist vorbei. " + a[n - 1 - d].w + " steht jetzt endgültig auf Platz " + (n - 1 - d) + "." + (d < n - 2 ? " Weil getauscht wurde, geht es weiter." : " Damit war es der letzte Durchlauf – die Liste ist sortiert."), { fein: d < n - 2 });
     }
     A.allesFertig();
     A.foto(14, "Fertig! Die Liste ist sortiert: " + fmt(A.werte()) + ". Dafür waren " + A.v + " Vergleiche und " + A.t + " Vertauschungen nötig.");
@@ -647,8 +665,9 @@
       ".sl button.haupt{background:#1d4ed8;color:#fff}",
       ".sl button:disabled{opacity:0.4;cursor:default}",
       ".sl input[type=text]{width:16em;padding:0.25em 0.5em;border:1px solid #c9ced8;border-radius:6px;font-family:Consolas,monospace}",
-      ".sl-fehler{color:#b91c1c;font-size:0.9rem}",
-      ".sl-buehne{position:relative;background:#fff;border:1px solid #e2e2e2;border-radius:8px;margin:0.6em 0;overflow:hidden}",
+      ".sl input[aria-invalid=true]{border-color:#b91c1c;background:#fdeceb}",
+      ".sl-fehler{color:#b91c1c;font-size:0.9rem}.sl-fehler.offen{color:#8a4b08}.sl-fehler.info{color:#374151}",
+      ".sl-buehne{position:relative;background:#fff;border:1px solid #e2e2e2;border-radius:8px;margin:0.6em 0;overflow-x:auto;overflow-y:hidden}",
       ".sl-el{position:absolute;bottom:90px;transition:left 0.45s ease;text-align:center}",
       ".sl-balken{margin:0 auto;width:62%;border-radius:4px 4px 0 0;background:#93c5fd;transition:background 0.2s}",
       ".sl-karte{position:absolute;left:50%;transform:translateX(-50%);top:100%;margin-top:4px;min-width:30px;padding:3px 4px;border:2px solid #334155;border-radius:6px;background:#fff;font-weight:bold;font-family:Consolas,monospace;font-size:1rem;line-height:1.2;transition:background 0.2s,border-color 0.2s}",
@@ -676,7 +695,7 @@
       "@media (max-width:720px){.sl-unten{grid-template-columns:1fr}}",
       ".sl-code{margin:0;font-size:0.8rem;line-height:1.45;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:0.4em 0;overflow-x:auto}",
       ".sl-code span.z{display:block;padding:0 0.5em;white-space:pre}",
-      ".sl-code span.z.an{background:#fde68a}",
+      ".sl-code span.z.an{background:rgba(253,230,138,.24);box-shadow:inset 3px 0 0 #facc15}",   // durchscheinend: der Codekasten ist auf der Seite dunkel, die Schrift hell
       ".sl-code span.nr{color:#9ca3af;display:inline-block;width:2.2em;user-select:none}",
       ".sl-kasten{border:1px solid #e2e8f0;border-radius:6px;background:#fff;padding:0.35em 0.6em;margin-bottom:0.6em;font-size:0.85rem}",
       ".sl-kasten h4{margin:0 0 0.3em 0;font-size:0.85rem;color:#1e3a8a}",
@@ -686,7 +705,7 @@
       ".sl-kasten tr.neu td{background:#fef9c3}",
       ".sl-stapel div{font-family:Consolas,monospace;font-size:0.8rem;padding:0.15em 0.4em;border:1px solid #c7d2fe;border-radius:4px;margin:0.15em 0;background:#eef2ff}",
       ".sl-stapel div:first-of-type{background:#fde68a;border-color:#b45309}",
-      ".sl-baum{position:relative;margin:0.6em 0;background:#fff;border:1px solid #e2e2e2;border-radius:8px;overflow:hidden}",
+      ".sl-baum{position:relative;margin:0.6em 0;background:#fff;border:1px solid #e2e2e2;border-radius:8px;overflow-x:auto;overflow-y:hidden}",
       ".sl-knoten{position:absolute;box-sizing:border-box;border:1.5px solid #94a3b8;border-radius:7px;background:#fff;display:flex;justify-content:space-around;align-items:center;padding:0 1px;transition:background 0.2s}",
       ".sl-knoten.geteilt{border-style:dashed;background:#f8fafc;color:#94a3b8}",
       ".sl-knoten.merge{border-color:#b45309;background:#fffbeb}",
@@ -712,7 +731,7 @@
       ".sl-legende i{display:inline-block;width:0.9em;height:0.9em;border-radius:3px;vertical-align:-0.1em;margin-right:0.3em;border:1px solid #64748b}",
       ".sl-rennen-gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0.7em;margin:0.6em 0}",
       ".sl-bahn{border:1px solid #e2e2e2;border-radius:8px;background:#fff;padding:0.4em 0.5em}",
-      ".sl-bahn h4{margin:0 0 0.3em 0;font-size:0.9rem;display:flex;justify-content:space-between}",
+      ".sl-bahn h4{margin:0 0 0.3em 0;font-size:0.9rem;display:flex;justify-content:space-between;color:inherit}",
       ".sl-bahn .flaeche{position:relative;height:110px;display:flex;align-items:flex-end;gap:1px}",
       ".sl-bahn .flaeche div{flex:1;background:#93c5fd;border-radius:1px 1px 0 0}",
       ".sl-bahn .flaeche div.v{background:#f59e0b}.sl-bahn .flaeche div.s{background:#ef4444}",
@@ -773,7 +792,7 @@
         this.wahl.appendChild(o);
       }
       this.wahl.value = this.verfahren;
-      this.wahl.addEventListener("change", function () { self.verfahren = self.wahl.value; self.neu(); });
+      this.wahl.addEventListener("change", function () { self.verfahren = self.wahl.value; self.umschalten(); });
       lab.appendChild(this.wahl);
       z1.appendChild(lab);
     }
@@ -794,6 +813,10 @@
     var eingaben = z1.querySelectorAll("input");
     for (var e = 0; e < eingaben.length; e++) {
       eingaben[e].addEventListener("keydown", function (ev) { if (ev.key === "Enter") self.uebernehmen(); });
+      eingaben[e].addEventListener("input", function (ev) {
+        ev.target.setAttribute("aria-invalid", "false");
+        self.sage(self.geaendert() ? "Noch nicht übernommen – Enter oder „Übernehmen“." : "", "offen");
+      });
     }
     w.appendChild(z1);
 
@@ -808,9 +831,11 @@
         self.links = l; self.rechts = r; self.neu();
       });
     } else {
-      this.knopf(z2, "Mischen", function () { self.liste = zufallsliste(self.liste.length || 8, Math.max(20, 3 * (self.liste.length || 8))); self.neu(); });
-      this.knopf(z2, "Schon sortiert", function () { self.liste = sortiertKopie(self.liste); self.neu(); });
-      this.knopf(z2, "Absteigend", function () { self.liste = sortiertKopie(self.liste).reverse(); self.neu(); });
+      // eine noch nicht übernommene Eingabe zuerst lesen; bei einem Fehler passiert nichts weiter
+      var mitFeld = function (fn) { return function () { if (!self.geaendert() || self.uebernehmen()) { fn(); self.neu(); } }; };
+      this.knopf(z2, "Mischen", mitFeld(function () { self.liste = zufallsliste(self.liste.length || 8, Math.max(20, 3 * (self.liste.length || 8))); }));
+      this.knopf(z2, "Schon sortiert", mitFeld(function () { self.liste = sortiertKopie(self.liste); }));
+      this.knopf(z2, "Absteigend", mitFeld(function () { self.liste = sortiertKopie(self.liste).reverse(); }));
       this.knopf(z2, "Startliste", function () { self.liste = self.startListe.slice(); self.neu(); });
       if (this.verfahren === "quick" || (this.auswahl && this.auswahl.indexOf("quick") >= 0)) {
         var lp = el("label", null, "Pivot: ");
@@ -819,7 +844,7 @@
         var o2 = el("option", null, "mittlere Zahl"); o2.value = "mitte";
         this.pivotSel.appendChild(o1); this.pivotSel.appendChild(o2);
         this.pivotSel.value = this.pivotwahl;
-        this.pivotSel.addEventListener("change", function () { self.pivotwahl = self.pivotSel.value; self.neu(); });
+        this.pivotSel.addEventListener("change", function () { self.pivotwahl = self.pivotSel.value; self.umschalten(); });
         lp.appendChild(this.pivotSel);
         z2.appendChild(lp);
       }
@@ -895,43 +920,88 @@
     return b;
   };
 
+  // Meldung neben den Knöpfen; art: "" Fehler, "offen" noch nicht übernommen, "info" Hinweis
+  Labor.prototype.sage = function (text, art) {
+    this.fehler.textContent = text;
+    this.fehler.className = "sl-fehler" + (art ? " " + art : "");
+  };
+  Labor.prototype.meckern = function (feld, text) {
+    this.sage(text, "");
+    if (feld) feld.setAttribute("aria-invalid", "true");
+    return false;
+  };
+  // Steht im Feld etwas anderes als die gezeigte Liste?
+  Labor.prototype.geaendert = function () {
+    if (this.verfahren === "mergeteil") return this.eingabeL.value !== this.links.join(", ") || this.eingabeR.value !== this.rechts.join(", ");
+    return this.eingabe.value !== this.liste.join(", ");
+  };
+  // liest die Eingabe; true, wenn sie übernommen wurde
   Labor.prototype.uebernehmen = function () {
-    this.fehler.textContent = "";
+    this.sage("", "");
     if (this.verfahren === "mergeteil") {
-      var l = liesListe(this.eingabeL.value), r = liesListe(this.eingabeR.value);
-      if (!l || !r || !l.length || !r.length) { this.fehler.textContent = "Bitte zwei Listen mit ganzen Zahlen eingeben."; return; }
-      if (l.length + r.length > 14) { this.fehler.textContent = "Höchstens 14 Zahlen zusammen."; return; }
-      var hinweis = "";
-      if (l.join() !== sortiertKopie(l).join() || r.join() !== sortiertKopie(r).join()) {
-        l = sortiertKopie(l); r = sortiertKopie(r);
-        hinweis = "merge braucht sortierte Listen – sie wurden sortiert.";
+      var seiten = [["links", this.eingabeL], ["rechts", this.eingabeR]], listen = [], hinweise = [];
+      for (var s = 0; s < 2; s++) {
+        var name = seiten[s][0], feld = seiten[s][1], g = liesZahlen(feld.value);
+        if (g.fehler) return this.meckern(feld, "Liste " + name + ": " + g.fehler);
+        if (!g.liste.length) return this.meckern(feld, "Liste " + name + " ist leer.");
+        var sortiert = sortiertKopie(g.liste);
+        if (g.liste.join() !== sortiert.join()) {   // richtige Eingaben wie „3,8“ bleiben ohne Meldung
+          hinweise.push(name + " war nicht sortiert: aus " + g.liste.join(", ") + " wurde " + sortiert.join(", ") + ".");
+          if (g.hinweis) hinweise.push(g.hinweis);
+        }
+        listen.push(sortiert);
       }
-      this.links = l; this.rechts = r;
+      var zusammen = listen[0].length + listen[1].length;
+      if (zusammen > 14) return this.meckern(null, "Höchstens 14 Zahlen zusammen – du hast " + zusammen + ".");
+      this.links = listen[0]; this.rechts = listen[1];
       this.neu();
-      this.fehler.textContent = hinweis;
-      return;
+      if (hinweise.length) this.sage("merge braucht sortierte Listen. " + hinweise.join(" "), "info");
+      return true;
     }
-    var liste = liesListe(this.eingabe.value);
+    var r = liesZahlen(this.eingabe.value), liste = r.liste;
     var max = GRENZE[this.verfahren] || 20;
-    if (!liste || liste.length < 2) { this.fehler.textContent = "Bitte mindestens zwei ganze Zahlen eingeben, z. B. 7, 3, 9, 1."; return; }
-    if (liste.length > max) { this.fehler.textContent = "Höchstens " + max + " Zahlen, sonst wird es zu eng."; return; }
+    if (r.fehler) return this.meckern(this.eingabe, r.fehler);
+    if (liste.length < 2) return this.meckern(this.eingabe, (liste.length ? "Eine Zahl ist zu wenig." : "Die Liste ist leer.") + " Gib mindestens zwei ganze Zahlen ein, z. B. 7, 3, 9, 1.");
+    if (liste.length > max) return this.meckern(this.eingabe, "Höchstens " + max + " Zahlen, sonst wird es zu eng – du hast " + liste.length + ".");
     for (var k = 0; k < liste.length; k++) {
-      if (Math.abs(liste[k]) > 999) { this.fehler.textContent = "Bitte nur Zahlen von −999 bis 999."; return; }
+      if (Math.abs(liste[k]) > 999) return this.meckern(this.eingabe, "Nur Zahlen von −999 bis 999 – " + liste[k] + " passt nicht.");
     }
     this.liste = liste;
     this.neu();
+    if (r.hinweis) this.sage(r.hinweis, "info");
+    return true;
+  };
+  // Verfahren oder Pivot gewechselt: eine noch nicht übernommene Eingabe nicht verwerfen
+  Labor.prototype.umschalten = function () {
+    var offen = this.geaendert();
+    if (offen && this.uebernehmen()) return;
+    var text = offen ? this.eingabe.value : "", fehler = this.fehler.textContent;
+    if (this.voll) this.liste = this.voll;       // gekürzte Zahlen zurückholen
+    this.neu();
+    if (offen) { this.eingabe.value = text; this.meckern(this.eingabe, fehler); }
   };
 
   Labor.prototype.neu = function () {
     this.stopp();
     this.antworten = {};
     var v = this.verfahren;
+    if (this.pivotSel) this.pivotSel.parentNode.style.display = v === "quick" ? "" : "none";
+    this.sage("", "");       // eine alte Meldung gehört nicht zur neuen Liste
+    this.voll = null;
     if (v === "mergeteil") {
       this.eingabeL.value = this.links.join(", ");
       this.eingabeR.value = this.rechts.join(", ");
+      this.eingabeL.setAttribute("aria-invalid", "false");
+      this.eingabeR.setAttribute("aria-invalid", "false");
     } else {
-      if (this.liste.length > (GRENZE[v] || 20)) this.liste = this.liste.slice(0, GRENZE[v]);
+      var max = GRENZE[v] || 20, weg = this.liste.length - max;
+      if (weg > 0) {
+        this.voll = this.liste;
+        this.liste = this.liste.slice(0, max);
+        this.sage(NAMEN[v] + " zeigt höchstens " + max + " Zahlen – " + (weg === 1 ? "die letzte fehlt hier." : "die letzten " + weg + " fehlen hier."), "info");
+      }
       this.eingabe.value = this.liste.join(", ");
+      this.eingabe.setAttribute("aria-invalid", "false");
     }
     if (v === "bubble") this.spur = spurBubble(this.liste);
     else if (v === "insertion") this.spur = spurInsertion(this.liste);
@@ -1093,6 +1163,7 @@
         })(k);
       }
       m.appendChild(box);
+      m.appendChild(el("div", "sl-info", "Erst antworten, dann geht es weiter."));
     } else if (this.vorhersage && z.frage && antwort !== undefined) {
       var ok = antwort === z.frage.richtig;
       m.className = "sl-meldung " + (ok ? "richtig" : "falsch");
@@ -1106,6 +1177,7 @@
     this.bZurueck.disabled = this.pos === 0;
     this.bAnfang.disabled = this.pos === 0;
     this.bWeiter.disabled = frageOffen || this.pos >= this.sichtbar.length - 1;
+    this.bSpielen.disabled = frageOffen;
 
     // Infozeile
     var info = "Schritt <b>" + (this.pos + 1) + "</b> von " + this.sichtbar.length;
@@ -1141,11 +1213,21 @@
     }
   };
 
+  // Bei schmalem Bildschirm bleibt jede Karte lesbar; dann wird die Bühne seitlich verschoben.
+  function laengsteZahl(liste) { return liste.reduce(function (m, w) { return Math.max(m, String(w).length); }, 1); }
+  function insBild(kasten, von, bis, rand) {
+    var breite = kasten.clientWidth;
+    if (von >= kasten.scrollLeft && bis <= kasten.scrollLeft + breite) return;
+    kasten.scrollLeft = bis <= breite ? 0 : bis - von + rand < breite ? (von + bis - breite) / 2 : von - rand;
+  }
+
   Labor.prototype.feldZeichnen = function (z, sofort, frageOffen) {
     var n = z.ordnung.length;
     var breite = this.buehne.clientWidth || 600;
-    var slot = Math.min(64, Math.floor((breite - 16) / n));
-    var x0 = Math.round((breite - slot * n) / 2);
+    var slot = Math.max(laengsteZahl(this.liste) * 10 + 11, Math.min(64, Math.floor((breite - 16) / n)));
+    var x0 = Math.max(4, Math.round((breite - slot * n) / 2));
+    var zuBreit = x0 + slot * n > breite;
+    this.buehne.style.height = (zuBreit ? 226 : 210) + "px";   // Platz für den Rollbalken
     var hl = z.hl || {};
     function drin(liste, k) { return liste && liste.indexOf(k) >= 0; }
     function imBereich(b, k) { return b && k >= b[0] && k < b[1]; }
@@ -1186,18 +1268,22 @@
       ze.style.left = (x0 + zg.pos * slot + slot / 2 - ze.offsetWidth / 2) + "px";
       ze.style.bottom = (reihe > 0 ? 1 : 19) + "px";   // zweiter Zeiger auf derselben Stelle eine Reihe tiefer
     }
+    var fokus = hl.vergleich ? hl.vergleich[0] : (zeiger.length ? zeiger[zeiger.length - 1].pos : -1);
+    if (zuBreit && fokus >= 0) insBild(this.buehne, x0 + fokus * slot, x0 + (fokus + 2) * slot, 4);
   };
 
   Labor.prototype.baumZeichnen = function (z, frageOffen) {
     var b = this.buehne, knoten = z.baum || [];
+    var verschoben = b.scrollLeft;
     b.innerHTML = "";
     var n = this.liste.length;
     var breite = b.clientWidth || 600;
-    var slot = Math.min(56, Math.floor((breite - 40) / n));
-    var x0 = Math.round((breite - slot * n) / 2);
+    var slot = Math.max(laengsteZahl(this.liste) * 9 + 8, Math.min(56, Math.floor((breite - 40) / n)));
+    var zuBreit = slot * n + 40 > breite;
+    var x0 = zuBreit ? 48 : Math.round((breite - slot * n) / 2);
     var zeilenH = 40, tiefeMax = 0;
     for (var k = 0; k < knoten.length; k++) tiefeMax = Math.max(tiefeMax, knoten[k].tiefe);
-    b.style.height = ((tiefeMax + 1) * zeilenH + 10) + "px";
+    b.style.height = ((tiefeMax + 1) * zeilenH + 10 + (zuBreit ? 16 : 0)) + "px";
     for (var t = 0; t <= tiefeMax; t++) {
       var eb = el("div", "sl-ebene", "Ebene " + t);
       eb.style.top = (t * zeilenH + 14) + "px";
@@ -1223,6 +1309,11 @@
         d.appendChild(s);
       }
       b.appendChild(d);
+    }
+    if (zuBreit) {
+      b.scrollLeft = verschoben;
+      var akt = knoten[z.aktiv];
+      if (akt) insBild(b, x0 + akt.von * slot, x0 + akt.bis * slot, x0);   // x0: die Ebenen-Beschriftung bleibt sichtbar
     }
   };
 
@@ -1428,7 +1519,6 @@
     this.bahnen = [];
     this.gitter.innerHTML = "";
     this.takt = 0;
-    this.platz = 0;
     for (var k = 0; k < RENNER.length; k++) {
       var a = this.basis.slice();
       var bahn = { name: RENNER[k][0], a: this.basis.slice(), ops: RENNER[k][1](a), p: 0, v: 0, fertig: false };
@@ -1479,10 +1569,11 @@
       }
       if (b.p >= b.ops.length) {
         b.fertig = true;
-        this.platz++;
+        // gleich viele Vergleiche = derselbe Platz
+        var platz = 1 + this.bahnen.filter(function (o) { return o.fertig && o.v < b.v; }).length;
         b.box.classList.add("fertig");
         this.malen(b, null);
-        b.stand.innerHTML = "<span class=\"sl-platz\">" + this.platz + ". Platz</span> · " + b.v + " Vergleiche";
+        b.stand.innerHTML = "<span class=\"sl-platz\">" + platz + ". Platz</span> · " + b.v + " Vergleiche";
       } else {
         alleFertig = false;
         this.malen(b, letzte);
@@ -1549,15 +1640,25 @@
       if (h > 0) svg += "<line x1=\"" + li + "\" y1=\"" + py(vv) + "\" x2=\"" + (B - re) + "\" y2=\"" + py(vv) + "\" stroke=\"#e5e7eb\"/>";
     }
     svg += "<text x=\"14\" y=\"" + ((ob + H - un) / 2) + "\" font-size=\"12\" fill=\"#111827\" transform=\"rotate(-90 14 " + ((ob + H - un) / 2) + ")\" text-anchor=\"middle\">Vergleiche</text>";
+    var namen = [];
     for (var q = 0; q < RENNER.length; q++) {
       var pfad = "";
       for (var s = 0; s < ns.length; s++) pfad += (s ? " L " : "M ") + px(ns[s]).toFixed(1) + " " + py(werte[q][s]).toFixed(1);
       svg += "<path d=\"" + pfad + "\" fill=\"none\" stroke=\"" + farben[q] + "\" stroke-width=\"2.2\"/>";
       var yEnde = py(werte[q][ns.length - 1]);
-      svg += "<text x=\"" + (B - re + 6) + "\" y=\"" + (yEnde + 4 + (q === 4 ? 10 : 0) - (q === 3 ? 2 : 0)) + "\" font-size=\"11\" fill=\"" + farben[q] + "\">" + RENNER[q][0] + "</text>";
+      namen.push({ q: q, ende: yEnde, y: yEnde });
+    }
+    // Namen am Linienende auf Abstand bringen: erst nach unten schieben, dann vom unteren Rand wieder hoch
+    namen.sort(function (a, b) { return a.y - b.y; });
+    for (var i = 1; i < namen.length; i++) namen[i].y = Math.max(namen[i].y, namen[i - 1].y + 14);
+    for (var j = namen.length - 1, unten = H - un; j >= 0; j--) { namen[j].y = Math.min(namen[j].y, unten); unten = namen[j].y - 14; }
+    for (var l = 0; l < namen.length; l++) {
+      var nm = namen[l];
+      svg += "<line x1=\"" + (B - re) + "\" y1=\"" + nm.ende.toFixed(1) + "\" x2=\"" + (B - re + 8) + "\" y2=\"" + nm.y.toFixed(1) + "\" stroke=\"" + farben[nm.q] + "\"/>";
+      svg += "<text x=\"" + (B - re + 11) + "\" y=\"" + (nm.y + 4).toFixed(1) + "\" font-size=\"11\" fill=\"" + farben[nm.q] + "\">" + RENNER[nm.q][0] + "</text>";
     }
     svg += "</svg>";
-    this.messung.innerHTML = t + svg;
+    this.messung.innerHTML = "<div style=\"overflow-x:auto\">" + t + "</div>" + svg;
   };
 
   /* ---------- Hochrechner: aus einer Messung auf große n schließen ---------- */
@@ -1633,8 +1734,23 @@
       if (s.indexOf(",") >= 0 || (s.match(/\./g) || []).length > 1 || (!istZeit && /^\d{1,3}\.\d{3}$/.test(s))) s = s.replace(/\./g, "").replace(",", ".");
       return Number(s);
     }
-    var n1 = zahl(this.n1.value), t1 = zahl(this.t1.value, true), n2 = zahl(this.n2.value);
-    if (!(n1 > 1) || !(t1 > 0) || !(n2 > 1)) { this.ausgabe.textContent = "Bitte positive Zahlen eingeben (n größer als 1)."; return; }
+    // jedes Feld einzeln prüfen: Die Meldung nennt das erste fehlerhafte, markiert werden alle
+    var felder = [["Messung: n", this.n1, 1], ["Zeit in s", this.t1, 0], ["Gesucht: n", this.n2, 1]], werte = [], fehler = "";
+    for (var i = 0; i < felder.length; i++) {
+      var name = felder[i][0], feld = felder[i][1], min = felder[i][2], zeit = feld === this.t1;
+      var roh = String(feld.value).trim(), grund = "";
+      if (zeit) roh = roh.replace(/^(.*\d)\s*(s|sek\.?|sekunden)$/i, "$1");     // „1,92 s“
+      var x = zahl(roh, zeit);
+      if (roh === "") grund = " ist leer.";
+      else if (!isFinite(x)) grund = ": „" + String(feld.value).trim() + "“ verstehe ich nicht. " + (zeit ? "Gib nur die Zahl in Sekunden ein, z. B. 0,5." : "Schreib die Zahl aus, z. B. 100.000.000.");
+      else if (!(x > min)) grund = ": Die Zahl muss größer als " + min + " sein.";
+      feld.setAttribute("aria-invalid", grund ? "true" : "false");
+      if (grund && !fehler) fehler = "Feld „" + name + "“" + grund;
+      werte.push(x);
+    }
+    this.ausgabe.className = "sl-meldung" + (fehler ? " falsch" : "");
+    if (fehler) { this.ausgabe.textContent = fehler; return; }
+    var n1 = werte[0], t1 = werte[1], n2 = werte[2];
     var f = KLASSEN[0][2], name = "";
     for (var k = 0; k < KLASSEN.length; k++) if (KLASSEN[k][0] === this.klasse.value) { f = KLASSEN[k][2]; name = KLASSEN[k][1]; }
     var faktor = f(n2) / f(n1);
@@ -1658,7 +1774,8 @@
         else if (orte[k].dataset.verfahren === "hochrechner") new Hochrechner(orte[k]);
         else new Labor(orte[k]);
       } catch (fehler) {
-        orte[k].textContent = "Das Sortierlabor konnte nicht starten: " + fehler.message;
+        orte[k].textContent = "Das Sortierlabor konnte nicht starten. Lade die Seite neu (F5).";
+        if (window.console) console.error(fehler);
       }
     }
   }

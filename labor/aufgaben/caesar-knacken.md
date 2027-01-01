@@ -6,7 +6,7 @@ Ein Text wurde mit Cäsar verschlüsselt, der Schlüssel ist unbekannt. Nach Auf
 {"offen":"knacken","knacken":{"text":"","art":"caesar","schluessel":""}}
 ```
 
-## 1. Häufigkeiten
+## 1. Häufigkeitsanalyse
 
 Füge den Geheimtext ein und sieh dir die Häufigkeiten an:
 
@@ -33,7 +33,7 @@ ergebnis: Symmetrische Verschluesselung ist ein beliebtes Mittel zum sicheren Da
 
 ## 3. Grenzen
 
-Der Geheimtext lautet nur „YB“. Warum hilft die Häufigkeit hier nicht? Wie viele Schlüssel müsstest du höchstens ausprobieren?
+Der Geheimtext lautet nur „YB“. Warum hilft die Häufigkeit hier nicht? Wie viele Schlüssel müsstest du bei einem Brute-Force-Angriff (alle durchprobieren) höchstens testen?
 
 ```antwort
 

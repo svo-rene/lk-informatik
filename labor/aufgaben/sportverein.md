@@ -23,15 +23,15 @@ fremdschluessel: Mitglieder.TrainingsgruppeID -> Trainingsgruppen
 
 ## 2. Daten eintragen
 
-Trage zwei Trainingsgruppen und drei Mitglieder ein. Versuche dann, ein Mitglied in eine Gruppe zu stecken, die es nicht gibt. Was meldet die Datenbank, und wozu ist das gut?
+Trage zwei Trainingsgruppen und drei Mitglieder ein. Versuche dann, ein Mitglied in eine Gruppe zu stecken, die es nicht gibt. Was meldet die Datenbank, und wozu dient diese Prüfung (referentielle Integrität)?
 
 ```antwort
 
 ```
 
 ```pruefen daten
-stimmt: SELECT COUNT(*) >= 2 FROM Trainingsgruppen = 1
-stimmt: SELECT COUNT(*) >= 3 FROM Mitglieder = 1
+stimmt: SELECT COUNT(*) >= 2 FROM Trainingsgruppen = 1 | Mindestens zwei Trainingsgruppen sind eingetragen.
+stimmt: SELECT COUNT(*) >= 3 FROM Mitglieder = 1 | Mindestens drei Mitglieder sind eingetragen.
 ```
 
 ## 3. Dasselbe mit SQL

@@ -345,6 +345,11 @@
     .nl-regler { display: grid; grid-template-columns: auto auto 1fr 3.2em 6.5em; gap: 0.35em 0.7em; align-items: center; }
     .nl-regler input[type=range] { width: 100%; min-width: 6em; }
     .nl-gross { font-size: 1.15rem; }
+    @media (max-width: 500px) {
+        .klab .nl-regler { grid-template-columns: auto auto minmax(0, 1fr) 2.6em; }
+        .klab .nl-regler input[type=range] { min-width: 0; }
+        .klab .nl-regler .klab-klein { grid-column: 3 / -1; }
+    }
 </style>
 
 <p>Im ersten Teil stellst du Eingaben, Gewichte und Schwellenwert eines einzelnen Neurons selbst ein. Im zweiten Teil siehst du zu, wie ein Perzeptron seine Gewichte aus Beispielen lernt, und wo es scheitert.</p>
@@ -411,7 +416,7 @@
     <li>Wiederhole das mit ODER. Wie liegt die Gerade am Ende im Vergleich zu UND?</li>
     <li>Stelle bei ODER die Lernrate auf 0,05 und dann auf 0,5. Zähle jeweils die Durchläufe, bis das Perzeptron fertig ist.</li>
     <li>Stelle bei UND die Lernrate auf 0,5 und beobachte die Gewichte über mehrere Durchläufe. Beschreibe, was passiert. Hinweis: UND ist lernbar. Weil Θ in diesem Labor fest bleibt, springen die Gewichte mit so großen Schritten aber jedes Mal über den passenden Bereich hinweg. Das siehst du nur mit „ein Beispiel“: Nach einem ganzen Durchlauf stehen wieder dieselben Gewichte da.</li>
-    <li>Wähle XOR und klicke dich mit „ein Beispiel“ durch drei Durchläufe. Beobachte, wie die Gerade hin- und herspringt. Erkläre mit dem Bild, warum das Perzeptron nie fertig wird (Abschnitt 3 der Einführung).</li>
+    <li>Wähle XOR und klicke dich mit „ein Beispiel“ durch drei Durchläufe. Beobachte, wie die Gerade hin- und herspringt. Erkläre mit dem Bild und dem Begriff <strong>linear trennbar</strong>, warum das Perzeptron nie fertig wird (Abschnitt 3 der Einführung).</li>
 </ol>
 
 <script>

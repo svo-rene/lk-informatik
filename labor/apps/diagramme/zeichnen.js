@@ -33,6 +33,11 @@ export function blattSvg(b, F, o = {}) {
   for (const n of knoten) { nimm(n.x - n.b / 2, n.y - n.h / 2); nimm(n.x + n.b / 2, n.y + n.h / 2); }
   for (const k of kanten) { const w = W.get(k); if (!w) continue; for (const p of w.pts) nimm(p[0], p[1], 4); if (k.text && w.mitte && b.art !== 'erm') { const t = textBreite(k.text); if (w.senkrecht) nimm(w.mitte[0] + 9 + t, w.mitte[1]); else { nimm(w.mitte[0] - t / 2, w.mitte[1] - 20); nimm(w.mitte[0] + t / 2, w.mitte[1]); } } }
   if (x1 === Infinity) [x1, y1, x2, y2] = [0, 0, 300, 160];
+  /*[art-netzplan*/ if (b.art === 'netzplan' && knoten.some((n) => n.form === 'paket')) { // Legende: ein Musterknoten zeigt, welche Zahl wo steht
+    const x = x1, y = y2 + 26, felder = { FA: 'FA', FE: 'FE', SA: 'SA', SE: 'SE', GP: 'GP' }, text = ['FA, FE: frühester Anfang, frühestes Ende', 'SA, SE: spätester Anfang, spätestes Ende', 'GP: Gesamtpuffer'];
+    s += `<g pointer-events="none">${FORMEN.paket.svg({ x: x + 72, y: y + 40, b: 144, h: 80, text: 'Paket', dauer: 'Dauer', netz: felder }, F)}${zeilen(text, x + 156, y + 40, { F, px: 13, anker: 'start', farbe: F.ink2 })}</g>`;
+    nimm(x, y); nimm(x + 156 + Math.max(...text.map((t) => textBreite(t, 13))), y + 80);
+  } /*]*/
   return { svg: s, x: x1, y: y1, b: x2 - x1, h: y2 - y1, knoten, kanten, wege: W };
 }
 export function bildSvg(b, F = SCHIRM, { rand = 14, mass = true } = {}) {

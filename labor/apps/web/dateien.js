@@ -13,10 +13,14 @@ export function formate(s) {
     !istBild(n) && { titel: `Nur ${n}`, endung: endung(n), name: n.split('/').at(-1).replace(/\.\w+$/, ''), mach: () => d[n] },
   ].filter((x, i, l) => x && !(i === 2 && x.endung === 'html' && l[1] && Object.keys(d).length === 1));
 }
+const fremd = (n) => /\.(py|fls)$|(^|\/)konfiguration\.xml$/i.test(n); // damit gehört ein Archiv Python oder dem Netzwerk-Labor
+const eintraege = (b) => [...liesZip(b).keys()].filter((n) => !/(^|\/)(__MACOSX|__pycache__|\.)/.test(n));
+/** Eine gezippte Webseite: mit HTML, ohne Python-Programm und ohne Netz. Die öffnet sich auch, wenn eine andere App offen ist. */
+export function istWebZip(b) { let n; try { n = eintraege(b); } catch { return false; } return n.some(istSeite) && !n.some(fremd); }
 export async function lies(d, alt) {
   if (d.size > WEBGRENZE) throw new Error('Die Datei ist größer als 2 MB.'); const b = new Uint8Array(await d.arrayBuffer());
   if (endung(d.name) === 'zip') {
-    const z = [...liesZip(b)].filter(([n]) => !/(^|\/)(__MACOSX|\.)/.test(n) && [...TEXTE, ...Object.keys(BILDTYP)].includes(endung(n))); if (!z.some(([n]) => istSeite(n))) throw new Error('In diesem ZIP-Archiv steckt keine HTML-Datei.'); const erst = z[0][0].split('/')[0] + '/', ab = z.every(([n]) => n.startsWith(erst)) ? erst.length : 0, dateien = {}; let summe = 0;
+    const z = [...liesZip(b)].filter(([n]) => !/(^|\/)(__MACOSX|\.)/.test(n) && [...TEXTE, ...Object.keys(BILDTYP)].includes(endung(n))); if (!z.some(([n]) => istSeite(n))) { if (eintraege(b).some(fremd)) return null; throw new Error('In diesem ZIP-Archiv steckt keine HTML-Datei.'); } const erst = z[0][0].split('/')[0] + '/', ab = z.every(([n]) => n.startsWith(erst)) ? erst.length : 0, dateien = {}; let summe = 0;
     for (const [n, hol] of z) { const t = await hol(); summe += t.length; if (summe > WEBGRENZE) throw new Error('Die Dateien sind zusammen größer als 2 MB.'); dateien[n.slice(ab)] = hinein(n, t); } return { stand: { dateien, offen: hauptseite(dateien) } };
   }
   const n = webName(d.name), dateien = structuredClone(alt?.dateien ?? {}); let blatt = Object.values(dateien).every((t) => !t.trim()) || dateien['index.html'] === VORLAGE; /*[beispiele*/ blatt ||= BEISPIELE.some((x) => JSON.stringify(x.dateien) === JSON.stringify(dateien)); /*]*/

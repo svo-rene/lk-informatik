@@ -8,7 +8,7 @@ Ein Freibad rechnet so ab: Kinder unter 6 Jahren zahlen **0 Euro**, wer jünger 
 
 ## 1. Kinder unter 6
 
-Zuerst gibt es nur zwei Preise: unter 6 Jahren „0 Euro“, sonst „4 Euro“. Nimm den Block „falls … dann … sonst“.
+Zuerst gibt es nur zwei Preise: unter 6 Jahren „0 Euro“, sonst „4 Euro“. Dafür brauchst du eine Verzweigung: den Block „falls … dann … sonst“.
 
 ```tipp Wie vergleicht man?
 Unter „Rechnen“ liegt ein Block mit dem Zeichen <. Links kommt die Variable „Alter“ hinein, rechts die 6.
@@ -26,9 +26,9 @@ ausgabe: 4 Euro
 ausgabe: 4 Euro
 ```
 
-## 2. Drei Preise
+## 2. Drei Preise: verschachtelte Verzweigung
 
-Jetzt kommt der Preis für Jugendliche dazu.
+Jetzt kommt der Preis für Jugendliche dazu. Dafür steckst du eine Verzweigung in eine andere.
 
 ```pruefen bloecke
 enthaelt: sonst
@@ -44,7 +44,7 @@ ausgabe: 4 Euro
 
 ## 3. Testen
 
-Die Prüfung testet mit 5, 6, 17 und 18. Warum gerade mit diesen Zahlen?
+Die Prüfung testet mit 5, 6, 17 und 18. Warum gerade mit diesen Zahlen? Benutze in deiner Antwort das Wort „Grenzwert“.
 
 ```antwort
 

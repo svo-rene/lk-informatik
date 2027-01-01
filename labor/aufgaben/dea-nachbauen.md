@@ -18,7 +18,7 @@ Ergänze die Übergänge und markiere den Endzustand.
 
 ## 2. Zustandsfolge
 
-Gib für `100111` und `01011` die Zustandsfolge an und entscheide, ob das Wort akzeptiert wird. Prüfe danach mit „Schritt“.
+Gib für `100111` und `01011` die Zustandsfolge an und entscheide, ob das Wort akzeptiert wird. Prüfe danach mit „Schritt vor“.
 
 ```antwort
 
@@ -30,6 +30,7 @@ vollstaendig: ja
 zustaende: 3
 akzeptiert: ε, 11, 01011
 abgelehnt: 0, 1, 100111
+aequivalent: (11|(0|10)(0|10)*11)*
 ```
 
 ## 3. Formale Definition

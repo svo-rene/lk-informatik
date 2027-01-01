@@ -23,12 +23,13 @@ Nimm „wiederhole, solange …“. In die Lücke gehört „nicht“ und dort h
 ```
 
 ```tipp Fehler beim Aufheben?
-Der Käfer darf nur aufheben, wo eine Beere liegt. Leg „hebe die Beere auf“ in einen „falls“-Block mit der Frage „auf einer Beere?“.
+Der Käfer darf nur aufheben, wo eine Beere liegt. Leg „hebe die Beere auf“ in einen „falls“-Block mit der Bedingung „auf einer Beere?“.
 ```
 
 Dein Programm muss auch dann klappen, wenn die Beeren woanders liegen. Die Prüfung probiert das aus.
 
 ```pruefen bloecke
+welt: kaefer
 enthaelt: schleife, falls
 beeren: 0
 welten: ############/#@.  ...  .#/############

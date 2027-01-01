@@ -200,7 +200,7 @@ document.querySelector("#null").addEventListener("click", function () {
   <h1>Anmeldung zum Turnier</h1>
   <form id="anmeldung">
     <label>Name <input name="name" required></label>
-    <label>Klasse <input name="klasse" type="number" min="5" max="12"></label>
+    <label>Klasse <input name="klasse" type="number" min="5" max="12" required></label>
     <label>Sportart
       <select name="sport">
         <option>Volleyball</option>
@@ -227,6 +227,7 @@ label {
 
 input, select {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   padding: 8px;
   font-size: 16px;

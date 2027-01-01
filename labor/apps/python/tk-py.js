@@ -608,8 +608,8 @@ class Tk(Misc, Wm):
             _wurzel[0] = None
             _schluss[0] = True
 
-    def report_callback_exception(self, *a):
-        pass
+    def report_callback_exception(self, exc, val, tb=None):
+        _sende("fehler", {"fehler": val})
 
 
 class Toplevel(Misc, Wm):
@@ -1139,6 +1139,15 @@ class Canvas(Widget):
         t = opt.pop("tags", opt.pop("tag", ()))
         t = tuple(t.split()) if isinstance(t, str) else tuple(t)
         p = [float(x) for x in _flach(punkte)]
+        n = len(p)
+        if art in ("rectangle", "oval", "arc") and n != 4:
+            raise TclError("wrong # coordinates: expected 4, got " + str(n))
+        if art in ("text", "image", "window") and n != 2:
+            raise TclError("wrong # coordinates: expected 2, got " + str(n))
+        if art == "line" and n < 4:
+            raise TclError("wrong # coordinates: expected at least 4, got " + str(n))
+        if art in ("line", "polygon") and n % 2:
+            raise TclError("wrong # coordinates: expected an even number, got " + str(n))
         self._dinge[self._dnr] = {"art": art, "p": p, "opt": opt, "tags": t}
         _sende("ding", {"id": self._id, "nr": self._dnr, "art": art, "p": p, "opt": {k: _einfach(opt[k]) for k in opt}})
         return self._dnr
@@ -1381,6 +1390,18 @@ def _rufe(bindungen, w, e):
 
 
 def _verarbeite(e):
+    # Wie im echten tkinter: ein Fehler in einer Ereignismethode wird gemeldet, das Fenster läuft weiter.
+    try:
+        _behandle(e)
+    except Exception as f:
+        r = _wurzel[0]
+        if r is None:
+            _sende("fehler", {"fehler": f})
+        else:
+            r.report_callback_exception(type(f), f, None)
+
+
+def _behandle(e):
     a = e["a"]
     if a == "timer":
         t = _timer.pop(e["id"], None)
@@ -1754,20 +1775,20 @@ def _zahl(f, wie, title, prompt, o):
         try:
             z = f(a)
         except ValueError:
-            _m.showwarning("Illegal value", "Not " + wie + " value. Please try again")
+            _m.showwarning("Eingabe passt nicht", "Das ist keine " + wie + ". Bitte noch einmal.")
             continue
         if o.get("minvalue") is not None and z < o["minvalue"]:
-            _m.showwarning("Too small", "The allowed minimum value is " + str(o["minvalue"]) + ". Please try again.")
+            _m.showwarning("Zu klein", "Die kleinste erlaubte Zahl ist " + str(o["minvalue"]) + ". Bitte noch einmal.")
         elif o.get("maxvalue") is not None and z > o["maxvalue"]:
-            _m.showwarning("Too large", "The allowed maximum value is " + str(o["maxvalue"]) + ". Please try again.")
+            _m.showwarning("Zu groß", "Die größte erlaubte Zahl ist " + str(o["maxvalue"]) + ". Bitte noch einmal.")
         else:
             return z
 
 def askinteger(title, prompt, **o):
-    return _zahl(int, "an integer", title, prompt, o)
+    return _zahl(int, "ganze Zahl", title, prompt, o)
 
 def askfloat(title, prompt, **o):
-    return _zahl(float, "a floating-point", title, prompt, o)
+    return _zahl(float, "Zahl (Kommazahlen mit Punkt)", title, prompt, o)
 `;
 const FONT = String.raw`
 NORMAL = "normal"; BOLD = "bold"; ITALIC = "italic"; ROMAN = "roman"

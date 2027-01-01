@@ -15,7 +15,7 @@ export function machZip(dateien, zeit = new Date()) {
 }
 /** Archiv → Map: Name → Funktion, die den Inhalt als Uint8Array liefert */
 export function liesZip(puffer) {
-  const b = puffer instanceof Uint8Array ? puffer : new Uint8Array(puffer), v = new DataView(b.buffer, b.byteOffset, b.byteLength), out = new Map(); let e = b.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('Das ist kein ZIP-Archiv.');
+  const b = puffer instanceof Uint8Array ? puffer : new Uint8Array(puffer), v = new DataView(b.buffer, b.byteOffset, b.byteLength), out = new Map(); let e = b.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('Das ist kein ZIP-Archiv oder es ist unvollständig.');
   let p = v.getUint32(e + 16, true);
   for (let i = v.getUint16(e + 10, true); i > 0; i--) {
     const art = v.getUint16(p + 10, true), n = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), ab = v.getUint32(p + 42, true), name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl)).replaceAll('\\', '/');

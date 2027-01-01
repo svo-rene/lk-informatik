@@ -1,6 +1,6 @@
 // Alles Sichtbare als Text: Blöcke und Struktogramm als HTML, die drei Welten als SVG.
 import { esc } from '../../js/kern.js';
-import { BLOECKE, HUETE, WAHL, FARBEN, BREITE, HOEHE, stuecke, felder, istBlock, form, skripte, liesKarte, zeige, voll } from './modell.js';
+import { BLOECKE, HUETE, WAHL, FARBEN, BREITE, HOEHE, stuecke, felder, istBlock, form, skripte, liesKarte, zeige, alsZahl, voll } from './modell.js';
 
 // ---------------------------------------------------------------- Blöcke
 // o: { fest: ohne Eingabefelder, stand, pfade: Map Block → Pfad }
@@ -43,8 +43,9 @@ export function inWorten(b, s) {
   if (!istBlock(b)) return b === undefined || b === '' ? '…' : String(b);
   if (b.a === 'var' || b.a === 'par') return b.n;
   if (b.a === 'ruf') return b.n + (felder(b, skripte(s)).length ? ` (${felder(b, skripte(s)).map((x) => `${x.name}: ${inWorten(b.w?.[x.f], s)}`).join(', ')})` : '');
-  if (b.a === 'setze') return `${b.w.v} ← ${inWorten(b.w.n, s)}`; if (b.a === 'aendere') return `${b.w.v} ← ${b.w.v} + ${inWorten(b.w.n, s)}`;
-  if (b.a === 'sage') return `Ausgabe: ${inWorten(b.w.t, s)}`; if (b.a === 'frage') return `Eingabe: ${b.w.v} (${b.w.x})`;
+  const vn = b.w?.v || '…';
+  if (b.a === 'setze') return `${vn} ← ${inWorten(b.w?.n, s)}`; if (b.a === 'aendere') { const t = inWorten(b.w?.n, s), ab = !istBlock(b.w?.n) && alsZahl(t) < 0; return `${vn} ← ${vn} ${ab ? '−' : '+'} ${ab ? t.trim().slice(1) : t}`; }
+  if (b.a === 'sage') return `Ausgabe: ${inWorten(b.w?.t, s)}`; if (b.a === 'frage') return `Eingabe: ${vn} (${b.w?.x ?? 'ganze Zahl'})`;
   const eng = (x) => (istBlock(x) && ['und', 'oder', 'rechne'].includes(x.a) ? `(${inWorten(x, s)})` : inWorten(x, s));
   return stuecke(BLOECKE[b.a].t).map((x) => (typeof x === 'string' ? x : 'zt b'.includes(x.art) ? eng(b.w?.[x.f]) : ANZEIGE[x.art]?.(b.w?.[x.f]) ?? b.w?.[x.f] ?? '…')).join('');
 }

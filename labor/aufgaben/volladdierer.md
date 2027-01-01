@@ -6,7 +6,7 @@
 
 ## 1. Halbaddierer
 
-Ein Halbaddierer addiert zwei Bits **A** und **B**. Die Lampen heißen **S** (Summe) und **Ü** (Übertrag).
+Ein Halbaddierer addiert zwei Bits **A** und **B**. Die LEDs heißen **S** (Summe) und **Ü** (Übertrag).
 
 ```pruefen logik
 formel: S = A ⊕ B; Ü = A ∧ B
@@ -14,7 +14,7 @@ formel: S = A ⊕ B; Ü = A ∧ B
 
 ## 2. Baustein daraus machen
 
-Wähle die Schaltung aus und speichere sie als Modul. So kannst du den Halbaddierer wie ein Gatter verwenden.
+Speichere die Schaltung mit dem Knopf „Baustein“ als eigenen Baustein. So kannst du den Halbaddierer wie ein Gatter verwenden.
 
 ## 3. Volladdierer
 

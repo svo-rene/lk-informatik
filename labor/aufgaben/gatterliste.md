@@ -9,7 +9,7 @@ Schaltungen werden oft als Netzliste beschrieben: Jede Zeile nennt ein Gatter un
 | G3 | UND | A, C |
 | f (Ausgang) | ODER | G2, G3 |
 
-```app logik Eingänge und Lampe
+```app logik Eingänge und LED
 {"teile":[{"id":"a","art":"schalter","x":60,"y":60,"name":"A"},{"id":"b","art":"schalter","x":60,"y":150,"name":"B"},{"id":"c","art":"schalter","x":60,"y":240,"name":"C"},{"id":"f","art":"led","x":560,"y":140,"name":"f"}],"draehte":[],"module":{}}
 ```
 

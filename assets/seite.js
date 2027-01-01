@@ -249,7 +249,8 @@
     var bloecke = document.querySelectorAll(".seiteninhalt pre");
     for (var i = 0; i < bloecke.length; i++) {
         (function (pre) {
-            if (pre.closest(".sortierlabor, .zw-panel") || pre.classList.contains("schema")) return;
+            // In Simulationen keine Code-Knöpfe: der Text dort ist eine Anzeige, kein Programm zum Kopieren
+            if (pre.closest(".sortierlabor, .zw-panel, .dsim") || pre.classList.contains("schema")) return;
             var code = pre.querySelector("code") || pre;
             var huelle = document.createElement("div");
             huelle.className = "code-block";

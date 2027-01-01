@@ -51,28 +51,72 @@ export function schalterreihe(eintraege, wert, beiWahl, { klasse = '', name } = 
   return box;
 }
 
+// ---------------------------------------------------------------- Fehlermeldungen
+/** Nur eigene, deutsche Fehlertexte weiterreichen. TypeError, RangeError und Co. sind englische Programmfehler, dann gilt sonst. */
+export function klartext(e, sonst = '') {
+  if (typeof e === 'string') return e || sonst;
+  const fremd = e instanceof TypeError || e instanceof RangeError || e instanceof SyntaxError || e instanceof ReferenceError || (typeof DOMException === 'function' && e instanceof DOMException);
+  return !fremd && e?.message ? e.message : sonst;
+}
+let feldNr = 0;
+/**
+ * Bleibende Fehlermeldung direkt unter einem Eingabefeld, das dabei rot markiert wird. Leerer Text nimmt beides weg.
+ * Sie verschwindet auch, sobald im Feld weitergetippt wird und niemand sie dabei erneuert.
+ * nach: Element, hinter das die Meldung kommt (sonst hinter das Feld oder seine Beschriftung). bleibt: Tippen nimmt sie nicht weg.
+ * Ergebnis: true, wenn jetzt ein Fehler dasteht.
+ */
+export function feldFehler(feld, text, { nach, bleibt = false } = {}) {
+  let f = feld.fehlerStand;
+  if (!text) { f?.weg(); return false; }
+  if (!f) {
+    const el = h('small', { class: 'feldfehler', role: 'alert', id: 'feldfehler-' + ++feldNr });
+    // Erst nach allen anderen, die auf die Eingabe hören: Haben sie die Meldung erneuert, bleibt sie.
+    const tippt = () => { if (f.bleibt) return; f.alt = true; setTimeout(() => { if (f.alt) f.weg(); }); };
+    const weg = () => {
+      el.remove(); feld.removeEventListener('input', tippt, true); feld.removeAttribute('aria-invalid');
+      const rest = (feld.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== el.id).join(' ');
+      if (rest) feld.setAttribute('aria-describedby', rest); else feld.removeAttribute('aria-describedby');
+      if (feld.fehlerStand === f) delete feld.fehlerStand;
+    };
+    f = feld.fehlerStand = { el, weg };
+    feld.addEventListener('input', tippt, true);
+    feld.setAttribute('aria-describedby', [feld.getAttribute('aria-describedby'), el.id].filter(Boolean).join(' '));
+    el.textContent = text;
+    (nach ?? feld.closest('label') ?? feld).after(el);
+    el.scrollIntoView?.({ block: 'nearest' });
+  }
+  f.alt = false; f.bleibt = bleibt;
+  feld.setAttribute('aria-invalid', 'true');
+  if (f.el.textContent !== text) f.el.textContent = text;
+  return true;
+}
+
 // ---------------------------------------------------------------- Dialoge
-export function dialog(titel, inhalt, knoepfe = [['ok', 'OK']], { breit = false } = {}) {
+/** pruefe(wert, dialog) → false: Der Dialog bleibt offen (dann am besten feldFehler setzen). Abbrechen ('nein') und ✕ gehen immer. */
+export function dialog(titel, inhalt, knoepfe = [['ok', 'OK']], { breit = false, pruefe } = {}) {
   return new Promise((fertig) => {
     const d = h('dialog', { class: breit ? 'breit' : '' });
     let erg = null;
-    const f = h('form', { method: 'dialog', onsubmit: (e) => { e.preventDefault(); erg = e.submitter?.value ?? knoepfe.at(-1)[0]; d.close(); } },
+    const waehle = (w) => { if (pruefe && w !== 'nein' && pruefe(w, d) === false) { d.querySelector('[aria-invalid=true]')?.focus(); return; } erg = w; d.close(); };
+    const f = h('form', { method: 'dialog', onsubmit: (e) => { e.preventDefault(); waehle(e.submitter?.value ?? knoepfe.at(-1)[0]); } },
       h('header', {}, h('h2', {}, titel), knopf('zu', 'Schließen', () => d.close(), { nurSymbol: true })),
-      h('div', { class: 'dialog-inhalt' }, typeof inhalt === 'function' ? inhalt((w) => { erg = w; d.close(); }) : typeof inhalt === 'string' ? h('p', {}, inhalt) : inhalt),
+      h('div', { class: 'dialog-inhalt' }, typeof inhalt === 'function' ? inhalt(waehle) : typeof inhalt === 'string' ? h('p', {}, inhalt) : inhalt),
       knoepfe.length ? h('footer', {}, knoepfe.map(([w, t], i) => h('button', { type: 'submit', value: w, class: 'kn ' + (i === knoepfe.length - 1 ? 'haupt' : '') }, t))) : null);
     d.append(f);
     document.body.append(d);
-    d.addEventListener('close', () => { d.remove(); fertig(erg); });
-    d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && knoepfe.length) { e.preventDefault(); erg = knoepfe.at(-1)[0]; d.close(); } e.stopPropagation(); });
+    // Kurzmeldungen, die im Dialog standen, sollen ihn überleben
+    d.addEventListener('close', () => { const m = d.querySelector(':scope > .meldungen'); if (m) document.body.append(m); d.remove(); fertig(erg); });
+    d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && knoepfe.length) { e.preventDefault(); waehle(knoepfe.at(-1)[0]); } e.stopPropagation(); });
     d.showModal();
     (f.querySelector('[autofocus]') ?? f.querySelector('.dialog-inhalt input, .dialog-inhalt textarea') ?? f.querySelector('footer .haupt'))?.focus();
   });
 }
 export const frage = async (titel, text, ja = 'Ja') => (await dialog(titel, text, [['nein', 'Abbrechen'], ['ja', ja]])) === 'ja';
-export async function eingabe(titel, beschriftung, wert = '', { ok = 'OK', hilfe = '' } = {}) {
+/** pruefe(wert) → Fehlertext oder ''. Solange es einen Text gibt, steht er unter dem Feld und der Dialog bleibt offen. */
+export async function eingabe(titel, beschriftung, wert = '', { ok = 'OK', hilfe = '', pruefe } = {}) {
   const i = h('input', { type: 'text', value: wert, id: 'dlg-ein', autocomplete: 'off', spellcheck: 'false' });
   setTimeout(() => i.select());
-  return (await dialog(titel, h('div', {}, h('label', { class: 'feld' }, beschriftung, i), hilfe && h('p', { class: 'hilfe' }, hilfe)), [['nein', 'Abbrechen'], ['ja', ok]])) === 'ja' ? i.value : null;
+  return (await dialog(titel, h('div', {}, h('label', { class: 'feld' }, beschriftung, i), hilfe && h('p', { class: 'hilfe' }, hilfe)), [['nein', 'Abbrechen'], ['ja', ok]], { pruefe: pruefe && (() => !feldFehler(i, pruefe(i.value))) })) === 'ja' ? i.value : null;
 }
 /** Aufklappmenü an einem Knopf. eintraege: [symbol, text, aktion, mehr] | '-' | { titel } */
 export function menue(anker, eintraege) {
@@ -80,20 +124,53 @@ export function menue(anker, eintraege) {
   document.body.append(m);
   if (m.showPopover) { m.showPopover(); m.addEventListener('toggle', (e) => { if (e.newState === 'closed') m.remove(); }); } else setTimeout(() => document.addEventListener('pointerdown', (e) => { if (!m.contains(e.target)) m.remove(); }, { once: true }));
   const r = anker.x === undefined || anker.getBoundingClientRect ? anker.getBoundingClientRect() : { left: anker.x, right: anker.x, top: anker.y, bottom: anker.y };
-  m.style.left = klemme(r.left, 8, innerWidth - m.offsetWidth - 8) + 'px';
+  m.style.left = klemme(r.left, 8, document.documentElement.clientWidth - m.offsetWidth - 8) + 'px';
   m.style.top = (r.bottom + 4 + m.offsetHeight > innerHeight - 8 ? Math.max(8, r.top - m.offsetHeight - 4) : r.bottom + 4) + 'px';
   m.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
 }
-let meldeTimer;
+
+// ---------------------------------------------------------------- Kurzmeldungen
+/** So lange steht eine Meldung, die kein Fehler ist: je länger der Text, desto länger. */
+export const leseDauer = (text, mitKnopf) => klemme(1500 + 70 * String(text).length, mitKnopf ? 8000 : 4000, 20000);
+let meldungen = null, unterkante = null;
+/** nicht über Ergebnissen am unteren Rand der App, auch wenn sie erst danach erscheinen */
+function legeMeldungen() {
+  if (!meldungen?.isConnected) return;
+  const unten = [...document.querySelectorAll('.buehne .unten, .buehne .diagramm-hinweis, .buehne .shell')];
+  const oben = Math.min(innerHeight, ...unten.map((e) => e.getBoundingClientRect()).filter((b) => b.height > 8 && b.height < 220 && b.bottom > innerHeight - 90).map((b) => b.top));
+  meldungen.style.bottom = oben < innerHeight ? innerHeight - oben + 10 + 'px' : '';
+  unterkante ??= new ResizeObserver(legeMeldungen);
+  for (const e of unten) unterkante.observe(e);
+}
+/**
+ * Kurzmeldung unten im Fenster. art: '' Hinweis, 'gut' Erfolg, 'schlecht' Fehler, 'bleibt' Zustand (etwa „nicht gespeichert“).
+ * Fehler und Zustände bleiben, bis man sie schließt. Ein Fehler löst den vorigen ab, ein Erfolg erledigt ihn; ein Hinweis lässt ihn stehen.
+ * aktion: [Beschriftung, Funktion]. Ergebnis: { weg() }
+ */
 export function melde(text, art = '', aktion = null) {
-  document.querySelector('.meldung')?.remove();
-  clearTimeout(meldeTimer);
-  const m = h('div', { class: 'meldung ' + art, role: 'status' }, text, aktion && h('button', { type: 'button', onclick: () => { m.remove(); aktion[1](); } }, aktion[0]));
-  document.body.append(m);
-  // nicht über Ergebnissen am unteren Rand der App, auch wenn sie erst danach erscheinen
-  const unten = [...document.querySelectorAll('.buehne .unten, .buehne .diagramm-hinweis, .buehne .shell')], lege = () => { const oben = Math.min(innerHeight, ...unten.map((e) => e.getBoundingClientRect()).filter((b) => b.height > 8 && b.height < 220 && b.bottom > innerHeight - 90).map((b) => b.top)); if (!m.isConnected) wache.disconnect(); else m.style.bottom = oben < innerHeight ? innerHeight - oben + 10 + 'px' : ''; }, wache = new ResizeObserver(lege);
-  for (const e of unten) wache.observe(e); lege();
-  meldeTimer = setTimeout(() => m.remove(), art === 'schlecht' || aktion ? 8000 : 3500);
+  const platz = [...document.querySelectorAll('dialog[open]')].pop() ?? document.body; // über einem offenen Dialog läge sie sonst verdeckt
+  meldungen ??= h('div', { class: 'meldungen' });
+  if (meldungen.parentNode !== platz) platz.append(meldungen);
+  const fehler = art === 'schlecht', bleibt = fehler || art === 'bleibt';
+  for (const x of [...meldungen.children]) if (x.art !== 'bleibt' && (x.art !== 'schlecht' || fehler || art === 'gut')) x.weg();
+  let uhr = 0;
+  const weg = () => { clearTimeout(uhr); m.remove(); legeMeldungen(); };
+  const m = h('div', { class: 'meldung ' + art, role: bleibt ? 'alert' : 'status' }, h('span', {}, text),
+    aktion && h('button', { type: 'button', onclick: () => { weg(); aktion[1](); } }, aktion[0]),
+    bleibt && h('button', { type: 'button', class: 'zu', 'aria-label': 'Meldung schließen', title: 'Schließen', onclick: weg }, '×'));
+  Object.assign(m, { art, seit: Date.now(), weg });
+  meldungen.append(m);
+  legeMeldungen();
+  if (bleibt) return m;
+  // Wer darauf zeigt oder mit der Tastatur darin ist, liest noch
+  const halt = () => clearTimeout(uhr), laeuft = () => { halt(); uhr = setTimeout(weg, leseDauer(text, !!aktion)); };
+  for (const [n, f] of [['pointerenter', halt], ['focusin', halt], ['pointerleave', laeuft], ['focusout', laeuft]]) m.addEventListener(n, f);
+  laeuft();
+  return m;
+}
+/** Fehlermeldungen wegnehmen, weil die Sache behoben ist. nurAlte: nur solche, die schon eine Sekunde stehen (Wechsel der Ansicht). */
+export function meldeWeg(nurAlte = false) {
+  for (const x of [...(meldungen?.children ?? [])]) if (x.art === 'schlecht' && (!nurAlte || Date.now() - x.seit > 1000)) x.weg();
 }
 
 // ---------------------------------------------------------------- Speicher im Browser
@@ -101,9 +178,21 @@ const P = PAKET ? `labor-${PAKET.id}.` : 'labor.'; // jede heruntergeladene Fass
 const notfall = new Map();
 export const speicher = {
   lies(k, sonst = null) { if (notfall.has(k)) return notfall.get(k); try { const s = localStorage.getItem(P + k); return s === null ? notfall.get(k) ?? sonst : JSON.parse(s); } catch { return notfall.get(k) ?? sonst; } },
-  schreibe(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); notfall.delete(k); return true; } catch { notfall.set(k, v); return false; } },
+  voll: false, // warum schreibe() zuletzt false lieferte: Speicher voll oder gar kein Speicher
+  schreibe(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); notfall.delete(k); return true; } catch (e) { notfall.set(k, v); speicher.voll = /quota/i.test(e?.name) || e?.code === 22; return false; } },
   weg(k) { notfall.delete(k); try { localStorage.removeItem(P + k); } catch { /* egal */ } },
+  /** Alle Schlüssel, die so anfangen, ohne diesen Anfang */
+  namen(anfang) { const l = new Set([...notfall.keys()].filter((k) => k.startsWith(anfang))); try { for (const k of Object.keys(localStorage)) if (k.startsWith(P + anfang)) l.add(k.slice(P.length)); } catch { /* egal */ } return [...l].map((k) => k.slice(anfang.length)); },
+  /** f läuft, wenn ein anderer Reiter k geändert hat */
+  beiFremd(k, f) { addEventListener('storage', (e) => { if (e.key === P + k || e.key === null) f(); }); },
 };
+/** Zwei Stände derselben Dokumentliste zusammenführen (mehrere Reiter): Die neuere Fassung gewinnt, anderswo Gelöschtes verschwindet,
+ *  hier Neues oder seit „seit“ Geändertes bleibt. bekannt: ids, die beim letzten Abgleich gespeichert waren. */
+export function mischeDoks(hier, gespeichert, bekannt, seit) {
+  const da = new Set(gespeichert.map((d) => d.id)), l = hier.filter((d) => da.has(d.id) || !bekannt.has(d.id) || d.zeit > seit);
+  for (const d of gespeichert) { const mein = l.find((x) => x.id === d.id); if (mein) { if (d.zeit > mein.zeit) Object.assign(mein, d); } else if (!bekannt.has(d.id)) l.unshift(d); }
+  return l;
+}
 export function verzoegert(f, ms = 400) {
   let t = null;
   const g = () => { clearTimeout(t); t = setTimeout(() => { t = null; f(); }, ms); };
@@ -161,15 +250,38 @@ export function flaeche(svg, { beiZoom = () => {}, min = 0.3, max = 2.5 } = {}) 
   svg.addEventListener('pointerdown', (e) => { finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size === 2) { const [a, b] = [...finger.values()]; griff = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; svg.dispatchEvent(new CustomEvent('zweifinger')); } }, true);
   window.addEventListener('pointermove', (e) => { if (!finger.has(e.pointerId)) return; finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size === 2 && griff) { const [a, b] = [...finger.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; s.x -= (m[0] - griff.m[0]) / s.z; s.y -= (m[1] - griff.m[1]) / s.z; zoome(d / griff.d, m[0], m[1]); griff = { d, m }; } });
   for (const n of ['pointerup', 'pointercancel']) window.addEventListener(n, (e) => { finger.delete(e.pointerId); if (finger.size < 2) griff = null; });
-  new ResizeObserver(gilt).observe(svg);
+  let wartet = null; // Ausschnitt, der gezeigt werden sollte, solange die Fläche noch keine Größe hatte
+  /** Alles sichtbar machen: kasten = [x0, y0, x1, y1] */
+  function passe(k, rand = 40, zmax = 1.15) { const w = svg.clientWidth, hh = svg.clientHeight; if (!w || !hh || !k) { if (k) wartet = [k, rand, zmax]; gilt(); return; } wartet = null; s.z = klemme(Math.min(w / (k[2] - k[0] + 2 * rand), hh / (k[3] - k[1] + 2 * rand)), min, zmax); s.x = (k[0] + k[2]) / 2 - w / s.z / 2; s.y = (k[1] + k[3]) / 2 - hh / s.z / 2; gilt(); }
+  new ResizeObserver(() => { if (wartet && svg.clientWidth && svg.clientHeight) passe(...wartet); else gilt(); }).observe(svg);
   return {
     s, gilt, zoome,
     get zweiFinger() { return finger.size > 1; },
     punkt(e) { const r = svg.getBoundingClientRect(); return { x: s.x + (e.clientX - r.left) / s.z, y: s.y + (e.clientY - r.top) / s.z }; },
     schiebe(dx, dy) { s.x -= dx / s.z; s.y -= dy / s.z; gilt(); },
-    /** Alles sichtbar machen: kasten = [x0, y0, x1, y1] */
-    passe(k, rand = 40, zmax = 1.15) { const w = svg.clientWidth, hh = svg.clientHeight; if (!w || !k) { gilt(); return; } s.z = klemme(Math.min(w / (k[2] - k[0] + 2 * rand), hh / (k[3] - k[1] + 2 * rand)), min, zmax); s.x = (k[0] + k[2]) / 2 - w / s.z / 2; s.y = (k[1] + k[3]) / 2 - hh / s.z / 2; gilt(); },
+    passe,
   };
+}
+
+/** Liegt die angetippte Stelle unter der Leiste zur Auswahl, rückt die Zeichnung so weit, dass sie wieder frei ist. */
+export function freiRuecken(f, leiste, clientY) {
+  requestAnimationFrame(() => {
+    if (leiste.hidden) return;
+    const r = leiste.getBoundingClientRect(); if (!r.height) return;
+    if (leiste.parentElement.classList.contains('plan')) { if (clientY > r.top - 12) f.schiebe(0, r.top - 24 - clientY); } // im Zeitplan steht die Leiste unten
+    else if (clientY < r.bottom + 12) f.schiebe(0, r.bottom + 24 - clientY);
+  });
+}
+
+/** Der gewählte Reiter bleibt zu sehen, auch neben dem festen „+“ am rechten Rand und wenn die Leiste schmaler wird. */
+const reiterLeisten = new WeakSet();
+export function zeigeReiter(leiste) {
+  if (!reiterLeisten.has(leiste)) { reiterLeisten.add(leiste); new ResizeObserver(() => zeigeReiter(leiste)).observe(leiste); }
+  requestAnimationFrame(() => {
+    const t = leiste.querySelector('[aria-selected=true]'); if (!t) return;
+    const r = leiste.getBoundingClientRect(), x = t.getBoundingClientRect(), ueber = x.right - (r.right - leiste.lastElementChild.offsetWidth);
+    if (ueber > 0) leiste.scrollLeft += Math.min(ueber, x.left - r.left); else if (x.left < r.left) leiste.scrollLeft -= r.left - x.left;
+  });
 }
 
 /** Teil aus einer Leiste auf eine Zeichenfläche ziehen oder antippen. */
@@ -199,6 +311,37 @@ export function ziehbar(b, { leiste, ziel, geist, ablegen, antippen, ueber }) {
 /** Für alle Editoren: Diktat und Bildschirmtastatur setzen mehrere Zeilen auf einmal ein. CodeMirror verliert dabei in langen Texten einen Umbruch, deshalb hier von Hand. */
 export const mehrzeilig = (E) => E.EditorView.domEventHandlers({ beforeinput(e, v) { if (!/^insert/.test(e.inputType) || !e.data?.includes('\n') || v.state.readOnly) return false; e.preventDefault(); v.dispatch(v.state.replaceSelection(e.data), { scrollIntoView: true, userEvent: 'input' }); return true; } });
 
+// ---------------------------------------------------------------- Bildschirmtasten für Sonderzeichen
+let benutzt = 0; // Reihenfolge, in der Felder benutzt wurden
+const merkeFeld = (e) => { e.target.benutzt = ++benutzt; };
+/**
+ * Kleine Knöpfe, die ein Zeichen an der Einfügemarke in das zuletzt benutzte Textfeld schreiben.
+ * @param zeichen z. B. ['ε', { zeichen: '→', titel: 'Pfeil', ersatz: '->' }]; ersatz ist die Schreibweise zum Tippen
+ * @param bereich das Textfeld selbst oder das Element, in dem die zugehörigen Felder stehen (auch später erzeugte)
+ * @param felder  CSS-Selektor: welche Felder darin dazugehören
+ */
+export function zeichenleiste(zeichen, bereich, { felder = 'textarea, input[type=text], input:not([type])', name = 'Sonderzeichen' } = {}) {
+  document.addEventListener('focusin', merkeFeld, true);
+  const ziel = () => {
+    if (bereich.matches(felder)) return bereich;
+    const jetzt = document.activeElement, da = [...bereich.querySelectorAll(felder)].filter((f) => f.getClientRects().length && !f.disabled && !f.readOnly);
+    return da.includes(jetzt) ? jetzt : da.sort((a, b) => (b.benutzt ?? 0) - (a.benutzt ?? 0))[0];
+  };
+  const schreibe = (z) => {
+    const f = ziel(); if (!f || f.disabled || f.readOnly) return;
+    f.focus({ preventScroll: true });
+    f.setRangeText(z, f.selectionStart, f.selectionEnd, 'end');
+    // Von selbst kommt für Eingesetztes kein „change“, beim Verlassen des Felds wird es nachgeholt.
+    if (!f.holtNach) { const ab = () => { f.holtNach = false; f.removeEventListener('change', ab); f.removeEventListener('blur', nach); }, nach = () => { ab(); f.dispatchEvent(new Event('change', { bubbles: true })); }; f.holtNach = true; f.addEventListener('change', ab); f.addEventListener('blur', nach); }
+    f.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const halte = (e) => e.preventDefault(); // Fokus und Einfügemarke bleiben im Feld
+  return h('div', { class: 'zeichenleiste', role: 'group', 'aria-label': name }, zeichen.map((x) => {
+    const { zeichen: z, titel = z, ersatz } = typeof x === 'string' ? { zeichen: x } : x, sagt = ersatz ? `${titel} (auch tippen: ${ersatz})` : titel;
+    return h('button', { type: 'button', title: sagt, 'aria-label': sagt, onpointerdown: halte, onmousedown: halte, onclick: () => schreibe(z) }, z);
+  }));
+}
+
 // ---------------------------------------------------------------- Werkbank: links die Auswahl, rechts ein Blatt
 /** gruppen: [[Überschrift, [[wert, Titel], …]], …]. Auf schmalen Flächen wird aus der Liste ein Auswahlfeld. */
 export function werkbank(gruppen, wert, beiWahl, name) {
@@ -208,4 +351,8 @@ export function werkbank(gruppen, wert, beiWahl, name) {
   setze(wert); return { wahl, blatt, setze, haus: h('div', { class: 'wb' }, liste, blatt) };
 }
 /** Kopieren mit Rückmeldung */
-export async function kopiere(t) { try { await navigator.clipboard.writeText(t); melde('Kopiert.'); } catch { const f = h('textarea', { value: t }); document.body.append(f); f.select(); document.execCommand('copy'); f.remove(); melde('Kopiert.'); } }
+export async function kopiere(t) {
+  try { await navigator.clipboard.writeText(t); melde('Kopiert.'); return; } catch { /* dann auf die alte Art */ }
+  const f = h('textarea', { value: t }); document.body.append(f); f.select(); const ging = document.execCommand('copy'); f.remove();
+  melde(ging ? 'Kopiert.' : 'Der Browser erlaubt das Kopieren hier nicht. Markiere den Text und drücke Strg+C.', ging ? '' : 'schlecht');
+}

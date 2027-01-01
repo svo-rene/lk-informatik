@@ -334,6 +334,7 @@
     .klab-spalten { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-start; }
     .klab-spalten > div { flex: 1 1 19em; min-width: 0; }
     .klab svg { display: block; width: 100%; height: auto; background: var(--bg, #fff); border: 1px solid var(--linie, #e2e2e2); border-radius: 6px; touch-action: none; user-select: none; }
+    .klab #ks-bild { touch-action: auto; }  /* darin ist nichts ziehbar: mit dem Finger darüber scrollen */
     .klab svg text { fill: var(--text, #222); font-size: 13px; }
     .klab svg .gitter { stroke: var(--linie, #ddd); stroke-width: 1; }
     .klab table { margin: 0.2rem 0; width: 100%; }
@@ -344,7 +345,7 @@
     .klab input[type=range] { flex: 1 1 10em; max-width: 16em; }
 </style>
 
-<p>Hier probierst du aus, was in der Einführung gerechnet wird: Abstände bestimmen, sortieren, die k nächsten Nachbarn abstimmen lassen. Im zweiten Teil siehst du, was die Skalierung der Merkmale bewirkt.</p>
+<p>Hier probierst du aus, was in der Einführung gerechnet wird: euklidische Abstände bestimmen, sortieren, die k nächsten Nachbarn abstimmen lassen. Im zweiten Teil siehst du, was die Skalierung der Merkmale bewirkt.</p>
 
 <h2>1. Nachbarn finden und abstimmen</h2>
 
@@ -420,7 +421,7 @@
             h += '<line class="gitter" x1="' + px(i) + '" y1="' + py(0) + '" x2="' + px(i) + '" y2="' + py(10) + '"/><line class="gitter" x1="' + px(0) + '" y1="' + py(i) + '" x2="' + px(10) + '" y2="' + py(i) + '"/>';
             if (i % 2 === 0) { h += '<text x="' + px(i) + '" y="420" text-anchor="middle">' + i + '</text><text x="30" y="' + (py(i) + 4) + '" text-anchor="end">' + i + '</text>'; }
         }
-        h += '<text x="425" y="420" text-anchor="end">x</text><text x="48" y="16">y</text>';
+        h += '<text x="425" y="436" text-anchor="end">x</text><text x="48" y="16">y</text>';
         h += '<circle cx="' + px(neu[0]) + '" cy="' + py(neu[1]) + '" r="' + (liste[k - 1][0] * 38) + '" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>';
         for (i = 0; i < k; i++) { var p = PUNKTE[liste[i][3]]; h += '<line x1="' + px(neu[0]) + '" y1="' + py(neu[1]) + '" x2="' + px(p[1]) + '" y2="' + py(p[2]) + '" stroke="#b45309" stroke-width="1.5"/>'; }
         for (i = 0; i < PUNKTE.length; i++) {
@@ -486,7 +487,9 @@
             if (q[3] === 'Gaming') { h += '<circle cx="' + cx + '" cy="' + cy + '" r="9" fill="' + FARBE.Blau + '"/>'; } else { h += '<rect x="' + (cx - 8) + '" y="' + (cy - 8) + '" width="16" height="16" fill="' + FARBE.Rot + '"/>'; }
             h += '<text x="' + (cx + 13) + '" y="' + (cy - 9) + '">' + q[0] + '</text>';
         }
-        h += '<path d="M' + bx(nx) + ' ' + (by(ny) - 11) + ' l10 11 l-10 11 l-10 -11 z" fill="#2e7d32" stroke="#fff" stroke-width="1.5"/><text x="' + (bx(nx) + 13) + '" y="' + (by(ny) + 20) + '">N</text>';
+        h += '<path d="M' + bx(nx) + ' ' + (by(ny) - 11) + ' l10 11 l-10 11 l-10 -11 z" fill="#2e7d32" stroke="#fff" stroke-width="1.5"/>';
+        /* ohne Skalierung liegt A dicht darunter: „N“ dann links vom Punkt */
+        h += skaliert ? '<text x="' + (bx(nx) + 13) + '" y="' + (by(ny) + 20) + '">N</text>' : '<text x="' + (bx(nx) - 12) + '" y="' + (by(ny) + 4) + '" text-anchor="end">N</text>';
         h += '<circle cx="250" cy="12" r="6" fill="' + FARBE.Blau + '"/><text x="261" y="17">Gaming</text><rect x="330" y="6" width="12" height="12" fill="' + FARBE.Rot + '"/><text x="347" y="17">Hörbuch</text>';
         el('ks-bild').innerHTML = h;
         var t = '<table><thead><tr><th>Kundin</th><th>Alter</th><th>Einkommen</th><th>Abstand zu N</th></tr></thead><tbody>';

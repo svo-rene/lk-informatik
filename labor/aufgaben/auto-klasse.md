@@ -25,7 +25,7 @@ aufruf: a = Auto("VW", 5.0); a.fahren(100); a.tankinhalt >= 0 = True
 aufruf: a = Auto("VW", 5.0); a.tanken(-3); a.tankinhalt = 5.0
 ```
 
-Sieh dir unter „Klassen“ das Klassendiagramm deines Programms an. Welche Methoden verändern das Objekt, welche lesen nur?
+Sieh dir unter „Klassen“ das Klassendiagramm deines Programms an. Welche Methoden sind verändernd (ändern den Zustand des Objekts), welche sondierend (lesen ihn nur)?
 
 ```antwort
 

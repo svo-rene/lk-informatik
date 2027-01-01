@@ -87,6 +87,12 @@ input[type=checkbox], input[type=radio] { width: 18px; height: 18px; accent-colo
 .liste-meldung .gut { background: var(--gut-bg); color: var(--gut); } .liste-meldung .gut::before { content: "✓"; }
 .liste-meldung .schlecht { background: var(--schlecht-bg); color: var(--schlecht); } .liste-meldung .schlecht::before { content: "✗"; }
 .liste-meldung .achtung { background: var(--achtung-bg); color: var(--achtung); } .liste-meldung .achtung::before { content: "!"; }
+/* Bildschirmtasten für Sonderzeichen (zeichenleiste in js/kern.js) */
+.zeichenleiste { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+.zeichenleiste button { min-width: 34px; min-height: 34px; padding: 2px 8px; border: 1px solid var(--linie2); border-radius: 6px; background: var(--bg); color: var(--ink); font: 17px/1 var(--code); cursor: pointer; touch-action: manipulation; }
+.zeichenleiste button:hover { background: var(--bg2); }
+.zeichenleiste button:active { background: var(--a-weich); border-color: var(--a-text); }
+@media (pointer: coarse) { .zeichenleiste button { min-width: 44px; min-height: 44px; } }
 dialog { width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 12px; background: var(--bg); color: var(--ink); box-shadow: 0 12px 60px #0007; }
 dialog.breit { width: min(860px, calc(100vw - 24px)); }
 dialog::backdrop { background: #0a0d1299; }
@@ -95,11 +101,28 @@ dialog h2 { font-size: 20px; }
 .dialog-inhalt { padding: 8px 20px 12px; }
 .dialog-inhalt > p:first-child { margin-top: 0; }
 dialog footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 8px 20px 18px; }
-.meldung { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 99; display: flex; gap: 14px; align-items: center; width: max-content; max-width: calc(100vw - 32px); padding: 11px 18px; border-radius: 9px; background: light-dark(#15181d, #eceef1); color: light-dark(#fff, #14171c); font-size: 15px; box-shadow: 0 6px 30px #0005; }
+/* Kurzmeldungen (melde in js/kern.js): Fehler hell mit rotem Rand und ✕, sie bleiben stehen */
+.meldungen { position: fixed; left: 0; right: 0; bottom: 24px; z-index: 99; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 16px; pointer-events: none; }
+.meldung { pointer-events: auto; display: flex; gap: 14px; align-items: center; max-width: min(680px, 100%); max-height: 45dvh; overflow: auto; padding: 11px 18px; border-radius: 9px; background: light-dark(#15181d, #eceef1); color: light-dark(#fff, #14171c); font-size: 15px; font-weight: 400; box-shadow: 0 6px 30px #0005; }
+.meldung > span { white-space: pre-line; overflow-wrap: anywhere; }
 .meldung button { border: 0; flex: none; background: transparent; color: inherit; font-weight: 700; text-decoration: underline; min-height: 30px; white-space: nowrap; }
-@media (max-width: 560px) { .meldung:has(button) { flex-wrap: wrap; gap: 0 14px; width: min(330px, calc(100vw - 32px)); } .meldung button { padding: 0; } }
-body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 128px; }
-@media (max-width: 560px) { body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 250px; } }
+.meldung.schlecht, .meldung.bleibt { background: var(--schlecht-bg); color: var(--ink); border: 1px solid var(--schlecht); border-left-width: 6px; padding: 9px 12px 9px 14px; }
+/* Auf der Startseite lässt sich alles unter der stehenden Meldung hervorscrollen */
+body:has(.meldung.schlecht, .meldung.bleibt) #start::after { content: ''; display: block; height: 150px; }
+.meldung .zu { align-self: flex-start; min-width: 32px; margin: -3px -6px -3px 0; padding: 0; font-size: 24px; font-weight: 400; line-height: 1; text-decoration: none; }
+@media (pointer: coarse) { .meldung button { min-height: 44px; } .meldung .zu { min-width: 44px; } }
+@media (max-width: 560px) { .meldungen { padding: 0 10px; } .meldung:has(button:not(.zu)) { flex-wrap: wrap; justify-content: flex-end; gap: 0 14px; width: min(340px, 100%); } .meldung:has(button:not(.zu)) > span { flex: 1 1 100%; } .meldung button { padding: 0; } }
+body:has(.platz.plan .auswahlleiste:not([hidden])) .meldungen { bottom: 128px; }
+@media (max-width: 560px) { body:has(.platz.plan .auswahlleiste:not([hidden])) .meldungen { bottom: 250px; } }
+/* Fehler direkt am Eingabefeld (feldFehler in js/kern.js) */
+input[aria-invalid=true], select[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--schlecht); background: var(--schlecht-bg); }
+.feldfehler { display: block; flex-basis: 100%; grid-column: 1 / -1; width: 100%; margin: 3px 0 8px; color: var(--schlecht); font-size: 13px; font-weight: 600; line-height: 1.35; white-space: pre-line; overflow-wrap: anywhere; }
+.feld small.feldfehler { color: var(--schlecht); font-weight: 600; }
+.feld:has(+ .feldfehler) { margin-bottom: 0; }
+.feld + .feldfehler { margin-bottom: 11px; }
+/* Zeile aus einer Datei, die sich nicht öffnen ließ */
+.fehlerstelle { margin: 0; padding: 8px 10px; border-radius: 6px; background: var(--bg2); overflow: auto; font-size: 13px; line-height: 1.5; }
+.fehlerstelle > * { display: block; white-space: pre; } .fehlerstelle > mark { background: var(--schlecht-bg); color: inherit; }
 
 /* ---------- Startseite ---------- */
 .kopf { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 clamp(16px, 3vw, 40px); min-height: 60px; }
@@ -128,7 +151,7 @@ body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 128px; }
 .aufgabe span { grid-column: 2; display: block; color: var(--ink2); font-size: 14px; }
 .dokumente { border-top: 1px solid var(--linie); }
 .dokument { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--linie); }
-.dokument button:first-child { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; padding: 13px 0; border: 0; background: none; text-align: left; font-size: 17px; font-weight: 600; }
+.dokument button:first-child { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; padding: 13px 0; border: 0; background: none; text-align: left; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
 .dokument button:first-child:hover { text-decoration: underline; text-underline-offset: 3px; }
 .dokument small { font-weight: 400; font-size: 14px; color: var(--ink2); }
 .fuss { padding: 24px clamp(16px, 3vw, 40px); background: var(--bg2); font-size: 14px; color: var(--ink2); }
@@ -147,7 +170,7 @@ body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 128px; }
 .arbeit-kopf .apps a { flex: none; padding: 8px 12px; border-radius: 7px; font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap; }
 .arbeit-kopf .apps a:hover { background: #0002; }
 .arbeit-kopf .apps a[aria-current] { background: var(--a-ink); color: light-dark(#15181d, #14171c); }
-.arbeit-kopf .appwahl { display: none; margin-right: auto; font-size: 16px; } .arbeit-kopf.eng .appwahl { display: inline-flex; } .arbeit-kopf.eng .apps { position: absolute; visibility: hidden; pointer-events: none; } .appwahl::after { content: ""; border: 5px solid transparent; border-top-color: currentColor; margin: 5px 0 0 3px; }
+.arbeit-kopf .appwahl { display: none; margin-right: auto; font-size: 16px; } .arbeit-kopf.eng .appwahl { display: inline-flex; } .arbeit-kopf.eng .apps { display: none; } /* nicht nur unsichtbar: sonst wird die ganze Seite auf dem Handy so breit wie die App-Leiste */ .appwahl::after { content: ""; border: 5px solid transparent; border-top-color: currentColor; margin: 5px 0 0 3px; }
 :is([data-app=bloecke], [data-app=web], [data-app=zahlen], [data-app=ki]) .apps a[aria-current], .arbeit-kopf:is([data-app=bloecke], [data-app=web], [data-app=zahlen], [data-app=ki]) .reihe-wahl button[aria-pressed=true] { color: #fff; }
 [data-app=automaten] .apps a[aria-current] { color: #ffc629; }
 .arbeit-kopf .reihe-wahl { background: #0003; flex: none; }
@@ -165,6 +188,7 @@ body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 128px; }
 #arbeit[data-modus=app] .griff, #arbeit[data-modus=notizen] .griff, #arbeit[data-modus=app] .doku, #arbeit[data-modus=notizen] .buehne { display: none; }
 .buehne { position: relative; container: buehne / inline-size; background: var(--bg); }
 .laedt { margin: auto; color: var(--ink2); }
+div.laedt { padding: 20px; max-width: 46ch; text-align: center; }
 @media (max-width: 820px) {
   .arbeit-kopf .reihe-wahl button[data-w=beide] { display: none; }
   .arbeit-kopf .reihe-wahl span { display: inline; } .arbeit-kopf .reihe-wahl .sym { display: none; }
@@ -175,6 +199,8 @@ body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 128px; }
 .doku-kopf { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--linie); }
 .doku-kopf input { flex: 1; min-width: 60px; border-color: transparent; font-weight: 600; background: transparent; text-overflow: ellipsis; }
 .doku-kopf input:hover { border-color: var(--linie); }
+.doku-kopf > .reihe-wahl, .doku-kopf > .kn { flex: none; }
+@container doku (max-width: 330px) { .doku-kopf { gap: 2px; padding-inline: 4px; } .doku-kopf input { min-width: 0; padding-inline: 4px; } .doku-kopf .reihe-wahl button { padding-inline: 7px; } }
 .doku-werk { display: flex; flex-wrap: wrap; gap: 0; padding: 3px 8px; border-bottom: 1px solid var(--linie); }
 .doku-werk .kn { min-height: 36px; } .doku-werk .rund { width: 36px; } .doku-werk .kn:last-child { margin-left: auto; }
 .doku-flaeche { flex: 1; min-height: 0; overflow: auto; }
@@ -206,12 +232,15 @@ body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 128px; }
 .text img { max-width: 100%; } .text hr { border: 0; border-top: 1px solid var(--linie); margin: 24px 0; }
 .text details { margin: 0 0 14px; border: 1px solid var(--linie); border-radius: 8px; padding: 0 14px; } .text summary { cursor: pointer; padding: 10px 0; font-weight: 600; } .text details > :last-child { margin-bottom: 12px; }
 .karte { margin: 0 0 16px; border: 1px solid var(--linie); border-radius: 10px; overflow: hidden; }
-.karte .bild { background: light-dark(#fff, #1c2027); padding: 10px; display: grid; place-items: center; } .karte .bild:empty { display: none; }
+.karte .bild { background: light-dark(#fff, #1c2027); padding: 10px; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; } .karte .bild:empty { display: none; }
+/* Breite Vorschauen (Blockprogramm, Rechenweg) bleiben in der Karte und lassen sich darin rollen, statt beidseits abgeschnitten zu werden */
+.karte .bild > * { max-width: 100%; } .karte .bild .blockbild, .karte .bild .kryptobild { overflow: auto; }
 .karte .bild svg { max-width: 100%; max-height: 260px; width: auto; height: auto; }
 .karte .bild pre { width: 100%; margin: 0; max-height: 220px; background: none; padding: 4px; }
 .karte footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 14px; background: var(--a-weich); font-weight: 600; font-size: 15px; }
 .pruefung { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: var(--a-weich); }
 .pruefung .liste-meldung { margin-top: 10px; } .pruefung .liste-meldung li { background: var(--bg); } .pruefung .liste-meldung:empty { display: none; }
+.pruefung .liste-meldung .kn { min-height: 30px; margin-left: 8px; padding: 2px 9px; vertical-align: middle; } .pruefung .liste-meldung .bild { display: block; margin-top: 6px; } .pruefung .liste-meldung .bild svg { max-width: 100%; max-height: 220px; width: auto; height: auto; }
 .pruefung > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; }
 .antwort { width: 100%; margin: 0 0 16px; min-height: 84px; background: var(--bg); field-sizing: content; }
 .wahl-blatt { padding: 22px clamp(16px, 5cqi, 40px) 60px; overflow: auto; }
@@ -219,7 +248,7 @@ body:has(.platz.plan .auswahlleiste:not([hidden])) .meldung { bottom: 128px; }
 .menue { position: fixed; z-index: 60; min-width: 210px; max-height: calc(100dvh - 20px); overflow: auto; padding: 6px; border: 1px solid var(--linie); border-radius: 10px; background: var(--bg); box-shadow: 0 8px 36px #0004; display: grid; margin: 0; inset: auto; color: var(--ink); }
 .menue button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 6px; background: none; text-align: left; font-size: 15px; } .menue button:hover, .menue button:focus-visible { background: var(--bg3); }
 .menue button:disabled { opacity: .45; } .menue hr { width: 100%; border: 0; border-top: 1px solid var(--linie); margin: 5px 0; } .menue .titel { padding: 8px 12px 4px; font-size: 13px; color: var(--ink2); font-weight: 600; }
-@media print { body.arbeitet { height: auto; overflow: visible; } #start, .arbeit-kopf, .griff, .buehne, .doku-kopf, .doku-werk, .text .kn, .meldung { display: none !important; } #arbeit, .teiler, .doku, .doku-flaeche { display: block !important; height: auto !important; overflow: visible !important; } .text { padding: 0; max-width: none; } :root { color-scheme: light; } }
+@media print { body.arbeitet { height: auto; overflow: visible; } #start, .arbeit-kopf, .griff, .buehne, .doku-kopf, .doku-werk, .text .kn, .meldungen { display: none !important; } #arbeit, .teiler, .doku, .doku-flaeche { display: block !important; height: auto !important; overflow: visible !important; } .text { padding: 0; max-width: none; } :root { color-scheme: light; } }
 /* PDF und Ausdruck (js/bericht.js): #druck steht nur beim Drucken im Dokument */
 #druck { display: none; }
 @page { size: A4; margin: 15mm 15mm 17mm; @bottom-right { content: counter(page) " / " counter(pages); font: 9pt sans-serif; color: #555; } }

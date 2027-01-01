@@ -30,7 +30,7 @@ pixel: 01100110/11111111/11111111/11111111/01111110/00111100/00011000/00000000
 
 ## 2. Mehr Farben
 
-Mit 1 Bit je Pixel gibt es zwei Farben. Wie viele Bit brauchst du für vier Farben, wie viele für sechzehn? Wie viele Bit hat dann dein Bild insgesamt?
+Mit 1 Bit je Pixel (Farbtiefe 1 Bit) gibt es zwei Farben. Wie viele Bit brauchst du für vier Farben, wie viele für sechzehn? Wie viele Bit hat dann dein Bild insgesamt?
 
 ```antwort
 
@@ -38,7 +38,7 @@ Mit 1 Bit je Pixel gibt es zwei Farben. Wie viele Bit brauchst du für vier Farb
 
 ## 3. Ein Foto
 
-Ein Foto ist 640 Pixel breit und 480 Pixel hoch, jeder Pixel hat 24 Bit. Rechne aus, wie viele Byte das sind. Stell danach bei „Dateigröße“ alles ein und vergleiche.
+Ein Foto hat die Auflösung 640 × 480 Pixel (Breite mal Höhe) und eine Farbtiefe von 24 Bit je Pixel. Rechne aus, wie viele Byte das sind. Stell danach bei „Dateigröße“ alles ein und vergleiche.
 
 ```antwort
 

@@ -1,6 +1,6 @@
 # Raketenstart
 
-Nach Aufgabe 3.8.2 aus dem Kurs. Benenne die Schalter **E** (Starterlaubnis), **A** und **B** (Startknöpfe), **P** (Präsidentenknopf), **T** (Testmodus) und die Lampe **f**.
+Nach Aufgabe 3.8.2 aus dem Kurs. Benenne die Schalter **E** (Starterlaubnis), **A** und **B** (Startknöpfe), **P** (Präsidentenknopf), **T** (Testmodus) und die LED **f**.
 
 ```app logik Leere Schaltung
 {"teile":[],"draehte":[],"module":{}}

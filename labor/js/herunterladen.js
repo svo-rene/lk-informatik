@@ -1,5 +1,5 @@
 // Seite „Labor herunterladen“: Labore und Funktionen auswählen, daraus eine HTML-Datei bauen.
-import { h, knopf, melde, speicher, speichereDatei } from './kern.js';
+import { h, knopf, melde, klartext, speicher, speichereDatei } from './kern.js';
 import { APPS } from './apps.js';
 import { zeichen } from './bilder.js';
 import { ARTEN, GRUPPEN } from '../apps/diagramme/arten.js';
@@ -16,7 +16,7 @@ const VORLAGEN = {
 const anfang = () => ({ apps: [...LABORE], arten: [...DIAGRAMMARTEN], dokumente: [], ...VORLAGEN.alles() });
 let w = null;
 
-const lies = async (pfad, binaer) => { if (!binaer) return text(pfad); const r = await fetch(adresse(pfad)); if (!r.ok) throw new Error('Eine Datei des Labors ließ sich nicht laden.'); return new Uint8Array(await r.arrayBuffer()); };
+const lies = async (pfad, binaer) => { if (!binaer) return text(pfad); const r = await fetch(adresse(pfad)); if (!r.ok) throw new Error('Eine Datei des Labors ließ sich nicht laden. Lade die Seite neu und versuche es noch einmal.'); return new Uint8Array(await r.arrayBuffer()); };
 
 export function zeige(platz, doks) {
   if (!w) { w = { ...anfang(), ...speicher.lies('packen', {}) }; const nur = (l, da) => l.filter((x) => da.includes(x)); w.apps = nur(w.apps, LABORE); w.arten = nur(w.arten, DIAGRAMMARTEN); }
@@ -39,7 +39,7 @@ export function zeige(platz, doks) {
     for (const [i, an, erlaubt] of haken) { i.checked = an(); i.disabled = !!erlaubt && !erlaubt(); if (i.disabled) i.checked = false; }
     for (const l of labore) l.frisch(); vAlles.setAttribute('aria-pressed', String(passt('alles'))); vKlausur.setAttribute('aria-pressed', String(passt('klausur')));
     const problem = !w.apps.length ? 'Wähle mindestens ein Labor.' : w.apps.includes('diagramme') && !w.arten.length ? 'Wähle mindestens eine Diagrammart oder nimm „Diagramme“ heraus.' : '';
-    los.disabled = !!problem; const n = problem ? 0 : weggelassen(w, TITEL).length;
+    los.disabled = !!problem; fehlt.classList.toggle('feldfehler', !!problem); const n = problem ? 0 : weggelassen(w, TITEL).length;
     fehlt.textContent = problem || `${w.apps.length === LABORE.length ? 'Alle Labore' : w.apps.length === 1 ? 'Ein Labor' : `${w.apps.length} Labore`}, ${n ? `${n} ${n === 1 ? 'Punkt' : 'Punkte'} abgewählt` : 'nichts abgewählt'}`; merke();
   }
   async function lade() {
@@ -47,7 +47,7 @@ export function zeige(platz, doks) {
     try {
       const seite = await baue({ ...w, titel, funktionen: [...namen(w)], dokumente: w.dokumente.map((id) => doks.find((d) => d.id === id)).map((d) => ({ titel: d.titel, text: d.text })) }, lies, TITEL);
       await speichereDatei(titel.replace(/[^\wÄÖÜäöüß.-]+/g, '-').replace(/^-+|-+$/g, '') + '.html', seite, 'text/html'); melde(`Fertig, ${(new Blob([seite]).size / 1048576).toFixed(1).replace('.', ',')} MB. Öffne die Datei vor der Klausur einmal zur Probe.`, 'gut');
-    } catch (e) { melde(`Das hat nicht geklappt: ${e.message}`, 'schlecht'); } finally { beschriftung.textContent = 'HTML-Datei herunterladen'; frisch(); }
+    } catch (e) { console.error(e); melde(`Das Herunterladen hat nicht geklappt: ${klartext(e, 'Prüfe die Internetverbindung und versuche es noch einmal.')}`, 'schlecht'); } finally { beschriftung.textContent = 'HTML-Datei herunterladen'; frisch(); }
   }
   platz.replaceChildren(
     h('a', { class: 'zurueck', href: '#start' }, 'Zurück zur Übersicht'), h('h2', {}, 'Labor herunterladen'),

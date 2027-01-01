@@ -21,7 +21,7 @@ figur: wdh 4 [vor 100 rechts 90]
 Zeichne sechs Quadrate mit der Seitenlänge 80. Vor jedem neuen Quadrat dreht sich die Schildkröte um 60°. Schaffst du es mit höchstens fünf Blöcken?
 
 ```tipp Eine Schleife in der Schleife
-Das ganze Quadrat ist selbst eine Schleife. Diese Schleife liegt in einer zweiten Schleife, zusammen mit der Drehung um 60°.
+Das ganze Quadrat ist selbst eine Schleife. Diese Schleife liegt, zusammen mit der Drehung um 60°, in einer zweiten Schleife. Das nennt man verschachtelte Schleifen.
 ```
 
 ```pruefen bloecke

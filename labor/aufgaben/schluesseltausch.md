@@ -1,6 +1,6 @@
 # Einen Schlüssel geheim vereinbaren
 
-Anna und Ben wollen verschlüsselt schreiben und brauchen dafür denselben Schlüssel. Sie kennen sich nur über das Internet, und dort kann jemand mitlesen. Das Verfahren von Diffie und Hellman löst dieses Problem.
+Anna und Ben wollen verschlüsselt schreiben und brauchen dafür denselben Schlüssel (symmetrische Verschlüsselung). Sie kennen sich nur über das Internet, und dort kann jemand mitlesen. Das Verfahren von Diffie und Hellman löst dieses Problem.
 
 ```app krypto Diffie-Hellman
 {"offen":"dh","dh":{"p":"11","g":"2","a":"3","b":"4"}}
@@ -27,7 +27,7 @@ Welche Zahlen kann ein Lauscher mitlesen? Welche Zahlen kennt nur Anna, welche n
 
 ```
 
-## 3. Zwei Schlüssel statt einem
+## 3. Asymmetrisch: zwei Schlüssel statt einem
 
 Öffne „RSA“. Dort hat jede Person zwei Schlüssel: einen öffentlichen zum Verschlüsseln und einen privaten zum Entschlüsseln.
 

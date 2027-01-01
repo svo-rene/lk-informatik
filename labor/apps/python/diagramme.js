@@ -23,7 +23,13 @@ export function logisch(zeilen, ab, kopf, spalte = 1) {
   }
   return t.trim();
 }
-const minus1 = (t) => (/^-?\d+$/.test(t) ? String(+t - 1) : /^[\w.()[\]]+$/.test(t) ? `${t} - 1` : `(${t}) - 1`);
+/** Ausdruck um d (1 oder −1) verschoben: aus „n + 1“ und −1 wird „n“, nicht „(n + 1) - 1“. */
+function verschoben(t, d) {
+  if (/^-?\d+$/.test(t)) return String(+t + d);
+  const m = /^[\w.()[\]\s+\-*/%]+$/.test(t) && !/\b(if|else|and|or|not|in|is)\b/.test(t) && t.match(/^(.*[\w)\]])\s*([+-])\s*(\d+)$/); // nur schlichte Rechnungen
+  if (m) { const k = (m[2] === '+' ? +m[3] : -m[3]) + d; return k ? `${m[1]} ${k > 0 ? '+' : '-'} ${Math.abs(k)}` : m[1]; }
+  return d > 0 ? `${t} + 1` : /^[\w.()[\]]+$/.test(t) ? `${t} - 1` : `(${t}) - 1`;
+}
 const teile = (t) => { const r = []; let tief = 0, q = '', a = ''; for (const c of t) { if (q) { if (c === q) q = ''; } else if ('"\''.includes(c)) q = c; else if ('([{'.includes(c)) tief++; else if (')]}'.includes(c)) tief--; if (c === ',' && !tief && !q) { r.push(a.trim()); a = ''; } else a += c; } if (a.trim()) r.push(a.trim()); return r; };
 
 /** An „=“ teilen, das zuweist: nicht in Texten, nicht in Klammern, kein Vergleich */
@@ -67,9 +73,9 @@ export function schleifenkopf(st, Z) {
   const r = m[2].match(/^range\((.*)\)$/s);
   if (!r) return `wiederhole für jedes ${m[1]} in ${m[2]}`;
   const [a, b, c] = teile(r[1]);
-  if (b === undefined) return `zähle ${m[1]} von 0 bis ${minus1(a)}`;
-  if (c && /^-/.test(c)) return `zähle ${m[1]} von ${a} abwärts bis ${/^-?\d+$/.test(b) ? +b + 1 : b + ' + 1'}${c === '-1' ? '' : ', Schrittweite ' + c}`;
-  return `zähle ${m[1]} von ${a} bis ${minus1(b)}${c ? ', Schrittweite ' + c : ''}`;
+  if (b === undefined) return `zähle ${m[1]} von 0 bis ${verschoben(a, -1)}`;
+  if (c && /^-/.test(c)) return `zähle ${m[1]} von ${a} abwärts bis ${verschoben(b, 1)}${c === '-1' ? '' : ', Schrittweite ' + c}`;
+  return `zähle ${m[1]} von ${a} bis ${verschoben(b, -1)}${c ? ', Schrittweite ' + c : ''}`;
 }
 const s = (t, k = '') => `<div class="s ${k}">${esc(t)}</div>`;
 function block(l, Z) {
@@ -108,22 +114,36 @@ const anmerkung = (a) => (!a ? '' : a.type === 'Name' ? a.id : a.type === 'Const
 function geh(l, f) { for (const x of l) { f(x); for (const k of ['body', 'orelse', 'finalbody']) if (Array.isArray(x[k])) geh(x[k], f); for (const e of x.handlers ?? []) geh(e.body, f); } }
 export function klassen(code) {
   const b = parse(code).body, alle = b.filter((x) => x.type === 'ClassDef'), namen = new Set(alle.map((c) => c.name));
-  return alle.map((c) => {
+  const fremd = []; // „knoten.next = neu“: [Attribut, Klasse des Werts]
+  const l = alle.map((c) => {
     const attr = new Map(), kennt = new Set(), setze = (n, t) => { if (!attr.get(n)) attr.set(n, t || attr.get(n) || ''); for (const w of t?.match(/\w+/g) ?? []) if (namen.has(w)) kennt.add(w); };
     for (const x of c.body) { if (x.type === 'AnnAssign' && x.target.type === 'Name') setze(x.target.id, anmerkung(x.annotation)); if (x.type === 'Assign' && x.targets[0].type === 'Name') setze(x.targets[0].id, art(x.value, namen)); }
-    const meth = c.body.filter((x) => x.type === 'FunctionDef');
+    const meth = c.body.filter((x) => x.type === 'FunctionDef'), eigene = []; // „neu.next = self.kopf“: erst am Ende ist der Typ von kopf bekannt
     for (const m of [...meth].sort((p, q) => (q.name === '__init__') - (p.name === '__init__'))) {
       const typ = new Map(m.params.map((p) => [p.name, anmerkung(p.annotation)]));
       geh(m.body, (x) => {
-        const v = x.value, ein = (z, w) => { if (z.type === 'Attribute' && z.value.type === 'Name' && z.value.id === m.params[0]?.name) setze(z.attr, w); };
-        if (x.type === 'Assign') for (const z of x.targets) { if (z.type === 'Tuple') z.elts.forEach((e, i) => ein(e, v.type === 'Tuple' ? art(v.elts[i], namen) : '')); else ein(z, art(v, namen) || (v.type === 'Name' ? typ.get(v.id) : '')); }
+        const v = x.value, selbst = (z) => z.type === 'Attribute' && z.value.type === 'Name' && z.value.id === m.params[0]?.name, ein = (z, w) => { if (selbst(z)) setze(z.attr, w); };
+        if (x.type === 'Assign') for (const z of x.targets) {
+          if (z.type === 'Tuple') { z.elts.forEach((e, i) => ein(e, v.type === 'Tuple' ? art(v.elts[i], namen) : '')); continue; }
+          const w = art(v, namen) || (v.type === 'Name' ? typ.get(v.id) : '');
+          if (z.type === 'Name' && namen.has(w)) typ.set(z.id, w); // neu = Node(data)
+          if (z.type === 'Attribute' && !selbst(z)) { if (namen.has(w)) fremd.push([z.attr, w]); else if (selbst(v)) eigene.push([z.attr, v.attr]); }
+          ein(z, w);
+        }
         if (x.type === 'AnnAssign') ein(x.target, anmerkung(x.annotation));
         // self.liste.append(Klasse(…))
         const r = x.type === 'Expr' && v.type === 'Call' ? v : null; if (r?.func.attr === 'append' && r.func.value.type === 'Attribute') { const a = r.args[0], t = art(a, namen) || (a?.type === 'Name' ? typ.get(a.id) : ''); if (namen.has(t)) kennt.add(t); }
       });
     }
+    for (const [name, von] of eigene) if (namen.has(attr.get(von))) fremd.push([name, attr.get(von)]);
     return { name: c.name, eltern: c.bases.map((e) => e.id ?? e.attr).filter(Boolean), attribute: [...attr].map(([name, typ]) => ({ name, typ })), kennt: [...kennt], methoden: meth.map((m) => ({ name: m.name, statisch: (m.decorators ?? []).some((d) => ['staticmethod', 'classmethod'].includes(d.id)), params: m.params.slice((m.decorators ?? []).some((d) => d.id === 'staticmethod') ? 0 : 1).map((p) => p.name + (p.annotation ? ': ' + anmerkung(p.annotation) : '')), ergebnis: anmerkung(m.returns) })) };
   });
+  // Zuweisung an ein Attribut eines anderen Objekts: gehört zur Klasse, wenn nur eine das Attribut hat.
+  for (const [name, typ] of fremd) {
+    const k = l.filter((x) => x.attribute.some((a) => a.name === name)); if (k.length !== 1) continue;
+    const a = k[0].attribute.find((x) => x.name === name); if (!a.typ) a.typ = typ; if (!k[0].kennt.includes(typ)) k[0].kennt.push(typ);
+  }
+  return l;
 }
 const sicht = (n) => (/^__.*__$/.test(n) ? ['+', n] : n.startsWith('__') ? ['−', n.slice(2)] : n.startsWith('_') ? ['#', n.slice(1)] : ['+', n]);
 export function klassendiagramm(code) {
@@ -144,10 +164,13 @@ export function klassendiagramm(code) {
   let o = '', linien = '';
   for (const k of l) {
     for (const e of k.eltern) if (da.has(e)) { const p = da.get(e), x1 = k.x + k.b / 2, x2 = p.x + p.b / 2, yu = p.y + p.h, ym = k.y - 34; linien += `<path d="M${x1} ${k.y}V${ym}H${x2}V${yu + 14}" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="M${x2} ${yu}l-9 15h18z" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>`; }
-    for (const z of k.kennt) { const p = da.get(z); if (p === k) continue; const a = rand(k, mitte(p)), b = rand(p, mitte(k)), w = Math.atan2(b[1] - a[1], b[0] - a[0]), g = (d) => `${b[0] - 12 * Math.cos(w + d)} ${b[1] - 12 * Math.sin(w + d)}`; linien += `<path d="M${a.join(' ')}L${b.join(' ')}M${g(0.45)}L${b.join(' ')}L${g(-0.45)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="${(a[0] + b[0]) / 2}" y="${(a[1] + b[1]) / 2 - 7}" text-anchor="middle" font-size="13">kennt</text>`; }
+    for (const z of k.kennt) { const p = da.get(z);
+      if (p === k) { const r = k.x + k.b, y0 = k.y + 9; linien += `<path d="M${r} ${y0}h28v28h-28M${r + 11} ${y0 + 23}L${r} ${y0 + 28}L${r + 11} ${y0 + 33}" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="${r + 3}" y="${y0 - 6}" font-size="13">kennt</text>`; continue; }
+      const a = rand(k, mitte(p)), b = rand(p, mitte(k)), w = Math.atan2(b[1] - a[1], b[0] - a[0]), g = (d) => `${b[0] - 12 * Math.cos(w + d)} ${b[1] - 12 * Math.sin(w + d)}`; linien += `<path d="M${a.join(' ')}L${b.join(' ')}M${g(0.45)}L${b.join(' ')}L${g(-0.45)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="${(a[0] + b[0]) / 2}" y="${(a[1] + b[1]) / 2 - 7}" text-anchor="middle" font-size="13">kennt</text>`; }
     let zy = k.y + 23; o += `<rect x="${k.x}" y="${k.y}" width="${k.b}" height="${k.h}" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><path d="M${k.x} ${k.y}h${k.b}v${k.kopf ? 52 : 34}h${-k.b}z" fill="var(--a-weich)" stroke="var(--ink)" stroke-width="1.5"/><text x="${k.x + k.b / 2}" y="${zy}" text-anchor="middle" font-weight="700" font-size="15">${esc(k.name)}</text>`;
     if (k.kopf) o += `<text x="${k.x + k.b / 2}" y="${(zy += 18)}" text-anchor="middle" font-size="13">${esc(k.kopf)}</text>`;
     zy = k.y + (k.kopf ? 52 : 34) + 4; for (const t of k.a) o += `<text x="${k.x + 10}" y="${(zy += Z) - 4}">${esc(t)}</text>`; if (!k.a.length) zy += Z; zy += 6; o += `<path d="M${k.x} ${zy}h${k.b}" stroke="var(--ink)" stroke-width="1.5"/>`; zy += 4; for (const t of k.m) o += `<text x="${k.x + 10}" y="${(zy += Z) - 4}">${esc(t)}</text>`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${breit + 40} ${y - 40}" width="${breit + 40}" height="${y - 40}" font-family="var(--code)" font-size="14" fill="var(--ink)" role="img" aria-label="Klassendiagramm">${linien}${o}</svg>`;
+  const w = breit + (l.some((k) => k.kennt.includes(k.name)) ? 90 : 40); // Platz für die Schleife rechts
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${y - 40}" width="${w}" height="${y - 40}" font-family="var(--code)" font-size="14" fill="var(--ink)" role="img" aria-label="Klassendiagramm">${linien}${o}</svg>`;
 }
